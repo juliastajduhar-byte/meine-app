@@ -1,38 +1,37 @@
-# Data Model
+# Datenmodell
 
-> The app-wide map of **what data this product stores and how it connects** — the shared blueprint every feature's tables conform to.
+> Die App-weite Karte davon, **welche Daten das Produkt speichert und wie sie zusammenhängen**. Spaltentypen, Indizes und Fremdschlüssel entscheidet jedes Feature in seiner `design.md`.
 >
-> - Created by `/init` (the first holistic pass: entities + relationships).
-> - Refined by `/architecture` as each feature is designed.
-> - **Altitude:** entities, relationships, and ownership live here (product-level, anyone can read them). Column types, indexes, and exact foreign keys are decided per feature in that feature's `design.md` — not here.
+> Erstellt von `/init`, verfeinert von `/architecture` pro Feature.
 
-## Entities
+## Entitäten
 
-_Each entity is a kind of thing the app stores (a real-world noun). List the ones you know so far with a one-line purpose and who owns or can see it. No column types — just the thing and what it's for._
+| Entität | Was sie darstellt | Gehört / sichtbar für |
+|---------|-------------------|-----------------------|
+| Profil | Das Konto-Profil einer Person: Name, Studiengang (MMK/MPG), Abschlussjahr, Beruf, Kurzvorstellung, optional grober Standort | Besitzer ändert; Mitglieder sehen nur die freigegebenen Felder; nicht öffentliche Felder nie öffentlich |
+| Chat | Eine Unterhaltung, einzeln oder als Gruppe | nur Teilnehmer |
+| Chat-Teilnahme | Wer in welchem Chat ist | Teilnehmer des Chats |
+| Nachricht | Eine Text-Nachricht in einem Chat | nur Teilnehmer des Chats |
+| Job | Eine Jobbörsen-Anzeige (Job, Praktikum oder Projekt) | alle Mitglieder; ändern nur die Ersteller |
+| Wissensbeitrag | Ein Beitrag in „Wissen & Insights" (z. B. Alumni-Story, Tipp) | alle Mitglieder; ändern nur die Autoren |
 
-| Entity | What it represents | Owned by / who can see it |
-|--------|--------------------|---------------------------|
-| _profiles_ | _A user's account profile_ | _the user themselves_ |
-| _..._ | _..._ | _..._ |
+## Beziehungen
 
-## Relationships
+- Eine Person hat genau ein Profil.
+- Ein Profil nimmt an vielen Chats teil, und ein Chat hat viele Teilnehmer (über die Chat-Teilnahme).
+- Ein Chat hat viele Nachrichten; jede Nachricht gehört zu genau einem Chat und hat genau einen Absender (ein Profil).
+- Ein Profil erstellt viele Jobs; jeder Job gehört zu genau einem Profil.
+- Ein Profil schreibt viele Wissensbeiträge; jeder Beitrag gehört zu genau einem Profil.
 
-_How the entities connect, in plain language. This is where coherence comes from — get the connections right once, up front._
-
-- _A profile has many ..._
-- _Each ... belongs to exactly one ..._
-- _A ... can have many ..._
-
-## Diagram (optional)
-
-_A simple text sketch of the model, filled in as it firms up._
+## Diagramm
 
 ```
-profiles
-  └─ owns many ...
-        └─ has many ...
+Profil
+  ├─ nimmt teil an ── Chat ── hat viele ── Nachricht (Absender: Profil)
+  ├─ erstellt ─────── Job
+  └─ schreibt ─────── Wissensbeitrag
 ```
 
 ---
 
-_This is a living document. When `/architecture` designs a feature that introduces or changes an entity, it updates this map first, so later features build against an accurate picture. Run `/init` to create the first version from your feature map._
+_Lebendes Dokument. Neue oder geänderte Entitäten trägt `/architecture` zuerst hier ein._

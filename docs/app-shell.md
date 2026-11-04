@@ -1,64 +1,55 @@
-# App Shell & Navigation
+# App-Shell & Navigation
 
-> The app-wide map of **the frame every feature is shown inside** — navigation, layout regions, and the patterns each page repeats.
->
-> - Created by `/init` (the first holistic pass: top-level areas + layout).
-> - Refined by `/architecture` as each feature is designed.
-> - **Altitude:** structure, not styling. Which areas exist, where they live, who sees them, what every page shares. Colors, fonts, and component styling belong in `docs/design-system.md`; a single page's internals belong in that feature's `design.md`.
->
-> Without this map the shell grows by accretion — every feature adds a nav item and a header variant in its own `design.md`, and nobody owns the whole. Rebuilding it later is then expensive, because no acceptance criterion says what it is supposed to do.
+> Die App-weite Karte **des Rahmens, in dem alle Features erscheinen**: Navigation, Layout-Bereiche und das Seitenmuster. Struktur, kein Styling (das steht in `docs/design-system.md`).
 
-## Owning feature
+## Verantwortliches Feature
 
-_The feature whose `spec.md` carries the shell's acceptance criteria (e.g. `PROJ-1 App Shell & Navigation`), or "none — shell is trivial" for a single-screen app. Changes to the shell are refined there, not invented per feature._
+Owner: **PROJ-3 App-Shell & Navigation**. Der öffentliche Header und Footer entstehen in PROJ-1 und werden danach von PROJ-3 übernommen. Änderungen am Rahmen laufen über `/refine PROJ-3`.
 
-Owner: _PROJ-X — always a feature: the App Shell feature if one exists, otherwise the feature that builds the screen the frame sits on. Changes to the frame go through `/refine` on this feature._
+## Hauptbereiche
 
-## Top-Level Areas
+| Bereich | Was man dort tut | Sichtbar für | Feature |
+|---------|------------------|--------------|---------|
+| Startseite | Netzwerk kennenlernen, registrieren, anmelden | alle | PROJ-1 |
+| Dashboard | Überblick nach dem Login, Einstieg in alle Bereiche | eingeloggte Mitglieder | PROJ-5 |
+| ↳ Mitgliederverzeichnis | Mitglieder finden (Liste und Karte) und kontaktieren | eingeloggte Mitglieder | PROJ-6 |
+| ↳ Chats | Einzel- und Gruppenchats | eingeloggte Mitglieder | PROJ-7 |
+| Mein Profil | Eigenes Profil ansehen und pflegen | eingeloggte Mitglieder | PROJ-4 |
+| Jobbörse | Jobs und Projekte entdecken und einstellen | eingeloggte Mitglieder | PROJ-8 |
+| Wissen & Insights | Beiträge und Alumni-Stories lesen und schreiben | eingeloggte Mitglieder | PROJ-9 |
 
-_The places a user can navigate to. One row per nav entry — not one row per page._
+Mitgliederverzeichnis und Chats sind Unterseiten des Dashboards („Networking").
 
-| Area | What the user does there | Visible to | Owning feature |
-|------|--------------------------|------------|----------------|
-| _Dashboard_ | _Overview after login_ | _signed-in users_ | _PROJ-2_ |
-| _..._ | _..._ | _..._ | _..._ |
+## Layout-Bereiche
 
-## Layout Regions
+- **Header (ausgeloggt):** Logo oben links (führt zur Startseite), Anmelden, Registrieren.
+- **Header (eingeloggt):** Logo oben links, Hauptnavigation mit markierter aktiver Seite, Profilmenü rechts.
+- **Inhalt:** das jeweilige Feature, zentriert, `max-w-6xl`.
+- **Footer:** Kontakt, FAQ, Impressum, Datenschutz – auf jeder Seite.
+- **Mobil (unter `md`):** Hauptnavigation als Menü-Schublade (Burger mit Beschriftung „Menü").
 
-_The fixed frame. Name each region and what belongs in it._
+## Seitenmuster
 
-- **Sidebar:** _the top-level areas, logo at the top, account menu at the bottom_
-- **Header:** _page title, primary action for that page_
-- **Content:** _the feature's own UI_
-- **Mobile:** _how the sidebar behaves below `md` (burger / drawer / bottom bar)_
+- **Seitenkopf:** Titel, optional Untertitel, Hauptaktion rechts. Zurück-Weg zur Startseite immer mit einem Klick.
+- **Ladezustand:** Skeleton an der Stelle des Inhalts.
+- **Leerer Zustand:** kurze freundliche Erklärung und ein Button für den nächsten Schritt.
+- **Fehlerzustand:** einfache Meldung, was los ist und was man tun kann, plus „Erneut versuchen".
+- **Rückmeldung:** Bestätigungen als Meldung unten bzw. oben rechts, nach Aktionen immer sichtbar.
 
-## Page Pattern
+## Anmeldestatus
 
-_What every page repeats, so features don't each invent their own. `/build` follows this instead of guessing._
+- **Ausgeloggt:** nur Startseite sowie Anmelden/Registrieren; geschützte Seiten leiten zum Login.
+- **Eingeloggt:** alle Bereiche; Anmelden/Registrieren entfallen, stattdessen Profilmenü mit Abmelden.
+- **Rollen:** keine in der ersten Version.
 
-- **Page header:** _title, optional subtitle, primary action on the right_
-- **Loading state:** _skeleton / spinner, and where_
-- **Empty state:** _what an area with no data shows_
-- **Error state:** _how a failed load is presented_
-- **Toasts / feedback:** _where confirmations appear_
+## Shell-Komponenten
 
-## Auth States
-
-_The shell usually differs by who is looking. Say how._
-
-- **Signed out:** _which areas are reachable, what the shell shows_
-- **Signed in:** _..._
-- **Roles (if any):** _which areas each role sees_
-
-## Shell Components
-
-_The shared building blocks and where they live, so nothing gets rebuilt per feature._
-
-| Component | File | Purpose |
-|-----------|------|---------|
-| _AppSidebar_ | _`src/components/app-sidebar.tsx`_ | _top-level navigation_ |
-| _..._ | _..._ | _..._ |
+| Komponente | Datei | Zweck |
+|------------|-------|-------|
+| SiteHeader | `src/components/site-header.tsx` | Kopfzeile, ausgeloggt und eingeloggt |
+| SiteFooter | `src/components/site-footer.tsx` | Fußzeile mit Kontakt und Rechtstexten |
+| MainNav | `src/components/main-nav.tsx` | Hauptnavigation mit aktiver Markierung |
 
 ---
 
-_This is a living document. When `/architecture` designs a feature that adds a nav entry, a layout region, or a new page pattern, it updates this map first, so later features build against an accurate frame. Behavior changes to the shell go through `/refine` on the owning feature — never straight into a feature's `design.md`._
+_Lebendes Dokument. `/architecture` aktualisiert es, wenn ein Feature einen Eintrag oder ein Muster hinzufügt._
