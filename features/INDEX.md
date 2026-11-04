@@ -25,8 +25,17 @@
 
 | ID | Feature | Description | Status | Spec | Created |
 |----|---------|-------------|--------|------|---------|
+| PROJ-1 | Öffentliche Startseite | Besucher sehen, was das Netzwerk bringt, und kommen zu Registrierung und Login. | Roadmap | — | 2026-11-04 |
+| PROJ-2 | Benutzerkonto & Login | Registrierung per E-Mail-Link, Anmeldung, Profil-Grundlage und Zugriffsschutz pro Person. | Roadmap | — | 2026-11-04 |
+| PROJ-3 | App-Shell & Navigation | Der Rahmen nach dem Login mit Navigation, mobilem Menü und gemeinsamem Seitenmuster. | Roadmap | — | 2026-11-04 |
+| PROJ-4 | Mein Profil | Eigenes Profil anlegen und pflegen, Standort freiwillig und nur grob. | Roadmap | — | 2026-11-04 |
+| PROJ-5 | Dashboard | Überblick nach dem Login mit Einstiegen in alle Bereiche. | Roadmap | — | 2026-11-04 |
+| PROJ-6 | Mitgliederverzeichnis mit Karte | Mitglieder finden und direkt kontaktieren (Unterseite des Dashboards). | Roadmap | — | 2026-11-04 |
+| PROJ-7 | Chats & Gruppenchats | Text-Nachrichten, einzeln und in Gruppen, in Echtzeit (Unterseite des Dashboards). | Roadmap | — | 2026-11-04 |
+| PROJ-8 | Jobbörse | Jobs und Projekte entdecken und einstellen. | Roadmap | — | 2026-11-04 |
+| PROJ-9 | Wissen & Insights | Wissen austauschen und Alumni-Stories lesen. | Roadmap | — | 2026-11-04 |
 
-**Build order:** _P0 (MVP): PROJ-1 → PROJ-2 · P1: PROJ-3 (needs PROJ-2) · P2: PROJ-4 (needs PROJ-2) — written by `/init`, kept current by `/refine`_
+**Build order:** P0 (MVP): PROJ-1 → PROJ-2 → PROJ-3 (needs PROJ-2) → PROJ-4 (needs PROJ-2) · P1: PROJ-5 (needs PROJ-3) → PROJ-6, PROJ-7 (je needs PROJ-4 und PROJ-5) · P1: PROJ-8 (needs PROJ-2) · P2: PROJ-9 (needs PROJ-2) — written by `/init`, kept current by `/refine`
 
 <!-- Add features above this line -->
 
@@ -36,4 +45,4 @@
 
 - _v1.0.0 · 2026-01-31 · https://app.example.com · PROJ-1, PROJ-2_
 
-## Next Available ID: PROJ-1
+## Next Available ID: PROJ-10
