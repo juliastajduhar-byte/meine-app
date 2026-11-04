@@ -15,6 +15,8 @@ Owner: **PROJ-3 App-Shell & Navigation**. Der öffentliche Header und Footer ent
 | ↳ Mitgliederverzeichnis | Mitglieder finden (Liste und Karte) und kontaktieren | eingeloggte Mitglieder | PROJ-6 |
 | ↳ Chats | Einzel- und Gruppenchats | eingeloggte Mitglieder | PROJ-7 |
 | Mein Profil | Eigenes Profil ansehen und pflegen | eingeloggte Mitglieder | PROJ-4 |
+| Konto (im Profilmenü) | Daten herunterladen, Konto löschen, abmelden | eingeloggte Mitglieder | PROJ-2 |
+| Anmelden / Registrieren | Per E-Mail-Link anmelden oder Konto anlegen | ausgeloggte Besucher | PROJ-2 |
 | Jobbörse | Jobs und Projekte entdecken und einstellen | eingeloggte Mitglieder | PROJ-8 |
 | Wissen & Insights | Beiträge und Alumni-Stories lesen und schreiben | eingeloggte Mitglieder | PROJ-9 |
 

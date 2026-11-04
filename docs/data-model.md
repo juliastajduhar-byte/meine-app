@@ -8,7 +8,8 @@
 
 | Entität | Was sie darstellt | Gehört / sichtbar für |
 |---------|-------------------|-----------------------|
-| Profil | Das Konto-Profil einer Person: Name, Studiengang (MMK/MPG), Abschlussjahr, Beruf, Kurzvorstellung, optional grober Standort | Besitzer ändert; Mitglieder sehen nur die freigegebenen Felder; nicht öffentliche Felder nie öffentlich |
+| Konto | Anmeldedaten einer Person (E-Mail), verwaltet von der Anmeldung selbst, nicht von uns gespeichert | nur die Person selbst |
+| Profil | Das Profil einer Person: Zeitpunkt der Zustimmung zu den Nutzungsbedingungen, dazu Name, Studiengang (MMK/MPG), Abschlussjahr, Beruf, Kurzvorstellung, optional grober Standort | Besitzer ändert; Mitglieder sehen nur die freigegebenen Felder; nicht öffentliche Felder nie öffentlich |
 | Chat | Eine Unterhaltung, einzeln oder als Gruppe | nur Teilnehmer |
 | Chat-Teilnahme | Wer in welchem Chat ist | Teilnehmer des Chats |
 | Nachricht | Eine Text-Nachricht in einem Chat | nur Teilnehmer des Chats |
@@ -17,7 +18,7 @@
 
 ## Beziehungen
 
-- Eine Person hat genau ein Profil.
+- Eine Person hat genau ein Konto und genau ein Profil; das Profil entsteht automatisch beim ersten Anlegen des Kontos und verschwindet mit dem Konto.
 - Ein Profil nimmt an vielen Chats teil, und ein Chat hat viele Teilnehmer (über die Chat-Teilnahme).
 - Ein Chat hat viele Nachrichten; jede Nachricht gehört zu genau einem Chat und hat genau einen Absender (ein Profil).
 - Ein Profil erstellt viele Jobs; jeder Job gehört zu genau einem Profil.
