@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
-import { ThemeProvider } from "@/components/theme-provider";
+import { Oswald, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+// next/font downloads the files at build time and serves them from this app: no request to Google on page load.
+const oswald = Oswald({ subsets: ["latin"], weight: ["300", "400"], variable: "--font-oswald" });
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-jakarta",
+});
 
 export const metadata: Metadata = {
   title: "Alumni-Netzwerk DHBW Mannheim – MMK & MPG",
@@ -17,22 +22,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="de" suppressHydrationWarning>
-      <body className={`${inter.variable} font-sans antialiased`}>
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
+    <html lang="de">
+      <body className={`${oswald.variable} ${jakarta.variable} font-sans antialiased`}>
+        <a
+          href="#inhalt"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
         >
-          <a
-            href="#inhalt"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
-          >
-            Zum Inhalt springen
-          </a>
-          {children}
-        </ThemeProvider>
+          Zum Inhalt springen
+        </a>
+        {children}
       </body>
     </html>
   );

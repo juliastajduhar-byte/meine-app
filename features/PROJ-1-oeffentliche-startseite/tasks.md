@@ -10,10 +10,10 @@
 
 ## Level 1 — Grundlagen
 
-- [ ] T1 [P]  Tokens und Schriften nach `docs/design-system.md` (nur hell, `color-scheme: light`), Oswald + Plus Jakarta Sans über `next/font`, ThemeProvider und `next-themes` entfernen, Toaster fest hell  · files: src/app/globals.css, src/app/layout.tsx, src/components/theme-provider.tsx (löschen), src/components/ui/sonner.tsx, package.json  · → AC-9, AC-11, AC-19
-- [ ] T2 [P]  shadcn-Varianten: Button (rot, `contrast` schwarz, hellgrau, Umriss, Link; Pille 44 px, Großbuchstaben), Badge (`demo`, `mmk`, `mpg`, `neu`) und Pfeil-Punkt + Test  · files: src/components/ui/button.tsx, src/components/ui/badge.tsx, src/components/pfeil-punkt.tsx, src/components/pfeil-punkt.test.tsx  · → AC-7, AC-9, AC-12
-- [ ] T3 [P]  Inhaltsdatei neu: Hero, Zahlen, Was dich erwartet, So geht's, Jobs, Alumni-Story, FAQ, Dabei sein; Demo-Blöcke mit `demo: true`  · files: src/features/startseite/startseite.content.ts  · → AC-1, AC-2, AC-4, AC-12, AC-13, AC-14, AC-15, AC-16, AC-17
-- [ ] T4 [P]  Bausteine Kachel (grau/rot/schwarz/weiß), Stern, Bild-Platzhalter (Alt-Text, festes Seitenverhältnis, dekorativ-Option) + Test  · files: src/features/startseite/kachel.tsx, src/features/startseite/stern.tsx, src/features/startseite/bild-platzhalter.tsx, src/features/startseite/bild-platzhalter.test.tsx  · → AC-11, AC-18, EC-3
+- [x] T1 [P]  Tokens und Schriften nach `docs/design-system.md` (nur hell, `color-scheme: light`), Oswald + Plus Jakarta Sans über `next/font`, ThemeProvider und `next-themes` entfernen, Toaster fest hell  · files: src/app/globals.css, src/app/layout.tsx, src/components/theme-provider.tsx (löschen), src/components/ui/sonner.tsx, package.json  · → AC-9, AC-11, AC-19
+- [x] T2 [P]  shadcn-Varianten: Button (rot, `contrast` schwarz, hellgrau, Umriss, Link; Pille 44 px, Großbuchstaben), Badge (`demo`, `mmk`, `mpg`, `neu`) und Pfeil-Punkt + Test  · files: src/components/ui/button.tsx, src/components/ui/badge.tsx, src/components/pfeil-punkt.tsx, src/components/pfeil-punkt.test.tsx  · → AC-7, AC-9, AC-12
+- [x] T3 [P]  Inhaltsdatei neu: Hero, Zahlen, Was dich erwartet, So geht's, Jobs, Alumni-Story, FAQ, Dabei sein; Demo-Blöcke mit `demo: true`  · files: src/features/startseite/startseite.content.ts  · → AC-1, AC-2, AC-4, AC-12, AC-13, AC-14, AC-15, AC-16, AC-17
+- [x] T4 [P]  Bausteine Kachel (grau/rot/schwarz/weiß), Stern, Bild-Platzhalter (Alt-Text, festes Seitenverhältnis, dekorativ-Option) + Test  · files: src/features/startseite/kachel.tsx, src/features/startseite/stern.tsx, src/features/startseite/bild-platzhalter.tsx, src/features/startseite/bild-platzhalter.test.tsx  · → AC-11, AC-18, EC-3
 
 ## Level 2 — Abschnitte
 
