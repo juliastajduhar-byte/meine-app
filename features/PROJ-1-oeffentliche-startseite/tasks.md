@@ -5,35 +5,38 @@
 > Level laufen nacheinander (jedes ist eine Schranke). Aufgaben innerhalb eines Levels laufen parallel, wo `[P]` steht.
 > Owner: `/tasks` erstellt die Datei, `/build` hakt die Kästchen ab.
 > Kein Statusfeld: Der Fortschritt steht in den Kästchen, der Feature-Status nur in `features/INDEX.md`.
+>
+> Neu erstellt am 2026-11-11 für den Umbau auf Corporate Design Vorschlag D. Die vorherige Aufgabenliste (alter Aufbau, vollständig gebaut) steht in der Git-Historie.
 
 ## Level 1 — Grundlagen
 
-- [x] T1 [P]  Farben, Schrift (Inter), Dunkelmodus, Sprache `de`, „Zum Inhalt springen"-Link  · files: src/app/globals.css, src/app/layout.tsx, src/components/theme-provider.tsx  · → AC-9, AC-10, AC-11
-- [x] T2 [P]  Inhaltsdatei mit allen Texten (Leitidee, Nutzen-Karten, Studiengänge, FAQ)  · files: src/features/startseite/startseite.content.ts  · → AC-1, AC-2, AC-3, AC-4
-- [x] T3 [P]  SiteHeader (Logo, Anmelden, Registrieren) + Test  · files: src/components/site-header.tsx, src/components/site-header.test.tsx  · → AC-1, AC-5, AC-7, AC-9
-- [x] T4 [P]  SiteFooter (Kontakt, FAQ, Impressum, Datenschutz) + Test  · files: src/components/site-footer.tsx, src/components/site-footer.test.tsx  · → AC-6
+- [ ] T1 [P]  Tokens und Schriften nach `docs/design-system.md` (nur hell, `color-scheme: light`), Oswald + Plus Jakarta Sans über `next/font`, ThemeProvider und `next-themes` entfernen, Toaster fest hell  · files: src/app/globals.css, src/app/layout.tsx, src/components/theme-provider.tsx (löschen), src/components/ui/sonner.tsx, package.json  · → AC-9, AC-11, AC-19
+- [ ] T2 [P]  shadcn-Varianten: Button (rot, `contrast` schwarz, hellgrau, Umriss, Link; Pille 44 px, Großbuchstaben), Badge (`demo`, `mmk`, `mpg`, `neu`) und Pfeil-Punkt + Test  · files: src/components/ui/button.tsx, src/components/ui/badge.tsx, src/components/pfeil-punkt.tsx, src/components/pfeil-punkt.test.tsx  · → AC-7, AC-9, AC-12
+- [ ] T3 [P]  Inhaltsdatei neu: Hero, Zahlen, Was dich erwartet, So geht's, Jobs, Alumni-Story, FAQ, Dabei sein; Demo-Blöcke mit `demo: true`  · files: src/features/startseite/startseite.content.ts  · → AC-1, AC-2, AC-4, AC-12, AC-13, AC-14, AC-15, AC-16, AC-17
+- [ ] T4 [P]  Bausteine Kachel (grau/rot/schwarz/weiß), Stern, Bild-Platzhalter (Alt-Text, festes Seitenverhältnis, dekorativ-Option) + Test  · files: src/features/startseite/kachel.tsx, src/features/startseite/stern.tsx, src/features/startseite/bild-platzhalter.tsx, src/features/startseite/bild-platzhalter.test.tsx  · → AC-11, AC-18, EC-3
 
 ## Level 2 — Abschnitte
 
-- [x] T5 [P]  Hero-Abschnitt + Test  · files: src/features/startseite/hero.tsx, src/features/startseite/hero.test.tsx  · → AC-1, AC-7
-- [x] T6 [P]  Nutzen-Karten + Test  · files: src/features/startseite/nutzen.tsx, src/features/startseite/nutzen.test.tsx  · → AC-2, AC-11
-- [x] T7 [P]  Studiengänge MMK und MPG + Test  · files: src/features/startseite/studiengaenge.tsx, src/features/startseite/studiengaenge.test.tsx  · → AC-3
-- [x] T8 [P]  FAQ-Accordion + Test  · files: src/features/startseite/faq.tsx, src/features/startseite/faq.test.tsx  · → AC-4, EC-1
-- [x] T9 [P]  Gemeinsame Platzhalter-Seite + Test  · files: src/features/startseite/placeholder-page.tsx, src/features/startseite/placeholder-page.test.tsx  · → AC-7
+- [ ] T5 [P]  SiteHeader (Bildmarke, Anmelden, Registrieren) und SiteFooter (FAQ, Kontakt, Impressum, Datenschutz) im neuen Look + Tests  · files: src/components/site-header.tsx, src/components/site-header.test.tsx, src/components/site-footer.tsx, src/components/site-footer.test.tsx  · → AC-5, AC-6, AC-7, AC-9
+- [ ] T6 [P]  Hero: Meta-Zeile, Display-h1, Erklärtext, Buttons, S/W-Bild mit schwebender Chat- und Job-Karte (aria-hidden, Demo) + Test  · files: src/features/startseite/hero.tsx, src/features/startseite/hero.test.tsx  · → AC-1, AC-7, AC-12, AC-18, EC-5
+- [ ] T7 [P]  Zahlen-Reihe und „Was dich erwartet" (4 nummerierte Kacheln) + Tests  · files: src/features/startseite/zahlen.tsx, src/features/startseite/zahlen.test.tsx, src/features/startseite/was-dich-erwartet.tsx, src/features/startseite/was-dich-erwartet.test.tsx  · → AC-2, AC-12, AC-13
+- [ ] T8 [P]  „So geht's" (geordnete Liste, 3 Schritte) und Jobs-Vorschau (Links → /registrieren) + Tests  · files: src/features/startseite/so-gehts.tsx, src/features/startseite/so-gehts.test.tsx, src/features/startseite/jobs-vorschau.tsx, src/features/startseite/jobs-vorschau.test.tsx  · → AC-12, AC-14, AC-15
+- [ ] T9 [P]  Alumni-Story (figure/blockquote) und „Dabei sein" (rote + schwarze Kachel) + Tests  · files: src/features/startseite/alumni-story.tsx, src/features/startseite/alumni-story.test.tsx, src/features/startseite/dabei-sein.tsx, src/features/startseite/dabei-sein.test.tsx  · → AC-12, AC-16, AC-17
+- [ ] T10 [P]  FAQ-Accordion und Platzhalterseite im neuen Look + Tests  · files: src/features/startseite/faq.tsx, src/features/startseite/faq.test.tsx, src/features/startseite/placeholder-page.tsx, src/features/startseite/placeholder-page.test.tsx  · → AC-4, AC-7, EC-1
 
-## Level 3 — Seiten
+## Level 3 — Zusammenbau
 
-- [x] T10 [P]  Startseite zusammensetzen (Header, Abschnitte, Footer), keine erfundenen Inhalte  · files: src/app/page.tsx  · → AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-11, AC-12
-- [x] T11 [P]  Platzhalter-Routen Anmelden, Registrieren, Kontakt, Impressum, Datenschutz  · files: src/app/anmelden/page.tsx, src/app/registrieren/page.tsx, src/app/kontakt/page.tsx, src/app/impressum/page.tsx, src/app/datenschutz/page.tsx  · → AC-5, AC-6, AC-7
+- [ ] T11  Startseite in der Reihenfolge aus `design.md` zusammensetzen; `nutzen` und `studiengaenge` samt Tests löschen  · files: src/app/page.tsx, src/features/startseite/nutzen.tsx, src/features/startseite/nutzen.test.tsx, src/features/startseite/studiengaenge.tsx, src/features/startseite/studiengaenge.test.tsx  · → AC-1, AC-2, AC-4, AC-5, AC-6, AC-7, AC-13, AC-14, AC-15, AC-16, AC-17, AC-18
 
 ## Level 4 — Absicherung
 
-- [x] T12  Seitentest: Überschriften-Hierarchie, Landmarks, Alt-Texte, Links; Prüfung von Kontrast, Mobilansicht ab 360 px und breiten Bildschirmen  · files: src/app/page.test.tsx  · → AC-8, AC-9, AC-10, AC-11, EC-2, EC-3
+- [ ] T12  Seitentest (eine h1, h2 je Abschnitt, Landmarks, Alt-Texte, jede Demo-Stelle gekennzeichnet, alle Links mit Ziel) und Prüfung im Browser: 360 px ohne seitliches Scrollen, über 1920 px zentriert, nur Tastatur, System im Dunkelmodus  · files: src/app/page.test.tsx  · → AC-8, AC-9, AC-11, AC-12, AC-19, EC-2, EC-3, EC-5
 
 ## Parallelization
 
 - **Level sind Schranken.** Ein Level startet erst, wenn das vorherige integriert und gegen seine AC-IDs geprüft ist.
 - **`[P]` verlangt disjunkte Dateien.** Keine zwei `[P]`-Aufgaben eines Levels teilen sich einen Pfad.
 - **Grob statt Kleinschritte,** jede Aufgabe passt in den Kontext eines Subagenten (ein Anliegen, höchstens etwa fünf Dateien).
-- **Nicht umgesetzt:** EC-4 (eingeloggtes Mitglied) kommt mit PROJ-2/PROJ-3. AC-12 (Demo-Kennzeichnung) hat keine eigene Aufgabe, weil es keine erfundenen Inhalte gibt (T10 stellt das sicher).
+- **Nicht umgesetzt:** EC-4 (eingeloggtes Mitglied) kommt mit PROJ-2/PROJ-3. AC-3 und AC-10 sind in der Spec gestrichen.
+- **Keine `[user]`-Aufgaben:** Die Seite braucht keine Einstellungen in einem Dashboard.
 - Während `/build` läuft jede `[P]`-Aufgabe des aktiven Levels in einem eigenen Subagenten mit isoliertem Worktree. Der Hauptagent integriert, prüft gegen die AC-IDs des Levels und hakt die Kästchen ab.
