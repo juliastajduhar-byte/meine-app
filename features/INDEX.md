@@ -25,7 +25,7 @@
 
 | ID | Feature | Description | Status | Spec | Created |
 |----|---------|-------------|--------|------|---------|
-| PROJ-1 | Öffentliche Startseite | Besucher sehen, was das Netzwerk bringt, und kommen zu Registrierung und Login. | Planned | [PROJ-1-oeffentliche-startseite](PROJ-1-oeffentliche-startseite/) | 2026-11-04 |
+| PROJ-1 | Öffentliche Startseite | Besucher sehen, was das Netzwerk bringt, und kommen zu Registrierung und Login. | Architected | [PROJ-1-oeffentliche-startseite](PROJ-1-oeffentliche-startseite/) | 2026-11-04 |
 | PROJ-2 | Benutzerkonto & Login | Registrierung per E-Mail-Link, Anmeldung, Profil-Grundlage und Zugriffsschutz pro Person. | Planned | [PROJ-2-benutzerkonto-login](PROJ-2-benutzerkonto-login/) | 2026-11-04 |
 | PROJ-3 | App-Shell & Navigation | Der Rahmen nach dem Login mit Navigation, mobilem Menü und gemeinsamem Seitenmuster. | Planned | [PROJ-3-app-shell-navigation](PROJ-3-app-shell-navigation/) | 2026-11-04 |
 | PROJ-4 | Mein Profil | Eigenes Profil anlegen und pflegen, Standort freiwillig und nur grob. | Planned | [PROJ-4-mein-profil](PROJ-4-mein-profil/) | 2026-11-04 |
