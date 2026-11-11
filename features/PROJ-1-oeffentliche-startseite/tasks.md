@@ -17,12 +17,12 @@
 
 ## Level 2 — Abschnitte
 
-- [ ] T5 [P]  SiteHeader (Bildmarke, Anmelden, Registrieren) und SiteFooter (FAQ, Kontakt, Impressum, Datenschutz) im neuen Look + Tests  · files: src/components/site-header.tsx, src/components/site-header.test.tsx, src/components/site-footer.tsx, src/components/site-footer.test.tsx  · → AC-5, AC-6, AC-7, AC-9
-- [ ] T6 [P]  Hero: Meta-Zeile, Display-h1, Erklärtext, Buttons, S/W-Bild mit schwebender Chat- und Job-Karte (aria-hidden, Demo) + Test  · files: src/features/startseite/hero.tsx, src/features/startseite/hero.test.tsx  · → AC-1, AC-7, AC-12, AC-18, EC-5
-- [ ] T7 [P]  Zahlen-Reihe und „Was dich erwartet" (4 nummerierte Kacheln) + Tests  · files: src/features/startseite/zahlen.tsx, src/features/startseite/zahlen.test.tsx, src/features/startseite/was-dich-erwartet.tsx, src/features/startseite/was-dich-erwartet.test.tsx  · → AC-2, AC-12, AC-13
-- [ ] T8 [P]  „So geht's" (geordnete Liste, 3 Schritte) und Jobs-Vorschau (Links → /registrieren) + Tests  · files: src/features/startseite/so-gehts.tsx, src/features/startseite/so-gehts.test.tsx, src/features/startseite/jobs-vorschau.tsx, src/features/startseite/jobs-vorschau.test.tsx  · → AC-12, AC-14, AC-15
-- [ ] T9 [P]  Alumni-Story (figure/blockquote) und „Dabei sein" (rote + schwarze Kachel) + Tests  · files: src/features/startseite/alumni-story.tsx, src/features/startseite/alumni-story.test.tsx, src/features/startseite/dabei-sein.tsx, src/features/startseite/dabei-sein.test.tsx  · → AC-12, AC-16, AC-17
-- [ ] T10 [P]  FAQ-Accordion und Platzhalterseite im neuen Look + Tests  · files: src/features/startseite/faq.tsx, src/features/startseite/faq.test.tsx, src/features/startseite/placeholder-page.tsx, src/features/startseite/placeholder-page.test.tsx  · → AC-4, AC-7, EC-1
+- [x] T5 [P]  SiteHeader (Bildmarke, Anmelden, Registrieren) und SiteFooter (FAQ, Kontakt, Impressum, Datenschutz) im neuen Look + Tests  · files: src/components/site-header.tsx, src/components/site-header.test.tsx, src/components/site-footer.tsx, src/components/site-footer.test.tsx  · → AC-5, AC-6, AC-7, AC-9
+- [x] T6 [P]  Hero: Meta-Zeile, Display-h1, Erklärtext, Buttons, S/W-Bild mit schwebender Chat- und Job-Karte (aria-hidden, Demo) + Test  · files: src/features/startseite/hero.tsx, src/features/startseite/hero.test.tsx  · → AC-1, AC-7, AC-12, AC-18, EC-5
+- [x] T7 [P]  Zahlen-Reihe und „Was dich erwartet" (4 nummerierte Kacheln) + Tests  · files: src/features/startseite/zahlen.tsx, src/features/startseite/zahlen.test.tsx, src/features/startseite/was-dich-erwartet.tsx, src/features/startseite/was-dich-erwartet.test.tsx  · → AC-2, AC-12, AC-13
+- [x] T8 [P]  „So geht's" (geordnete Liste, 3 Schritte) und Jobs-Vorschau (Links → /registrieren) + Tests  · files: src/features/startseite/so-gehts.tsx, src/features/startseite/so-gehts.test.tsx, src/features/startseite/jobs-vorschau.tsx, src/features/startseite/jobs-vorschau.test.tsx  · → AC-12, AC-14, AC-15
+- [x] T9 [P]  Alumni-Story (figure/blockquote) und „Dabei sein" (rote + schwarze Kachel) + Tests  · files: src/features/startseite/alumni-story.tsx, src/features/startseite/alumni-story.test.tsx, src/features/startseite/dabei-sein.tsx, src/features/startseite/dabei-sein.test.tsx  · → AC-12, AC-16, AC-17
+- [x] T10 [P]  FAQ-Accordion und Platzhalterseite im neuen Look + Tests  · files: src/features/startseite/faq.tsx, src/features/startseite/faq.test.tsx, src/features/startseite/placeholder-page.tsx, src/features/startseite/placeholder-page.test.tsx  · → AC-4, AC-7, EC-1
 
 ## Level 3 — Zusammenbau
 

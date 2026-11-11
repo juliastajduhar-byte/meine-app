@@ -4,7 +4,7 @@ import { SiteHeader } from "./site-header"
 describe("SiteHeader", () => {
   it("zeigt Logo-Link zur Startseite", () => {
     render(<SiteHeader />)
-    const logo = screen.getByRole("link", { name: /Alumni-Netzwerk/ })
+    const logo = screen.getByRole("link", { name: /zur Startseite/ })
     expect(logo).toHaveAttribute("href", "/")
   })
 
