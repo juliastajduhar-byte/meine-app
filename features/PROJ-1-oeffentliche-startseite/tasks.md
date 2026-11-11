@@ -26,7 +26,7 @@
 
 ## Level 3 — Zusammenbau
 
-- [ ] T11  Startseite in der Reihenfolge aus `design.md` zusammensetzen; `nutzen` und `studiengaenge` samt Tests löschen  · files: src/app/page.tsx, src/features/startseite/nutzen.tsx, src/features/startseite/nutzen.test.tsx, src/features/startseite/studiengaenge.tsx, src/features/startseite/studiengaenge.test.tsx  · → AC-1, AC-2, AC-4, AC-5, AC-6, AC-7, AC-13, AC-14, AC-15, AC-16, AC-17, AC-18
+- [x] T11  Startseite in der Reihenfolge aus `design.md` zusammensetzen; `nutzen` und `studiengaenge` samt Tests löschen  · files: src/app/page.tsx, src/features/startseite/nutzen.tsx, src/features/startseite/nutzen.test.tsx, src/features/startseite/studiengaenge.tsx, src/features/startseite/studiengaenge.test.tsx  · → AC-1, AC-2, AC-4, AC-5, AC-6, AC-7, AC-13, AC-14, AC-15, AC-16, AC-17, AC-18
 
 ## Level 4 — Absicherung
 

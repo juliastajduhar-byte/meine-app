@@ -79,25 +79,6 @@ export const dabeiSein = {
   fragenText: "Kurze Antworten findest du im FAQ.",
 } as const
 
-// Replaced by the sections above; removed together with nutzen.tsx and studiengaenge.tsx (T11).
-export const nutzen = {
-  titel: "Was dir das Netzwerk bringt",
-  karten: [
-    { icon: "users", titel: "Menschen finden", text: "Finde Alumni und Studis aus deinem Studiengang und schreib sie direkt an." },
-    { icon: "briefcase", titel: "Jobs entdecken", text: "Praktika, Jobs und Projekte aus dem Netzwerk, für den Einstieg und den nächsten Schritt." },
-    { icon: "book", titel: "Wissen austauschen", text: "Tipps, Erfahrungen und Alumni-Stories von Menschen, die deinen Weg schon gegangen sind." },
-    { icon: "heart", titel: "Community erleben", text: "Chats und Gruppen für Jahrgänge und Interessen, damit der Kontakt nach dem Studium bleibt." },
-  ],
-} as const
-
-export const studiengaenge = {
-  titel: "Für diese Studiengänge",
-  eintraege: [
-    { kuerzel: "MMK", text: "Alumni und Studierende des Studiengangs MMK an der DHBW Mannheim." },
-    { kuerzel: "MPG", text: "Alumni und Studierende des Studiengangs MPG an der DHBW Mannheim." },
-  ],
-} as const
-
 export const faq = {
   titel: "Häufige Fragen",
   fragen: [
