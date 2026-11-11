@@ -1,31 +1,26 @@
-// All texts of the public start page. Invented example content carries `demo: true`,
-// so every section that renders it must show the "Demo" tag (AC-12).
+// All texts of the public start page. It explains what the network offers and how to join –
+// no insights into the network itself (AC-20): no member numbers, names, messages, jobs or stories.
 
 export const hero = {
   // Full sentence for screen readers and search engines; the visible h1 is the display word below.
-  titel: "Gemeinsam im Studium gewachsen – Kontakte, die bleiben",
-  anzeige: "gemeinsam",
-  meta: ["DHBW Mannheim", "Medien & Kommunikation", "MMK · MPG"],
+  titel: "digital.connect – das Netzwerk für Alumni und Studis der Digitalen Medien an der DHBW Mannheim",
+  anzeige: "digital.connect",
+  meta: ["DHBW Mannheim", "Digitale Medien", "MMK · MPG"],
   text: "Im Studium zusammen gewachsen – und danach nicht aus den Augen verloren. Das Netzwerk für Studis und Alumni aus MMK und MPG.",
   bildAlt: "Schwarz-Weiß-Foto: eine Gruppe Studierender und Alumni",
-  chat: {
-    demo: true,
-    name: "Tom Krause",
-    initialen: "TK",
-    info: "MPG 2016 · PR-Berater",
-    nachricht: "Wir suchen noch eine Werkstudentin – Lust?",
-    antwort: "Ja! Ich schick dir mein Portfolio.",
-  },
-  job: { demo: true, text: "Praktikum Kommunikation · Heidelberg" },
 } as const
 
-export const zahlen = {
-  demo: true,
-  titel: "Das Netzwerk in Zahlen",
+// Public facts about the degree programme, from the DHBW Mannheim programme page (checked 2026-11-11).
+export const studiengang = {
+  titel: "Der Studiengang Digitale Medien",
+  quelle: {
+    text: "Quelle: DHBW Mannheim",
+    url: "https://www.mannheim.dhbw.de/en/dual-study/bachelors-degree-courses/business/digital-media",
+  },
   eintraege: [
-    { wert: "+1.240", text: "Studis & Alumni sind schon dabei", ton: "rot" },
-    { wert: "86", text: "offene Jobs & Praktika", ton: "grau" },
-    { wert: "12", text: "Jahrgänge an einem Ort", ton: "grau" },
+    { wert: "B.A.", text: "Bachelor of Arts · 6 Semester, 210 ECTS", ton: "rot" },
+    { wert: "Dual", text: "Theorie an der DHBW Mannheim, Praxis im Partnerunternehmen", ton: "grau" },
+    { wert: "MMK · MPG", text: "Medienmanagement & Kommunikation oder Mediapublishing & Gestaltung", ton: "grau" },
   ],
 } as const
 
@@ -42,34 +37,11 @@ export const wasDichErwartet = {
 
 export const soGehts = {
   titel: "So geht's",
-  bildAlt: "Schwarz-Weiß-Porträt einer Studentin",
   schritte: [
     { titel: "Mit einem Link per Mail registrieren", text: "Du gibst deine E-Mail-Adresse ein und klickst auf den Link, den wir dir schicken. Ein Passwort brauchst du nicht." },
     { titel: "Profil anlegen – in zwei Minuten", text: "Nur das Nötigste: Name, Studiengang, Jahrgang. Den Standort gibst du nur grob an – und nur, wenn du willst." },
     { titel: "Leute finden und direkt schreiben", text: "Filtere nach Studiengang oder Jahrgang und schreib einfach los." },
   ],
-} as const
-
-export const jobs = {
-  demo: true,
-  titel: "Jobs von Leuten, die hier studiert haben",
-  bildAlt: "Schwarz-Weiß-Foto eines Arbeitsplatzes",
-  eintraege: [
-    { titel: "Werkstudent*in Social Media", details: "Agentur Kreativkopf · Mannheim · Teilzeit", ton: "rot" },
-    { titel: "Praktikum Kommunikation", details: "Stadtwerke · Heidelberg · ab März", ton: "grau" },
-    { titel: "Junior Content Producer", details: "Verlagsgruppe · Remote · Vollzeit", ton: "rot" },
-    { titel: "Projekt Motion Design", details: "Freelance · 4 Wochen · von Tom, MPG '16", ton: "schwarz" },
-  ],
-} as const
-
-export const alumniStory = {
-  demo: true,
-  titel: "Alumni-Stories",
-  zitat: "Mein erster Job kam über eine Nachricht von jemandem drei Jahrgänge über mir.",
-  name: "Jana Becker",
-  beruf: "Content Lead",
-  studiengang: "MMK",
-  jahrgang: "'18",
 } as const
 
 export const dabeiSein = {

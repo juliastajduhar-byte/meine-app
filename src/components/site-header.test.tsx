@@ -2,10 +2,11 @@ import { render, screen } from "@testing-library/react"
 import { SiteHeader } from "./site-header"
 
 describe("SiteHeader", () => {
-  it("zeigt Logo-Link zur Startseite", () => {
+  it("zeigt einen Logo-Platzhalter, der zur Startseite führt", () => {
     render(<SiteHeader />)
-    const logo = screen.getByRole("link", { name: /zur Startseite/ })
+    const logo = screen.getByRole("link", { name: "digital.connect – zur Startseite" })
     expect(logo).toHaveAttribute("href", "/")
+    expect(logo).toHaveTextContent("Logo")
   })
 
   it("zeigt Anmelden und Registrieren mit den richtigen Zielen", () => {

@@ -14,11 +14,9 @@ describe("Startseite", () => {
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1)
     const h2 = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)
     expect(h2).toEqual([
-      "Das Netzwerk in Zahlen",
+      "Der Studiengang Digitale Medien",
       "Was dich erwartet",
       "So geht's",
-      "Jobs von Leuten, die hier studiert haben",
-      "Alumni-Stories",
       "Häufige Fragen",
       "Dabei sein",
     ])
@@ -29,18 +27,18 @@ describe("Startseite", () => {
     screen.getAllByRole("img").forEach((bild) => expect(bild).toHaveAccessibleName())
   })
 
-  it("kennzeichnet jeden Abschnitt mit erfundenen Inhalten sichtbar als Demo", () => {
+  it("gibt Fremden keine Einblicke ins Netzwerk: keine Demo-Inhalte, Mitgliederzahlen, Jobs oder Stories", () => {
     const { container } = render(<Home />)
-    const demoBloecke = container.querySelectorAll("[data-demo='true']")
-    // Zahlen, Jobs, Alumni-Story and the two decorative hero cards
-    expect(demoBloecke).toHaveLength(5)
-    demoBloecke.forEach((b) => expect(b).toHaveTextContent("Demo"))
+    expect(container.querySelector("[data-demo]")).toBeNull()
+    const text = container.textContent!
+    // "Was dich erwartet" may name what members get (e.g. Alumni-Stories) – it must not show any of it.
+    expect(text).not.toMatch(/Demo|\+1\.240|offene Jobs|Tom Krause|Jana Becker|Werkstudent/)
   })
 
   it("führt jeden Registrieren-Weg zu /registrieren und Anmelden zu /anmelden", () => {
     render(<Home />)
     expect(within(screen.getByRole("banner")).getByRole("link", { name: "Anmelden" })).toHaveAttribute("href", "/anmelden")
-    const zurRegistrierung = ["Registrieren", "Profil anlegen", "Alle Jobs"]
+    const zurRegistrierung = ["Registrieren", "Profil anlegen", "Jetzt registrieren"]
     for (const name of zurRegistrierung) {
       screen.getAllByRole("link", { name }).forEach((l) => expect(l).toHaveAttribute("href", "/registrieren"))
     }
@@ -52,6 +50,7 @@ describe("Startseite", () => {
     screen.getAllByRole("link").forEach((l) => {
       const href = l.getAttribute("href")!
       if (href.startsWith("#")) expect(container.querySelector(href)).not.toBeNull()
+      else if (href.startsWith("https://")) expect(href).toContain("mannheim.dhbw.de")
       else expect(ziele).toContain(href)
     })
   })

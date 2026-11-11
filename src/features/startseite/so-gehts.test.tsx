@@ -14,4 +14,12 @@ describe("SoGehts", () => {
       "Leute finden und direkt schreiben",
     ])
   })
+
+  it("führt mit dem großen Pfeil nach rechts zur Registrierung", () => {
+    const { container } = render(<SoGehts />)
+    const link = screen.getByRole("link", { name: /Jetzt registrieren/ })
+    expect(link).toHaveAttribute("href", "/registrieren")
+    expect(link.querySelector("svg.lucide-arrow-right")).not.toBeNull()
+    expect(container.textContent).not.toContain("↓")
+  })
 })

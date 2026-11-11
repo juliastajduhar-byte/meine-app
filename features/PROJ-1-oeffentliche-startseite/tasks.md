@@ -32,11 +32,21 @@
 
 - [x] T12  Seitentest (eine h1, h2 je Abschnitt, Landmarks, Alt-Texte, jede Demo-Stelle gekennzeichnet, alle Links mit Ziel) und Prüfung im Browser: 360 px ohne seitliches Scrollen, über 1920 px zentriert, nur Tastatur, System im Dunkelmodus  · files: src/app/page.test.tsx  · → AC-8, AC-9, AC-11, AC-12, AC-19, EC-2, EC-3, EC-5
 
+## Level 5 — Anpassung nach Review (2026-11-11)
+
+> Nachgetragen nach dem zweiten `/refine`: öffentliche Seite ohne Einblicke. Alles läuft nacheinander, weil T13–T15 die Inhaltsdatei teilen.
+
+- [x] T13  Header: neutraler Logo-Platzhalter „Logo" statt Bildmarke + Test  · files: src/components/site-header.tsx, src/components/site-header.test.tsx  · → AC-5
+- [x] T14  Inhalte und Hero: „digital.connect", Meta „Digitale Medien", ohne Umschauen-Button und ohne Chat-/Job-Karten + Test  · files: src/features/startseite/startseite.content.ts, src/features/startseite/hero.tsx, src/features/startseite/hero.test.tsx  · → AC-1, AC-18, AC-20
+- [x] T15  Studiengang-Kacheln mit Eckdaten und Quelle statt Zahlen + Test  · files: src/features/startseite/zahlen.tsx, src/features/startseite/zahlen.test.tsx  · → AC-13, AC-20
+- [x] T16  „So geht's": großer Pfeil nach rechts als Link zur Registrierung + Test  · files: src/features/startseite/so-gehts.tsx, src/features/startseite/so-gehts.test.tsx  · → AC-14
+- [x] T17  Jobs-Vorschau und Alumni-Story entfernen, Startseite neu zusammensetzen, Seitentest anpassen  · files: src/app/page.tsx, src/app/page.test.tsx, src/features/startseite/jobs-vorschau.tsx (+test, löschen), src/features/startseite/alumni-story.tsx (+test, löschen)  · → AC-15, AC-16, AC-20
+
 ## Parallelization
 
 - **Level sind Schranken.** Ein Level startet erst, wenn das vorherige integriert und gegen seine AC-IDs geprüft ist.
 - **`[P]` verlangt disjunkte Dateien.** Keine zwei `[P]`-Aufgaben eines Levels teilen sich einen Pfad.
 - **Grob statt Kleinschritte,** jede Aufgabe passt in den Kontext eines Subagenten (ein Anliegen, höchstens etwa fünf Dateien).
-- **Nicht umgesetzt:** EC-4 (eingeloggtes Mitglied) kommt mit PROJ-2/PROJ-3. AC-3 und AC-10 sind in der Spec gestrichen.
+- **Nicht umgesetzt:** EC-4 (eingeloggtes Mitglied) kommt mit PROJ-2/PROJ-3. AC-3, AC-10, AC-15 und AC-16 sind in der Spec gestrichen.
 - **Keine `[user]`-Aufgaben:** Die Seite braucht keine Einstellungen in einem Dashboard.
 - Während `/build` läuft jede `[P]`-Aufgabe des aktiven Levels in einem eigenen Subagenten mit isoliertem Worktree. Der Hauptagent integriert, prüft gegen die AC-IDs des Levels und hakt die Kästchen ab.

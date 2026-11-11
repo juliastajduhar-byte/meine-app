@@ -6,63 +6,53 @@
 
 ## Komponentenstruktur
 
+> Stand 2026-11-11 nach dem zweiten `/refine`: Die öffentliche Startseite zeigt keine Einblicke ins Netzwerk mehr. Die eingeloggte Startseite mit Alumni-Stories und Ähnlichem ist das Dashboard (PROJ-5).
+
 ```
 Startseite (/)
 +-- „Zum Inhalt springen"-Link (erstes fokussierbares Element)
 +-- SiteHeader (gemeinsam, aus docs/app-shell.md)
-|   +-- Logo: Platzhalter-Bildmarke (zwei schräge, überlappende Flächen Rot/Grau) + „Alumni MMK · MPG", Link zur Startseite   → AC-5
+|   +-- Logo-Platzhalter: hellgraue Fläche mit Schriftzug „Logo", Link zur Startseite (Name: „digital.connect – zur Startseite")   → AC-5
 |   +-- Textlink „Anmelden" → /anmelden                                                                                   → AC-1, AC-7
 |   +-- Button „Registrieren" (rot) → /registrieren                                                                       → AC-7
 +-- main#inhalt
 |   +-- Hero                                                                                                              → AC-1, AC-18
-|   |   +-- Meta-Zeile: „DHBW Mannheim" · „Medien & Kommunikation" · „MMK · MPG"
-|   |   +-- h1 (Display): „gemeinsam →"  (Screenreader liest „Gemeinsam gewachsen, verbunden geblieben")
+|   |   +-- Meta-Zeile: „DHBW Mannheim" · „Digitale Medien" · „MMK · MPG"
+|   |   +-- h1 (Display): „digital.connect →"  (Screenreader liest „digital.connect – das Netzwerk für Alumni und Studis der Digitalen Medien an der DHBW Mannheim")
 |   |   +-- Erklärtext (ein Satz)
-|   |   +-- Button „Profil anlegen" (rot) → /registrieren · Button „Umschauen" (Umriss) → #was-dich-erwartet
-|   |   +-- Hero-Bild: S/W-Bildfläche mit Alt-Text
-|   |       +-- Schwebende Job-Karte „NEU · Praktikum Kommunikation · Heidelberg" + Demo-Tag   (aria-hidden)
-|   |       +-- Schwebende Chat-Karte: Avatar, Name, eine Nachricht hellgrau, eine Antwort rot-zart + Demo-Tag (aria-hidden)
-|   +-- Zahlen-Reihe                                                                                                      → AC-13, AC-12
-|   |   +-- Kachel rot: „+1.240 · Studis & Alumni sind schon dabei"
-|   |   +-- Kachel hellgrau: „86 · offene Jobs & Praktika"
-|   |   +-- Kachel hellgrau: „12 · Jahrgänge an einem Ort"
+|   |   +-- Button „Profil anlegen" (rot) → /registrieren
+|   |   +-- Hero-Bild: S/W-Bildfläche mit Alt-Text, ohne Karten darüber
+|   +-- Studiengang-Kacheln (h2 „Der Studiengang Digitale Medien", meta-klein)                                           → AC-13
+|   |   +-- Kachel rot: „B.A. · 6 Semester, 210 ECTS"
+|   |   +-- Kachel hellgrau: „Dual · Theorie in Mannheim, Praxis im Partnerunternehmen"
+|   |   +-- Kachel hellgrau: „MMK · MPG · Medienmanagement & Kommunikation / Mediapublishing & Gestaltung"
 |   |   +-- Kachel schwarz mit rotem Stern (dekorativ)
-|   |   +-- Ein sichtbarer Demo-Tag für die ganze Reihe
+|   |   +-- Quellenzeile „Quelle: DHBW Mannheim" mit Link auf die Studiengangsseite (neuer Tab)
 |   +-- „Was dich erwartet" (h2, id was-dich-erwartet)                                                                    → AC-2
 |   |   +-- 4 Kacheln, nummeriert 01–04: Mitglieder (grau) · Chats (rot) · Jobbörse (grau) · Wissen (schwarz)
-|   |   +-- Fußzeile „Alles an einem Ort. Ohne Hochglanz."
 |   +-- „So geht's" (h2)                                                                                                  → AC-14
-|   |   +-- Geordnete Liste mit 3 Schritten (große Ziffer + Titel + 1–2 Sätze)
-|   |   +-- Kleine S/W-Bildfläche (Porträt), Pfeil nach unten (dekorativ)
-|   +-- Jobs (h2 „Jobs von Leuten, die hier studiert haben")                                                              → AC-15, AC-12
-|   |   +-- Liste mit 4 Job-Zeilen (Kachel rot/grau/rot/schwarz), jede ein Link → /registrieren
-|   |   +-- S/W-Bildfläche (Arbeitsplatz), Button „Alle Jobs" (schwarz) → /registrieren, Demo-Tag
-|   +-- „Alumni-Stories" (h2)                                                                                             → AC-16, AC-12
-|   |   +-- 3 S/W-Bildflächen (dekorativ)
-|   |   +-- Zitat-Kachel: Zitat, Name, Beruf, Tag „MMK '18", Demo-Tag
+|   |   +-- Geordnete Liste mit 3 Schritten (Platzhalter, bis der Registrierungsweg besprochen ist)
+|   |   +-- Großer Pfeil nach rechts (→) als runder roter Link „Jetzt registrieren" → /registrieren, gut sichtbar neben der Überschrift
 |   +-- FAQ (h2, id faq)                                                                                                  → AC-4
-|   |   +-- Aufklappbare Fragen (shadcn Accordion), 4–6 Fragen
 |   +-- „Dabei sein" (h2)                                                                                                 → AC-17
 |       +-- Kachel rot: Display-Headline, ein Satz, Button „Registrieren" (schwarz) → /registrieren
 |       +-- Kachel schwarz: Stern, „Fragen?", Button „Zum FAQ" (rot) → #faq
 +-- SiteFooter (gemeinsam)                                                                                                → AC-6
-    +-- © Zeile · Links: FAQ (/#faq) · Kontakt · Impressum · Datenschutz
 ```
 
-**Platzhalterseiten** `/anmelden`, `/registrieren`, `/kontakt`, `/impressum`, `/datenschutz`: Aufbau bleibt (Header, Footer, Überschrift, Hinweis „Diese Seite folgt in Kürze“, Link zurück). Sie bekommen nur das neue Aussehen: Display-Überschrift in Kleinbuchstaben, Textlink zurück, Button rot.
+**Keine Einblicke (AC-20):** Auf der Seite stehen keine Mitgliederzahlen, Namen, Nachrichten, Jobs oder Stories, auch nicht als Demo. Jobs-Vorschau und Alumni-Story sind entfernt.
 
-**Reihenfolge auf dem Handy:** wie oben, alles einspaltig. Kacheln stehen in 2er-Reihen (Zahlen, „Was dich erwartet“), Jobs untereinander. Die schwebende Chat-Karte überlappt das Hero-Bild unten rechts, die Job-Karte oben links.
+**Platzhalterseiten** `/anmelden`, `/registrieren`, `/kontakt`, `/impressum`, `/datenschutz`: unverändert.
 
-### Inhalte (Demo, alle als „Demo“ markiert)
+**Reihenfolge auf dem Handy:** wie oben, alles einspaltig, Kacheln in 2er-Reihen.
 
-| Abschnitt | Inhalt |
+### Inhalte
+
+| Abschnitt | Inhalt (Quelle: mannheim.dhbw.de, Studiengang Digitale Medien) |
 | --- | --- |
-| Zahlen | +1.240 Mitglieder · 86 offene Jobs & Praktika · 12 Jahrgänge |
-| Chat-Vorschau | Tom Krause, MPG 2016, PR-Berater: „Wir suchen noch eine Werkstudentin – Lust?“ · Antwort: „Ja! Ich schick dir mein Portfolio.“ |
-| Jobs | Werkstudent*in Social Media · Agentur Kreativkopf · Mannheim · Teilzeit / Praktikum Kommunikation · Stadtwerke · Heidelberg · ab März / Junior Content Producer · Verlagsgruppe · Remote · Vollzeit / Projekt Motion Design · Freelance · 4 Wochen |
-| Alumni-Story | „Mein erster Job kam über eine Nachricht von jemandem drei Jahrgänge über mir.“ – Jana Becker, Content Lead, MMK '18 |
+| Studiengang-Kacheln | B.A. · 6 Semester, 210 ECTS / Dual · Theorie in Mannheim, Praxis im Partnerunternehmen / Zwei Schwerpunkte · MMK Medienmanagement & Kommunikation, MPG Mediapublishing & Gestaltung |
 
-Die Texte der Abschnitte „Was dich erwartet“, „So geht's“ und „FAQ“ sind echt, also kein Demo. Sie stehen alle in `startseite.content.ts`.
+Alle Texte stehen in `startseite.content.ts`.
 
 ## Code Structure
 
@@ -74,24 +64,22 @@ Die Texte der Abschnitte „Was dich erwartet“, „So geht's“ und „FAQ“ 
 | `src/components/ui/badge.tsx` | shadcn-Badge erhält die Varianten `demo` (rot gefüllt), `mmk` (schwarz gefüllt), `mpg` (Umriss), `neu` (rot gefüllt); Pille, 11 px, Großbuchstaben | bestehend |
 | `src/components/ui/sonner.tsx` | Toaster fest auf helles Theme, ohne `next-themes` | bestehend |
 | `src/components/pfeil-punkt.tsx` | Der runde Punkt mit Pfeil (→) oder Punkt (●) rechts im Button; dekorativ (`aria-hidden`). Gemeinsam, weil alle späteren Features ihn nutzen | – |
-| `src/components/site-header.tsx` | Header im neuen Look, Bildmarke als Inline-SVG; Struktur unverändert (Logo, Anmelden, Registrieren) | `button`, `pfeil-punkt` |
+| `src/components/site-header.tsx` | Header im neuen Look, Logo-Platzhalter; Struktur unverändert (Logo, Anmelden, Registrieren) | `button`, `pfeil-punkt` |
 | `src/components/site-footer.tsx` | Footer im neuen Look, Links unverändert | – |
 | `src/features/startseite/startseite.content.ts` | Alle Texte und Demo-Inhalte als Daten (Tabelle oben); jeder Demo-Block hat ein Feld `demo: true` | – |
 | `src/features/startseite/kachel.tsx` | Fläche mit Variante `grau` · `rot` · `schwarz` · `weiss`, Radius 16 px, Innenabstand 18 px | shadcn `card` |
 | `src/features/startseite/stern.tsx` | Das Stern-Zeichen als Inline-SVG, dekorativ | – |
 | `src/features/startseite/bild-platzhalter.tsx` | S/W-Bildfläche mit festem Seitenverhältnis und Alt-Text (`role="img"` + `aria-label`); `dekorativ` blendet sie für Screenreader aus. Später ersetzt `next/image` die Fläche, die Schnittstelle (Alt-Text, Seitenverhältnis) bleibt gleich | – |
-| `src/features/startseite/hero.tsx` | Hero inkl. schwebender Chat- und Job-Karte | `button`, `badge`, `pfeil-punkt`, `bild-platzhalter` |
-| `src/features/startseite/zahlen.tsx` | Zahlen-Reihe | `kachel`, `stern`, `badge` |
+| `src/features/startseite/hero.tsx` | Hero mit Meta-Zeile, Überschrift, Button und Foto | `button`, `pfeil-punkt`, `bild-platzhalter` |
+| `src/features/startseite/zahlen.tsx` | Studiengang-Kacheln mit Quellenzeile (Dateiname bleibt) | `kachel`, `stern` |
 | `src/features/startseite/was-dich-erwartet.tsx` | Vier nummerierte Kacheln (ersetzt `nutzen.tsx`) | `kachel` |
-| `src/features/startseite/so-gehts.tsx` | Drei Schritte als geordnete Liste | `bild-platzhalter` |
-| `src/features/startseite/jobs-vorschau.tsx` | Job-Zeilen als Links + „Alle Jobs" | `kachel`, `button`, `badge`, `bild-platzhalter` |
-| `src/features/startseite/alumni-story.tsx` | Zitat als `figure`/`blockquote` mit `figcaption` | `kachel`, `badge`, `bild-platzhalter` |
+| `src/features/startseite/so-gehts.tsx` | Drei Schritte als geordnete Liste, großer Pfeil-Link zur Registrierung | – |
 | `src/features/startseite/faq.tsx` | FAQ-Accordion im neuen Look (bleibt) | shadcn `accordion` |
 | `src/features/startseite/dabei-sein.tsx` | Abschluss-Kacheln | `kachel`, `button`, `stern` |
 | `src/features/startseite/placeholder-page.tsx` | Platzhalterseite im neuen Look (bleibt) | `button` |
 | `src/app/page.tsx` | Setzt die Abschnitte in der Reihenfolge oben zusammen | `src/features/startseite/`, Header, Footer |
 
-**Entfällt:** `src/features/startseite/nutzen.tsx`, `studiengaenge.tsx` samt ihren Tests sowie `src/components/theme-provider.tsx`.
+**Entfällt:** `src/features/startseite/nutzen.tsx`, `studiengaenge.tsx`, `jobs-vorschau.tsx`, `alumni-story.tsx` samt ihren Tests sowie `src/components/theme-provider.tsx`.
 
 Alle Komponenten sind Server Components, außer dem Accordion (shadcn, Client). Es gibt keine weitere Client-Logik und keine Animationen, die Bewegung voraussetzen.
 
@@ -153,7 +141,9 @@ none
 | Demo-Inhalte mit Feld `demo: true` in der Inhaltsdatei | AC-12: die Kennzeichnung hängt an den Daten und kann nicht vergessen werden | Kennzeichnung nur im Markup | – | 2026-11-11 |
 | Schwebende Chat- und Job-Karten `aria-hidden` | AC-18: dekorativ, Screenreader sollen keine erfundene Unterhaltung vorlesen | Als Text vorlesen lassen | Screenreader-Nutzer erfahren die Chat-Idee nur über „Was dich erwartet“ | 2026-11-11 |
 | Kleinschreibung der Headlines per CSS, nicht im Text | Screenreader und Suchmaschinen bekommen korrekt geschriebene Wörter | Text klein schreiben | – | 2026-11-11 |
-| Header-Bildmarke als Platzhalter im Stil des Logos (Inline-SVG) | Nutzungsrechte am DHBW-Logo noch offen (Open Question in der Spec) | Original-Logo einbauen | Muss später getauscht werden | 2026-11-11 |
+| ~~Header-Bildmarke im Stil des DHBW-Logos~~ – ersetzt am 2026-11-11 durch neutralen Platzhalter „Logo" | Es gibt noch kein Logo | – | – | 2026-11-11 |
+| Keine Einblicke auf der öffentlichen Seite: Hero-Karten, Jobs-Vorschau und Alumni-Story entfernt, Zahlen durch Studiengang-Eckdaten ersetzt | Spec AC-20; Einblicke gehören aufs Dashboard (PROJ-5) | Demo-Inhalte behalten | Seite wirkt sachlicher | 2026-11-11 |
+| Studiengang-Eckdaten mit sichtbarer Quelle und Link zur DHBW-Seite | Echte, öffentliche Fakten; die Quelle macht klar, wo sie aktuell gehalten werden | Ohne Quelle | Ein externer Link mehr | 2026-11-11 |
 
 ## Open Questions
 

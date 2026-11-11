@@ -1,21 +1,29 @@
-import { Badge } from "@/components/ui/badge"
 import { Kachel } from "./kachel"
-import { zahlen } from "./startseite.content"
+import { studiengang } from "./startseite.content"
 import { Stern } from "./stern"
 
+// Key facts about the degree programme – public information, not insights into the network (AC-13, AC-20).
 export function Zahlen() {
   return (
-    <section aria-labelledby="zahlen-titel" data-demo={zahlen.demo} className="mx-auto max-w-[1240px] px-4 pt-12">
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 id="zahlen-titel" className="meta">{zahlen.titel}</h2>
-        <Badge variant="demo">Demo</Badge>
+    <section aria-labelledby="studiengang-titel" className="mx-auto max-w-[1240px] px-4 pt-12">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <h2 id="studiengang-titel" className="meta">{studiengang.titel}</h2>
+        <a
+          href={studiengang.quelle.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="meta rounded-sm text-muted-foreground underline underline-offset-4 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        >
+          {studiengang.quelle.text}
+          <span className="sr-only"> (öffnet in neuem Tab)</span>
+        </a>
       </div>
       <ul className="grid grid-cols-2 gap-2.5 md:grid-cols-[1.3fr_1fr_1fr_0.55fr]">
-        {zahlen.eintraege.map((z) => (
-          <li key={z.text}>
-            <Kachel ton={z.ton} className="flex h-full min-h-[130px] flex-col justify-end">
-              <b className="block text-[clamp(34px,4vw,52px)] font-light leading-none tracking-tight">{z.wert}</b>
-              <span className="mt-1.5 block max-w-[18ch] text-xs opacity-85">{z.text}</span>
+        {studiengang.eintraege.map((e) => (
+          <li key={e.wert}>
+            <Kachel ton={e.ton} className="flex h-full min-h-[130px] flex-col justify-end">
+              <b className="block text-[clamp(30px,3.6vw,48px)] font-light leading-none tracking-tight">{e.wert}</b>
+              <span className="mt-1.5 block max-w-[26ch] text-xs opacity-85">{e.text}</span>
             </Kachel>
           </li>
         ))}

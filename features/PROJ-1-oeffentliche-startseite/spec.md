@@ -1,7 +1,8 @@
 # PROJ-1: Öffentliche Startseite
 
 ## Dependencies
-- Keine. Der Registrieren-Button („Mitmachen" bzw. „Profil anlegen") und „Anmelden" führen zu PROJ-2 (bis dahin zu einer Platzhalterseite).
+- Keine. Der Registrieren-Button und „Anmelden" führen zu PROJ-2 (bis dahin zu einer Platzhalterseite).
+- Die zweite, eingeloggte Startseite mit Einblicken (z. B. Alumni-Stories) ist das Dashboard, PROJ-5.
 - Gestaltung nach `docs/design-system.md` (Vorschlag D „Editorial × Fokus", Referenz: `docs/design-proposals/vorschlag-d-editorial.html`).
 
 ## User Stories
@@ -11,20 +12,21 @@
 - Als Besucher möchte ich sehen, wie der Einstieg funktioniert, damit ich weiß, was mich nach der Registrierung erwartet.
 - Als Besucher möchte ich mich mit einem Klick registrieren oder anmelden können.
 - Als Besucher möchte ich Antworten auf typische Fragen und einen Kontakt-Link finden.
+- Als Mitglied möchte ich, dass Fremde auf der öffentlichen Startseite keine Einblicke ins Netzwerk bekommen, sondern nur erfahren, was es gibt und wie man beitritt.
 
 ## Out of Scope
-- Echte Mitgliederdaten, Live-Zahlen oder echte Jobs auf der Startseite (statische Inhalte, Beispiele als Demo gekennzeichnet)
+- Einblicke ins Netzwerk auf der öffentlichen Startseite: keine Mitgliederzahlen, Namen, Nachrichten, Jobs oder Alumni-Stories – auch nicht als Demo. Das gehört auf die eingeloggte Startseite (Dashboard, PROJ-5)
 - Mitgliedersuche und Karte auf der Startseite (gibt es erst im eingeloggten Bereich, PROJ-6)
 - Ein E-Mail-Formular auf der Startseite – Registrierung passiert auf der eigenen Seite (PROJ-2)
 - Registrierung und Login selbst (PROJ-2)
 - Navigation für eingeloggte Mitglieder (PROJ-3)
 - Dunkelmodus – die Seite ist immer hell
-- Eigener Studiengang-Bereich (MMK und MPG erscheinen als Tags und im Text)
+- Eigener Studiengang-Bereich mit Beschreibungstexten (die Studiengang-Kacheln aus AC-13 nennen nur die Eckdaten)
 - Mehrsprachigkeit (laut PRD nur Deutsch)
 
 ## Acceptance Criteria
 
-- [ ] **AC-1** — Angenommen ein Besucher öffnet die Startseite, wenn die Seite lädt, dann sieht er ohne Scrollen eine große Überschrift mit der Leitidee, einen kurzen Erklärtext, einen Button zur Registrierung und einen Link „Anmelden"
+- [ ] **AC-1** — Angenommen ein Besucher öffnet die Startseite, wenn die Seite lädt, dann sieht er ohne Scrollen die große Überschrift „digital.connect", die Zeile „DHBW Mannheim · Digitale Medien · MMK · MPG", einen kurzen Erklärtext, einen Button zur Registrierung und einen Link „Anmelden"
 - [ ] **AC-2** — Angenommen ein Besucher scrollt, wenn er den Bereich „Was dich erwartet" erreicht, dann sieht er vier nummerierte Kacheln (Mitglieder, Chats, Jobbörse, Wissen) mit je Titel und einem Satz
 - ~~**AC-3**~~ — entfällt: kein eigener Studiengang-Bereich mehr (siehe Decision Log, 2026-11-11)
 - [ ] **AC-4** — Angenommen ein Besucher scrollt zum FAQ, wenn er eine Frage anklickt, dann klappt die Antwort auf, und ein erneuter Klick klappt sie wieder zu
@@ -36,14 +38,15 @@
 - ~~**AC-10**~~ — entfällt: kein Dunkelmodus, ersetzt durch AC-19 (siehe Decision Log, 2026-11-11)
 - [ ] **AC-11** — Angenommen die Seite wird von Screenreadern gelesen, wenn Überschriften, Bilder und Buttons ausgelesen werden, dann sind Überschriften hierarchisch, Bilder haben Alt-Texte und Buttons verständliche Beschriftungen
 - [ ] **AC-12** — Angenommen die Startseite zeigt Beispielinhalte (Zahlen, Jobs, Zitate, Chat-Vorschau), wenn sie erfundene Daten enthält, dann sind diese sichtbar als „Demo" gekennzeichnet
-- [ ] **AC-13** — Angenommen ein Besucher sieht den Hero, wenn er darunter scrollt, dann sieht er eine Reihe Zahlen-Kacheln (Mitglieder, offene Jobs, Jahrgänge), als „Demo" gekennzeichnet, solange es keine echten Zahlen gibt
-- [ ] **AC-14** — Angenommen ein Besucher erreicht den Bereich „So geht's", wenn er ihn liest, dann sieht er drei nummerierte Schritte: per Link registrieren, Profil anlegen, Leute finden und schreiben
-- [ ] **AC-15** — Angenommen ein Besucher erreicht den Jobs-Bereich, wenn er ihn sieht, dann stehen dort drei bis vier Beispiel-Jobs (Titel, Firma, Ort, Art) als „Demo", und ein Klick auf einen Job oder auf „Alle Jobs" führt zur Registrierung
-- [ ] **AC-16** — Angenommen ein Besucher erreicht den Bereich „Alumni-Stories", wenn er ihn sieht, dann steht dort ein Zitat mit Name, Beruf, Studiengang und Jahrgang, als „Demo" gekennzeichnet
+- [ ] **AC-13** — Angenommen ein Besucher sieht den Hero, wenn er darunter scrollt, dann sieht er eine Reihe Kacheln mit Eckdaten zum Studiengang Digitale Medien der DHBW Mannheim (Abschluss und Dauer, duales Studium, die zwei Schwerpunkte MMK und MPG) mit Quellenangabe; Mitgliederzahlen gibt es dort nicht _(neu gefasst 2026-11-11)_
+- [ ] **AC-14** — Angenommen ein Besucher erreicht den Bereich „So geht's", wenn er ihn liest, dann sieht er drei nummerierte Schritte: per Link registrieren, Profil anlegen, Leute finden und schreiben; ein großer Pfeil nach rechts führt zur Registrierung
+- ~~**AC-15**~~ — entfällt: keine Jobs auf der öffentlichen Startseite (siehe Decision Log, 2026-11-11)
+- ~~**AC-16**~~ — entfällt: Alumni-Stories gehören auf die eingeloggte Startseite, PROJ-5 (siehe Decision Log, 2026-11-11)
 - [ ] **AC-17** — Angenommen ein Besucher erreicht das Seitenende vor dem Footer, wenn er den Abschnitt „Dabei sein" sieht, dann gibt es dort einen Button zur Registrierung und eine Kachel mit Link zum FAQ
-- [ ] **AC-18** — Angenommen ein Besucher sieht den Hero, wenn die Seite lädt, dann gibt es ein Schwarz-Weiß-Bild mit einer dekorativen Chat-Vorschau und einem Job-Hinweis darüber; diese Karten sind als Demo erkennbar und werden von Screenreadern übersprungen
+- [ ] **AC-18** — Angenommen ein Besucher sieht den Hero, wenn die Seite lädt, dann gibt es ein Schwarz-Weiß-Bild mit Alt-Text und keine Karten mit Chats, Jobs oder anderen Einblicken darüber _(neu gefasst 2026-11-11)_
 - [ ] **AC-19** — Angenommen die Systemeinstellung ist Dunkelmodus, wenn die Seite lädt, dann erscheint sie trotzdem im hellen Design, und jeder Text erreicht gegenüber seinem Hintergrund mindestens 4,5:1 Kontrast
 
+- [ ] **AC-20** — Angenommen ein nicht angemeldeter Besucher öffnet die Startseite, wenn er sie vollständig liest, dann findet er keine Mitgliederzahlen, Namen von Mitgliedern, Nachrichten, Jobs oder Alumni-Stories – nur, was das Netzwerk bietet und wie man beitritt
 ## Edge Cases
 - **EC-1** — Angenommen JavaScript ist deaktiviert, wenn die Seite geöffnet wird, dann bleiben alle Texte lesbar und die Links funktionieren (das FAQ darf offen dargestellt sein)
 - **EC-2** — Angenommen die Seite wird auf sehr breiten Bildschirmen (über 1920 px) geöffnet, wenn sie angezeigt wird, dann bleibt der Inhalt auf eine lesbare Breite begrenzt und zentriert
@@ -59,9 +62,10 @@
 
 ## Open Questions
 - [ ] Endgültiger Text für Impressum, Datenschutz und Kontakt-Adresse (rechtlich zu klären)
-- [ ] Logo: Darf das Original-DHBW-Logo genutzt werden? Bis dahin ein Platzhalter im Stil des Logos
 - [ ] Bildmaterial: echte Schwarz-Weiß-Fotos (Bildrechte, Einverständnis der Abgebildeten). Bis dahin Platzhalterflächen
-- [ ] Ab wann werden die Demo-Zahlen und Demo-Jobs durch echte Inhalte ersetzt (nach PROJ-6/PROJ-8)?
+- [x] Ab wann werden die Demo-Zahlen und Demo-Jobs durch echte Inhalte ersetzt? → Gar nicht auf dieser Seite: Einblicke gibt es nur eingeloggt (PROJ-5) (2026-11-11)
+- [ ] „So geht's": Wie genau läuft die Registrierung, und wie stellen wir sicher, dass nur Alumni und aktive Studis beitreten (z. B. Hochschul-E-Mail, Freischaltung)? Wird mit dem Team besprochen und betrifft PROJ-2; bis dahin bleiben die drei Schritte als Platzhalter
+- [ ] Logo: noch keines vorhanden – bis dahin ein neutraler Platzhalter „Logo"
 
 ## Decision Log
 
@@ -81,3 +85,9 @@
 | Demo-Inhalte (Zahlen, Jobs, Zitat, Chat-Vorschau) erlaubt, immer als „Demo" gekennzeichnet | Seite wirkt lebendig, PRD erlaubt Demo-Daten mit Kennzeichnung (ersetzt „Kein Demo-Inhalt" aus design.md) | 2026-11-11 |
 | Kein E-Mail-Formular auf der Startseite, „Dabei sein" verlinkt zur Registrierung | Anmeldung und Datenverarbeitung bleiben vollständig in PROJ-2 | 2026-11-11 |
 | Header bleibt wie in `docs/app-shell.md` (Logo, Anmelden, Registrieren), keine zusätzlichen Menülinks | Header gehört strukturell zu PROJ-3; Änderungen am Rahmen laufen über `/refine PROJ-3` | 2026-11-11 |
+| Öffentliche Startseite zeigt keine Einblicke ins Netzwerk (AC-20 neu); Zahlen-, Jobs- und Story-Bereich entfallen bzw. werden ersetzt (AC-15, AC-16 gestrichen) | Nur Alumni und aktive Studis sollen Inhalte sehen; Fremde erfahren nur, was es gibt | 2026-11-11 |
+| Zwei Startseiten: öffentlich (PROJ-1) und eingeloggt mit Einblicken wie Alumni-Stories (Dashboard, PROJ-5) | Vom Team gewünscht; das Dashboard ist laut INDEX bereits die Übersicht nach dem Login | 2026-11-11 |
+| Name der Plattform in der Überschrift: „digital.connect"; Meta-Zeile „Digitale Medien" statt „Medien & Kommunikation" | Vom Team so festgelegt; der Studiengang heißt Digitale Medien, MMK und MPG sind seine Schwerpunkte | 2026-11-11 |
+| Kacheln unter dem Hero zeigen echte Eckdaten des Studiengangs (B.A., 6 Semester, 210 ECTS, dual, MMK/MPG) mit Quelle DHBW Mannheim | Kein Demo-Inhalt mehr nötig; Infos sind öffentlich und erklären, für wen das Netzwerk ist | 2026-11-11 |
+| Button „Umschauen" und schwebende Chat-/Job-Karten im Hero entfallen | Kein Einblick ins Netzwerk; Foto bleibt | 2026-11-11 |
+| Logo vorerst neutraler Platzhalter statt Bildmarke im DHBW-Stil | Es gibt noch kein Logo | 2026-11-11 |

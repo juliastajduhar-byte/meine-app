@@ -3,30 +3,32 @@ import { Hero } from "./hero"
 import { hero } from "./startseite.content"
 
 describe("Hero", () => {
-  it("hat genau eine h1, die Screenreader als ganzen Satz lesen", () => {
+  it("hat genau eine h1 mit digital.connect, die Screenreader als ganzen Satz lesen", () => {
     render(<Hero />)
     const h1 = screen.getAllByRole("heading", { level: 1 })
     expect(h1).toHaveLength(1)
-    expect(h1[0]).toHaveAccessibleName("Gemeinsam im Studium gewachsen – Kontakte, die bleiben")
+    expect(h1[0]).toHaveAccessibleName(hero.titel)
+    expect(h1[0]).toHaveTextContent("digital.connect")
   })
 
-  it("führt mit Profil anlegen zur Registrierung und mit Umschauen zum nächsten Abschnitt", () => {
+  it("nennt den Studiengang Digitale Medien in der Meta-Zeile", () => {
     render(<Hero />)
-    expect(screen.getByRole("link", { name: "Profil anlegen" })).toHaveAttribute("href", "/registrieren")
-    expect(screen.getByRole("link", { name: "Umschauen" })).toHaveAttribute("href", "#was-dich-erwartet")
+    expect(screen.getByText("Digitale Medien")).toBeInTheDocument()
+    expect(screen.queryByText("Medien & Kommunikation")).toBeNull()
   })
 
-  it("zeigt ein Bild mit Alt-Text", () => {
+  it("hat nur den Button Profil anlegen, der zur Registrierung führt", () => {
     render(<Hero />)
-    expect(screen.getByRole("img", { name: hero.bildAlt })).toBeInTheDocument()
+    const links = screen.getAllByRole("link")
+    expect(links).toHaveLength(1)
+    expect(links[0]).toHaveAccessibleName("Profil anlegen")
+    expect(links[0]).toHaveAttribute("href", "/registrieren")
   })
 
-  it("blendet die erfundene Chat- und Job-Karte für Screenreader aus und kennzeichnet sie als Demo", () => {
+  it("zeigt ein Foto mit Alt-Text und keine Karten mit Einblicken", () => {
     const { container } = render(<Hero />)
-    const demoKarten = container.querySelectorAll("[data-demo='true']")
-    expect(demoKarten).toHaveLength(2)
-    demoKarten.forEach((k) => expect(k).toHaveAttribute("aria-hidden", "true"))
-    expect(screen.queryByText(hero.chat.nachricht)).toBeInTheDocument()
-    expect(container.textContent).toMatch(/Demo/)
+    expect(screen.getByRole("img", { name: hero.bildAlt })).toBeInTheDocument()
+    expect(container.querySelector("[aria-hidden='true'] p, [data-demo]")).toBeNull()
+    expect(container.textContent).not.toMatch(/Demo|Tom|Praktikum/)
   })
 })
