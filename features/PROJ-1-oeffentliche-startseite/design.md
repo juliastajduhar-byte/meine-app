@@ -2,6 +2,8 @@
 
 > Technisches Design (das WIE) für die öffentliche Startseite. Der Vertrag (WAS) steht in `spec.md`, die Aufgabenliste folgt in `tasks.md`.
 
+> **Veraltet seit 2026-11-11:** `/refine PROJ-1` hat Aufbau und Gestaltung auf Vorschlag D umgestellt (neue Abschnitte, kein Dunkelmodus, neue Schriften). Komponentenstruktur und „Design-Umsetzung" unten beschreiben noch den alten Stand – `/architecture PROJ-1` schreibt sie neu.
+
 ## Komponentenstruktur
 
 ```
@@ -90,6 +92,10 @@ none
 | Keine Fotos, nur Icons und Text-Logo | Keine Bildrechte und keine Alt-Text-Fallen; EC-3 nur eingeschränkt relevant | Stockfotos | Weniger emotional, später ergänzbar | 2026-11-04 |
 | Kein Demo-Inhalt (keine erfundenen Zitate/Zahlen) | AC-12 entfällt in der Praxis, nichts muss gekennzeichnet werden | Beispiel-Alumni-Zitate mit „Demo"-Badge | Seite wirkt nüchterner | 2026-11-04 |
 | EC-4 (eingeloggt auf der Startseite) wird erst mit PROJ-2/3 umgesetzt | Ohne Login gibt es noch keinen Zustand „eingeloggt" | Jetzt vorbauen | Header erhält später eine zweite Variante | 2026-11-04 |
+| Kein Dunkelmodus mehr – ersetzt „Dunkelmodus über Systemeinstellung (`next-themes`)" | Spec AC-10 gestrichen, AC-19 verlangt immer helles Design | Dunkle Variante von Vorschlag D | `next-themes` und `.dark`-Tokens fallen weg | 2026-11-11 |
+| Schriften Oswald (Headlines) und Plus Jakarta Sans (Text) über `next/font` – ersetzt „Schrift Inter" | Vorschlag D; weiterhin selbst gehostet (Datenschutz) | Inter behalten | Zwei Schriftdateien statt einer | 2026-11-11 |
+| Schwarz-Weiß-Fotos als Platzhalterflächen mit Alt-Text – ersetzt „Keine Fotos" | Vorschlag D lebt von Bildern; echte Fotos folgen nach Klärung der Bildrechte | Weiter ohne Bilder | EC-3 wird relevant | 2026-11-11 |
+| Demo-Inhalte mit „Demo"-Kennzeichnung – ersetzt „Kein Demo-Inhalt" | Spec AC-12 bis AC-18 | Leere Abschnitte | Inhalte müssen später ausgetauscht werden | 2026-11-11 |
 
 ## Open Questions
 
