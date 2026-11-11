@@ -19,20 +19,20 @@ export function SiteHeader() {
         <Link
           href="/"
           aria-label="Alumni-Netzwerk MMK · MPG – zur Startseite"
-          className="flex items-center gap-2.5 rounded-sm text-sm font-semibold uppercase leading-tight tracking-wide focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          className="flex shrink-0 items-center gap-2.5 rounded-sm text-xs font-semibold uppercase leading-tight tracking-wide focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:text-sm"
         >
           <Bildmarke />
-          <span>
+          <span className="whitespace-nowrap">
             Alumni
             <br />
             MMK · MPG
           </span>
         </Link>
-        <nav aria-label="Konto" className="flex items-center gap-5">
+        <nav aria-label="Konto" className="flex items-center gap-3 sm:gap-5">
           <Button asChild variant="link" className="text-sm">
             <Link href="/anmelden">Anmelden</Link>
           </Button>
-          <Button asChild>
+          <Button asChild className="h-9 pl-3.5 text-xs sm:h-11 sm:pl-5 sm:text-sm [&_.pfeil-punkt]:size-6 sm:[&_.pfeil-punkt]:size-7">
             <Link href="/registrieren">
               Registrieren
               <PfeilPunkt />

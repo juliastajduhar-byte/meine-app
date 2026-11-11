@@ -30,7 +30,7 @@
 
 ## Level 4 — Absicherung
 
-- [ ] T12  Seitentest (eine h1, h2 je Abschnitt, Landmarks, Alt-Texte, jede Demo-Stelle gekennzeichnet, alle Links mit Ziel) und Prüfung im Browser: 360 px ohne seitliches Scrollen, über 1920 px zentriert, nur Tastatur, System im Dunkelmodus  · files: src/app/page.test.tsx  · → AC-8, AC-9, AC-11, AC-12, AC-19, EC-2, EC-3, EC-5
+- [x] T12  Seitentest (eine h1, h2 je Abschnitt, Landmarks, Alt-Texte, jede Demo-Stelle gekennzeichnet, alle Links mit Ziel) und Prüfung im Browser: 360 px ohne seitliches Scrollen, über 1920 px zentriert, nur Tastatur, System im Dunkelmodus  · files: src/app/page.test.tsx  · → AC-8, AC-9, AC-11, AC-12, AC-19, EC-2, EC-3, EC-5
 
 ## Parallelization
 

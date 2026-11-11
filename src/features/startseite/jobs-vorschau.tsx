@@ -24,7 +24,13 @@ export function JobsVorschau() {
               >
                 <span className="text-[11px] font-semibold uppercase leading-tight">{j.titel}</span>
                 <span className="col-start-1 sm:col-start-auto">{j.details}</span>
-                <PfeilPunkt art="punkt" className="col-start-2 row-span-2 row-start-1 size-6 sm:col-start-3 sm:row-span-1" />
+                <PfeilPunkt
+                  art="punkt"
+                  className={cn(
+                    "col-start-2 row-span-2 row-start-1 size-6 sm:col-start-3 sm:row-span-1",
+                    j.ton === "schwarz" && "bg-primary text-primary-foreground"
+                  )}
+                />
               </Link>
             </li>
           ))}

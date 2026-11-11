@@ -158,3 +158,14 @@ none
 ## Open Questions
 
 - [ ] Texte der Platzhalterseiten Impressum und Datenschutz: vorläufig ohne Inhalt, bis die rechtlichen Texte vorliegen.
+
+## Umsetzungsnotizen (`/build`, 2026-11-11)
+
+- **Gebaut ohne parallele Sub-Agenten:** Alle Aufgaben liefen nacheinander im Hauptkontext, weil es kleine UI-Bausteine mit gemeinsamem Look sind. Die Level-Grenzen und Commits pro Level gelten trotzdem.
+- **Inhaltsdatei:** Die alten Schlüssel `nutzen` und `studiengaenge` blieben bis T11 erhalten, damit Level 1 und 2 typkorrekt bleiben. T11 hat sie dann entfernt, obwohl die Datei nicht in seinem `files:` stand.
+- **`.display` nutzt direkt `--font-oswald`:** `@theme inline` gibt `--font-display` zur Laufzeit nicht aus. Die Utility `font-display` funktioniert trotzdem, weil Tailwind den Wert einsetzt.
+- **Badge rendert `<span>` statt `<div>`:** So darf ein Badge im Fließtext stehen.
+- **Job-Hinweis im Hero** trägt zusätzlich zu „Neu“ einen Demo-Tag (AC-18).
+- **Schritte in „So geht's“:** Die Titel sind nicht unterstrichen wie in der Vorlage, weil sie keine Links sind. Eine Unterstreichung würde einen Link vortäuschen (Usability-Heuristik 4).
+- **Handy:** Die Chat-Karte steht unter dem Hero-Foto statt darüber. Header-Button und Logo-Text sind unter 640 px kleiner.
+- **Zu prüfen in `/qa` (EC-1):** Das shadcn-Accordion rendert geschlossene Antworten nicht ins HTML. Ohne JavaScript sind die FAQ-Antworten daher nicht lesbar. Das war schon vor diesem Umbau so.

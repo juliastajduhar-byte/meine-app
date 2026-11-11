@@ -44,14 +44,16 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="relative mb-10 md:mb-0">
-          <BildPlatzhalter alt={hero.bildAlt} verhaeltnis="16 / 9" className="min-h-[200px]" />
-          {/* Decorative demo cards: screen readers skip them, the Demo tag stays visible (AC-18). */}
-          <div aria-hidden="true" data-demo={job.demo} className="absolute left-3 top-3 flex -rotate-2 items-center gap-2 rounded-lg bg-background px-3.5 py-2.5 text-xs shadow-[0_18px_40px_rgba(20,21,22,0.14)]">
+        <div className="relative md:mb-0">
+          <BildPlatzhalter alt={hero.bildAlt} verhaeltnis="16 / 9" className="max-h-[340px] min-h-[200px]" />
+          {/* Decorative demo cards: screen readers skip them, the Demo tag stays visible (AC-18).
+              On phones the chat card sits below the photo instead of covering it. */}
+          <div aria-hidden="true" data-demo={job.demo} className="absolute left-3 top-3 flex max-w-[calc(100%-1.5rem)] -rotate-2 items-center gap-2 rounded-lg bg-background px-3 py-2 text-[11px] shadow-[0_18px_40px_rgba(20,21,22,0.14)] sm:px-3.5 sm:py-2.5 sm:text-xs">
             <Badge variant="neu">Neu</Badge>
             <span>{job.text}</span>
+            <Badge variant="mpg" className="h-5 px-2 text-[10px]">Demo</Badge>
           </div>
-          <div aria-hidden="true" data-demo={chat.demo} className="absolute -bottom-8 right-3 w-[min(300px,80%)] rotate-2 rounded-lg bg-background p-3.5 shadow-[0_18px_40px_rgba(20,21,22,0.14)]">
+          <div aria-hidden="true" data-demo={chat.demo} className="relative z-10 -mt-8 ml-auto mr-3 w-[min(300px,88%)] rotate-2 rounded-lg md:absolute md:-bottom-8 md:right-3 md:mr-0 md:mt-0 bg-background p-3.5 shadow-[0_18px_40px_rgba(20,21,22,0.14)]">
             <div className="flex items-center gap-3">
               <span className="grid size-10 shrink-0 place-items-center rounded-full bg-grau text-[13px] font-bold text-white">{chat.initialen}</span>
               <div className="min-w-0">

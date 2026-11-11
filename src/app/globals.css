@@ -121,7 +121,8 @@
 @layer components {
   /* Display headlines: Oswald 300, lowercase optically only, so screen readers get the real words. */
   .display {
-    font-family: var(--font-display);
+    /* @theme inline does not emit --font-display at runtime, so point at the next/font variable directly. */
+    font-family: var(--font-oswald), "Arial Narrow", ui-sans-serif, sans-serif;
     font-weight: 300;
     text-transform: lowercase;
     letter-spacing: -0.035em;

@@ -9,27 +9,56 @@ describe("Startseite", () => {
     expect(screen.getByRole("contentinfo")).toBeInTheDocument()
   })
 
-  it("hat genau eine h1 und h2 je Abschnitt", () => {
+  it("hat genau eine h1 und eine h2 je Abschnitt in der Reihenfolge der Seite", () => {
     render(<Home />)
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1)
     const h2 = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)
-    expect(h2).toEqual(["Was dir das Netzwerk bringt", "Für diese Studiengänge", "Häufige Fragen"])
+    expect(h2).toEqual([
+      "Das Netzwerk in Zahlen",
+      "Was dich erwartet",
+      "So geht's",
+      "Jobs von Leuten, die hier studiert haben",
+      "Alumni-Stories",
+      "Häufige Fragen",
+      "Dabei sein",
+    ])
   })
 
-  it("hat keine Bilder ohne Alt-Text", () => {
+  it("hat für jedes Bild einen Alt-Text", () => {
+    render(<Home />)
+    screen.getAllByRole("img").forEach((bild) => expect(bild).toHaveAccessibleName())
+  })
+
+  it("kennzeichnet jeden Abschnitt mit erfundenen Inhalten sichtbar als Demo", () => {
     const { container } = render(<Home />)
-    container.querySelectorAll("img").forEach((img) => expect(img).toHaveAttribute("alt"))
+    const demoBloecke = container.querySelectorAll("[data-demo='true']")
+    // Zahlen, Jobs, Alumni-Story and the two decorative hero cards
+    expect(demoBloecke).toHaveLength(5)
+    demoBloecke.forEach((b) => expect(b).toHaveTextContent("Demo"))
   })
 
-  it("führt Registrieren und Anmelden zu den Zielseiten", () => {
+  it("führt jeden Registrieren-Weg zu /registrieren und Anmelden zu /anmelden", () => {
     render(<Home />)
-    const main = within(screen.getByRole("main"))
-    expect(main.getByRole("link", { name: "Jetzt registrieren" })).toHaveAttribute("href", "/registrieren")
-    expect(main.getByRole("link", { name: "Anmelden" })).toHaveAttribute("href", "/anmelden")
+    expect(within(screen.getByRole("banner")).getByRole("link", { name: "Anmelden" })).toHaveAttribute("href", "/anmelden")
+    const zurRegistrierung = ["Registrieren", "Profil anlegen", "Alle Jobs"]
+    for (const name of zurRegistrierung) {
+      screen.getAllByRole("link", { name }).forEach((l) => expect(l).toHaveAttribute("href", "/registrieren"))
+    }
   })
 
-  it("enthält keine Demo-Daten", () => {
-    render(<Home />)
-    expect(screen.queryByText(/demo/i)).toBeNull()
+  it("hat nur Links mit einem echten Ziel und Anker, die es auf der Seite gibt", () => {
+    const { container } = render(<Home />)
+    const ziele = ["/", "/anmelden", "/registrieren", "/kontakt", "/impressum", "/datenschutz", "/#faq"]
+    screen.getAllByRole("link").forEach((l) => {
+      const href = l.getAttribute("href")!
+      if (href.startsWith("#")) expect(container.querySelector(href)).not.toBeNull()
+      else expect(ziele).toContain(href)
+    })
+  })
+
+  it("enthält keinen Studiengang-Bereich, keine Mitgliedersuche und kein Formular", () => {
+    const { container } = render(<Home />)
+    expect(screen.queryByRole("heading", { name: /Studiengänge/ })).toBeNull()
+    expect(container.querySelector("form, input, [role='searchbox']")).toBeNull()
   })
 })
