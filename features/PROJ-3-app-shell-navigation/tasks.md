@@ -38,12 +38,12 @@
 
 ## Level 7 — Dashboard-Bereich: Bausteine (2026-11-13)
 
-- [ ] T13 [P]  Dashboard-Seitenleiste: vier Punkte mit Icon und Beschriftung, aktive Markierung (Übersicht nur exakt), ab md links und sticky, darunter waagerechte Reiter + Test  · files: src/components/dashboard-seitenleiste.tsx, src/components/dashboard-seitenleiste.test.tsx  · → AC-11, AC-13, AC-15
-- [ ] T14 [P]  Platzhalter-Unterseiten Chats, Gruppenchats, Mitgliederverzeichnis; `/chats` und `/netzwerk` leiten dauerhaft weiter  · files: src/app/dashboard/chats/page.tsx, src/app/dashboard/gruppenchats/page.tsx, src/app/dashboard/mitglieder/page.tsx, src/app/chats/page.tsx, src/app/netzwerk/page.tsx  · → AC-12, EC-5
+- [x] T13 [P]  Dashboard-Seitenleiste: vier Punkte mit Icon und Beschriftung, aktive Markierung (Übersicht nur exakt), ab md links und sticky, darunter waagerechte Reiter + Test  · files: src/components/dashboard-seitenleiste.tsx, src/components/dashboard-seitenleiste.test.tsx  · → AC-11, AC-13, AC-15
+- [x] T14 [P]  Platzhalter-Unterseiten Chats, Gruppenchats, Mitgliederverzeichnis; `/chats` und `/netzwerk` leiten dauerhaft weiter  · files: src/app/dashboard/chats/page.tsx, src/app/dashboard/gruppenchats/page.tsx, src/app/dashboard/mitglieder/page.tsx, src/app/chats/page.tsx, src/app/netzwerk/page.tsx  · → AC-12, EC-5
 
 ## Level 8 — Dashboard-Bereich: Rahmen
 
-- [ ] T15  Gemeinsames Layout `/dashboard`: Anmeldeprüfung, Header, Seitenleiste + `main#inhalt`, Footer  · files: src/app/dashboard/layout.tsx  · → AC-11, AC-12, AC-14, EC-4
+- [x] T15  Gemeinsames Layout `/dashboard`: Anmeldeprüfung, Header, Seitenleiste + `main#inhalt`, Footer  · files: src/app/dashboard/layout.tsx  · → AC-11, AC-12, AC-14, EC-4
 - [ ] T16  Prüfung im Browser und Abschluss-Checks (mit PROJ-5 zusammen)  · files: —  · → AC-11 bis AC-15, EC-4, EC-5
 
 ## Parallelization

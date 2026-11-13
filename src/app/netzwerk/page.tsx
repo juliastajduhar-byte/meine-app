@@ -1,9 +1,6 @@
-import type { Metadata } from "next"
-import { PlaceholderPage } from "@/features/startseite/placeholder-page"
+import { permanentRedirect } from "next/navigation"
 
-// Placeholder so the dashboard card never leads to a 404; PROJ-6 replaces it.
-export const metadata: Metadata = { title: "Mitglieder – Alumni-Netzwerk DHBW Mannheim" }
-
+// Old address from before the dashboard area (PROJ-3 EC-5).
 export default function Page() {
-  return <PlaceholderPage titel="Mitglieder" />
+  permanentRedirect("/dashboard/mitglieder")
 }

@@ -1,0 +1,49 @@
+"use client"
+
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { LayoutDashboard, MessageCircle, Users, UsersRound } from "lucide-react"
+import { cn } from "@/lib/utils"
+
+// Navigation inside the dashboard area (AC-11 to AC-15): a column on the left from md,
+// a row of swipeable tabs above the content below md.
+export const BEREICH_PUNKTE = [
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/dashboard/chats", label: "Chats", icon: MessageCircle },
+  { href: "/dashboard/gruppenchats", label: "Gruppenchats", icon: UsersRound },
+  { href: "/dashboard/mitglieder", label: "Mitgliederverzeichnis", icon: Users },
+] as const
+
+/** The overview is only active on itself; the other points also on their sub-pages (e.g. one chat). */
+export function istBereichAktiv(pfad: string, href: string) {
+  if (href === "/dashboard") return pfad === href
+  return pfad === href || pfad.startsWith(href + "/")
+}
+
+export function DashboardSeitenleiste() {
+  const pfad = usePathname()
+  return (
+    <nav aria-label="Dashboard-Bereich" className="md:sticky md:top-6 md:self-start">
+      <ul className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:gap-1 md:overflow-visible md:px-0 md:pb-0">
+        {BEREICH_PUNKTE.map(({ href, label, icon: Icon }) => {
+          const aktiv = istBereichAktiv(pfad, href)
+          return (
+            <li key={href} className="shrink-0">
+              <Link
+                href={href}
+                aria-current={aktiv ? "page" : undefined}
+                className={cn(
+                  "flex h-11 items-center gap-2.5 whitespace-nowrap rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 md:rounded-lg",
+                  aktiv ? "bg-accent text-accent-foreground" : "text-foreground hover:bg-muted"
+                )}
+              >
+                <Icon aria-hidden="true" className={cn("size-4 shrink-0", aktiv && "text-primary")} />
+                {label}
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
+    </nav>
+  )
+}
