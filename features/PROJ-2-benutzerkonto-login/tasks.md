@@ -30,7 +30,7 @@
 
 ## Level 3 — Abläufe
 
-- [ ] T15  Server Actions: registrieren, anmelden, Bestätigungslink erneut senden, Passwort vergessen, Adresse bestätigen, neues Passwort setzen (andere Sitzungen beenden), abmelden, Konto löschen – jeweils Eingabeprüfung, Zähler, CAPTCHA-Token, einheitliche Meldungen + Tests  · files: src/features/konto/konto.actions.ts, src/features/konto/konto.actions.test.ts  · → AC-1, AC-2, AC-4, AC-5, AC-8, AC-9, AC-10, AC-11, AC-12, AC-13, AC-17, AC-18, EC-1, EC-4, EC-7
+- [x] T15  Server Actions: registrieren, anmelden, Bestätigungslink erneut senden, Passwort vergessen, Adresse bestätigen, neues Passwort setzen (andere Sitzungen beenden), abmelden, Konto löschen – jeweils Eingabeprüfung, Zähler, CAPTCHA-Token, einheitliche Meldungen + Tests  · files: src/features/konto/konto.actions.ts, src/features/konto/konto.actions.test.ts  · → AC-1, AC-2, AC-4, AC-5, AC-8, AC-9, AC-10, AC-11, AC-12, AC-13, AC-17, AC-18, EC-1, EC-4, EC-7
 
 ## Level 4 — Gemeinsame Bausteine der Oberfläche
 
