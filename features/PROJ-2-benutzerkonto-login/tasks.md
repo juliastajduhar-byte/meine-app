@@ -34,15 +34,15 @@
 
 ## Level 4 — Gemeinsame Bausteine der Oberfläche
 
-- [ ] T16 [P]  Passwortfeld mit „Passwort anzeigen" und Turnstile-Feld + Tests  · files: src/features/konto/passwort-feld.tsx, src/features/konto/passwort-feld.test.tsx, src/features/konto/turnstile-feld.tsx, package.json  · → AC-11, AC-19
-- [ ] T17 [P]  Konto-Seite (Download, Löschen mit Sicherheitsabfrage, Abmelden) und Export-Route + Test  · files: src/features/konto/konto-einstellungen.tsx, src/features/konto/konto-einstellungen.test.tsx, src/app/konto/page.tsx, src/app/konto/export/route.ts  · → AC-5, AC-13, AC-14
+- [x] T16 [P]  Passwortfeld mit „Passwort anzeigen" und Turnstile-Feld + Tests  · files: src/features/konto/passwort-feld.tsx, src/features/konto/passwort-feld.test.tsx, src/features/konto/turnstile-feld.tsx, package.json  · → AC-11, AC-19
+- [x] T17 [P]  Konto-Seite (Download, Löschen mit Sicherheitsabfrage, Abmelden) und Export-Route + Test  · files: src/features/konto/konto-einstellungen.tsx, src/features/konto/konto-einstellungen.test.tsx, src/app/konto/page.tsx, src/app/konto/export/route.ts  · → AC-5, AC-13, AC-14
 
 ## Level 5 — Seiten
 
-- [ ] T18 [P]  Registrieren (ersetzt den Platzhalter) und Nutzungsbedingungen (Platzhalter) + Test  · files: src/features/konto/registrierungs-formular.tsx, src/features/konto/registrierungs-formular.test.tsx, src/app/registrieren/page.tsx, src/app/nutzungsbedingungen/page.tsx  · → AC-1, AC-3, AC-10, AC-12, AC-15, AC-16, EC-3, EC-4
-- [ ] T19 [P]  Anmelden (ersetzt den Platzhalter) mit „nicht bestätigt" und „zu viele Versuche" + Test  · files: src/features/konto/anmelde-formular.tsx, src/features/konto/anmelde-formular.test.tsx, src/app/anmelden/page.tsx  · → AC-6, AC-8, AC-10, AC-12, AC-17, AC-19, EC-3
-- [ ] T20 [P]  Passwort vergessen und neues Passwort + Tests  · files: src/features/konto/passwort-vergessen-formular.tsx, src/features/konto/neues-passwort-formular.tsx, src/features/konto/passwort-formulare.test.tsx, src/app/passwort-vergessen/page.tsx, src/app/auth/passwort-neu/page.tsx  · → AC-4, AC-10, AC-12, AC-16, AC-18, EC-3
-- [ ] T21 [P]  Bestätigungsseite hinter dem Mail-Link (Button, Fehlerzustand mit neuem Link) + Test  · files: src/features/konto/bestaetigen-seite.tsx, src/features/konto/bestaetigen-seite.test.tsx, src/app/auth/bestaetigen/page.tsx  · → AC-2, AC-4, EC-1, EC-2
+- [x] T18 [P]  Registrieren (ersetzt den Platzhalter) und Nutzungsbedingungen (Platzhalter) + Test  · files: src/features/konto/registrierungs-formular.tsx, src/features/konto/registrierungs-formular.test.tsx, src/app/registrieren/page.tsx, src/app/nutzungsbedingungen/page.tsx  · → AC-1, AC-3, AC-10, AC-12, AC-15, AC-16, EC-3, EC-4
+- [x] T19 [P]  Anmelden (ersetzt den Platzhalter) mit „nicht bestätigt" und „zu viele Versuche" + Test  · files: src/features/konto/anmelde-formular.tsx, src/features/konto/anmelde-formular.test.tsx, src/app/anmelden/page.tsx  · → AC-6, AC-8, AC-10, AC-12, AC-17, AC-19, EC-3
+- [x] T20 [P]  Passwort vergessen und neues Passwort + Tests  · files: src/features/konto/passwort-vergessen-formular.tsx, src/features/konto/neues-passwort-formular.tsx, src/features/konto/passwort-formulare.test.tsx, src/app/passwort-vergessen/page.tsx, src/app/auth/passwort-neu/page.tsx  · → AC-4, AC-10, AC-12, AC-16, AC-18, EC-3
+- [x] T21 [P]  Bestätigungsseite hinter dem Mail-Link (Button, Fehlerzustand mit neuem Link) + Test  · files: src/features/konto/bestaetigen-seite.tsx, src/features/konto/bestaetigen-seite.test.tsx, src/app/auth/bestaetigen/page.tsx  · → AC-2, AC-4, EC-1, EC-2
 
 ## Level 6 — Durchlauf und Absicherung
 
