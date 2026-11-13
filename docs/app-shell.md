@@ -35,7 +35,7 @@ Mitgliederverzeichnis und Chats sind Unterseiten des Dashboards („Networking")
 - **Ladezustand:** Skeleton an der Stelle des Inhalts.
 - **Leerer Zustand:** kurze freundliche Erklärung und ein Button für den nächsten Schritt.
 - **Fehlerzustand:** einfache Meldung, was los ist und was man tun kann, plus „Erneut versuchen".
-- **Rückmeldung:** Bestätigungen als Meldung unten bzw. oben rechts, nach Aktionen immer sichtbar. Nach einer Weiterleitung über `?hinweis=<art>` (z. B. `abgemeldet`, `geloescht`), angezeigt von `Rueckmeldung` im Layout.
+- **Rückmeldung:** Bestätigungen als Meldung unten bzw. oben rechts, nach Aktionen immer sichtbar. Nach einer Weiterleitung über `?hinweis=<art>` (`abgemeldet`, `geloescht`, ab PROJ-5 auch `willkommen` und `passwort`), angezeigt von `Rueckmeldung` im Layout.
 
 ## Anmeldestatus
 
