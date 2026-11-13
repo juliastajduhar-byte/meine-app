@@ -2,37 +2,47 @@
 
 ## Dependencies
 - Requires: PROJ-3 (App-Shell & Navigation)
-- Die Vorschauen füllen sich mit PROJ-7 (Nachrichten) und PROJ-9 (Alumni-Stories, Beiträge); bis dahin Leer-Hinweise
-- Einstiege zu PROJ-6, PROJ-7, PROJ-9 und PROJ-4 (die Jobbörse, PROJ-8, ist gestrichen)
+- Sitzt im Dashboard-Bereich mit Seitenleiste aus PROJ-3 (AC-11 bis AC-15); die Seitenleiste ersetzt die früheren Einstiegs-Karten
+- Kennzahlen und Neuigkeiten füllen sich mit echten Daten aus PROJ-7 (Chats, Gruppen), PROJ-4/PROJ-6 (Mitglieder) und PROJ-9 (Beiträge); bis dahin gekennzeichnete Demo-Daten
 
 ## User Stories
 - Als Mitglied möchte ich nach dem Login einen Überblick sehen, damit ich schnell zu dem komme, was ich suche.
-- Als Mitglied möchte ich sehen, ob es Neues für mich gibt (Nachrichten, Alumni-Stories, Beiträge).
-- Als Mitglied möchte ich mit einem Klick in Networking und Wissen & Insights springen.
+- Als Mitglied möchte ich auf einen Blick sehen, wie viele Chats und Gruppen ich habe und wie groß das Netzwerk ist.
+- Als Mitglied möchte ich sehen, was im Netzwerk gerade passiert (neue Mitglieder, neue Gruppen, neue Beiträge).
 
 ## Out of Scope
 - Eigene Inhalte der Bereiche (PROJ-6 bis PROJ-9)
-- Anpassbares Dashboard, Statistiken, Benachrichtigungs-Einstellungen
+- Anpassbares Dashboard, Benachrichtigungs-Einstellungen
+- Bevorstehende Events (aus dem Wireframe, vom Team gestrichen, 2026-11-13)
+- Einstiegs-Karten zu den Bereichen (übernimmt die Seitenleiste aus PROJ-3)
 
 ## Acceptance Criteria
 
-- [ ] **AC-1** — Angenommen ein Mitglied ist eingeloggt, wenn es das Dashboard öffnet, dann sieht es eine Begrüßung mit seinem Vornamen
-- [ ] **AC-2** — Angenommen das Dashboard ist geöffnet, wenn es angezeigt wird, dann bietet es Einstiegs-Karten für Networking (Mitgliederverzeichnis, Chats), Wissen & Insights und Mein Profil, jeweils mit Beschriftung _(neu gefasst 2026-11-13: Jobbörse gestrichen)_
-- [ ] **AC-3** — Angenommen ein Mitglied klickt auf eine Einstiegs-Karte, wenn der Klick erfolgt, dann gelangt es direkt zum Bereich (maximal 2 Klicks von der Startseite)
-- [ ] **AC-4** — Angenommen es gibt neue Inhalte, wenn das Dashboard lädt, dann zeigt es kleine, kompakte Vorschauen auf neue Nachrichten und die neuesten Alumni-Stories bzw. Beiträge (je bis zu 3) – ohne eigenen, großen Story-Abschnitt _(neu gefasst 2026-11-13)_
-- [ ] **AC-5** — Angenommen ein Bereich hat noch keine Inhalte oder ist noch nicht gebaut, wenn das Dashboard angezeigt wird, dann steht in seiner Vorschau ein freundlicher Leer-Hinweis mit Weg zur ersten Aktion, keine Demo-Inhalte _(neu gefasst 2026-11-13)_
+- [ ] **AC-1** — Angenommen ein Mitglied ist eingeloggt, wenn es das Dashboard öffnet, dann sieht es oben eine Begrüßung mit seinem Vornamen („Willkommen zurück, Lea!") und einen kurzen Willkommenstext _(neu gefasst 2026-11-13)_
+- [ ] **AC-2** — ~~Angenommen das Dashboard ist geöffnet, wenn es angezeigt wird, dann bietet es Einstiegs-Karten für Networking (Mitgliederverzeichnis, Chats), Wissen & Insights und Mein Profil, jeweils mit Beschriftung~~ _(gestrichen 2026-11-13: die Seitenleiste aus PROJ-3 übernimmt die Einstiege)_
+- [ ] **AC-3** — ~~Angenommen ein Mitglied klickt auf eine Einstiegs-Karte, wenn der Klick erfolgt, dann gelangt es direkt zum Bereich (maximal 2 Klicks von der Startseite)~~ _(gestrichen 2026-11-13: die Seitenleiste aus PROJ-3 übernimmt die Einstiege)_
+- [ ] **AC-4** — ~~Angenommen es gibt neue Inhalte, wenn das Dashboard lädt, dann zeigt es kleine, kompakte Vorschauen auf neue Nachrichten und die neuesten Alumni-Stories bzw. Beiträge (je bis zu 3) – ohne eigenen, großen Story-Abschnitt~~ _(ersetzt 2026-11-13 durch AC-10 und AC-11)_
+- [ ] **AC-5** — ~~Angenommen ein Bereich hat noch keine Inhalte oder ist noch nicht gebaut, wenn das Dashboard angezeigt wird, dann steht in seiner Vorschau ein freundlicher Leer-Hinweis mit Weg zur ersten Aktion, keine Demo-Inhalte~~ _(ersetzt 2026-11-13 durch AC-12 und AC-13)_
 - [ ] **AC-6** — Angenommen das Profil ist unvollständig, wenn das Dashboard geöffnet wird, dann erinnert ein Hinweis daran, das Profil zu vervollständigen
 - [ ] **AC-7** — Angenommen Daten laden noch oder das Laden schlägt fehl, wenn das Dashboard angezeigt wird, dann sieht das Mitglied Skeletons bzw. eine Fehlermeldung mit „Erneut versuchen", ohne dass die ganze Seite ausfällt
 - [ ] **AC-8** — Angenommen ein Besucher ist nicht eingeloggt, wenn er das Dashboard aufruft, dann wird er zum Login geleitet
 
 - [ ] **AC-9** — Angenommen ein Mitglied meldet sich an oder bestätigt seine E-Mail-Adresse, wenn es nicht von einer bestimmten Seite kam, dann landet es auf dem Dashboard; das Logo im Header führt ebenfalls dorthin
+- [ ] **AC-10** — Angenommen das Dashboard ist geöffnet, wenn es angezeigt wird, dann stehen unter der Begrüßung drei Kennzahlen nebeneinander (mobil untereinander), jeweils mit Zahl und Beschriftung: „Aktive Chats", „Gruppenchats" und „Mitglieder im Netzwerk"
+- [ ] **AC-11** — Angenommen das Dashboard ist geöffnet, wenn es angezeigt wird, dann zeigt darunter „Neuigkeiten aus dem Netzwerk" die neuesten Aktivitäten anderer Mitglieder oder Gruppen (bis zu 5), jeweils mit Profil- bzw. Gruppenbild (sonst Initialen), Name, kurzer Beschreibung und Zeitpunkt („vor 2 Stunden")
+- [ ] **AC-12** — Angenommen Chats, Gruppen und Mitglieder sind noch nicht an die Datenbank angebunden, wenn das Dashboard angezeigt wird, dann zeigen Kennzahlen und Neuigkeiten Beispieldaten, die sichtbar als „Demo" gekennzeichnet sind; ein Klick darauf tut nicht so, als gäbe es echte Inhalte
+- [ ] **AC-13** — Angenommen es gibt mit echten Daten noch keine Neuigkeiten, wenn das Dashboard angezeigt wird, dann steht dort ein freundlicher Leer-Hinweis mit einem Weg zur ersten Aktion
+- [ ] **AC-14** — Angenommen andere Mitglieder sind aktiv, wenn Neuigkeiten entstehen, dann erscheinen nur Dinge, die ohnehin alle Mitglieder sehen dürfen (z. B. neues Mitglied, neue offene Gruppe, neuer Beitrag), nie Inhalte privater Chats oder nicht freigegebene Profilfelder
+
 ## Edge Cases
-- **EC-1** — Angenommen eine Vorschau (z. B. Nachrichten) lädt nicht, wenn die anderen laden, dann fällt nur diese Vorschau aus
-- **EC-2** — Angenommen der Vorname ist leer, wenn die Begrüßung entsteht, dann steht dort „Hallo!" ohne Namen
-- **EC-3** — Angenommen es gibt sehr viele ungelesene Chats, wenn die Zahl angezeigt wird, dann steht „99+"
+- **EC-1** — Angenommen die Kennzahlen oder die Neuigkeiten laden nicht, wenn der andere Teil lädt, dann fällt nur dieser Teil aus _(neu gefasst 2026-11-13)_
+- **EC-2** — Angenommen der Vorname ist leer, wenn die Begrüßung entsteht, dann steht dort „Willkommen zurück!" ohne Namen _(neu gefasst 2026-11-13)_
+- **EC-3** — Angenommen eine Kennzahl ist sehr groß, wenn sie angezeigt wird, dann wird sie gekürzt (z. B. „999+"), ohne das Layout zu brechen _(neu gefasst 2026-11-13)_
 
 ## Open Questions
-- [x] Sollen die Vorschauen anfangs Demo-Daten zeigen? → Nein, Leer-Hinweise, bis die Bereiche gebaut sind (2026-11-13)
+- [x] Sollen die Vorschauen anfangs Demo-Daten zeigen? → Nein, Leer-Hinweise, bis die Bereiche gebaut sind (2026-11-13) – am selben Tag durch das Wireframe abgelöst: Demo-Daten mit Kennzeichnung (AC-12)
+- [ ] Welche Aktivitäten zählen genau als Neuigkeit, und wo werden sie gespeichert? Klären, wenn echte Daten angebunden werden (`/architecture`, `/dsgvo PROJ-5`).
+- [ ] Was zählt als „aktiver" Chat (z. B. Nachricht in den letzten 30 Tagen)? Klären mit PROJ-7.
 
 ## Decision Log
 
@@ -45,3 +55,7 @@
 | Alumni-Stories und neue Nachrichten nur als kleine Vorschau, kein eigener Abschnitt (AC-4 neu gefasst) | Vom Team so gewünscht; das Dashboard bleibt knapp | 2026-11-13 |
 | Keine Demo-Inhalte, Leer-Hinweise bis die Bereiche gebaut sind (AC-5 neu gefasst) | Ehrlich, kein späterer Austausch nötig | 2026-11-13 |
 | Keine Jobbörse: keine Einstiegs-Karte und keine Vorschau (AC-2 neu gefasst) | Die Jobbörse ist aus dem ganzen Produkt gestrichen (PROJ-8) | 2026-11-13 |
+| Übersicht nach Wireframe: Begrüßung, drei Kennzahlen, „Neuigkeiten aus dem Netzwerk"; Einstiegs-Karten und Vorschauen entfallen (AC-2 bis AC-5 ersetzt, AC-10 bis AC-14 neu) | Vom Team mit Wireframe vorgegeben; die Seitenleiste aus PROJ-3 übernimmt die Einstiege | 2026-11-13 |
+| Keine Events auf dem Dashboard | Vom Team gestrichen | 2026-11-13 |
+| Demo-Daten mit sichtbarer Kennzeichnung, bis echte Daten angebunden sind (AC-12; ersetzt „keine Demo-Inhalte") | Vom Team gewünscht, damit die Übersicht schon wie geplant aussieht; PRD erlaubt Demo-Daten mit Kennzeichnung | 2026-11-13 |
+| Neuigkeiten nur aus Dingen, die ohnehin alle Mitglieder sehen (AC-14) | Datenschutz-Grundsätze aus dem PRD: private Nachrichten und nicht freigegebene Felder nie zeigen | 2026-11-13 |
