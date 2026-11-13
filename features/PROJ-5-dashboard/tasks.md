@@ -15,9 +15,9 @@
 
 ## Stufe 2 — Bausteine
 
-- [ ] T6 [P]  Vorschau-Rahmen: Titel, eigene Suspense-Grenze mit LadeZustand, eigene Fehlergrenze mit FehlerZustand und „Erneut versuchen", höchstens 3 Einträge oder LeerZustand mit Aktion · files: src/features/dashboard/vorschau.tsx, src/features/dashboard/vorschau.test.tsx, src/features/dashboard/vorschau-fehlergrenze.tsx, src/features/dashboard/vorschau-fehlergrenze.test.tsx · → AC-4, AC-5, AC-7, EC-1
-- [ ] T7 [P]  Einstiegs-Kacheln: vier Links (01 Mitglieder, 02 Chats, 03 Wissen & Insights, 04 Mein Profil) mit Hover und rotem Fokusring; mobil 2 × 2, ab `md` vier in einer Reihe · files: src/features/dashboard/einstiege.tsx, src/features/dashboard/einstiege.test.tsx · → AC-2, AC-3
-- [ ] T8 [P]  Platzhalterseiten `/netzwerk` („Mitglieder folgt in Kürze") und `/chats` („Chats folgt in Kürze") · files: src/app/netzwerk/page.tsx, src/app/chats/page.tsx · → AC-3
+- [x] T6 [P]  Vorschau-Rahmen: Titel, eigene Suspense-Grenze mit LadeZustand, eigene Fehlergrenze mit FehlerZustand und „Erneut versuchen", höchstens 3 Einträge oder LeerZustand mit Aktion · files: src/features/dashboard/vorschau.tsx, src/features/dashboard/vorschau.test.tsx, src/features/dashboard/vorschau-fehlergrenze.tsx, src/features/dashboard/vorschau-fehlergrenze.test.tsx · → AC-4, AC-5, AC-7, EC-1
+- [x] T7 [P]  Einstiegs-Kacheln: vier Links (01 Mitglieder, 02 Chats, 03 Wissen & Insights, 04 Mein Profil) mit Hover und rotem Fokusring; mobil 2 × 2, ab `md` vier in einer Reihe · files: src/features/dashboard/einstiege.tsx, src/features/dashboard/einstiege.test.tsx · → AC-2, AC-3
+- [x] T8 [P]  Platzhalterseiten `/netzwerk` („Mitglieder folgt in Kürze") und `/chats` („Chats folgt in Kürze") · files: src/app/netzwerk/page.tsx, src/app/chats/page.tsx · → AC-3
 
 ## Stufe 3 — Seite und Abschluss
 
