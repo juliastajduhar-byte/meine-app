@@ -76,7 +76,6 @@ export function RegistrierungsFormular() {
         <PasswortFeld
           id="passwort"
           autoComplete="new-password"
-          placeholder="mindestens 8 Zeichen"
           aria-required
           aria-invalid={Boolean(fehler("passwort"))}
           aria-describedby={beschreibung("passwort", fehler("passwort"), HINWEIS_PASSWORT)}
@@ -98,7 +97,7 @@ export function RegistrierungsFormular() {
                 onBlur={field.onBlur}
                 aria-invalid={Boolean(fehler("nutzungsbedingungen"))}
                 aria-describedby={fehler("nutzungsbedingungen") ? "nutzungsbedingungen-fehler" : undefined}
-                className="mt-0.5 size-5"
+                className="mt-0.5 size-5 border-foreground aria-invalid:border-primary data-[state=checked]:border-primary"
               />
             )}
           />

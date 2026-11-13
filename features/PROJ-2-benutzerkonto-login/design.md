@@ -270,3 +270,22 @@ Alle `now`-Werte gehören zum Dev-Projekt. Das Prod-Projekt bekommt dieselben Ei
 - [ ] Text der Nutzungsbedingungen und der Datenschutzerklärung (rechtlich zu klären). Turnstile (Cloudflare) und Supabase müssen in der Datenschutzerklärung stehen; mit beiden braucht es einen Auftragsverarbeitungsvertrag.
 - [ ] Unbestätigte Konten, deren Link nie geklickt wurde: nach einer Frist (z. B. 7 Tage) automatisch löschen? Vorschlag für später; bis dahin bleiben sie liegen und enthalten nur E-Mail und Passwort-Hash.
 - [ ] Das Dev-Projekt in Supabase (EU, Frankfurt) und seine Schlüssel in `.env.local` müssen vor dem Bauen stehen (`/verify-setup`).
+
+## Umsetzungsnotizen (`/build`, 2026-11-13)
+
+- **Gebaut ohne parallele Sub-Agenten.** Alle Aufgaben liefen nacheinander im Hauptkontext. Die Level 4 und 5 sind in einem Commit zusammengefasst.
+- **Zusätzliche Dateien, die nicht in `tasks.md` stehen:**
+  - `src/lib/supabase/admin.ts`: privilegierter Client, gemeinsam für Zähler und Löschen
+  - `formular-teile.tsx`, `konto-rahmen.tsx`, `bestaetigung-erneut-senden.tsx`: gemeinsame Teile der Formulare
+  - Kleiner `ResizeObserver`-Ersatz in `src/test/setup.ts`, damit die Radix-Checkbox im Test lädt
+- **`supabase init`:** `config.toml` spiegelt die Dashboard-Werte (Bestätigung an, Passwort mindestens 8 Zeichen, `localhost:3000`). Das gehostete Projekt liest die Datei nicht, `supabase config push` wird bewusst nicht benutzt.
+- **Zustimmung zu den Nutzungsbedingungen:** Das Formular schickt `terms_accepted: true` als Metadatum. Der Trigger verweigert Konten ohne dieses Kennzeichen und setzt die Uhrzeit selbst. Der Zeitpunkt kommt also nie vom Browser.
+- **Formulare** prüfen beim Tippen und senden über `startTransition` an die Server Action. `method="post"` bleibt gesetzt, damit ohne JavaScript nie GET entsteht. Ohne JavaScript funktionieren die Formulare nicht, weil das CAPTCHA JavaScript braucht.
+- **Rückkehr-Ziel nach dem Bestätigen:** `/konto?willkommen=1`. Nach neuem Passwort: `/konto?passwort=neu`.
+- **Automatisch geprüft (T22, Teil 1):**
+  - Beide Migrationen sind im Dev-Projekt eingespielt (`supabase migration list --remote`).
+  - `/konto` und `/konto/export` leiten Ausgeloggte zu `/anmelden?weiter=…` weiter.
+  - Alle Seiten antworten mit 200 und scrollen bei 375 px nicht seitlich.
+  - Das Turnstile-Widget lädt mit dem echten Site Key.
+- **Nicht automatisch geprüft (T22, Teil 2, Durchlauf durch das Team):** Registrieren mit echter Mail, Bestätigen, Anmelden, Abmelden, Passwort vergessen, neues Passwort, Sperre nach 5 Fehlversuchen, Löschen und Export. Der Grund: Das CAPTCHA verlangt einen Klick von einem Menschen, und der Testversand von Supabase liefert nur an Team-Adressen.
+- **RLS live gegengeprüft:** noch nicht. `supabase db dump` braucht Docker, das hier nicht installiert ist. Die Zugriffsregeln stehen in den Migrationen; `/qa` prüft sie mit dem öffentlichen Schlüssel gegen.
