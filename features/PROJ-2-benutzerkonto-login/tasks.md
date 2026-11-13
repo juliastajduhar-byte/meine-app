@@ -25,8 +25,8 @@
 
 ## Level 2 — Server-Bausteine
 
-- [ ] T13 [P]  Zähler-Anbindung: zählen und Sperre lesen über die Datenbank-Funktionen, nur Server + Test  · files: src/lib/rate-limit.ts, src/lib/rate-limit.test.ts  · → AC-8, AC-9
-- [ ] T14 [P]  Datenexport zusammenstellen und Konto samt Daten löschen (privilegierter Schlüssel, nur Server) + Test  · files: src/features/konto/konto.data.ts, src/features/konto/konto.data.test.ts  · → AC-13, AC-14
+- [x] T13 [P]  Zähler-Anbindung: zählen und Sperre lesen über die Datenbank-Funktionen, nur Server + Test  · files: src/lib/rate-limit.ts, src/lib/rate-limit.test.ts  · → AC-8, AC-9
+- [x] T14 [P]  Datenexport zusammenstellen und Konto samt Daten löschen (privilegierter Schlüssel, nur Server) + Test  · files: src/features/konto/konto.data.ts, src/features/konto/konto.data.test.ts  · → AC-13, AC-14
 
 ## Level 3 — Abläufe
 
