@@ -18,7 +18,7 @@ Noch nicht festgelegt.
 - **Umgebungen:** Environment strategy: two-projects (ein Supabase-Projekt zum Testen, eins für echte Nutzer).
 - **Datenregion:** Data region: eu-central-1 (Frankfurt), nach Anlegen der Projekte zu bestätigen.
 - **Hosting:** kostenlos und möglichst in der EU, die Auswahl erfolgt bei `/deploy`.
-- **Anmeldung:** E-Mail-Bestätigung. Man bekommt einen Link zugeschickt und kann sich darüber über Mail registrieren.
+- **Anmeldung:** Registrierung mit E-Mail-Adresse und eigenem Passwort (mindestens 8 Zeichen). Danach kommt eine Mail mit Bestätigungslink; mit dem Klick darauf ist das Konto aktiv. Anmelden mit E-Mail und Passwort, „Passwort vergessen" per Mail-Link. Keine Freischaltung und keine Domain-Beschränkung: Den Link zur Website bekommen nur Studis und Alumni.
 - **Datenschutz:** Data protection law: GDPR (EU/DE), Data protection stance: standard. Datensparsamkeit, Standort freiwillig und nur grob, private Nachrichten und nicht öffentliche Profildaten nie öffentlich, Profile nur durch ihre Besitzer änderbar, Berechtigungen serverseitig geprüft.
 - **Barrierefreiheit:** BFSG und WCAG, semantisches HTML, Tastaturbedienung, sichtbarer Fokus, guter Kontrast, Labels, Alt-Texte. Jede interaktive Fläche hat Lade-, Leer-, Erfolgs- und Fehlerzustand.
 - **Design:** mobile first, siehe `docs/design-system.md`.

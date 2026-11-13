@@ -8,7 +8,7 @@
 
 | Entität | Was sie darstellt | Gehört / sichtbar für |
 |---------|-------------------|-----------------------|
-| Konto | Anmeldedaten einer Person (E-Mail), verwaltet von der Anmeldung selbst, nicht von uns gespeichert | nur die Person selbst |
+| Konto | Anmeldedaten einer Person (E-Mail, Passwort nur als Hash, Bestätigungsstatus), verwaltet von der Anmeldung selbst, nicht von uns gespeichert | nur die Person selbst |
 | Profil | Das Profil einer Person: Zeitpunkt der Zustimmung zu den Nutzungsbedingungen, dazu Name, Studiengang (MMK/MPG), Abschlussjahr, Beruf, Kurzvorstellung, optional grober Standort | Besitzer ändert; Mitglieder sehen nur die freigegebenen Felder; nicht öffentliche Felder nie öffentlich |
 | Chat | Eine Unterhaltung, einzeln oder als Gruppe | nur Teilnehmer |
 | Chat-Teilnahme | Wer in welchem Chat ist | Teilnehmer des Chats |

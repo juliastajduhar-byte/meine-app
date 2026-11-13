@@ -1,5 +1,7 @@
 # PROJ-2 — Tech Design
 
+> **Veraltet seit 2026-11-13:** `/refine PROJ-2` hat die Anmeldung von „E-Mail-Link ohne Passwort" auf „E-Mail + Passwort mit Bestätigungslink" umgestellt und „Passwort vergessen" ergänzt (AC-1, AC-2, AC-4, AC-8 bis AC-12 neu gefasst; AC-16 bis AC-19, EC-7 neu). Komponenten, Abläufe, Throttle, E-Mail-Vorlagen und Einstellungen unten beschreiben noch den alten Stand – `/architecture PROJ-2` schreibt sie neu.
+
 > Technisches Design (das WIE) für Benutzerkonto & Login. Der Vertrag (WAS) steht in `spec.md`, die Aufgabenliste folgt in `tasks.md`.
 
 ## Komponentenstruktur
