@@ -18,7 +18,7 @@
 ## Acceptance Criteria
 
 - [ ] **AC-1** — Angenommen ein Besucher ist ausgeloggt, wenn eine Seite angezeigt wird, dann zeigt der Header Logo, „Anmelden" und „Registrieren"
-- [ ] **AC-2** — Angenommen ein Mitglied ist eingeloggt, wenn eine Seite angezeigt wird, dann zeigt der Header Logo, die Hauptnavigation (Dashboard, Mein Profil, Jobbörse, Wissen & Insights) und ein Profilmenü mit „Abmelden"
+- [ ] **AC-2** — Angenommen ein Mitglied ist eingeloggt, wenn eine Seite angezeigt wird, dann zeigt der Header Logo, die Hauptnavigation (Dashboard, Mein Profil, Wissen & Insights) und ein Profilmenü mit „Mein Konto" und „Abmelden" _(neu gefasst 2026-11-13)_
 - [ ] **AC-3** — Angenommen ein Mitglied ist auf einer Seite, wenn die Navigation angezeigt wird, dann ist der aktuelle Bereich sichtbar markiert und per Screenreader als aktuelle Seite gekennzeichnet
 - [ ] **AC-4** — Angenommen ein Nutzer klickt auf das Logo, wenn er ausgeloggt ist, dann kommt er zur Startseite, wenn er eingeloggt ist, zum Dashboard
 - [ ] **AC-5** — Angenommen die Bildschirmbreite ist unter `md`, wenn die Seite angezeigt wird, dann ist die Navigation hinter einem beschrifteten „Menü"-Button, der eine Schublade öffnet und per Tastatur schließbar ist
@@ -34,7 +34,7 @@
 - **EC-3** — Angenommen die Sitzung läuft in einem zweiten Tab ab, wenn der Nutzer dort navigiert, dann wird er zum Login geleitet
 
 ## Open Questions
-- [ ] Reihenfolge und Beschriftung der Navigationspunkte final bestätigen
+- [x] Reihenfolge und Beschriftung der Navigationspunkte final bestätigen → Dashboard · Mein Profil · Wissen & Insights; Jobbörse nicht in der Navigation, erreichbar über das Dashboard (2026-11-13)
 
 ## Decision Log
 
@@ -43,3 +43,5 @@
 |----------|-----------|------|
 | Obere Navigation statt Seitenleiste | Wenige Hauptbereiche, mobil einfacher | 2026-11-04 |
 | Networking (Verzeichnis, Chats) erreichbar über das Dashboard | Sie sind Unterseiten des Dashboards (Vorgabe) | 2026-11-04 |
+| Hauptnavigation: Dashboard · Mein Profil · Wissen & Insights, ohne Jobbörse (AC-2 neu gefasst) | Vom Team so entschieden; Jobbörse, Mitglieder und Chats erreicht man über das Dashboard | 2026-11-13 |
+| Profilmenü enthält „Mein Konto" (Daten, Löschen) und „Abmelden" | Konto-Seite aus PROJ-2 braucht einen festen Platz in der Shell | 2026-11-13 |

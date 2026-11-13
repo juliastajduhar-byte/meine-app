@@ -25,7 +25,7 @@ Mitgliederverzeichnis und Chats sind Unterseiten des Dashboards („Networking")
 ## Layout-Bereiche
 
 - **Header (ausgeloggt):** Logo oben links (führt zur Startseite), Anmelden, Registrieren.
-- **Header (eingeloggt):** Logo oben links, Hauptnavigation mit markierter aktiver Seite, Profilmenü rechts.
+- **Header (eingeloggt):** Logo oben links (führt zum Dashboard), Hauptnavigation Dashboard · Mein Profil · Wissen & Insights mit markierter aktiver Seite, Profilmenü rechts (Mein Konto, Abmelden).
 - **Inhalt:** das jeweilige Feature, zentriert, `max-w-6xl`.
 - **Footer:** Kontakt, FAQ, Impressum, Datenschutz – auf jeder Seite.
 - **Mobil (unter `md`):** Hauptnavigation als Menü-Schublade (Burger mit Beschriftung „Menü").
@@ -36,7 +36,7 @@ Mitgliederverzeichnis und Chats sind Unterseiten des Dashboards („Networking")
 - **Ladezustand:** Skeleton an der Stelle des Inhalts.
 - **Leerer Zustand:** kurze freundliche Erklärung und ein Button für den nächsten Schritt.
 - **Fehlerzustand:** einfache Meldung, was los ist und was man tun kann, plus „Erneut versuchen".
-- **Rückmeldung:** Bestätigungen als Meldung unten bzw. oben rechts, nach Aktionen immer sichtbar.
+- **Rückmeldung:** Bestätigungen als Meldung unten bzw. oben rechts, nach Aktionen immer sichtbar. Nach einer Weiterleitung über `?hinweis=<art>` (z. B. `abgemeldet`, `geloescht`), angezeigt von `Rueckmeldung` im Layout.
 
 ## Anmeldestatus
 
@@ -50,7 +50,10 @@ Mitgliederverzeichnis und Chats sind Unterseiten des Dashboards („Networking")
 |------------|-------|-------|
 | SiteHeader | `src/components/site-header.tsx` | Kopfzeile, ausgeloggt und eingeloggt |
 | SiteFooter | `src/components/site-footer.tsx` | Fußzeile mit Kontakt und Rechtstexten |
-| MainNav | `src/components/main-nav.tsx` | Hauptnavigation mit aktiver Markierung |
+| HauptNavigation | `src/components/haupt-navigation.tsx` | Hauptnavigation mit aktiver Markierung |
+| ProfilMenue / MobilMenue | `src/components/profil-menue.tsx`, `mobil-menue.tsx` | Profilmenü (ab md) und Menü-Schublade (mobil) |
+| Rueckmeldung | `src/components/rueckmeldung.tsx` | Hinweise nach Weiterleitungen |
+| Seitenmuster | `src/components/seitenmuster.tsx` | Seitenkopf, Lade-, Leer- und Fehlerzustand |
 
 ---
 

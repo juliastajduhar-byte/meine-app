@@ -1,0 +1,125 @@
+# PROJ-3 — Tech Design
+
+> Technisches Design (das WIE) für App-Shell & Navigation. Der Vertrag (WAS) steht in `spec.md`, die Aufgabenliste folgt in `tasks.md`.
+>
+> Baut auf dem Header und Footer aus PROJ-1 und der Anmeldung aus PROJ-2 auf. Gestaltung nach `docs/design-system.md` (Pillen-Tabs, aktive Seite schwarz gefüllt).
+
+## Komponentenstruktur
+
+```
+Jede Seite
++-- „Zum Inhalt springen"-Link (besteht, layout.tsx)                                  → AC-10
++-- SiteHeader (Server-Komponente, liest den Anmeldestatus beim Rendern)               → AC-1, AC-2, EC-1
+|   |
+|   +-- ausgeloggt:  Logo-Platzhalter → /  ·  „Anmelden"  ·  „Registrieren" (rot)      → AC-1, AC-4
+|   |
+|   +-- eingeloggt:
+|       +-- Logo-Platzhalter → /dashboard                                              → AC-4
+|       +-- ab md:  Hauptnavigation (Pillen-Tabs)                                       → AC-2, AC-3
+|       |     Dashboard · Mein Profil · Wissen & Insights
+|       |     aktiver Bereich schwarz gefüllt + aria-current="page"
+|       +-- ab md:  Profilmenü (Kreis mit Anfangsbuchstaben, ▾)                         → AC-2, EC-2
+|       |     ├ E-Mail-Adresse (gekürzt, ganze Adresse als title)
+|       |     ├ Mein Konto → /konto
+|       |     └ Abmelden (Formular, POST)                                               → AC-7
+|       +-- unter md: Button „Menü" (Icon + Text) → Schublade von rechts                → AC-5
+|             Hauptnavigation untereinander, darunter Mein Konto und Abmelden
+|             schließt mit Esc, mit „Schließen" und beim Klick auf einen Link
++-- Seiteninhalt (main#inhalt)
++-- SiteFooter: FAQ · Kontakt · Impressum · Datenschutz (besteht)                     → AC-8
++-- Rückmeldung (einmal im Layout): zeigt Hinweise nach Weiterleitungen als Meldung    → AC-7
+      ?hinweis=abgemeldet  → „Du bist abgemeldet."
+      ?hinweis=geloescht   → „Dein Konto ist gelöscht."
+      danach wird der Parameter aus der Adresse entfernt
+```
+
+**Gemeinsames Seitenmuster** (für alle späteren Features, AC-9):
+
+```
+Seitenkopf      Display-Titel, optional Untertitel, optional Hauptaktion rechts
+LadeZustand     Skeleton-Flächen in Hellgrau (shadcn skeleton), aria-busy
+LeerZustand     ein Satz Erklärung + ein Button für den nächsten Schritt
+FehlerZustand   Meldung in einfachen Worten + Button „Erneut versuchen"
+```
+
+**Platzhalterseiten** für die Navigationsziele, die es noch nicht gibt (nur eingeloggt erreichbar, Proxy schützt sie schon):
+- `/dashboard`: „Dashboard folgt in Kürze“ (PROJ-5)
+- `/profil`: „Mein Profil folgt in Kürze“ (PROJ-4)
+- `/wissen`: „Wissen & Insights folgt in Kürze“ (PROJ-9)
+
+Sie nutzen die vorhandene Platzhalterseite aus PROJ-1. Die späteren Features ersetzen sie.
+
+## Code Structure
+
+| Modul / Pfad | Verantwortung und Schnittstelle | Erlaubte Abhängigkeiten |
+| --- | --- | --- |
+| `src/lib/supabase/nutzer.ts` | Nur Server: `angemeldeterNutzer()` → `{ id, email }` oder `null`, über die geprüften Token-Daten (`getClaims`) | `server-only`, `src/lib/supabase/server.ts` |
+| `src/lib/supabase/abmelden.ts` | Server Action `abmelden()`: meldet ab und leitet zu `/?hinweis=abgemeldet` | `src/lib/supabase/server.ts` |
+| `src/components/site-header.tsx` | Async Server-Komponente: liest `angemeldeterNutzer()` und rendert `KopfzeileAusgeloggt` oder `KopfzeileEingeloggt` | `nutzer.ts`, die beiden Kopfzeilen |
+| `src/components/kopfzeile.tsx` | `KopfzeileAusgeloggt` (bisheriger Inhalt) und `KopfzeileEingeloggt({ email })`, reine Darstellung, testbar ohne Server | `haupt-navigation`, `profil-menue`, `mobil-menue`, `button`, `pfeil-punkt` |
+| `src/components/haupt-navigation.tsx` | Client: `NAV_PUNKTE` (Dashboard `/dashboard`, Mein Profil `/profil`, Wissen & Insights `/wissen`), markiert den aktiven Punkt über den Pfad | `next/navigation` |
+| `src/components/profil-menue.tsx` | Client: shadcn DropdownMenu mit Anfangsbuchstabe, E-Mail, „Mein Konto“, „Abmelden“ (Formular → `abmelden`) | shadcn `dropdown-menu`, `abmelden.ts` |
+| `src/components/mobil-menue.tsx` | Client: shadcn Sheet mit Button „Menü“, Navigation und Konto-Punkten | shadcn `sheet`, `haupt-navigation`, `abmelden.ts` |
+| `src/components/rueckmeldung.tsx` | Client: liest `?hinweis=…`, zeigt die Meldung per Sonner-Toast, entfernt den Parameter | `next/navigation`, shadcn `sonner` |
+| `src/components/seitenmuster.tsx` | `Seitenkopf`, `LadeZustand`, `LeerZustand`, `FehlerZustand` (Client wegen „Erneut versuchen“) | shadcn `skeleton`, `button` |
+| `src/app/layout.tsx` | bindet `Toaster` und `Rueckmeldung` ein (in `Suspense`) | — |
+| `src/app/{dashboard,profil,wissen}/page.tsx` | Platzhalterseiten | `src/features/startseite/placeholder-page.tsx` |
+| `src/features/konto/konto.actions.ts` | `abmelden` nutzt die gemeinsame Aktion. `kontoLoeschenAktion` leitet zu `/?hinweis=geloescht` | `src/lib/supabase/abmelden.ts` |
+
+**Warum `abmelden` nach `src/lib/` wandert:** Der Header liegt in `src/components/`, und gemeinsamer Code darf keine Feature-Module importieren (Regel `shared-does-not-import-features`). Die Abmelde-Aktion ist ohnehin Teil der Shell.
+
+**Tests der Startseite und der Platzhalterseite:** `SiteHeader` wird zur async Server-Komponente. Die Seitentests mocken ihn deshalb, und die Kopfzeilen selbst werden einzeln getestet.
+
+## Footprint
+
+- Code und Tests: 8 Module unter `src/components/` und `src/lib/supabase/` (siehe oben), 3 Platzhalter-Routen, Anpassungen in `layout.tsx` und `konto.actions.ts`; Vitest-Tests neben den Modulen
+- Migrationen, Tabellen, Zugriffsregeln: none
+- Umgebungsvariablen: none
+- Pakete: none (shadcn `sheet`, `dropdown-menu`, `skeleton`, `sonner` sind installiert)
+- Anbindung: Header und Footer auf jeder Seite; Layout für Rückmeldungen; Routen `/dashboard`, `/profil`, `/wissen`
+
+## Data Model
+
+Keine eigenen Daten. Gelesen werden nur ID und E-Mail des angemeldeten Kontos aus der Sitzung. Der Vorname für das Profilmenü kommt mit PROJ-4. Bis dahin zeigt der Kreis den ersten Buchstaben der E-Mail.
+
+## Behaviors & Access
+
+```
+- Abmelden — nur eingeloggt; beendet die Sitzung, Weiterleitung zu /?hinweis=abgemeldet
+- Geschützte Bereiche (/dashboard, /profil, /wissen, /konto …) — der Proxy aus PROJ-2 leitet
+  Ausgeloggte zu /anmelden?weiter=… (AC-6); abgelaufene Sitzung in einem zweiten Tab genauso (EC-3)
+```
+
+## Design-Umsetzung
+
+- **Kopfzeile eingeloggt:**
+  - Pillen-Tabs nach Design-System; der aktive Tab ist schwarz gefüllt, die anderen haben einen Rahmen.
+  - Der Profilkreis hat 40 px und zeigt den Anfangsbuchstaben auf Grau.
+- **Mobil (unter `md`):** Statt Tabs und Profilkreis erscheint ein Umriss-Button „Menü“ mit Burger-Icon. Die Schublade kommt von rechts und ist höchstens 320 px breit.
+- **Fokus:** roter Fokusring auf allen Navigationselementen (AC-10).
+- **Lange E-Mail (EC-2):** wird mit „…“ gekürzt; die ganze Adresse steht im `title` und ist für Screenreader lesbar.
+- **Kein Springen beim Laden (EC-1):** Der Anmeldestatus wird auf dem Server gelesen, bevor die Seite ausgeliefert wird. Es gibt also keinen unklaren Zwischenzustand und keinen Platzhalter.
+
+## Dependencies
+
+Keine neuen Pakete.
+
+## Settings the user makes
+
+none
+
+## Technical Decisions
+
+| Decision | Rationale | Alternative considered | Trade-off | Date |
+| --- | --- | --- | --- | --- |
+| Header liest den Anmeldestatus auf dem Server | Kein Flackern zwischen aus- und eingeloggt (EC-1); kein Supabase-Client im Browser nötig | Status im Browser abfragen, Platzhalter zeigen | Seiten mit Header werden dynamisch gerendert statt statisch | 2026-11-13 |
+| `getClaims` statt `getUser` für den Header | Prüft das Token ohne zusätzlichen Netzaufruf; der Proxy hat die Sitzung gerade erneuert | `getUser` | Gelöschte Konten sieht der Header erst nach Ablauf des Tokens; geschützte Daten prüfen weiterhin RLS | 2026-11-13 |
+| Abmelden als gemeinsame Aktion in `src/lib/supabase/abmelden.ts` | Header (gemeinsam) darf keine Features importieren; eine Abmelde-Aktion für Shell und Konto-Seite | Aktion als Prop durchreichen | Konto-Feature nutzt die gemeinsame Aktion | 2026-11-13 |
+| Rückmeldung über `?hinweis=` + Sonner-Toast im Layout | Ein Muster für alle Bestätigungen nach Weiterleitungen (App-Shell: „Rückmeldung“) | Meldung je Seite selbst bauen | Parameter wird nach dem Anzeigen entfernt, damit ein Neuladen ihn nicht wiederholt | 2026-11-13 |
+| Mobiles Menü mit shadcn Sheet | Bringt Fokusfalle, Esc zum Schließen und Beschriftung mit (AC-5) | Eigenes Overlay | — | 2026-11-13 |
+| Platzhalterseiten für Dashboard, Profil, Wissen | Keine Navigation ins Leere (404) | Punkte erst mit den Features zeigen | Drei fast leere Seiten bis PROJ-4/5/9 | 2026-11-13 |
+| Ziel nach der Anmeldung bleibt `/konto`, das Logo führt eingeloggt zu `/dashboard` | AC-4; das Login-Ziel stellt PROJ-5 um, wenn das Dashboard Inhalt hat | Login-Ziel jetzt auf den Platzhalter | Kurzzeitig unterschiedliche Ziele | 2026-11-13 |
+
+## Open Questions
+
+- [ ] Die Startseite zeigt eingeloggten Mitgliedern im Inhalt weiterhin „Profil anlegen“ und „Registrieren“ (PROJ-1 EC-4). Der Header wechselt mit diesem Feature. Die Buttons im Inhalt passt `/refine PROJ-1` an, oder sie bleiben, bis PROJ-5 steht.
