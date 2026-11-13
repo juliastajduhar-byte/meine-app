@@ -47,6 +47,7 @@
 ## Level 6 — Durchlauf und Absicherung
 
 - [ ] T22  Durchlauf gegen das Dev-Projekt: registrieren → Mail → bestätigen → anmelden → abmelden → Passwort vergessen → neues Passwort; Sperre nach 5 Fehlversuchen; geschützte Seiten; RLS-Gegenprobe mit fremdem Konto; Notizen ans Ende von `design.md`  · files: features/PROJ-2-benutzerkonto-login/design.md  · → AC-1 bis AC-19, EC-1 bis EC-4, EC-6, EC-7
+  - _Stand 2026-11-13:_ Vom Team im Browser bestätigt: Anmelden, Abmelden, Weiterleitung geschützter Seiten, falsches Passwort, Konto löschen (nach Fix). Automatisch geprüft: CAPTCHA wird erzwungen (`captcha_failed` bei ungültigem Token), RLS mit öffentlichem Schlüssel, Zähler über den Service-Schlüssel. **Offen:** Bestätigungslink und „Passwort vergessen“ mit echter Mail (Mail-Grenze des eingebauten Supabase-Versands erreicht), Sperre nach 5 Fehlversuchen.
 - [ ] T23 [user go-live]  Eigener Mailversand  · where: Supabase (Prod-Projekt) → Authentication → SMTP Settings, EU-Anbieter, Absender mit eigener Domain; Testersatz bis dahin: eingebauter Versand an Team-Adressen  · → AC-1, AC-18
 - [ ] T24 [user go-live]  Live-Adressen  · where: Supabase (Prod-Projekt) → Authentication → URL Configuration (Site URL und Redirect-URL auf die Produktionsadresse); Cloudflare → Turnstile → Hostname ergänzen  · → AC-2, AC-18
 
