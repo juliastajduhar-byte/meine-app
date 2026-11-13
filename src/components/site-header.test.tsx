@@ -1,22 +1,36 @@
-import { render, screen } from "@testing-library/react"
+import { render, screen, within } from "@testing-library/react"
 import { SiteHeader } from "./site-header"
 
+const m = vi.hoisted(() => ({ nutzer: null as null | { id: string; email: string } }))
+vi.mock("server-only", () => ({}))
+vi.mock("@/lib/supabase/nutzer", () => ({ angemeldeterNutzer: async () => m.nutzer }))
+vi.mock("@/lib/supabase/abmelden", () => ({ abmelden: vi.fn() }))
+vi.mock("next/navigation", () => ({ usePathname: () => "/profil" }))
+
+async function kopfzeile() {
+  render(await SiteHeader())
+  return screen.getByRole("banner")
+}
+
 describe("SiteHeader", () => {
-  it("zeigt einen Logo-Platzhalter, der zur Startseite führt", () => {
-    render(<SiteHeader />)
-    const logo = screen.getByRole("link", { name: "digital.connect – zur Startseite" })
-    expect(logo).toHaveAttribute("href", "/")
-    expect(logo).toHaveTextContent("Logo")
+  it("zeigt Ausgeloggten Logo, Anmelden und Registrieren; das Logo führt zur Startseite (AC-1, AC-4)", async () => {
+    m.nutzer = null
+    const kopf = within(await kopfzeile())
+    expect(kopf.getByRole("link", { name: "digital.connect – zur Startseite" })).toHaveAttribute("href", "/")
+    expect(kopf.getByRole("link", { name: "Anmelden" })).toHaveAttribute("href", "/anmelden")
+    expect(kopf.getByRole("link", { name: "Registrieren" })).toHaveAttribute("href", "/registrieren")
+    expect(kopf.queryByRole("navigation", { name: "Hauptnavigation" })).toBeNull()
   })
 
-  it("zeigt Anmelden und Registrieren mit den richtigen Zielen", () => {
-    render(<SiteHeader />)
-    expect(screen.getByRole("link", { name: "Anmelden" })).toHaveAttribute("href", "/anmelden")
-    expect(screen.getByRole("link", { name: "Registrieren" })).toHaveAttribute("href", "/registrieren")
-  })
-
-  it("ist ein header-Landmark", () => {
-    render(<SiteHeader />)
-    expect(screen.getByRole("banner")).toBeInTheDocument()
+  it("zeigt Eingeloggten Navigation, Profilmenü und Menü-Button statt Anmelden; Logo führt zum Dashboard (AC-2, AC-4)", async () => {
+    m.nutzer = { id: "u-1", email: "lea@web.de" }
+    const kopf = within(await kopfzeile())
+    expect(kopf.getByRole("link", { name: "digital.connect – zum Dashboard" })).toHaveAttribute("href", "/dashboard")
+    expect(kopf.getByRole("navigation", { name: "Hauptnavigation" })).toBeInTheDocument()
+    expect(kopf.getByRole("link", { name: "Mein Profil" })).toHaveAttribute("aria-current", "page")
+    expect(kopf.getByRole("button", { name: "Profilmenü öffnen (lea@web.de)" })).toBeInTheDocument()
+    expect(kopf.getByRole("button", { name: "Menü" })).toBeInTheDocument()
+    expect(kopf.queryByRole("link", { name: "Anmelden" })).toBeNull()
+    expect(kopf.queryByRole("link", { name: "Registrieren" })).toBeNull()
   })
 })

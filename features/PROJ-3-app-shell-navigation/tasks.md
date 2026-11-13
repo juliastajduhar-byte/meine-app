@@ -20,12 +20,12 @@
 
 ## Level 3 — Mobil
 
-- [ ] T7  Mobiles Menü (Button „Menü", Schublade, schließt mit Esc und bei Linkklick) + Test  · files: src/components/mobil-menue.tsx, src/components/mobil-menue.test.tsx  · → AC-5, AC-10
+- [x] T7  Mobiles Menü (Button „Menü", Schublade, schließt mit Esc und bei Linkklick) + Test  · files: src/components/mobil-menue.tsx, src/components/mobil-menue.test.tsx  · → AC-5, AC-10
 
 ## Level 4 — Header und Seiten
 
-- [ ] T8 [P]  Kopfzeilen aus-/eingeloggt und SiteHeader als Server-Komponente; Seitentests mocken den Header  · files: src/components/kopfzeile.tsx, src/components/site-header.tsx, src/components/site-header.test.tsx, src/app/page.test.tsx, src/features/startseite/placeholder-page.test.tsx  · → AC-1, AC-2, AC-4, EC-1
-- [ ] T9 [P]  Platzhalterseiten Dashboard, Mein Profil, Wissen & Insights  · files: src/app/dashboard/page.tsx, src/app/profil/page.tsx, src/app/wissen/page.tsx  · → AC-2, AC-6
+- [x] T8 [P]  Kopfzeilen aus-/eingeloggt und SiteHeader als Server-Komponente; Seitentests mocken den Header  · files: src/components/kopfzeile.tsx, src/components/site-header.tsx, src/components/site-header.test.tsx, src/app/page.test.tsx, src/features/startseite/placeholder-page.test.tsx  · → AC-1, AC-2, AC-4, EC-1
+- [x] T9 [P]  Platzhalterseiten Dashboard, Mein Profil, Wissen & Insights  · files: src/app/dashboard/page.tsx, src/app/profil/page.tsx, src/app/wissen/page.tsx  · → AC-2, AC-6
 
 ## Level 5 — Durchlauf
 

@@ -1,6 +1,14 @@
 import { render, screen, within } from "@testing-library/react"
 import Home from "./page"
 
+// The header reads the session on the server (async); here the logged-out variant stands in for it.
+vi.mock("server-only", () => ({}))
+vi.mock("@/lib/supabase/abmelden", () => ({ abmelden: vi.fn() }))
+vi.mock("@/components/site-header", async () => {
+  const { KopfzeileAusgeloggt } = await import("@/components/kopfzeile")
+  return { SiteHeader: KopfzeileAusgeloggt }
+})
+
 describe("Startseite", () => {
   it("hat die Landmarks banner, main und contentinfo", () => {
     render(<Home />)
