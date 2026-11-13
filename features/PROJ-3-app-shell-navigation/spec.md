@@ -48,4 +48,4 @@
 | ~~Hauptnavigation Dashboard · Mein Profil · Wissen & Insights, Profilmenü mit „Mein Konto" und „Abmelden"~~ – ersetzt am 2026-11-13 | – | 2026-11-13 |
 | Hauptnavigation nur Dashboard · Wissen & Insights; „Mein Profil" ist der Profilkreis rechts, ein Klick führt direkt dorthin, ohne Menü (AC-2 neu gefasst) | Vom Team gewünscht: intuitiver, ein Ziel statt einer Auswahl; übliches Muster (Avatar oben rechts = eigenes Profil) | 2026-11-13 |
 | Abmelden, Daten herunterladen und Konto löschen sitzen auf „Mein Profil"; die bisherige Konto-Seite wird zu „Mein Profil" (AC-7 neu gefasst) | Ein Ort für alles rund ums eigene Konto | 2026-11-13 |
-| Startseite nach dem Login und Logo-Ziel: Dashboard (Empfehlung, vom Team noch zu bestätigen) | UX-Empfehlung: Dashboard ist der Knotenpunkt (Mitglieder, Chats, Jobbörse nur dort), persönlich, gewohntes Muster; Login-Ziel wechselt mit PROJ-5 | 2026-11-13 |
+| Startseite nach dem Login und Logo-Ziel: Dashboard (vom Team bestätigt) | UX-Empfehlung: Dashboard ist der Knotenpunkt (Mitglieder, Chats, Jobbörse nur dort), persönlich, gewohntes Muster; Login-Ziel wechselt mit PROJ-5 | 2026-11-13 |
