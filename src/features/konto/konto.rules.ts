@@ -27,6 +27,7 @@ export const MELDUNGEN = {
   linkUngueltig: "Dieser Link ist abgelaufen oder wurde schon benutzt.",
   passwortGeaendert: "Dein neues Passwort ist gespeichert.",
   schwachesPasswort: "Dieses Passwort ist zu unsicher. Bitte wähl ein anderes mit mindestens 8 Zeichen.",
+  emailUngueltig: "Bitte gib eine gültige E-Mail-Adresse ein, an die wir dir schreiben können.",
 } as const
 
 /** Only internal paths are allowed as return targets, so a login can never forward to a foreign site. */
@@ -81,11 +82,14 @@ export function anmeldeFehler(code: string | undefined, status?: number): Anmeld
 export function linkFehler(
   code: string | undefined,
   status?: number
-): "zuViele" | "botSchutz" | "schwachesPasswort" | "technisch" | null {
+): "zuViele" | "botSchutz" | "schwachesPasswort" | "emailUngueltig" | "technisch" | null {
   if (code === "over_request_rate_limit" || code === "over_email_send_rate_limit") return "zuViele"
   if (code === "captcha_failed") return "botSchutz"
-  // Says something about the password only, never about an account.
+  // These say something about the password or the address itself, never whether an account exists.
   if (code === "weak_password") return "schwachesPasswort"
+  if (code === "email_address_invalid") return "emailUngueltig"
+  // Supabase's built-in mailer delivers only to team addresses; in production a real SMTP replaces it.
+  if (code === "email_address_not_authorized") return "technisch"
   if (status !== undefined && status >= 500) return "technisch"
   return null
 }

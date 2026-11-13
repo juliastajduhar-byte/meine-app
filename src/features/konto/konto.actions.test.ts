@@ -73,6 +73,12 @@ describe("registrieren", () => {
     expect((await registrieren(leer, formular(registrierung))).meldung).toBe(MELDUNGEN.registriert)
   })
 
+  it("meldet eine Adresse, die Supabase für ungültig hält, statt eine Mail zu versprechen (AC-3)", async () => {
+    m.auth.signUp.mockResolvedValue({ error: { code: "email_address_invalid", status: 400 } })
+    const z = await registrieren(leer, formular(registrierung))
+    expect(z).toMatchObject({ status: "fehler", meldung: MELDUNGEN.emailUngueltig, feldFehler: { email: MELDUNGEN.emailUngueltig } })
+  })
+
   it("lehnt zu kurze Passwörter und fehlende Zustimmung ab, ohne Supabase zu fragen (AC-16, AC-15)", async () => {
     const z = await registrieren(leer, formular({ ...registrierung, passwort: "kurz", nutzungsbedingungen: "" }))
     expect(z.status).toBe("fehler")

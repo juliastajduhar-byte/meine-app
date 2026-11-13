@@ -98,8 +98,13 @@ export async function registrieren(_vorher: FormularZustand, formData: FormData)
       // The profile trigger refuses sign-ups without this flag (AC-15); the time is set by the database.
       options: { captchaToken: botToken, data: { terms_accepted: true } },
     })
+    // The member sees the same confirmation for most refusals (AC-10); the log keeps the code for us.
+    if (error) console.warn('[konto] registrieren: Supabase lehnt ab:', error.code ?? error.status)
     const problem = error ? linkFehler(error.code, error.status) : null
     if (problem === 'technisch') protokolliere('supabase', error)
+    if (problem === 'emailUngueltig') {
+      return fehler(MELDUNGEN.emailUngueltig, email, { feldFehler: { email: MELDUNGEN.emailUngueltig } })
+    }
     if (problem) return fehler(MELDUNGEN[problem], email)
   } catch (ursache) {
     protokolliere('registrieren', ursache)
@@ -133,6 +138,7 @@ export async function anmelden(_vorher: FormularZustand, formData: FormData): Pr
       options: { captchaToken: botToken },
     })
     if (error) {
+      console.warn('[konto] anmelden: Supabase lehnt ab:', error.code ?? error.status)
       const art = anmeldeFehler(error.code, error.status)
       if (art === 'technisch') protokolliere('supabase', error)
       // Only wrong credentials count towards the lock (AC-8); a correct login is never blocked by old typos.

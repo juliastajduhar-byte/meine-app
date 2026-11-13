@@ -58,6 +58,8 @@ describe("linkFehler", () => {
     expect(linkFehler("over_email_send_rate_limit", 429)).toBe("zuViele")
     expect(linkFehler("captcha_failed", 400)).toBe("botSchutz")
     expect(linkFehler("weak_password", 422)).toBe("schwachesPasswort")
+    expect(linkFehler("email_address_invalid", 400)).toBe("emailUngueltig")
+    expect(linkFehler("email_address_not_authorized", 400)).toBe("technisch")
     expect(linkFehler(undefined, 500)).toBe("technisch")
   })
 })
