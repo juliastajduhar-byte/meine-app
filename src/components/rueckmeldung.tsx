@@ -9,6 +9,8 @@ import { toast } from "sonner"
 export const HINWEISE: Record<string, string> = {
   abgemeldet: "Du bist abgemeldet.",
   geloescht: "Dein Konto ist gelöscht.",
+  willkommen: "Willkommen bei digital.connect! Deine E-Mail-Adresse ist bestätigt.",
+  passwort: "Dein neues Passwort ist gespeichert.",
 }
 
 export function Rueckmeldung() {

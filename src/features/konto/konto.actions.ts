@@ -213,7 +213,7 @@ export async function adresseBestaetigen(_vorher: FormularZustand, formData: For
     return fehler(MELDUNGEN.technisch)
   }
   const ziel = sichererRueckkehrPfad(eingabe.data.weiter)
-  redirect(ziel === STANDARD_ZIEL ? `${STANDARD_ZIEL}?willkommen=1` : ziel)
+  redirect(ziel === STANDARD_ZIEL ? `${STANDARD_ZIEL}?hinweis=willkommen` : ziel)
 }
 
 export async function neuesPasswortSetzen(_vorher: FormularZustand, formData: FormData): Promise<FormularZustand> {
@@ -243,7 +243,7 @@ export async function neuesPasswortSetzen(_vorher: FormularZustand, formData: Fo
     protokolliere('neues passwort', ursache)
     return fehler(MELDUNGEN.technisch)
   }
-  redirect(`${STANDARD_ZIEL}?passwort=neu`)
+  redirect(`${STANDARD_ZIEL}?hinweis=passwort`)
 }
 
 export async function kontoLoeschenAktion(): Promise<FormularZustand> {

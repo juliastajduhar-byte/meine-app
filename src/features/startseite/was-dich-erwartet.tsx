@@ -1,4 +1,4 @@
-import { Kachel } from "./kachel"
+import { Kachel } from "@/components/kachel"
 import { wasDichErwartet } from "./startseite.content"
 
 export function WasDichErwartet() {

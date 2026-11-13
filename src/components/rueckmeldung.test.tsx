@@ -29,6 +29,17 @@ describe("Rueckmeldung", () => {
     expect(m.replace).toHaveBeenCalledWith("/?x=1", { scroll: false })
   })
 
+  it("begrüßt nach der E-Mail-Bestätigung und bestätigt ein neues Passwort (PROJ-5 AC-9)", () => {
+    m.suche = "hinweis=willkommen"
+    render(<Rueckmeldung />)
+    expect(m.success).toHaveBeenCalledWith("Willkommen bei digital.connect! Deine E-Mail-Adresse ist bestätigt.", {
+      id: "hinweis-willkommen",
+    })
+    m.suche = "hinweis=passwort"
+    render(<Rueckmeldung />)
+    expect(m.success).toHaveBeenCalledWith("Dein neues Passwort ist gespeichert.", { id: "hinweis-passwort" })
+  })
+
   it("ignoriert unbekannte Hinweise", () => {
     m.suche = "hinweis=irgendwas"
     render(<Rueckmeldung />)

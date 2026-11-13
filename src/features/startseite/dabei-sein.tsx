@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { PfeilPunkt } from "@/components/pfeil-punkt"
 import { Button } from "@/components/ui/button"
-import { Kachel } from "./kachel"
+import { Kachel } from "@/components/kachel"
 import { dabeiSein } from "./startseite.content"
 
 // Closing call to action. No e-mail form here: sign-up and its data stay entirely in PROJ-2.

@@ -1,8 +1,8 @@
 // Pure account rules: throttle values, safe redirect targets, messages and how Supabase errors map
 // onto them. No framework, no IO (see .dependency-cruiser.cjs → pure-rules).
 
-// Until the dashboard has content (PROJ-5) members land on their own profile page.
-export const STANDARD_ZIEL = "/profil"
+// Members land on the dashboard after login and confirmation (PROJ-5 AC-9).
+export const STANDARD_ZIEL = "/dashboard"
 
 // Pages behind the login. Later features add their paths here.
 export const GESCHUETZTE_PFADE = ["/konto", "/dashboard", "/profil", "/netzwerk", "/chats", "/wissen"]
@@ -27,7 +27,6 @@ export const MELDUNGEN = {
   botSchutz: "Der Bot-Schutz hat nicht geklappt. Bitte lade die Seite neu und versuch es noch einmal.",
   technisch: "Da ist gerade etwas schiefgelaufen. Bitte versuch es gleich noch einmal.",
   linkUngueltig: "Dieser Link ist abgelaufen oder wurde schon benutzt.",
-  passwortGeaendert: "Dein neues Passwort ist gespeichert.",
   schwachesPasswort: "Dieses Passwort ist zu unsicher. Bitte wähl ein anderes mit mindestens 8 Zeichen.",
   emailUngueltig: "Bitte gib eine gültige E-Mail-Adresse ein, an die wir dir schreiben können.",
   mailGrenze: "Gerade wurden zu viele Mails verschickt. Bitte versuch es in einer Stunde noch einmal.",
