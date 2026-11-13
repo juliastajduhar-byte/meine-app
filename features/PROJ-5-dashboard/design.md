@@ -105,3 +105,9 @@ none
 ## Open Questions
 
 - [ ] Wann gilt ein Profil als „vollständig“? Vorschlag: wenn alle Pflichtfelder aus PROJ-4 ausgefüllt sind (Vorname, Nachname, Studiengang, Abschlussjahr). Das legt PROJ-4 fest.
+
+## Umsetzungsnotizen (/build, 2026-11-13)
+
+- `dashboard.data.ts` und `vorschau-quellen.ts` liefern bis PROJ-4/7/9 feste Werte ohne Abfrage; eigene Tests dafür wären reine Wiederholungen der Werte und entfallen. Ihr Verhalten prüfen die Tests von Seite und Vorschau.
+- Die Seite prüft die Anmeldung über `angemeldeterNutzer()` aus `src/lib/supabase/nutzer.ts` (gemeinsam mit der App-Shell) statt über das Konto-Feature.
+- `MELDUNGEN.passwortGeaendert` ist entfallen; der Text steht jetzt nur noch in der Rückmeldung (`?hinweis=passwort`).

@@ -21,7 +21,7 @@
 
 ## Stufe 3 — Seite und Abschluss
 
-- [ ] T9  Dashboard-Seite: Seitenkopf mit Begrüßung, Profil-Hinweis (nur bei unvollständigem Profil), Einstiege, „Neues für dich" mit zwei Vorschauen und ihren Leer-Hinweisen; ersetzt den Platzhalter, prüft die Anmeldung wie `/profil` · files: src/features/dashboard/dashboard-seite.tsx, src/features/dashboard/dashboard-seite.test.tsx, src/app/dashboard/page.tsx · → AC-1, AC-4, AC-5, AC-6, AC-8
+- [x] T9  Dashboard-Seite: Seitenkopf mit Begrüßung, Profil-Hinweis (nur bei unvollständigem Profil), Einstiege, „Neues für dich" mit zwei Vorschauen und ihren Leer-Hinweisen; ersetzt den Platzhalter, prüft die Anmeldung wie `/profil` · files: src/features/dashboard/dashboard-seite.tsx, src/features/dashboard/dashboard-seite.test.tsx, src/app/dashboard/page.tsx · → AC-1, AC-4, AC-5, AC-6, AC-8
 - [ ] T10  Prüfen: `npm run check`, Ansicht bei 360 px, Tastaturbedienung, Login landet auf dem Dashboard, Logo führt dorthin · files: — · → AC-1 bis AC-9
 
 ## Parallelisierung
