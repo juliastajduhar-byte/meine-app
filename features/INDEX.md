@@ -27,7 +27,7 @@
 |----|---------|-------------|--------|------|---------|
 | PROJ-1 | Öffentliche Startseite | Besucher sehen, was das Netzwerk bringt, und kommen zu Registrierung und Login. | In Progress | [PROJ-1-oeffentliche-startseite](PROJ-1-oeffentliche-startseite/) | 2026-11-04 |
 | PROJ-2 | Benutzerkonto & Login | Registrierung mit E-Mail, Passwort und Bestätigungslink, Anmeldung, Profil-Grundlage und Zugriffsschutz pro Person. | In Progress | [PROJ-2-benutzerkonto-login](PROJ-2-benutzerkonto-login/) | 2026-11-04 |
-| PROJ-3 | App-Shell & Navigation | Der Rahmen nach dem Login mit Navigation, mobilem Menü und gemeinsamem Seitenmuster. | Architected | [PROJ-3-app-shell-navigation](PROJ-3-app-shell-navigation/) | 2026-11-04 |
+| PROJ-3 | App-Shell & Navigation | Der Rahmen nach dem Login mit Navigation, mobilem Menü und gemeinsamem Seitenmuster. | In Progress | [PROJ-3-app-shell-navigation](PROJ-3-app-shell-navigation/) | 2026-11-04 |
 | PROJ-4 | Mein Profil | Eigenes Profil anlegen und pflegen, Standort freiwillig und nur grob. | Planned | [PROJ-4-mein-profil](PROJ-4-mein-profil/) | 2026-11-04 |
 | PROJ-5 | Dashboard | Überblick nach dem Login mit Einstiegen in alle Bereiche. | Planned | [PROJ-5-dashboard](PROJ-5-dashboard/) | 2026-11-04 |
 | PROJ-6 | Mitgliederverzeichnis mit Karte | Mitglieder finden und direkt kontaktieren (Unterseite des Dashboards). | Planned | [PROJ-6-mitgliederverzeichnis](PROJ-6-mitgliederverzeichnis/) | 2026-11-04 |
