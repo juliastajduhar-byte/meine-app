@@ -16,7 +16,7 @@ const jakarta = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   title: "Alumni-Netzwerk DHBW Mannheim – MMK & MPG",
   description:
-    "Das Netzwerk für Alumni und Studierende der DHBW Mannheim (MMK und MPG): Menschen finden, Jobs entdecken, Wissen teilen.",
+    "Das Netzwerk für Alumni und Studierende der DHBW Mannheim (MMK und MPG): Menschen finden, in Kontakt bleiben, Wissen teilen.",
 };
 
 export default function RootLayout({

@@ -13,7 +13,7 @@ describe("HauptNavigation", () => {
       ["Dashboard", "/dashboard"],
       ["Wissen & Insights", "/wissen"],
     ])
-    expect(screen.queryByText(/Jobbörse|Mein Profil/)).toBeNull()
+    expect(screen.queryByText(/Mein Profil/)).toBeNull()
   })
 
   it("markiert den aktuellen Bereich, auch auf Unterseiten, für Screenreader (AC-3)", () => {

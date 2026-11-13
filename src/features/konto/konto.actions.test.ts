@@ -118,7 +118,7 @@ describe("registrieren", () => {
 
 describe("anmelden", () => {
   it("meldet an und leitet zum geprüften Ziel weiter (AC-6)", async () => {
-    await expect(anmelden(leer, formular({ ...anmeldung, weiter: "/jobs" }))).rejects.toThrow("REDIRECT:/jobs")
+    await expect(anmelden(leer, formular({ ...anmeldung, weiter: "/wissen" }))).rejects.toThrow("REDIRECT:/wissen")
     await expect(anmelden(leer, formular({ ...anmeldung, weiter: "https://boese.de" }))).rejects.toThrow("REDIRECT:/profil")
     expect(m.auth.signInWithPassword).toHaveBeenCalledWith({ email: "lea@web.de", password: "geheim123", options: { captchaToken: "tok" } })
   })

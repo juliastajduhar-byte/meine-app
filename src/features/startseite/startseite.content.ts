@@ -1,5 +1,5 @@
 // All texts of the public start page. It explains what the network offers and how to join –
-// no insights into the network itself (AC-20): no member numbers, names, messages, jobs or stories.
+// no insights into the network itself (AC-20): no member numbers, names, messages or stories.
 
 export const hero = {
   // Full sentence for screen readers and search engines; the visible h1 is the display word below.
@@ -15,8 +15,7 @@ export const wasDichErwartet = {
   kacheln: [
     { nr: "01", titel: "Mitglieder", ton: "grau" },
     { nr: "02", titel: "Chats", ton: "rot" },
-    { nr: "03", titel: "Jobbörse", ton: "grau" },
-    { nr: "04", titel: "Wissen", ton: "schwarz" },
+    { nr: "03", titel: "Wissen", ton: "schwarz" },
   ],
 } as const
 

@@ -27,7 +27,7 @@
 ## Acceptance Criteria
 
 - [ ] **AC-1** — Angenommen ein Besucher öffnet die Startseite, wenn die Seite lädt, dann sieht er ohne Scrollen die große Überschrift „digital.connect", die Zeile „DHBW Mannheim · Digitale Medien · MMK · MPG", einen kurzen Erklärtext, einen Button zur Registrierung und einen Link „Anmelden"
-- [ ] **AC-2** — Angenommen ein Besucher scrollt, wenn er den Bereich „Was dich erwartet" erreicht, dann sieht er vier nummerierte Kacheln nur mit Titel: 01 Mitglieder, 02 Chats, 03 Jobbörse, 04 Wissen – ohne Beschreibungstexte _(neu gefasst 2026-11-13)_
+- [ ] **AC-2** — Angenommen ein Besucher scrollt, wenn er den Bereich „Was dich erwartet" erreicht, dann sieht er drei nummerierte Kacheln nur mit Titel: 01 Mitglieder, 02 Chats, 03 Wissen – ohne Beschreibungstexte _(neu gefasst 2026-11-13: Jobbörse gestrichen)_
 - ~~**AC-3**~~ — entfällt: kein eigener Studiengang-Bereich mehr (siehe Decision Log, 2026-11-11)
 - [ ] **AC-4** — Angenommen ein Besucher scrollt zum FAQ, wenn er eine Frage anklickt, dann klappt die Antwort auf, und ein erneuter Klick klappt sie wieder zu
 - [ ] **AC-5** — Angenommen ein Besucher ist auf einer beliebigen Stelle der Seite, wenn er auf das Logo oben links klickt, dann gelangt er zur Startseite
@@ -98,3 +98,4 @@
 | Anmeldeweg auf der Startseite: E-Mail + Passwort, dann Bestätigungslink per Mail (AC-14 neu gefasst, FAQ angepasst) | Vom Team so festgelegt; ersetzt „ohne Passwort, nur Link" – PRD und PROJ-2 sind noch nachzuziehen | 2026-11-13 |
 | FAQ „Was kostet das Netzwerk?" heißt jetzt „Ist die Plattform kostenlos?" – „Ja, sie ist vollständig kostenlos." | Vom Team so formuliert | 2026-11-13 |
 | FAQ-Kachel unter „Dabei sein" entfernt, nur die rote Kachel bleibt (AC-17 neu gefasst) | Vom Team so entschieden; das FAQ steht direkt darüber und im Footer | 2026-11-13 |
+| Kachel „Jobbörse" entfällt, „Was dich erwartet" hat drei Kacheln (AC-2 neu gefasst) | Die Jobbörse ist aus dem ganzen Produkt gestrichen (PROJ-8) | 2026-11-13 |

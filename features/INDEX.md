@@ -14,6 +14,7 @@
 - **Approved** - `/qa` passed, no critical/high bugs, ready to deploy
 - **Deployed** - `/deploy` done, live in production
 - **Merged** - spec folded into another feature by `/refine`; the Spec cell names it, the folder lies in `features/archive/`
+- **Gestrichen** - vom Team aus dem Produkt genommen; der Ordner liegt in `features/archive/`, die ID wird nicht neu vergeben
 
 ## Features
 
@@ -32,10 +33,10 @@
 | PROJ-5 | Dashboard | Überblick nach dem Login mit Einstiegen in alle Bereiche. | Planned | [PROJ-5-dashboard](PROJ-5-dashboard/) | 2026-11-04 |
 | PROJ-6 | Mitgliederverzeichnis mit Karte | Mitglieder finden und direkt kontaktieren (Unterseite des Dashboards). | Planned | [PROJ-6-mitgliederverzeichnis](PROJ-6-mitgliederverzeichnis/) | 2026-11-04 |
 | PROJ-7 | Chats & Gruppenchats | Text-Nachrichten, einzeln und in Gruppen, in Echtzeit (Unterseite des Dashboards). | Planned | [PROJ-7-chats-gruppenchats](PROJ-7-chats-gruppenchats/) | 2026-11-04 |
-| PROJ-8 | Jobbörse | Jobs und Projekte entdecken und einstellen. | Planned | [PROJ-8-jobboerse](PROJ-8-jobboerse/) | 2026-11-04 |
+| PROJ-8 | Jobbörse | Jobs und Projekte entdecken und einstellen. | Gestrichen | [archive/PROJ-8-jobboerse](archive/PROJ-8-jobboerse/) | 2026-11-04 |
 | PROJ-9 | Wissen & Insights | Wissen austauschen und Alumni-Stories lesen. | Planned | [PROJ-9-wissen-insights](PROJ-9-wissen-insights/) | 2026-11-04 |
 
-**Build order:** P0 (MVP): PROJ-1 → PROJ-2 → PROJ-3 (needs PROJ-2) → PROJ-4 (needs PROJ-2) · P1: PROJ-5 (needs PROJ-3) → PROJ-6, PROJ-7 (je needs PROJ-4 und PROJ-5) · P1: PROJ-8 (needs PROJ-2) · P2: PROJ-9 (needs PROJ-2) — written by `/init`, kept current by `/refine`
+**Build order:** P0 (MVP): PROJ-1 → PROJ-2 → PROJ-3 (needs PROJ-2) → PROJ-4 (needs PROJ-2) · P1: PROJ-5 (needs PROJ-3) → PROJ-6, PROJ-7 (je needs PROJ-4 und PROJ-5) · P2: PROJ-9 (needs PROJ-2) — written by `/init`, kept current by `/refine`
 
 <!-- Add features above this line -->
 

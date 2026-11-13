@@ -1,14 +1,14 @@
 # Product Requirements Document
 
 ## Vision
-Das Alumni-Netzwerk der DHBW Mannheim ist eine moderne, responsive Plattform für die Studiengänge MMK und MPG. Sie ist keine klassische Hochschulseite, sondern eine lebendige Community mit konkretem Nutzen: Menschen finden und direkt kontaktieren, Jobs und Projekte entdecken, Wissen austauschen. Anders als bei LinkedIn verbindet die Mitglieder der gemeinsame Studienhintergrund. Leitidee: Wir sind im Studium gemeinsam gewachsen, und die Kontakte sollen auch danach bleiben.
+Das Alumni-Netzwerk der DHBW Mannheim ist eine moderne, responsive Plattform für die Studiengänge MMK und MPG. Sie ist keine klassische Hochschulseite, sondern eine lebendige Community mit konkretem Nutzen: Menschen finden und direkt kontaktieren, Wissen und Erfahrungen austauschen. Anders als bei LinkedIn verbindet die Mitglieder der gemeinsame Studienhintergrund. Leitidee: Wir sind im Studium gemeinsam gewachsen, und die Kontakte sollen auch danach bleiben.
 
 ## Zielgruppen
 - **Aktuelle Studis (MMK, MPG):** wollen Kontakte, Berufseinstieg, Austausch und Praktika finden.
 - **Alumni:** wollen Austausch auf Augenhöhe, Kooperationen, Karriere, Nachwuchs finden und Wissen weitergeben. Sie sind digital-affin, wollen schnell sehen, was ihnen das Portal bringt.
 
 ## Kernfunktionen
-Die Funktionsübersicht steht in `features/INDEX.md`. Es gibt keine Roadmap mit späteren Ausbaustufen: Die Plattform bringt alle Hauptbereiche aus der Sitemap von Anfang an mit: öffentliche Startseite, Dashboard, Networking (Chats, Gruppenchats, Mitgliederverzeichnis mit Karte), Mein Profil, Jobbörse sowie Wissen & Insights.
+Die Funktionsübersicht steht in `features/INDEX.md`. Es gibt keine Roadmap mit späteren Ausbaustufen: Die Plattform bringt alle Hauptbereiche aus der Sitemap von Anfang an mit: öffentliche Startseite, Dashboard, Networking (Chats, Gruppenchats, Mitgliederverzeichnis mit Karte), Mein Profil sowie Wissen & Insights. Eine Jobbörse gehört nicht dazu (2026-11-13 gestrichen).
 
 ## Erfolgskriterien
 Noch nicht festgelegt.
@@ -25,6 +25,7 @@ Noch nicht festgelegt.
 - **Beispieldaten:** Vor der Anbindung der Datenbank dürfen Demo-Daten genutzt werden, sie müssen klar als Demo gekennzeichnet sein.
 
 ## Nicht-Ziele
+- Keine Jobbörse: keine Job-, Praktikums- oder Projektanzeigen (vom Team gestrichen, 2026-11-13).
 - Keine native Smartphone-App, nur die responsive Website.
 - Keine Audio- und Videoanrufe, im Chat nur Text.
 - Keine Bezahlfunktionen und keine Anbindung an Hochschulsysteme.

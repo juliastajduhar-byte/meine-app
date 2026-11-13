@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils"
 
 export type KachelTon = "grau" | "rot" | "schwarz" | "weiss"
 
-// Tile surfaces from docs/design-system.md; exported so a link (job row) can wear the same look.
+// Tile surfaces from docs/design-system.md; exported so a link can wear the same look.
 export const kachelVariants = cva("rounded-lg p-[18px] shadow-none", {
   variants: {
     ton: {

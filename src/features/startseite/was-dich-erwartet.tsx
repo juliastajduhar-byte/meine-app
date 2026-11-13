@@ -9,7 +9,7 @@ export function WasDichErwartet() {
           {wasDichErwartet.titel}
         </h2>
         <div>
-          <ol className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          <ol className="grid grid-cols-3 gap-2.5">
             {wasDichErwartet.kacheln.map((k) => (
               <li key={k.nr}>
                 <Kachel ton={k.ton} className="flex h-full min-h-[160px] flex-col justify-between">

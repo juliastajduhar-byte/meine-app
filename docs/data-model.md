@@ -13,7 +13,6 @@
 | Chat | Eine Unterhaltung, einzeln oder als Gruppe | nur Teilnehmer |
 | Chat-Teilnahme | Wer in welchem Chat ist | Teilnehmer des Chats |
 | Nachricht | Eine Text-Nachricht in einem Chat | nur Teilnehmer des Chats |
-| Job | Eine Jobbörsen-Anzeige (Job, Praktikum oder Projekt) | alle Mitglieder; ändern nur die Ersteller |
 | Wissensbeitrag | Ein Beitrag in „Wissen & Insights" (z. B. Alumni-Story, Tipp) | alle Mitglieder; ändern nur die Autoren |
 | Anmelde-Zähler | Technischer Zähler gegen Passwort-Raten: Hash von E-Mail oder IP, Anzahl, Ablaufzeit; verfällt nach 15 Min bzw. 1 Stunde | niemand außer dem Server (PROJ-2) |
 
@@ -22,7 +21,6 @@
 - Eine Person hat genau ein Konto und genau ein Profil; das Profil entsteht automatisch beim ersten Anlegen des Kontos und verschwindet mit dem Konto.
 - Ein Profil nimmt an vielen Chats teil, und ein Chat hat viele Teilnehmer (über die Chat-Teilnahme).
 - Ein Chat hat viele Nachrichten; jede Nachricht gehört zu genau einem Chat und hat genau einen Absender (ein Profil).
-- Ein Profil erstellt viele Jobs; jeder Job gehört zu genau einem Profil.
 - Ein Profil schreibt viele Wissensbeiträge; jeder Beitrag gehört zu genau einem Profil.
 
 ## Diagramm
@@ -30,7 +28,6 @@
 ```
 Profil
   ├─ nimmt teil an ── Chat ── hat viele ── Nachricht (Absender: Profil)
-  ├─ erstellt ─────── Job
   └─ schreibt ─────── Wissensbeitrag
 ```
 
