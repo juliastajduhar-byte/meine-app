@@ -3,7 +3,6 @@
 import * as React from "react"
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -44,7 +43,7 @@ export function KontoEinstellungen() {
             <h2 id="abmelden-titel" className="text-sm font-semibold uppercase">Abmelden</h2>
             <p className="mt-1.5 text-sm opacity-85">Beendet deine Sitzung auf diesem Gerät.</p>
           </div>
-          <form action={abmelden} method="post">
+          <form action={abmelden} method="POST">
             <Button type="submit">
               Abmelden
               <PfeilPunkt />
@@ -74,12 +73,14 @@ export function KontoEinstellungen() {
                   rückgängig machen.
                 </AlertDialogDescription>
               </AlertDialogHeader>
-              <form action={loeschen} method="post">
+              {/* A plain submit button: AlertDialogAction would close the dialog on click and remove the
+                  form before the browser sends it. The page redirects once the account is gone. */}
+              <form action={loeschen} method="POST">
                 <AlertDialogFooter>
-                  <AlertDialogCancel>Abbrechen</AlertDialogCancel>
-                  <AlertDialogAction type="submit" className="bg-primary hover:bg-primary-hover">
-                    Endgültig löschen
-                  </AlertDialogAction>
+                  <AlertDialogCancel disabled={loescht}>Abbrechen</AlertDialogCancel>
+                  <Button type="submit" disabled={loescht}>
+                    {loescht ? "Wird gelöscht …" : "Endgültig löschen"}
+                  </Button>
                 </AlertDialogFooter>
               </form>
             </AlertDialogContent>

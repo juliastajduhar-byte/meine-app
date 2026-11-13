@@ -15,7 +15,7 @@ export function BestaetigungErneutSenden({ email, knopf = "Erneut senden" }: { e
   const [botBereit, setBotBereit] = React.useState(false)
 
   return (
-    <form action={aktion} method="post" className="grid gap-4">
+    <form action={aktion} method="POST" className="grid gap-4">
       {email ? (
         <input type="hidden" name="email" value={email} />
       ) : (

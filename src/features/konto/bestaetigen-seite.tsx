@@ -25,7 +25,7 @@ export function BestaetigenSeite({ tokenHash }: { tokenHash?: string }) {
   }
 
   return (
-    <form action={aktion} method="post" className="grid gap-5">
+    <form action={aktion} method="POST" className="grid gap-5">
       <p>Ein Klick, und dein Konto bei digital.connect ist aktiv.</p>
       <input type="hidden" name="tokenHash" value={tokenHash} />
       <Button type="submit" disabled={sendet} className="justify-self-start">

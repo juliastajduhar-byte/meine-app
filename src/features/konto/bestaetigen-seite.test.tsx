@@ -13,7 +13,7 @@ describe("BestaetigenSeite", () => {
     m.adresseBestaetigen.mockResolvedValue({ status: "leer" })
     const { container } = render(<BestaetigenSeite tokenHash="abc" />)
     expect(m.adresseBestaetigen).not.toHaveBeenCalled()
-    expect(container.querySelector("form")).toHaveAttribute("method", "post")
+    expect(container.querySelector("form")).toHaveAttribute("method", "POST")
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "E-Mail bestätigen" })))
     await waitFor(() => expect(m.adresseBestaetigen).toHaveBeenCalled())
     expect((m.adresseBestaetigen.mock.calls[0][1] as FormData).get("tokenHash")).toBe("abc")

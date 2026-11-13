@@ -28,6 +28,18 @@ describe("KontoEinstellungen", () => {
     await waitFor(() => expect(m.kontoLoeschenAktion).toHaveBeenCalled())
   })
 
+  it("lässt den Dialog offen, bis der Server antwortet – sonst verschwindet das Formular vor dem Absenden", async () => {
+    m.kontoLoeschenAktion.mockReset().mockReturnValue(new Promise(() => {}))
+    render(<KontoEinstellungen />)
+    fireEvent.click(screen.getByRole("button", { name: "Konto löschen" }))
+    const endgueltig = await screen.findByRole("button", { name: "Endgültig löschen" })
+    expect(endgueltig).toHaveAttribute("type", "submit")
+    await act(async () => fireEvent.click(endgueltig))
+    expect(screen.getByRole("alertdialog", { name: "Konto wirklich löschen?" })).toBeInTheDocument()
+    await waitFor(() => expect(m.kontoLoeschenAktion).toHaveBeenCalled())
+    expect(screen.getByRole("button", { name: /Wird gelöscht/ })).toBeDisabled()
+  })
+
   it("lässt den Löschdialog folgenlos abbrechen", async () => {
     m.kontoLoeschenAktion.mockReset()
     render(<KontoEinstellungen />)
