@@ -19,7 +19,8 @@ export function Rueckmeldung() {
 
   React.useEffect(() => {
     if (!hinweis || !HINWEISE[hinweis]) return
-    toast.success(HINWEISE[hinweis])
+    // A fixed id: React may run this effect twice (dev Strict Mode) before the parameter is gone.
+    toast.success(HINWEISE[hinweis], { id: `hinweis-${hinweis}` })
     const rest = new URLSearchParams(parameter.toString())
     rest.delete("hinweis")
     const suche = rest.toString()

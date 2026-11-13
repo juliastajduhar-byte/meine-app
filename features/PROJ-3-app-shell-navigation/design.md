@@ -123,3 +123,29 @@ none
 ## Open Questions
 
 - [ ] Die Startseite zeigt eingeloggten Mitgliedern im Inhalt weiterhin „Profil anlegen“ und „Registrieren“ (PROJ-1 EC-4). Der Header wechselt mit diesem Feature. Die Buttons im Inhalt passt `/refine PROJ-1` an, oder sie bleiben, bis PROJ-5 steht.
+
+## Umsetzungsnotizen (`/build`, 2026-11-13)
+
+- **Gebaut ohne parallele Sub-Agenten**, Level für Level im Hauptkontext. Level 3 und 4 sind in einem Commit zusammengefasst.
+- **Abweichungen von der Aufgabenliste:**
+  - `src/features/konto/konto-einstellungen.tsx` (+ Test) importiert `abmelden` jetzt aus `src/lib/supabase/abmelden.ts`. Die Konto-Aktion `abmelden` ist entfernt, nicht nur umgeleitet.
+  - shadcn `sheet.tsx`: Die unsichtbare Beschriftung „Close“ heißt jetzt „Schließen“.
+- **Abmelden aus Menüs:**
+  - Im Profilmenü sendet „Abmelden“ ein Formular außerhalb des Menüs per `requestSubmit` ab. Ein Menüpunkt schließt das Menü und würde ein Formular darin vor dem Absenden entfernen, wie beim Löschdialog in PROJ-2.
+  - In der Schublade ist es ein normaler Absende-Button.
+- **Rückmeldung:** Der Toast hat eine feste Kennung, sonst erscheint er im Entwicklungsmodus doppelt (React führt Effekte dort zweimal aus).
+- **Im Browser geprüft (ausgeloggt):**
+  - Header mit Logo → `/`, Anmelden, Registrieren
+  - `?hinweis=abgemeldet` zeigt einmal „Du bist abgemeldet.“ und verschwindet aus der Adresse
+  - „Zum Inhalt springen“ ist das erste Element bei Tab
+  - kein seitliches Scrollen bei 375 px
+  - `/dashboard`, `/profil`, `/wissen` leiten Ausgeloggte zum Login
+- **Durch das Team zu prüfen (eingeloggt):**
+  - Navigation und aktive Markierung
+  - Profilmenü mit Mein Konto und Abmelden
+  - mobiles Menü
+  - Logo → Dashboard
+  - Abmelden mit Hinweis
+  - EC-3 (Sitzung in einem zweiten Tab beenden, im ersten weiterklicken)
+
+  Eingeloggt testen kann ich hier nicht: Das braucht das CAPTCHA und die Zugangsdaten des Test-Nutzers.
