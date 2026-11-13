@@ -16,6 +16,7 @@ export function TurnstileFeld({
 }) {
   const widget = React.useRef<TurnstileInstance>(null)
   const ersterLauf = React.useRef(true)
+  const [fehler, setFehler] = React.useState(false)
 
   React.useEffect(() => {
     if (ersterLauf.current) {
@@ -26,14 +27,36 @@ export function TurnstileFeld({
     onBereit?.(false)
   }, [zuruecksetzen, onBereit])
 
+  function erneutVersuchen() {
+    setFehler(false)
+    widget.current?.reset()
+  }
+
   return (
-    <Turnstile
-      ref={widget}
-      siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""}
-      options={{ language: "de", theme: "light", responseFieldName: "cf-turnstile-response" }}
-      onSuccess={() => onBereit?.(true)}
-      onExpire={() => onBereit?.(false)}
-      onError={() => onBereit?.(false)}
-    />
+    <div className="grid gap-2">
+      <Turnstile
+        ref={widget}
+        siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""}
+        options={{ language: "de", theme: "light", responseFieldName: "cf-turnstile-response" }}
+        onSuccess={() => {
+          setFehler(false)
+          onBereit?.(true)
+        }}
+        onExpire={() => onBereit?.(false)}
+        onError={() => {
+          // Without this the widget just hangs and the button stays disabled with no explanation.
+          setFehler(true)
+          onBereit?.(false)
+        }}
+      />
+      {fehler && (
+        <p role="alert" className="text-sm font-medium text-primary-hover">
+          Der Bot-Schutz konnte dich nicht prüfen. Lade die Seite neu oder öffne sie in einem anderen Browser.{" "}
+          <button type="button" onClick={erneutVersuchen} className="underline underline-offset-4">
+            Erneut versuchen
+          </button>
+        </p>
+      )}
+    </div>
   )
 }
