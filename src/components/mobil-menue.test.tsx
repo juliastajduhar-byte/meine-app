@@ -1,8 +1,6 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { MobilMenue } from "./mobil-menue"
 
-const abmelden = vi.hoisted(() => vi.fn())
-vi.mock("@/lib/supabase/abmelden", () => ({ abmelden }))
 vi.mock("next/navigation", () => ({ usePathname: () => "/dashboard" }))
 
 describe("MobilMenue", () => {
@@ -12,7 +10,8 @@ describe("MobilMenue", () => {
     const schublade = await screen.findByRole("dialog", { name: "Menü" })
     expect(schublade).toHaveTextContent("Angemeldet als lea@web.de")
     expect(screen.getByRole("link", { name: "Dashboard" })).toHaveAttribute("aria-current", "page")
-    expect(screen.getByRole("link", { name: "Mein Konto" })).toHaveAttribute("href", "/konto")
+    expect(screen.getByRole("link", { name: "Mein Profil" })).toHaveAttribute("href", "/profil")
+    expect(screen.queryByRole("button", { name: "Abmelden" })).toBeNull()
     expect(screen.getByRole("button", { name: "Schließen" })).toBeInTheDocument()
   })
 
@@ -27,14 +26,14 @@ describe("MobilMenue", () => {
   it("schließt nach einem Klick auf einen Navigationspunkt", async () => {
     render(<MobilMenue email="lea@web.de" />)
     fireEvent.click(screen.getByRole("button", { name: "Menü" }))
-    fireEvent.click(await screen.findByRole("link", { name: "Mein Profil" }))
+    fireEvent.click(await screen.findByRole("link", { name: "Wissen & Insights" }))
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
   })
 
-  it("meldet über ein Formular ab (AC-7)", async () => {
+  it("schließt auch beim Weg zu Mein Profil", async () => {
     render(<MobilMenue email="lea@web.de" />)
     fireEvent.click(screen.getByRole("button", { name: "Menü" }))
-    await act(async () => fireEvent.click(await screen.findByRole("button", { name: "Abmelden" })))
-    await waitFor(() => expect(abmelden).toHaveBeenCalled())
+    fireEvent.click(await screen.findByRole("link", { name: "Mein Profil" }))
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
   })
 })

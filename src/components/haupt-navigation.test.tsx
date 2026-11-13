@@ -5,16 +5,15 @@ const pfad = vi.hoisted(() => ({ wert: "/dashboard" }))
 vi.mock("next/navigation", () => ({ usePathname: () => pfad.wert }))
 
 describe("HauptNavigation", () => {
-  it("zeigt Dashboard, Mein Profil und Wissen & Insights, ohne Jobbörse (AC-2)", () => {
+  it("zeigt nur Dashboard und Wissen & Insights (AC-2)", () => {
     render(<HauptNavigation />)
     const nav = screen.getByRole("navigation", { name: "Hauptnavigation" })
     const links = Array.from(nav.querySelectorAll("a")).map((a) => [a.textContent, a.getAttribute("href")])
     expect(links).toEqual([
       ["Dashboard", "/dashboard"],
-      ["Mein Profil", "/profil"],
       ["Wissen & Insights", "/wissen"],
     ])
-    expect(screen.queryByText(/Jobbörse/)).toBeNull()
+    expect(screen.queryByText(/Jobbörse|Mein Profil/)).toBeNull()
   })
 
   it("markiert den aktuellen Bereich, auch auf Unterseiten, für Screenreader (AC-3)", () => {
@@ -27,7 +26,7 @@ describe("HauptNavigation", () => {
   it("meldet einen Klick, damit das mobile Menü sich schließen kann", () => {
     const onNavigieren = vi.fn()
     render(<HauptNavigation variante="liste" onNavigieren={onNavigieren} />)
-    fireEvent.click(screen.getByRole("link", { name: "Mein Profil" }))
+    fireEvent.click(screen.getByRole("link", { name: "Wissen & Insights" }))
     expect(onNavigieren).toHaveBeenCalled()
   })
 

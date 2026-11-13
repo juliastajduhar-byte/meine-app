@@ -149,3 +149,13 @@ none
   - EC-3 (Sitzung in einem zweiten Tab beenden, im ersten weiterklicken)
 
   Eingeloggt testen kann ich hier nicht: Das braucht das CAPTCHA und die Zugangsdaten des Test-Nutzers.
+
+## Änderung nach Review (2026-11-13)
+
+Nach dem Test des Teams per `/refine` (AC-2 und AC-7 neu gefasst):
+- **Navigation:** nur noch **Dashboard · Wissen & Insights** (`NAV_PUNKTE`).
+- **Profilkreis statt Profilmenü:** `src/components/profil-link.tsx` ersetzt `profil-menue.tsx`. Der Kreis ist ein Link direkt zu **Mein Profil** (`/profil`), ohne Dreieck und ohne Menü. Auf der Profilseite ist er als aktuelle Seite markiert.
+- **„Mein Profil“ (`/profil`)** ist die bisherige Konto-Seite: Begrüßung, Herunterladen, Abmelden, Konto löschen. PROJ-4 ergänzt dort später das eigentliche Profil. `/konto` leitet zu `/profil` weiter, die Export-Route bleibt `/konto/export`.
+- **Ziel nach Anmeldung und Bestätigung:** jetzt `/profil` (vorher `/konto`). Mit PROJ-5 wechselt es zum Dashboard (UX-Empfehlung, vom Team noch zu bestätigen).
+- **Mobiles Menü:** Navigation plus ein Link „Mein Profil“. Abmelden gibt es nur noch auf der Profilseite.
+- **`src/lib/supabase/abmelden.ts`** wird nur noch von der Profilseite genutzt und bleibt gemeinsam.

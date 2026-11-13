@@ -5,7 +5,6 @@ import Link from "next/link"
 import { Menu } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
-import { abmelden } from "@/lib/supabase/abmelden"
 import { HauptNavigation } from "./haupt-navigation"
 
 // Navigation below md (AC-5): a labelled "Menü" button opens a drawer. Sheet brings the focus trap
@@ -30,20 +29,15 @@ export function MobilMenue({ email }: { email: string }) {
           </SheetDescription>
         </SheetHeader>
         <HauptNavigation variante="liste" onNavigieren={schliessen} />
-        <div className="grid gap-2 border-t border-border pt-6">
+        {/* Same idea as the circle on desktop: one entry for everything about the own account. */}
+        <div className="border-t border-border pt-6">
           <Link
-            href="/konto"
+            href="/profil"
             onClick={schliessen}
-            className="inline-flex h-12 items-center rounded-full border border-border px-5 text-sm font-medium uppercase tracking-wide hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="inline-flex h-12 w-full items-center rounded-full border border-border px-5 text-sm font-medium uppercase tracking-wide hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
-            Mein Konto
+            Mein Profil
           </Link>
-          {/* A plain submit button: the drawer stays open until the logout redirect. */}
-          <form action={abmelden} method="POST">
-            <Button type="submit" variant="contrast" className="w-full">
-              Abmelden
-            </Button>
-          </form>
         </div>
       </SheetContent>
     </Sheet>

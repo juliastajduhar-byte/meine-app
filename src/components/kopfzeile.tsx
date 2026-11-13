@@ -3,7 +3,7 @@ import { PfeilPunkt } from "@/components/pfeil-punkt"
 import { Button } from "@/components/ui/button"
 import { HauptNavigation } from "./haupt-navigation"
 import { MobilMenue } from "./mobil-menue"
-import { ProfilMenue } from "./profil-menue"
+import { ProfilLink } from "./profil-link"
 
 // The two header variants (AC-1, AC-2). Pure display, chosen by SiteHeader on the server.
 
@@ -52,7 +52,7 @@ export function KopfzeileEingeloggt({ email }: { email: string }) {
           <HauptNavigation />
         </div>
         <div className="hidden md:block">
-          <ProfilMenue email={email} />
+          <ProfilLink email={email} />
         </div>
         <div className="md:hidden">
           <MobilMenue email={email} />

@@ -30,10 +30,10 @@ describe("proxy", () => {
     expect(antwort.headers.get("location")).toBeNull()
   })
 
-  it("schickt Eingeloggte von der Anmeldung zum Konto", async () => {
+  it("schickt Eingeloggte von der Anmeldung zu Mein Profil", async () => {
     sitzung.eingeloggt = true
     const antwort = await proxy(anfrage("/anmelden"))
-    expect(antwort.headers.get("location")).toBe("http://localhost:3000/konto")
+    expect(antwort.headers.get("location")).toBe("http://localhost:3000/profil")
   })
 
   it("lässt die Startseite für alle offen", async () => {

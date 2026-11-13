@@ -297,3 +297,4 @@ Alle `now`-Werte gehören zum Dev-Projekt. Das Prod-Projekt bekommt dieselben Ei
   - Schutzprüfung gegen einen geheimen Schlüssel in `NEXT_PUBLIC_SUPABASE_ANON_KEY`
   - Prüfung der Projekt-Adresse (ohne Pfad)
   - Ablehnungs-Codes von Supabase stehen im Server-Protokoll
+- **Konto-Seite → „Mein Profil“ (2026-11-13, durch PROJ-3):** Die Seite liegt jetzt unter `/profil`, `/konto` leitet dorthin weiter. `STANDARD_ZIEL` ist `/profil`. Abmelden kommt aus `src/lib/supabase/abmelden.ts`.

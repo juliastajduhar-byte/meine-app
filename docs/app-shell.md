@@ -15,7 +15,7 @@ Owner: **PROJ-3 App-Shell & Navigation**. Der öffentliche Header und Footer ent
 | ↳ Mitgliederverzeichnis | Mitglieder finden (Liste und Karte) und kontaktieren | eingeloggte Mitglieder | PROJ-6 |
 | ↳ Chats | Einzel- und Gruppenchats | eingeloggte Mitglieder | PROJ-7 |
 | Mein Profil | Eigenes Profil ansehen und pflegen | eingeloggte Mitglieder | PROJ-4 |
-| Konto (im Profilmenü) | Daten herunterladen, Konto löschen, abmelden | eingeloggte Mitglieder | PROJ-2 |
+| Mein Profil (Profilkreis) | eigenes Profil; heute: Daten herunterladen, Konto löschen, abmelden | eingeloggte Mitglieder | PROJ-2 / PROJ-4 |
 | Anmelden / Registrieren | Konto mit E-Mail und Passwort anlegen, Adresse per Link bestätigen, anmelden, Passwort zurücksetzen | ausgeloggte Besucher | PROJ-2 |
 | Jobbörse | Jobs und Projekte entdecken und einstellen | eingeloggte Mitglieder | PROJ-8 |
 | Wissen & Insights | Beiträge und Alumni-Stories lesen und schreiben | eingeloggte Mitglieder | PROJ-9 |
@@ -25,7 +25,7 @@ Mitgliederverzeichnis und Chats sind Unterseiten des Dashboards („Networking")
 ## Layout-Bereiche
 
 - **Header (ausgeloggt):** Logo oben links (führt zur Startseite), Anmelden, Registrieren.
-- **Header (eingeloggt):** Logo oben links (führt zum Dashboard), Hauptnavigation Dashboard · Mein Profil · Wissen & Insights mit markierter aktiver Seite, Profilmenü rechts (Mein Konto, Abmelden).
+- **Header (eingeloggt):** Logo oben links (führt zum Dashboard), Hauptnavigation Dashboard · Wissen & Insights mit markierter aktiver Seite, rechts der Profilkreis als direkter Link zu „Mein Profil“ (dort u. a. Abmelden).
 - **Inhalt:** das jeweilige Feature, zentriert, `max-w-6xl`.
 - **Footer:** Kontakt, FAQ, Impressum, Datenschutz – auf jeder Seite.
 - **Mobil (unter `md`):** Hauptnavigation als Menü-Schublade (Burger mit Beschriftung „Menü").
@@ -51,7 +51,7 @@ Mitgliederverzeichnis und Chats sind Unterseiten des Dashboards („Networking")
 | SiteHeader | `src/components/site-header.tsx` | Kopfzeile, ausgeloggt und eingeloggt |
 | SiteFooter | `src/components/site-footer.tsx` | Fußzeile mit Kontakt und Rechtstexten |
 | HauptNavigation | `src/components/haupt-navigation.tsx` | Hauptnavigation mit aktiver Markierung |
-| ProfilMenue / MobilMenue | `src/components/profil-menue.tsx`, `mobil-menue.tsx` | Profilmenü (ab md) und Menü-Schublade (mobil) |
+| ProfilLink / MobilMenue | `src/components/profil-link.tsx`, `mobil-menue.tsx` | Profilkreis → Mein Profil (ab md) und Menü-Schublade (mobil) |
 | Rueckmeldung | `src/components/rueckmeldung.tsx` | Hinweise nach Weiterleitungen |
 | Seitenmuster | `src/components/seitenmuster.tsx` | Seitenkopf, Lade-, Leer- und Fehlerzustand |
 

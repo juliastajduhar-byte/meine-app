@@ -4,10 +4,10 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 
-// Main navigation for members (AC-2, AC-3). Jobbörse, members and chats are reached via the dashboard.
+// Main navigation for members (AC-2, AC-3). Jobbörse, members and chats are reached via the dashboard;
+// "Mein Profil" is the circle top right (ProfilLink).
 export const NAV_PUNKTE = [
   { href: "/dashboard", label: "Dashboard" },
-  { href: "/profil", label: "Mein Profil" },
   { href: "/wissen", label: "Wissen & Insights" },
 ] as const
 

@@ -119,7 +119,7 @@ describe("registrieren", () => {
 describe("anmelden", () => {
   it("meldet an und leitet zum geprüften Ziel weiter (AC-6)", async () => {
     await expect(anmelden(leer, formular({ ...anmeldung, weiter: "/jobs" }))).rejects.toThrow("REDIRECT:/jobs")
-    await expect(anmelden(leer, formular({ ...anmeldung, weiter: "https://boese.de" }))).rejects.toThrow("REDIRECT:/konto")
+    await expect(anmelden(leer, formular({ ...anmeldung, weiter: "https://boese.de" }))).rejects.toThrow("REDIRECT:/profil")
     expect(m.auth.signInWithPassword).toHaveBeenCalledWith({ email: "lea@web.de", password: "geheim123", options: { captchaToken: "tok" } })
   })
 
@@ -159,7 +159,7 @@ describe("Link anfordern", () => {
 
 describe("Links aus der Mail", () => {
   it("bestätigt die Adresse erst beim Absenden und begrüßt im Konto (AC-2)", async () => {
-    await expect(adresseBestaetigen(leer, formular({ tokenHash: "abc" }))).rejects.toThrow("REDIRECT:/konto?willkommen=1")
+    await expect(adresseBestaetigen(leer, formular({ tokenHash: "abc" }))).rejects.toThrow("REDIRECT:/profil?willkommen=1")
     expect(m.auth.verifyOtp).toHaveBeenCalledWith({ type: "email", token_hash: "abc" })
   })
 
@@ -170,7 +170,7 @@ describe("Links aus der Mail", () => {
 
   it("setzt das neue Passwort, beendet andere Sitzungen und leitet zum Konto (AC-18)", async () => {
     await expect(neuesPasswortSetzen(leer, formular({ tokenHash: "abc", passwort: "neuesgeheim" }))).rejects.toThrow(
-      "REDIRECT:/konto?passwort=neu"
+      "REDIRECT:/profil?passwort=neu"
     )
     expect(m.auth.verifyOtp).toHaveBeenCalledWith({ type: "recovery", token_hash: "abc" })
     expect(m.auth.updateUser).toHaveBeenCalledWith({ password: "neuesgeheim" })

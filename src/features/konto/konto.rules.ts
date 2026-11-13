@@ -1,7 +1,8 @@
 // Pure account rules: throttle values, safe redirect targets, messages and how Supabase errors map
 // onto them. No framework, no IO (see .dependency-cruiser.cjs → pure-rules).
 
-export const STANDARD_ZIEL = "/konto"
+// Until the dashboard has content (PROJ-5) members land on their own profile page.
+export const STANDARD_ZIEL = "/profil"
 
 // Pages behind the login. Later features add their paths here.
 export const GESCHUETZTE_PFADE = ["/konto", "/dashboard", "/profil", "/netzwerk", "/chats", "/jobs", "/wissen"]
