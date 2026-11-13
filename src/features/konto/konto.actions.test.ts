@@ -88,6 +88,13 @@ describe("registrieren", () => {
     expect(m.auth.signUp).not.toHaveBeenCalled()
   })
 
+  it("nennt bei der IP-Grenze die längere Wartezeit (AC-9)", async () => {
+    m.zaehle.mockResolvedValueOnce({ erlaubt: false, anzahl: 21 })
+    const z = await anmelden(leer, formular(anmeldung))
+    expect(z.meldung).toBe(MELDUNGEN.zuVieleIp)
+    expect(m.auth.signInWithPassword).not.toHaveBeenCalled()
+  })
+
   it("zählt pro IP und pro E-Mail und stoppt über der Grenze (AC-8, AC-9)", async () => {
     m.zaehle.mockResolvedValueOnce({ erlaubt: true, anzahl: 3 }).mockResolvedValueOnce({ erlaubt: false, anzahl: 6 })
     const z = await registrieren(leer, formular(registrierung))

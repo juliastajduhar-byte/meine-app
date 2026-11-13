@@ -64,15 +64,18 @@ async function clientIp() {
   return kopf.get('x-forwarded-for')?.split(',')[0]?.trim() || kopf.get('x-real-ip') || 'unbekannt'
 }
 
-/** Counts the request per IP and, where given, per e-mail. False once one limit is exceeded. */
-async function innerhalbDerGrenzen(email?: string) {
+/**
+ * Counts the request per IP and, where given, per e-mail. Returns the message for the limit that
+ * was exceeded, or null. The two limits have different windows, so they get different messages.
+ */
+async function grenzeUeberschritten(email?: string): Promise<string | null> {
   const ip = await zaehle(THROTTLE.ip, await clientIp())
-  if (!ip.erlaubt) return false
+  if (!ip.erlaubt) return MELDUNGEN.zuVieleIp
   if (email) {
     const links = await zaehle(THROTTLE.links, email)
-    if (!links.erlaubt) return false
+    if (!links.erlaubt) return MELDUNGEN.zuViele
   }
-  return true
+  return null
 }
 
 export async function registrieren(_vorher: FormularZustand, formData: FormData): Promise<FormularZustand> {
@@ -89,7 +92,8 @@ export async function registrieren(_vorher: FormularZustand, formData: FormData)
   const { email, passwort, botToken } = eingabe.data
 
   try {
-    if (!(await innerhalbDerGrenzen(email))) return fehler(MELDUNGEN.zuViele, email)
+    const grenze = await grenzeUeberschritten(email)
+    if (grenze) return fehler(grenze, email)
 
     const supabase = await createClient()
     const { error } = await supabase.auth.signUp({
@@ -128,7 +132,8 @@ export async function anmelden(_vorher: FormularZustand, formData: FormData): Pr
   const { email, passwort, botToken, weiter } = eingabe.data
 
   try {
-    if (!(await innerhalbDerGrenzen())) return fehler(MELDUNGEN.zuViele, email)
+    const grenze = await grenzeUeberschritten()
+    if (grenze) return fehler(grenze, email)
     if (await istGesperrt(THROTTLE.fehlversuche, email)) return fehler(MELDUNGEN.zuViele, email)
 
     const supabase = await createClient()
@@ -164,7 +169,8 @@ async function linkAnfordern(
   }
   const { email, botToken } = eingabe.data
   try {
-    if (!(await innerhalbDerGrenzen(email))) return fehler(MELDUNGEN.zuViele, email)
+    const grenze = await grenzeUeberschritten(email)
+    if (grenze) return fehler(grenze, email)
     const { error } = await senden(email, botToken)
     const problem = error ? linkFehler(error.code, error.status) : null
     if (problem === 'technisch') protokolliere('supabase', error)

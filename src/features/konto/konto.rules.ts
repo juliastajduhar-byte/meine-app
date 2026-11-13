@@ -19,6 +19,7 @@ export const THROTTLE = {
 export const MELDUNGEN = {
   falscheDaten: "E-Mail oder Passwort stimmt nicht.",
   zuViele: "Zu viele Versuche. Versuch es in 15 Minuten erneut.",
+  zuVieleIp: "Von deinem Netzwerk kamen gerade sehr viele Anfragen. Bitte versuch es in einer Stunde erneut.",
   nichtBestaetigt: "Bestätige zuerst deine E-Mail-Adresse. Klick auf den Link in der Mail, die wir dir nach der Registrierung geschickt haben.",
   registriert: "Schau in dein Postfach – wir haben dir einen Bestätigungslink geschickt.",
   linkGesendet: "Wenn es ein Konto zu dieser Adresse gibt, haben wir dir einen Link geschickt.",
