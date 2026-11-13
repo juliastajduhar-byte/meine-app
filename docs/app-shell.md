@@ -16,7 +16,7 @@ Owner: **PROJ-3 App-Shell & Navigation**. Der öffentliche Header und Footer ent
 | ↳ Chats | Einzel- und Gruppenchats | eingeloggte Mitglieder | PROJ-7 |
 | Mein Profil | Eigenes Profil ansehen und pflegen | eingeloggte Mitglieder | PROJ-4 |
 | Konto (im Profilmenü) | Daten herunterladen, Konto löschen, abmelden | eingeloggte Mitglieder | PROJ-2 |
-| Anmelden / Registrieren | Per E-Mail-Link anmelden oder Konto anlegen | ausgeloggte Besucher | PROJ-2 |
+| Anmelden / Registrieren | Konto mit E-Mail und Passwort anlegen, Adresse per Link bestätigen, anmelden, Passwort zurücksetzen | ausgeloggte Besucher | PROJ-2 |
 | Jobbörse | Jobs und Projekte entdecken und einstellen | eingeloggte Mitglieder | PROJ-8 |
 | Wissen & Insights | Beiträge und Alumni-Stories lesen und schreiben | eingeloggte Mitglieder | PROJ-9 |
 
@@ -40,8 +40,8 @@ Mitgliederverzeichnis und Chats sind Unterseiten des Dashboards („Networking")
 
 ## Anmeldestatus
 
-- **Ausgeloggt:** nur Startseite sowie Anmelden/Registrieren; geschützte Seiten leiten zum Login.
-- **Eingeloggt:** alle Bereiche; Anmelden/Registrieren entfallen, stattdessen Profilmenü mit Abmelden.
+- **Ausgeloggt:** nur Startseite sowie Anmelden, Registrieren, Passwort vergessen und die Seiten hinter den Mail-Links (`/auth/…`); geschützte Seiten leiten zum Login.
+- **Eingeloggt:** alle Bereiche; Anmelden/Registrieren entfallen (Aufruf leitet zum Dashboard bzw. vorerst zu `/konto`), stattdessen Profilmenü mit Abmelden.
 - **Rollen:** keine in der ersten Version.
 
 ## Shell-Komponenten

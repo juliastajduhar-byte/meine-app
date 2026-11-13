@@ -60,7 +60,7 @@
 - [x] Soll die Registrierung auf bestimmte E-Mail-Domains (z. B. `@dhbw-mannheim.de`) beschränkt werden? → Nein, keine Beschränkung und keine Freischaltung: Den Link zur Website bekommen nur Studis und Alumni (2026-11-13)
 - [ ] Welche Regel gilt für Nachrichten gelöschter Konten (löschen oder anonymisieren)?
 - [ ] Texte für Nutzungsbedingungen und Datenschutzerklärung (rechtlich zu klären)
-- [ ] Prüfung auf bekannte, geleakte Passwörter: Ob Supabase das im genutzten Tarif kann, klärt `/architecture`
+- [ ] Prüfung auf bekannte, geleakte Passwörter: gibt es bei Supabase nur im kostenpflichtigen Pro-Tarif. Vorschlag aus `/architecture`: vorerst aus, einschalten mit Pro-Tarif – Entscheidung des Teams
 
 ## Decision Log
 

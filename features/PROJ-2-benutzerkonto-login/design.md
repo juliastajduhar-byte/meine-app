@@ -1,171 +1,272 @@
 # PROJ-2 — Tech Design
 
-> **Veraltet seit 2026-11-13:** `/refine PROJ-2` hat die Anmeldung von „E-Mail-Link ohne Passwort" auf „E-Mail + Passwort mit Bestätigungslink" umgestellt und „Passwort vergessen" ergänzt (AC-1, AC-2, AC-4, AC-8 bis AC-12 neu gefasst; AC-16 bis AC-19, EC-7 neu). Komponenten, Abläufe, Throttle, E-Mail-Vorlagen und Einstellungen unten beschreiben noch den alten Stand – `/architecture PROJ-2` schreibt sie neu.
-
 > Technisches Design (das WIE) für Benutzerkonto & Login. Der Vertrag (WAS) steht in `spec.md`, die Aufgabenliste folgt in `tasks.md`.
+>
+> Neu geschrieben am 2026-11-13 nach `/refine PROJ-2`: Registrierung mit E-Mail und Passwort, Bestätigung der Adresse per Link, Anmeldung mit E-Mail und Passwort, „Passwort vergessen" per Mail-Link. Die frühere Fassung (Anmeldung per E-Mail-Link ohne Passwort) steht in der Git-Historie.
 
 ## Komponentenstruktur
 
 ```
-/registrieren
+/registrieren                                                                  → AC-1, AC-3, AC-10, AC-11, AC-12, AC-15, AC-16, AC-19, EC-4, EC-7
 +-- SiteHeader / SiteFooter (aus PROJ-1)
++-- Display-Überschrift „registrieren"
 +-- Registrierungs-Formular
-|   +-- E-Mail-Feld (Label, Beispieltext, Prüfung beim Tippen)
-|   +-- Checkbox "Ich akzeptiere die Nutzungsbedingungen" + Hinweis auf Datenschutzerklärung
+|   +-- E-Mail (Label, Beispiel „z. B. lea.mueller@web.de", Prüfung beim Tippen, autocomplete „email")
+|   +-- Passwort (verdeckt, Button „Passwort anzeigen", Hinweis „mindestens 8 Zeichen", Prüfung beim Tippen, autocomplete „new-password")
+|   +-- Checkbox „Ich akzeptiere die Nutzungsbedingungen" (Link /nutzungsbedingungen) + Hinweis auf die Datenschutzerklärung (Link /datenschutz)
 |   +-- Bot-Schutz (Cloudflare Turnstile)
-|   +-- Button "Link senden" (gesperrt, solange gesendet wird)
-|   +-- Zustände: Eingabe · Wird gesendet · Bestätigung "Schau in dein Postfach" · Fehler
-+-- Link "Schon dabei? Anmelden"
+|   +-- Button „Registrieren" (gesperrt, solange gesendet wird)
++-- Zustände: Eingabe · Wird gesendet · Erfolg „Schau in dein Postfach" (mit „Mail nicht bekommen? Erneut senden") · Fehler · Zu viele Versuche
++-- Link „Schon dabei? Anmelden"
 
-/anmelden
-+-- Anmelde-Formular (wie oben, ohne Checkbox)
-+-- Link "Noch kein Konto? Registrieren"
+/anmelden                                                                      → AC-5, AC-6, AC-8, AC-10, AC-11, AC-12, AC-17, AC-19
++-- Display-Überschrift „anmelden"
++-- Anmelde-Formular
+|   +-- E-Mail (autocomplete „username email")
+|   +-- Passwort (verdeckt, „Passwort anzeigen", autocomplete „current-password")
+|   +-- Bot-Schutz (Turnstile)
+|   +-- Button „Anmelden"
++-- Link „Passwort vergessen?" → /passwort-vergessen
++-- Zustände: Eingabe · Wird gesendet · Fehler „E-Mail oder Passwort stimmt nicht" · Adresse noch nicht bestätigt (Hinweis + Button „Bestätigungslink erneut senden") · Zu viele Versuche
++-- Link „Noch kein Konto? Registrieren"
 
-/auth/bestaetigen   (Ziel des E-Mail-Links)
-+-- Seite mit Button "Jetzt anmelden"   → erst der Klick meldet an
-+-- Fehlerzustand "Link abgelaufen oder schon benutzt" + Button "Neuen Link anfordern" (→ /anmelden)
+/passwort-vergessen                                                            → AC-8, AC-10, AC-11, AC-18
++-- E-Mail + Turnstile + Button „Link senden"
++-- Zustände: Eingabe · Wird gesendet · Erfolg (immer gleich: „Wenn es ein Konto zu dieser Adresse gibt, haben wir dir einen Link geschickt") · Zu viele Versuche
 
-/konto   (nur eingeloggt)
-+-- Abschnitt "Meine Daten herunterladen" (Button)
-+-- Abschnitt "Konto löschen"
-|   +-- Button "Konto löschen" → Bestätigungsdialog (zweite Bestätigung nötig)
-+-- Button "Abmelden"
+/auth/bestaetigen?token_hash=…&type=email   (Ziel des Bestätigungslinks)       → AC-2, AC-4, EC-1, EC-2
++-- Seite mit Button „E-Mail bestätigen" → erst der Klick (POST) bestätigt und meldet an
++-- Fehlerzustand „Link abgelaufen oder schon benutzt" + Formular „Neuen Bestätigungslink anfordern" (E-Mail + Turnstile)
 
-/nutzungsbedingungen   (Platzhalterseite wie Impressum, Text folgt)
+/auth/passwort-neu?token_hash=…&type=recovery   (Ziel des Passwort-Links)      → AC-4, AC-16, AC-18, AC-19
++-- Formular „Neues Passwort" (verdeckt, „Passwort anzeigen", mind. 8 Zeichen, autocomplete „new-password") + Button „Passwort speichern"
++-- Erst das Absenden (POST) prüft den Link und setzt das Passwort
++-- Fehlerzustand „Link abgelaufen oder schon benutzt" + Link „Neuen Link anfordern" → /passwort-vergessen
+
+/konto   (nur eingeloggt)                                                      → AC-5, AC-13, AC-14
++-- Abschnitt „Meine Daten herunterladen" (Button)
++-- Abschnitt „Konto löschen": Button → Bestätigungsdialog (zweite Bestätigung nötig)
++-- Button „Abmelden"
+
+/nutzungsbedingungen   (Platzhalterseite wie Impressum, Text folgt)            → AC-15
 ```
 
-Alle Seiten folgen dem Seitenmuster aus `docs/app-shell.md` (Ladezustand, Fehlerzustand, Rückmeldung).
+Alle Seiten folgen dem Seitenmuster aus `docs/app-shell.md` und dem Look aus `docs/design-system.md` (Display-Überschrift, Pillen-Felder 48 px mit Label darüber, roter Primär-Button, Fehlermeldung rot unter dem Feld, Erfolg als schwarze Meldung).
+
+**Ziel nach Anmeldung oder Bestätigung:** der Pfad aus `?weiter=` (nur interne Pfade), sonst `/konto`, bis es das Dashboard (PROJ-5) gibt. Dann wird das Standardziel `/dashboard`.
+
+**Eingeloggte Besucher** auf `/anmelden`, `/registrieren` oder `/passwort-vergessen` werden zu diesem Standardziel weitergeleitet (App-Shell: „Eingeloggt: Anmelden/Registrieren entfallen").
 
 ## Code Structure
 
 | Modul / Pfad | Verantwortung und Schnittstelle | Erlaubte Abhängigkeiten |
 | --- | --- | --- |
-| `src/features/konto/konto.schema.ts` | Prüfregeln: E-Mail (gültig, höchstens 254 Zeichen, kleingeschrieben und ohne Leerzeichen), Registrierung (E-Mail plus Pflicht-Haken), Rückkehr-Pfad | nur Zod |
-| `src/features/konto/konto.rules.ts` | Reine Regeln: Pfad-Prüfung (nur interne Pfade, die mit `/` beginnen), Throttle-Werte, die Standard-Antwort „Wenn die Adresse passt, haben wir dir einen Link geschickt", Verschlüsselung (Hash) der E-Mail für den Zähler | `konto.schema.ts` |
-| `src/features/konto/konto.actions.ts` | Server Actions: Link anfordern, Link bestätigen, Abmelden, Konto löschen. Jede prüft Eingaben, Anmeldung, Throttle | `konto.rules`, `konto.schema`, `konto.data`, `src/lib/rate-limit.ts`, `src/lib/supabase/server.ts` |
+| `src/features/konto/konto.schema.ts` | Prüfregeln: E-Mail (gültig, höchstens 254 Zeichen, getrimmt, kleingeschrieben), Passwort (8 bis 72 Zeichen), Registrierung (E-Mail, Passwort, Pflicht-Haken, Bot-Token), Anmeldung (E-Mail, Passwort, Bot-Token), Passwort vergessen (E-Mail, Bot-Token), neues Passwort (Passwort, Token-Hash), Rückkehr-Pfad. Alle Fehlermeldungen auf Deutsch | nur Zod |
+| `src/features/konto/konto.rules.ts` | Reine Regeln: Rückkehr-Pfad prüfen (nur interne Pfade mit `/`, nicht `//`), Throttle-Werte, Zuordnung von Supabase-Fehlern zu unseren Meldungen (alles außer „nicht bestätigt" und „zu viele" → „E-Mail oder Passwort stimmt nicht"), Standardtexte, Hash der E-Mail für die Zähler | `konto.schema.ts` |
+| `src/features/konto/konto.actions.ts` | Server Actions: registrieren, anmelden, Bestätigungslink erneut senden, Passwort vergessen, Adresse bestätigen, neues Passwort setzen, abmelden, Konto löschen. Jede prüft die Eingabe serverseitig, dann das Throttle, dann ruft sie Supabase Auth auf und gibt einen Zustand ans Formular zurück | `konto.rules`, `konto.schema`, `konto.data`, `src/lib/rate-limit.ts`, `src/lib/supabase/server.ts` |
 | `src/features/konto/konto.data.ts` | Nur Server: aktuellen Nutzer lesen, Datenexport zusammenstellen, Konto samt Daten löschen (privilegierter Schlüssel, nur hier) | `server-only`, Supabase-Server-Client |
-| `src/features/konto/login-form.tsx`, `registration-form.tsx` | Formulare (React Hook Form + Zod, senden per POST an die Server Action) | shadcn `form`, `input`, `checkbox`, `button`, `alert`, `turnstile-field.tsx` |
-| `src/features/konto/turnstile-field.tsx` | Bot-Schutz-Widget, liefert das Token ans Formular | Paket `@marsidev/react-turnstile` |
-| `src/features/konto/confirm-sign-in.tsx` | Bestätigungsseite mit Button und Fehlerzustand | shadcn `button`, `alert` |
-| `src/features/konto/account-settings.tsx` | Konto-Seite: Download, Löschen mit Dialog, Abmelden | shadcn `alert-dialog`, `button` |
-| `src/lib/rate-limit.ts` | Gemeinsamer Zähler (Upstash) mit zwei Zählern, pro IP und pro Konto | `server-only`, Upstash |
+| `src/features/konto/registrierungs-formular.tsx`, `anmelde-formular.tsx`, `passwort-vergessen-formular.tsx`, `neues-passwort-formular.tsx` | Client-Formulare: React Hook Form + Zod für die Prüfung beim Tippen; abgeschickt wird über die Server Action als Formular-`action` (POST, funktioniert auch ohne JavaScript) | shadcn `form`, `input`, `checkbox`, `button`, `alert`, `passwort-feld.tsx`, `turnstile-feld.tsx`, `konto.actions` |
+| `src/features/konto/passwort-feld.tsx` | Passwort-Eingabe mit Button „Passwort anzeigen"/„Passwort verbergen" (beschriftet, `aria-pressed`) | shadcn `input`, `button` |
+| `src/features/konto/turnstile-feld.tsx` | Bot-Schutz-Widget, legt das Token als verstecktes Formularfeld ab | Paket `@marsidev/react-turnstile` |
+| `src/features/konto/bestaetigen-seite.tsx` | Button „E-Mail bestätigen", Fehlerzustand mit Formular für einen neuen Link | shadcn `button`, `alert`, `konto.actions` |
+| `src/features/konto/konto-einstellungen.tsx` | Konto-Seite: Download, Löschen mit Dialog, Abmelden | shadcn `alert-dialog`, `button` |
+| `src/lib/rate-limit.ts` | Nur Server: `zaehle(schluessel, grenze, zeitfenster)` und `ist_gesperrt(schluessel, grenze)`. Ruft die Datenbank-Funktion für die Zähler mit dem privilegierten Schlüssel auf; Ergebnis: erlaubt ja/nein und Sekunden bis zum Ablauf | `server-only`, Supabase-Server-Client (privilegiert) |
 | `src/lib/supabase/session.ts` | Erneuert die Sitzung bei jeder Anfrage, liefert den Anmeldestatus | `@supabase/ssr` |
-| `src/proxy.ts` | Schutz auf Anfrage-Ebene: geschützte Pfade leiten ausgeloggte Besucher zu `/anmelden?weiter=…` | `src/lib/supabase/session.ts` |
-| `src/app/{anmelden,registrieren,auth/bestaetigen,konto,nutzungsbedingungen}/page.tsx` | Seiten, binden die Feature-Komponenten ein | `src/features/konto/` |
+| `src/proxy.ts` | Schutz auf Anfrage-Ebene: geschützte Pfade leiten Ausgeloggte zu `/anmelden?weiter=…`; Eingeloggte auf den Auth-Seiten zum Standardziel | `src/lib/supabase/session.ts` |
+| `src/app/{registrieren,anmelden,passwort-vergessen,auth/bestaetigen,auth/passwort-neu,konto,nutzungsbedingungen}/page.tsx` | Seiten; ersetzen die Platzhalter von `/anmelden` und `/registrieren` aus PROJ-1 | `src/features/konto/`, Header, Footer |
 | `src/app/konto/export/route.ts` | Datei-Download der eigenen Daten (nur eingeloggt) | `konto.data.ts` |
 | `supabase/migrations/<Zeitstempel>_profiles.sql` | Tabelle `profiles`, Zugriffsregeln, Anlege-Trigger | — |
+| `supabase/migrations/<Zeitstempel>_anmelde_zaehler.sql` | Tabelle `anmelde_zaehler` und die Zähl-Funktion (siehe Data Model), Rechte nur für den privilegierten Schlüssel | — |
 
 **Geschützte Bereiche** (Proxy leitet zum Login): `/konto`, `/dashboard`, `/profil`, `/netzwerk`, `/chats`, `/jobs`, `/wissen`. Spätere Features tragen ihre Pfade in dieselbe Liste ein.
 
 ## Footprint
 
-- Code und Tests: `src/features/konto/`, `src/lib/rate-limit.ts`, `src/lib/supabase/session.ts`, `src/proxy.ts`, 5 Seiten und 1 Route unter `src/app/`; Tests (Vitest) neben den Modulen
-- Migrationen, Tabellen, Zugriffsregeln: `profiles` (RLS an), Trigger beim Anlegen eines Nutzers
-- Umgebungsvariablen (nur Namen): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (vorhanden), `SUPABASE_SERVICE_ROLE_KEY` (nur Server), `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`
-- Pakete: `@upstash/ratelimit`, `@upstash/redis`, `@marsidev/react-turnstile`
-- Anbindung: Routen `/anmelden`, `/registrieren`, `/auth/bestaetigen`, `/konto`, `/konto/export`, `/nutzungsbedingungen`; `src/proxy.ts` für alle Anfragen; externe Dienste: Supabase Auth (E-Mail-Link), Cloudflare Turnstile, Upstash Redis (EU)
+- **Code und Tests:** `src/features/konto/`, `src/lib/rate-limit.ts`, `src/lib/supabase/session.ts`, `src/proxy.ts`, 7 Seiten und 1 Route unter `src/app/`; Tests (Vitest) neben den Modulen
+- **Migrationen, Tabellen, Zugriffsregeln:** `profiles` (RLS an), Trigger beim Anlegen eines Nutzers; `anmelde_zaehler` (RLS an, keine Regeln für Nutzer) mit Zähl-Funktion
+- **Umgebungsvariablen (nur Namen):**
+  - vorhanden: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+  - neu: `SUPABASE_SERVICE_ROLE_KEY` (nur Server), `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `NEXT_PUBLIC_SITE_URL`
+  - alle neuen als Platzhalter in `.env.local.example`
+- **Pakete:** `@marsidev/react-turnstile`
+- **Anbindung:**
+  - Routen `/registrieren`, `/anmelden`, `/passwort-vergessen`, `/auth/bestaetigen`, `/auth/passwort-neu`, `/konto`, `/konto/export`, `/nutzungsbedingungen`
+  - `src/proxy.ts` für alle Anfragen
+  - externe Dienste: Supabase Auth (E-Mail + Passwort), Cloudflare Turnstile
 
 ## Data Model
 
-**`profiles`** — eine Zeile pro Person. Die Anmeldedaten (E-Mail) verwaltet Supabase Auth selbst; `profiles` hängt 1:1 daran.
+**Konto** (Supabase Auth, nicht unsere Tabelle): E-Mail, Passwort nur als Hash, Zeitpunkt der Bestätigung, letzte Anmeldung. Verwaltet und gespeichert von Supabase Auth in der EU-Region des Projekts. Wir lesen davon nur die ID, die E-Mail und ob sie bestätigt ist.
+
+**`profiles`** — eine Zeile pro Person, hängt 1:1 am Konto.
 
 ```
 Jedes Profil hat:
 - ID (eindeutig, identisch mit der Konto-ID von Supabase Auth; Pflicht)
 - Erstellt am (Zeitstempel, automatisch)
 - Geändert am (Zeitstempel, automatisch)
-- Nutzungsbedingungen akzeptiert am (Zeitstempel; beim Registrieren gesetzt, sonst leer)
+- Nutzungsbedingungen akzeptiert am (Zeitstempel; Pflicht, beim Registrieren aus dem Haken übernommen)
 - Weitere Felder (Name, Studiengang, Abschlussjahr usw.) ergänzt PROJ-4
 
 Gehört zu: genau einem Konto. Wird das Konto gelöscht, verschwindet das Profil sofort mit.
 ```
 
-**Zugriff:**
-- Lesen: nur die eigene Zeile. Die Freigabe einzelner Felder für andere Mitglieder baut PROJ-4/PROJ-6 über eine eigene, begrenzte Ansicht, nie über die Tabelle selbst.
-- Ändern: nur die eigene Zeile, und nur die Felder, die Mitglieder ändern dürfen (nicht die ID, nicht den Zeitstempel der Bedingungen).
-- Anlegen: nur durch den Trigger beim ersten Anlegen eines Kontos, nie direkt durch Nutzer.
-- Löschen: nie direkt, nur durch das Löschen des Kontos.
+**Wann entsteht das Profil?** Beim Registrieren legt Supabase das Konto sofort an, unbestätigt. Der Trigger legt das Profil im selben Moment an, mit dem Zeitpunkt der Zustimmung, der beim Registrieren als Metadatum mitgeschickt wird. So existiert der Grundeintrag nach der Bestätigung garantiert (AC-2).
 
-**Aufbewahrung:** bis zur Löschung des Kontos. Zähler für das Throttle (Upstash) enthalten nur einen Hash der E-Mail bzw. die IP und verfallen nach 15 Minuten bzw. 1 Stunde.
+**Zugriff:**
+- **Lesen:** nur die eigene Zeile. Die Freigabe einzelner Felder für andere Mitglieder baut PROJ-4/PROJ-6 über eine eigene, begrenzte Ansicht, nie über die Tabelle selbst.
+- **Ändern:** nur die eigene Zeile und nur die Felder, die Mitglieder ändern dürfen, also nicht die ID und nicht den Zeitstempel der Bedingungen.
+- **Anlegen:** nur durch den Trigger, nie direkt durch Nutzer.
+- **Löschen:** nie direkt, nur durch das Löschen des Kontos.
+- Unbestätigte Konten haben keine Sitzung und kommen damit an keine Daten.
+
+**`anmelde_zaehler`** — technische Zähler für den Missbrauchsschutz, ohne Personenbezug im Klartext.
+
+```
+Jeder Zähler hat:
+- Schlüssel (Text, Pflicht, eindeutig) – Art + Hash, z. B. „anmeldung:<Hash der E-Mail>", „links:<Hash der E-Mail>", „ip:<Hash der IP>"
+- Anzahl (ganze Zahl ≥ 1, Pflicht)
+- Läuft ab am (Zeitstempel, Pflicht) – Beginn des Zeitfensters + 15 Minuten bzw. 1 Stunde
+```
+
+**Zähl-Funktion** (in der Datenbank, eine einzige Anweisung):
+- Ist der Zähler abgelaufen oder fehlt er, beginnt er mit 1 und einem neuen Ablaufzeitpunkt.
+- Sonst erhöht sie die Anzahl um 1.
+- Zurück kommen die neue Anzahl und der Ablaufzeitpunkt.
+- Bei jedem Aufruf löscht sie außerdem bis zu 100 abgelaufene Zähler. Damit braucht es keinen eigenen Aufräum-Job.
+- Eine zweite, lesende Funktion liefert nur den Stand, ohne zu zählen. Damit prüft die Anmeldung vorab, ob die Adresse schon gesperrt ist.
+
+**Zugriff:**
+- RLS ist an, und es gibt keine einzige Regel für Besucher oder Mitglieder. Über die öffentliche Schnittstelle kann also niemand Zähler lesen, ändern oder löschen.
+- Die beiden Funktionen darf nur der privilegierte Schlüssel ausführen, also nur unser Server.
+
+**Aufbewahrung:**
+- **Profil:** bis zur Löschung des Kontos.
+- **Unbestätigte Konten:** werden nicht automatisch gelöscht (offener Punkt unten).
+- **Anmelde-Zähler (`anmelde_zaehler`):** enthalten nur einen Hash der E-Mail bzw. der IP-Adresse und werden nach Ablauf ihres Zeitfensters (15 Minuten bzw. 1 Stunde) gelöscht.
 
 ## Behaviors & Access
 
 ```
-Operationen:
-- Link anfordern (Anmelden) — jeder Besucher. Eingabe: E-Mail (gültig, höchstens 254 Zeichen), Bot-Token.
-  Legt KEIN neues Konto an. Antwort immer gleich, auch bei unbekannter Adresse.
-- Link anfordern (Registrieren) — jeder Besucher. Eingabe: E-Mail, Haken "Nutzungsbedingungen", Bot-Token.
-  Legt bei unbekannter Adresse ein Konto an und speichert den Zeitpunkt der Zustimmung. Antwort immer gleich.
-- Link bestätigen — jeder Besucher mit gültigem Link, nur per Klick auf den Button (POST).
-  Danach ist die Sitzung gestartet.
+Operationen (alle als Server Action, alle per POST):
+- Registrieren — jeder Besucher. Eingabe: E-Mail, Passwort (8–72 Zeichen), Haken Nutzungsbedingungen, Bot-Token.
+  Legt bei neuer Adresse ein unbestätigtes Konto an und verschickt den Bestätigungslink.
+  Bei schon vorhandener Adresse: kein zweites Konto, keine Fehlermeldung (EC-7).
+  Antwort immer: „Schau in dein Postfach – wir haben dir einen Bestätigungslink geschickt."
+- Anmelden — jeder Besucher. Eingabe: E-Mail, Passwort, Bot-Token.
+  Erfolg: Sitzung gestartet, Weiterleitung zum Ziel.
+  Falsches Passwort ODER unbekannte Adresse: immer „E-Mail oder Passwort stimmt nicht."
+  Adresse noch nicht bestätigt (Passwort war richtig): Hinweis + „Bestätigungslink erneut senden" (AC-17).
+- Bestätigungslink erneut senden — jeder Besucher. Eingabe: E-Mail, Bot-Token. Antwort immer gleich.
+- Passwort vergessen — jeder Besucher. Eingabe: E-Mail, Bot-Token. Antwort immer gleich.
+- Adresse bestätigen — jeder mit gültigem Link, erst per Klick auf den Button. Danach: Sitzung gestartet.
+- Neues Passwort setzen — jeder mit gültigem Passwort-Link. Eingabe: neues Passwort (8–72), Token.
+  Prüft den Link, setzt das Passwort, beendet alle anderen Sitzungen dieses Kontos, startet die eigene.
+  Danach gilt nur noch das neue Passwort.
 - Abmelden — nur eingeloggt.
 - Daten herunterladen — nur eingeloggt; liefert die eigenen Daten als JSON-Datei.
 - Konto löschen — nur eingeloggt; erst nach Bestätigung im Dialog; löscht Konto und alle Daten sofort, meldet ab.
 
 Abgelehnt bei:
-- ungültiger Eingabe (Meldung am Feld)
-- zu vielen Anfragen (siehe Throttle), mit "Versuche es in 15 Minuten erneut"
+- ungültiger Eingabe (Meldung am Feld, Eingaben bleiben erhalten – das Passwortfeld wird geleert)
+- zu vielen Versuchen (siehe Missbrauchsschutz) mit „Zu viele Versuche. Versuch es in 15 Minuten erneut."
 - fehlendem oder falschem Bot-Token
 - nicht eingeloggt bei allen geschützten Aktionen
 - Zugriff auf Daten anderer Personen (auch direkt über die Datenbank-Schnittstelle)
 ```
 
-**Missbrauchsschutz (Zahlen aus den Spec-Kriterien AC-8 bis AC-12):**
-- Pro E-Mail-Adresse höchstens 5 Anfragen in 15 Minuten, danach Sperre bis zum Ablauf der 15 Minuten.
-- Pro IP-Adresse höchstens 20 Anfragen pro Stunde.
-- Beide Zähler gelten gleichzeitig. Die Prüfung läuft vor dem Versand der E-Mail.
-- Bot-Schutz (Turnstile) auf Registrieren und Anmelden.
-- Immer dieselbe Antwort für bekannte und unbekannte Adressen. Die Antwortzeit bleibt vergleichbar, weil die Anfrage nicht auf den Versand wartet.
-- Alle Formulare senden per POST, die E-Mail steht nie in der URL, auch nicht, wenn JavaScript noch nicht geladen ist.
-- **Was Supabase selbst begrenzt:** Mindestabstand von 60 Sekunden pro Adresse zwischen zwei Links und ein Stundenlimit für E-Mails insgesamt. Das schützt nicht vor verteilten Angriffen auf ein Konto und kennt unsere Zahlen (5/15 Min, 20/Stunde) nicht. Deshalb braucht es zusätzlich das eigene Throttle.
-- **Passwort-Regeln:** entfallen, es gibt keine Passwörter. Prüfung auf bekannte, geleakte Passwörter entfällt damit ebenfalls.
-- **Zwei-Faktor-Anmeldung:** nicht vorgesehen. Der E-Mail-Link ist bereits der einzige Faktor. Optional später, wenn sensible Daten dazukommen.
+### Missbrauchsschutz (AC-8 bis AC-12)
+
+**Was Supabase selbst begrenzt:**
+- Die Passwort-Anmeldung und die Link-Prüfung pro IP-Adresse. Diese Grenze ist fest und nicht änderbar.
+- Mails (Bestätigung, Passwort vergessen) mit einstellbaren Grenzen und 60 Sekunden Mindestabstand pro Adresse.
+
+**Was das nicht abdeckt:**
+- Verteilte Angriffe auf ein einzelnes Konto über viele IPs.
+- „Credential Stuffing", also ein häufiges Passwort gegen viele Konten.
+- Unsere Zahlen aus der Spec.
+
+Deshalb gibt es zusätzlich eigene Zähler in der Tabelle `anmelde_zaehler`, geprüft in der Server Action **vor** dem Aufruf von Supabase Auth:
+
+| Zähler | Schlüssel | Grenze | Zählt | AC |
+| --- | --- | --- | --- | --- |
+| Fehlversuche Anmeldung | Hash der E-Mail | 5 in 15 Minuten, danach gesperrt bis zum Ablauf | nur fehlgeschlagene Anmeldungen | AC-8 |
+| Link-Anfragen | Hash der E-Mail | 5 in 15 Minuten | Registrieren, Bestätigung erneut senden, Passwort vergessen | AC-8 |
+| Anfragen pro IP | Hash der IP-Adresse | 20 pro Stunde | jede Anfrage an Registrieren, Anmelden, erneut senden, Passwort vergessen | AC-9 |
+
+- **Bot-Schutz:** Turnstile auf Registrieren, Anmelden, Passwort vergessen und erneut senden. Supabase prüft das Token selbst (AC-11).
+- **Keine Hinweise auf Konten (AC-10):**
+  - Gleiche Meldung für falsches Passwort und unbekannte Adresse.
+  - Gleiche Bestätigung bei Registrieren und Passwort vergessen, egal ob die Adresse bekannt ist.
+  - Die Antwortzeit bleibt vergleichbar, weil jede Anfrage Supabase aufruft. Die Antwort wartet nicht auf den Mailversand.
+  - Einzige Ausnahme ist „Adresse noch nicht bestätigt". Das sieht nur, wer das richtige Passwort kennt.
+- **Passwort-Regel (AC-16):**
+  - Mindestens 8 Zeichen, geprüft im Formular, in der Server Action und zusätzlich in Supabase (Mindestlänge 8).
+  - Höchstens 72 Zeichen. Mehr verarbeitet das Hash-Verfahren nicht.
+  - Keine Pflicht-Zeichenklassen.
+- **Geleakte Passwörter:**
+  - Die Prüfung gegen bekannte, geleakte Passwörter (HaveIBeenPwned) gibt es bei Supabase nur im kostenpflichtigen Pro-Tarif.
+  - Vorschlag: vorerst aus. Einschalten, sobald ihr den Pro-Tarif habt. Das ist eure Entscheidung, siehe Settings.
+- **POST (AC-12):** Alle Formulare senden über die Server Action, auch ohne JavaScript. E-Mail und Passwort stehen nie in der URL. In der URL stehen nur `token_hash` und `type` aus den Mail-Links.
+- **Zwei-Faktor-Anmeldung:** nicht vorgesehen (Out of Scope). Optional später, Supabase bietet sie kostenlos an.
 
 ## Dependencies
 
-- `@upstash/ratelimit`, `@upstash/redis` — Zähler für das Throttle pro IP und pro Konto
 - `@marsidev/react-turnstile` — Bot-Schutz-Widget im Formular
 
 ## Settings the user makes
 
 | Setting | Where | When | Value | Why | → AC |
 | --- | --- | --- | --- | --- | --- |
-| Turnstile-Widget anlegen | Cloudflare → Turnstile → Add widget; Site Key in `.env.local` als `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | now | Hostname `localhost` (später die Live-Adresse), Modus „Managed" | Bot-Schutz für beide Formulare | AC-11 |
-| CAPTCHA in Supabase einschalten | Supabase (Dev-Projekt) → Authentication → Attack Protection → Enable CAPTCHA protection | now | Anbieter Turnstile, Secret Key aus Cloudflare einfügen | Supabase prüft das Token auf dem Server | AC-11 |
-| E-Mail-Vorlage „Magic Link" ändern | Supabase → Authentication → Email Templates → Magic Link | now | Link auf `{{ .SiteURL }}/auth/bestaetigen?token_hash={{ .TokenHash }}&type=email`, Text auf Deutsch | Der Link meldet erst nach Klick auf den Button an, damit Mail-Scanner den Link nicht verbrauchen | AC-1, AC-2, AC-4 |
-| Adressen für Weiterleitung | Supabase → Authentication → URL Configuration | now | Site URL `http://localhost:3000`, Redirect-URL `http://localhost:3000/**` | Der Link zeigt auf die richtige Seite | AC-2 |
-| Upstash-Datenbank anlegen | Upstash → Create Database, Region eu-central-1 (Frankfurt); URL und Token in `.env.local` | now | Namen `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Zähler für das Throttle | AC-8, AC-9 |
+| Turnstile-Widget anlegen | Cloudflare → Turnstile → Add widget; Site Key in `.env.local` als `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | now | Hostname `localhost` (später die Live-Adresse), Modus „Managed" | Bot-Schutz für alle Formulare | AC-11 |
+| CAPTCHA in Supabase einschalten | Supabase (Dev-Projekt) → Authentication → Attack Protection → Enable CAPTCHA protection | now | Anbieter Turnstile, Secret Key aus Cloudflare | Supabase prüft das Token auf dem Server | AC-11 |
+| E-Mail-Bestätigung an, Mindestlänge Passwort | Supabase → Authentication → Sign In / Providers → Email | now | „Confirm email" an, „Minimum password length" 8, „Secure email change" an | Konto erst nach Klick auf den Link aktiv; Regel zusätzlich serverseitig | AC-1, AC-16, AC-17 |
+| Mail-Vorlage „Confirm signup" | Supabase → Authentication → Email Templates → Confirm signup | now | Link auf `{{ .SiteURL }}/auth/bestaetigen?token_hash={{ .TokenHash }}&type=email`, Betreff und Text auf Deutsch | Bestätigung erst per Button, damit Mail-Scanner den Link nicht verbrauchen | AC-1, AC-2, AC-4 |
+| Mail-Vorlage „Reset Password" | Supabase → Authentication → Email Templates → Reset Password | now | Link auf `{{ .SiteURL }}/auth/passwort-neu?token_hash={{ .TokenHash }}&type=recovery`, Text auf Deutsch | Passwort wird erst beim Absenden des Formulars geprüft und gesetzt | AC-18, AC-4 |
+| Adressen für Weiterleitung | Supabase → Authentication → URL Configuration | now | Site URL `http://localhost:3000`, Redirect-URL `http://localhost:3000/**` | Links zeigen auf die richtige Seite | AC-2, AC-18 |
 | Service-Schlüssel eintragen | Supabase → Project Settings → API → `service_role`; in `.env.local` als `SUPABASE_SERVICE_ROLE_KEY` | now | nur Server, nie mit `NEXT_PUBLIC_` | Konto löschen und Daten exportieren | AC-13, AC-14 |
-| Eigener E-Mail-Versand (SMTP) | Supabase → Authentication → SMTP Settings | go-live | EU-Anbieter, Absender mit eigener Domain | Der eingebaute Versand ist für Tests gedacht, begrenzt und liefert nur an Teammitglieder; Testersatz: der eingebaute Versand an deine eigene Adresse | AC-1 |
-| Live-Adressen eintragen | Supabase (Prod-Projekt) → Authentication → URL Configuration; Turnstile-Hostname ergänzen | go-live | Site URL und Redirect-URL auf die Produktionsadresse | Links zeigen nicht mehr auf `localhost` | AC-2 |
+| Supabase-Mailgrenzen prüfen | Supabase → Authentication → Rate Limits | now | Standardwerte lassen; „Rate limit for sending emails" muss mindestens 5 je 15 Min erlauben | Unsere Zähler greifen vor Supabase | AC-8 |
+| Geleakte Passwörter ablehnen (optional) | Supabase → Authentication → Attack Protection → Prevent use of leaked passwords | now, nur mit Pro-Tarif | an | Zusätzlicher Schutz vor bekannten Passwörtern; kostenpflichtig – eure Entscheidung | AC-16 |
+| Eigener E-Mail-Versand (SMTP) | Supabase → Authentication → SMTP Settings | go-live | EU-Anbieter, Absender mit eigener Domain | Der eingebaute Versand ist für Tests gedacht, stark begrenzt und liefert nur an Mitglieder des Supabase-Teams. Testersatz: der eingebaute Versand an eure eigenen Adressen | AC-1, AC-18 |
+| Live-Adressen eintragen | Supabase (Prod-Projekt) → Authentication → URL Configuration; Turnstile-Hostname ergänzen | go-live | Site URL und Redirect-URL auf die Produktionsadresse | Links zeigen nicht mehr auf `localhost` | AC-2, AC-18 |
 
-Alle Werte gehören dem Dev-Projekt. Das Prod-Projekt bekommt dieselben Einstellungen bei `/deploy`.
+Alle `now`-Werte gehören zum Dev-Projekt. Das Prod-Projekt bekommt dieselben Einstellungen bei `/deploy`. Es gibt kein lokales Supabase (`supabase/config.toml` fehlt, Strategie „two-projects"), deshalb sind alle Einstellungen Handgriffe im Dashboard.
 
 ## Technical Decisions
 
 | Decision | Rationale | Alternative considered | Trade-off | Date |
 | --- | --- | --- | --- | --- |
-| Anmeldung per E-Mail-Link über Supabase Auth, ohne Passwort | So im PRD festgelegt; kein Passwort zu merken, zu leaken oder zu raten | Passwort-Anmeldung | Abhängigkeit vom Postfach; Mailversand muss zuverlässig sein | 2026-11-04 |
-| Anmelden und Registrieren sind derselbe Ablauf, nur Registrieren legt Konten an und verlangt die Zustimmung | Anmelden mit unbekannter Adresse darf kein Konto erzeugen und nichts verraten (AC-10) | Ein einziges Formular für beides | Zwei Seiten, aber klare Absicht pro Seite | 2026-11-04 |
-| Link führt auf eine Seite mit Button statt direkt anzumelden | Mail-Programme und Virenscanner rufen Links vorab ab und würden den einmaligen Link verbrauchen | Direkte Anmeldung beim Aufruf | Ein Klick mehr | 2026-11-04 |
-| Eigenes Throttle mit Upstash pro E-Mail (5 / 15 Min) und pro IP (20 / Stunde) | Supabase-Limits kennen unsere Zahlen nicht und decken verteilte Angriffe auf ein Konto nicht ab; entspricht dem Projekt-Standard | Zähler in der Datenbank | Ein weiterer Dienst, dafür kostenlos und in der EU möglich | 2026-11-04 |
-| E-Mail wird für den Zähler gehasht | Datensparsamkeit: Im Zähler steht nie die Klartext-Adresse | Klartext als Schlüssel | Ein Rechenschritt mehr | 2026-11-04 |
-| Throttle läuft vor dem Mailversand, die Antwort wartet nicht auf den Versand | Gleiche Antwort und vergleichbare Antwortzeit bei bekannter und unbekannter Adresse | Auf den Versand warten | Fehler beim Versand sieht der Nutzer nur, wenn Supabase sofort ablehnt | 2026-11-04 |
-| Turnstile statt hCaptcha | Datenschutzfreundlich, kostenlos, meist ohne sichtbare Rätsel; Supabase unterstützt es | hCaptcha, Google reCAPTCHA | Cloudflare als zusätzlicher Dienst, in der Datenschutzerklärung zu nennen | 2026-11-04 |
-| Zugriffsschutz doppelt: Proxy auf Anfrage-Ebene und Zugriffsregeln (RLS) in der Datenbank | Zwei unabhängige Prüfungen, wie in den Sicherheitsregeln gefordert (AC-6, AC-7) | Nur Prüfung in der Seite | Etwas mehr Code | 2026-11-04 |
-| Rückkehr nach Login über `?weiter=<Pfad>`, nur interne Pfade erlaubt | Verhindert, dass Angreifer nach dem Login auf fremde Seiten weiterleiten | Beliebige Adressen | Externe Rückkehrziele sind nicht möglich | 2026-11-04 |
-| Konto-Löschung sofort statt innerhalb von 30 Tagen | Einfacher und strenger als gefordert; ein einziger Löschvorgang statt Warteschlange | Löschung mit Wartefrist | Kein Rückgängig; Sicherungskopien beim Anbieter laufen nach deren Frist aus | 2026-11-04 |
-| Privilegierter Supabase-Schlüssel nur im Server-Modul für Löschen und Export | Minimaler Einsatz des mächtigen Schlüssels; nie im Browser | Löschung per Datenbank-Funktion | Der Schlüssel liegt in der Server-Umgebung und muss geschützt werden | 2026-11-04 |
-| Zählt Zustimmung zu den Nutzungsbedingungen als Zeitstempel im Profil | Nachweis, wann zugestimmt wurde, ohne weitere Daten | Nur Haken im Formular | Eine Spalte mehr | 2026-11-04 |
-| **EC-1/EC-4 (zwei schnelle Anfragen):** Supabase hält pro Person nur den neuesten Link gültig und verlangt 60 Sekunden Abstand; der Button ist beim Senden gesperrt; das Throttle zählt jede Anfrage | Nur eine Mail, nur der neueste Link gilt | — | Wer im Abstand von 60 Sekunden erneut klickt, sieht eine Wartemeldung | 2026-11-04 |
-| **Profil-Anlage ist wiederholungssicher:** Die ID des Profils ist die Konto-ID, es kann also nie zwei Profile pro Konto geben | Doppelte Auslösung des Triggers erzeugt keine zweite Zeile | Prüfung im Code | — | 2026-11-04 |
-| **Ablauf der Sitzung (EC-6):** Der Proxy erneuert die Sitzung bei jeder Anfrage; eine abgelaufene Sitzung führt zu `/anmelden?weiter=…` | Nutzer landet nach dem Login wieder dort, wo er war | — | Nicht gespeicherte Formulareingaben anderer Features liegen bei diesen Features (jedes Formular bewahrt seine Eingaben bei Fehlern) | 2026-11-04 |
-| Datenexport enthält heute E-Mail und Profil; jedes spätere Feature ergänzt seine Daten | Die Export-Funktion ist der eine Ort, an dem alle Daten einer Person zusammenlaufen | Export erst später bauen | Jedes neue Feature muss daran denken (wird in dessen Design vermerkt) | 2026-11-04 |
+| ~~Anmeldung per E-Mail-Link ohne Passwort~~ – ersetzt am 2026-11-13 | So im alten PRD festgelegt | Passwort-Anmeldung | – | 2026-11-04 |
+| E-Mail + Passwort über Supabase Auth, „Confirm email" an | Spec 2026-11-13; Supabase speichert Passwörter nur als Hash und begrenzt seine Endpunkte selbst | Eigene Passwort-Verwaltung | Passwörter können erraten werden, deshalb Missbrauchsschutz mit eigenen Zählern | 2026-11-13 |
+| Anmelde- und Registrierungs-Logik in Server Actions mit `@supabase/ssr` | Laut Supabase-Pack der sichere Weg: POST per Design, Passwort nie in der URL, Sitzung als Cookie | Formular im Browser direkt gegen Supabase | Seiten sind Server-gerendert, Formulare brauchen eine Client-Komponente für die Prüfung beim Tippen | 2026-11-13 |
+| Bestätigung und Passwort-Reset über `token_hash`-Links auf eigene Seiten, wirksam erst per POST | Mail-Programme und Virenscanner rufen Links vorab ab und würden einmalige Links verbrauchen | Direkte Bestätigung beim Aufruf | Ein Klick mehr | 2026-11-13 |
+| Eigene Zähler in einer Supabase-Tabelle: Fehlversuche pro E-Mail, Link-Anfragen pro E-Mail, Anfragen pro IP | Supabase begrenzt nur pro IP und kennt unsere Zahlen nicht; eine Tabelle in der vorhandenen Datenbank braucht keinen weiteren Dienst, keinen weiteren Auftragsverarbeitungsvertrag und keinen Eintrag mehr in der Datenschutzerklärung | Upstash Redis (bisheriger Plan, Projekt-Standard im Pack) | Ein paar Datenbankaufrufe pro Anmeldung; bei der erwarteten Nutzerzahl unproblematisch | 2026-11-13 |
+| Fehlversuche zählen nur gescheiterte Anmeldungen | Wer sich richtig anmeldet, soll nicht durch frühere Tippfehler gesperrt werden | Jede Anmeldung zählen | Ein Zähler mehr | 2026-11-13 |
+| E-Mail wird für die Zähler gehasht | Datensparsamkeit: Im Zähler steht nie die Klartext-Adresse | Klartext | — | 2026-11-04 |
+| Eine Sammelmeldung für alle Anmeldefehler außer „nicht bestätigt" und „zu viele" | AC-10; verrät nicht, ob es ein Konto gibt | Genaue Fehlertexte | Wer sich vertippt, erfährt nicht, ob E-Mail oder Passwort falsch war | 2026-11-13 |
+| Passwort 8–72 Zeichen, keine Pflicht-Zeichenklassen | Spec AC-16; 72 ist die Grenze des Hash-Verfahrens bcrypt | Komplexitätsregeln | — | 2026-11-13 |
+| Prüfung gegen geleakte Passwörter vorerst aus | Nur im kostenpflichtigen Pro-Tarif von Supabase | Sofort Pro-Tarif | Ein bekanntes, geleaktes Passwort mit 8+ Zeichen wird akzeptiert; die Zähler und das CAPTCHA bremsen Raten trotzdem | 2026-11-13 |
+| Nach „Neues Passwort setzen" werden alle anderen Sitzungen beendet | Wer sein Passwort zurücksetzt, will meist einen fremden Zugriff beenden | Sitzungen laufen weiter | Auf anderen Geräten muss man sich neu anmelden | 2026-11-13 |
+| Turnstile statt hCaptcha | Datenschutzfreundlich, kostenlos, meist ohne Rätsel; Supabase unterstützt es | hCaptcha, reCAPTCHA | Cloudflare als zusätzlicher Dienst, in der Datenschutzerklärung zu nennen | 2026-11-04 |
+| Passwortfeld mit „anzeigen" als eigene Komposition aus shadcn `input` + `button` | shadcn hat kein Passwortfeld; Regel „nichts nachbauen" bleibt gewahrt | Fremdbibliothek | — | 2026-11-13 |
+| Zugriffsschutz doppelt: Proxy auf Anfrage-Ebene und RLS in der Datenbank | Zwei unabhängige Prüfungen (AC-6, AC-7) | Nur Prüfung in der Seite | Etwas mehr Code | 2026-11-04 |
+| Rückkehr nach Login über `?weiter=<Pfad>`, nur interne Pfade | Verhindert Weiterleitung auf fremde Seiten | Beliebige Adressen | — | 2026-11-04 |
+| Standardziel nach Login vorerst `/konto`, später `/dashboard` | Das Dashboard (PROJ-5) gibt es noch nicht | Startseite | PROJ-5 stellt das Ziel um | 2026-11-13 |
+| Konto-Löschung sofort statt innerhalb von 30 Tagen | Strenger als gefordert, ein einziger Löschvorgang | Wartefrist | Kein Rückgängig | 2026-11-04 |
+| Privilegierter Schlüssel nur im Server-Modul für Löschen und Export | Minimaler Einsatz, nie im Browser | Datenbank-Funktion | Schlüssel muss in der Server-Umgebung geschützt werden | 2026-11-04 |
+| Zustimmung zu den Bedingungen als Zeitstempel, beim Registrieren als Metadatum an Supabase, vom Trigger ins Profil übernommen | Nachweis ohne weitere Daten; das Profil existiert ab dem ersten Moment | Haken nur im Formular | — | 2026-11-13 |
+| **EC-1 (zwei schnelle Link-Anfragen):** Supabase hält pro Konto nur den neuesten Link gültig und verlangt 60 Sekunden Abstand; die Zähler zählen jede Anfrage | Nur der neueste Link gilt | — | Wer innerhalb von 60 Sekunden erneut anfordert, sieht dieselbe Bestätigung, aber es kommt keine zweite Mail | 2026-11-13 |
+| **EC-4 (Doppelklick auf Registrieren):** Button während des Sendens gesperrt; die E-Mail ist in Supabase Auth eindeutig, ein zweites Konto ist unmöglich | Nur ein Konto, nur eine Mail | — | — | 2026-11-13 |
+| **EC-7 (Registrieren mit vorhandener Adresse):** Supabase legt bei „Confirm email" kein zweites Konto an und meldet keinen Fehler; wir zeigen dieselbe Bestätigung | Keine Hinweise auf Konten | Fehlermeldung „Adresse vergeben" | Wer sein Konto vergessen hat, bekommt keinen Hinweis; der Weg ist „Passwort vergessen" | 2026-11-13 |
+| **Profil-Anlage ist wiederholungssicher:** Profil-ID = Konto-ID | Doppelte Auslösung erzeugt keine zweite Zeile | Prüfung im Code | — | 2026-11-04 |
+| **Ablauf der Sitzung (EC-6):** Der Proxy erneuert die Sitzung bei jeder Anfrage; abgelaufen → `/anmelden?weiter=…` | Nutzer landet nach dem Login wieder dort, wo er war | — | Formulare anderer Features bewahren ihre Eingaben selbst | 2026-11-04 |
+| **Gleichzeitige Versuche:** Die Zähl-Funktion erhöht in einer einzigen Anweisung; zwei Anfragen in derselben Millisekunde werden beide gezählt | Kein Versuch geht am Zähler vorbei | Zählen im Programmcode | — | 2026-11-13 |
+| Auch die IP-Adresse wird für den Zähler gehasht | Datensparsamkeit wie bei der E-Mail | IP im Klartext | — | 2026-11-13 |
+| Datenexport enthält heute E-Mail und Profil; jedes spätere Feature ergänzt seine Daten | Ein Ort, an dem alle Daten einer Person zusammenlaufen | Export später | Jedes neue Feature muss daran denken | 2026-11-04 |
 
 ## Open Questions
 
-- [ ] Registrierung nur mit Hochschul-Adresse (`@dhbw-mannheim.de`)? Alumni haben oft private Adressen. Vorläufig: jede Adresse (so im Spec offen gelassen).
 - [ ] Nachrichten und Beiträge gelöschter Konten (EC-5): Entscheidung fällt in PROJ-7 bis PROJ-9, bis dahin gibt es keine solchen Daten.
-- [ ] Text der Nutzungsbedingungen und der Datenschutzerklärung (rechtlich zu klären).
-- [ ] Ob Supabase für neue Konten den Magic-Link- oder den Confirm-Signup-Mailtext verwendet, wird beim Bauen geprüft; ggf. beide Vorlagen anpassen.
+- [ ] Text der Nutzungsbedingungen und der Datenschutzerklärung (rechtlich zu klären). Turnstile (Cloudflare) und Supabase müssen in der Datenschutzerklärung stehen; mit beiden braucht es einen Auftragsverarbeitungsvertrag.
+- [ ] Unbestätigte Konten, deren Link nie geklickt wurde: nach einer Frist (z. B. 7 Tage) automatisch löschen? Vorschlag für später; bis dahin bleiben sie liegen und enthalten nur E-Mail und Passwort-Hash.
 - [ ] Das Dev-Projekt in Supabase (EU, Frankfurt) und seine Schlüssel in `.env.local` müssen vor dem Bauen stehen (`/verify-setup`).

@@ -15,6 +15,7 @@
 | Nachricht | Eine Text-Nachricht in einem Chat | nur Teilnehmer des Chats |
 | Job | Eine Jobbörsen-Anzeige (Job, Praktikum oder Projekt) | alle Mitglieder; ändern nur die Ersteller |
 | Wissensbeitrag | Ein Beitrag in „Wissen & Insights" (z. B. Alumni-Story, Tipp) | alle Mitglieder; ändern nur die Autoren |
+| Anmelde-Zähler | Technischer Zähler gegen Passwort-Raten: Hash von E-Mail oder IP, Anzahl, Ablaufzeit; verfällt nach 15 Min bzw. 1 Stunde | niemand außer dem Server (PROJ-2) |
 
 ## Beziehungen
 
