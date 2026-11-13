@@ -14,9 +14,9 @@
 
 ## Level 2 — Bausteine
 
-- [ ] T4 [P]  Hauptnavigation mit aktiver Markierung und aria-current + Test  · files: src/components/haupt-navigation.tsx, src/components/haupt-navigation.test.tsx  · → AC-2, AC-3, AC-10
-- [ ] T5 [P]  Profilmenü (Anfangsbuchstabe, gekürzte E-Mail, Mein Konto, Abmelden) + Test  · files: src/components/profil-menue.tsx, src/components/profil-menue.test.tsx  · → AC-2, AC-7, EC-2
-- [ ] T6 [P]  Konto-Seite nutzt die gemeinsame Abmelde-Aktion, Löschen leitet zu `?hinweis=geloescht` + Tests  · files: src/features/konto/konto.actions.ts, src/features/konto/konto.actions.test.ts  · → AC-7
+- [x] T4 [P]  Hauptnavigation mit aktiver Markierung und aria-current + Test  · files: src/components/haupt-navigation.tsx, src/components/haupt-navigation.test.tsx  · → AC-2, AC-3, AC-10
+- [x] T5 [P]  Profilmenü (Anfangsbuchstabe, gekürzte E-Mail, Mein Konto, Abmelden) + Test  · files: src/components/profil-menue.tsx, src/components/profil-menue.test.tsx  · → AC-2, AC-7, EC-2
+- [x] T6 [P]  Konto-Seite nutzt die gemeinsame Abmelde-Aktion, Löschen leitet zu `?hinweis=geloescht` + Tests  · files: src/features/konto/konto.actions.ts, src/features/konto/konto.actions.test.ts  · → AC-7
 
 ## Level 3 — Mobil
 

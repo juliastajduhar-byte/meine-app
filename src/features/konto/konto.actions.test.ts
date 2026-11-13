@@ -1,5 +1,4 @@
 import {
-  abmelden,
   adresseBestaetigen,
   anmelden,
   bestaetigungErneutSenden,
@@ -179,14 +178,9 @@ describe("Links aus der Mail", () => {
 })
 
 describe("Konto", () => {
-  it("meldet ab und führt zur Startseite (AC-5)", async () => {
-    await expect(abmelden()).rejects.toThrow("REDIRECT:/")
-    expect(m.auth.signOut).toHaveBeenCalled()
-  })
-
   it("löscht nur das eigene Konto und meldet ab (AC-13)", async () => {
     m.aktuellerNutzer.mockResolvedValue({ id: "u-1" })
-    await expect(kontoLoeschenAktion()).rejects.toThrow("REDIRECT:/?konto=geloescht")
+    await expect(kontoLoeschenAktion()).rejects.toThrow("REDIRECT:/?hinweis=geloescht")
     expect(m.kontoLoeschen).toHaveBeenCalledWith("u-1")
   })
 

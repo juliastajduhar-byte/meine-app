@@ -2,7 +2,8 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { KontoEinstellungen } from "./konto-einstellungen"
 
 const m = vi.hoisted(() => ({ abmelden: vi.fn(), kontoLoeschenAktion: vi.fn() }))
-vi.mock("./konto.actions", () => ({ abmelden: m.abmelden, kontoLoeschenAktion: m.kontoLoeschenAktion }))
+vi.mock("./konto.actions", () => ({ kontoLoeschenAktion: m.kontoLoeschenAktion }))
+vi.mock("@/lib/supabase/abmelden", () => ({ abmelden: m.abmelden }))
 
 describe("KontoEinstellungen", () => {
   it("bietet den Download der eigenen Daten an (AC-14)", () => {

@@ -240,12 +240,6 @@ export async function neuesPasswortSetzen(_vorher: FormularZustand, formData: Fo
   redirect(`${STANDARD_ZIEL}?passwort=neu`)
 }
 
-export async function abmelden() {
-  const supabase = await createClient()
-  await supabase.auth.signOut()
-  redirect('/')
-}
-
 export async function kontoLoeschenAktion(): Promise<FormularZustand> {
   const nutzer = await aktuellerNutzer()
   if (!nutzer) redirect('/anmelden')
@@ -260,5 +254,5 @@ export async function kontoLoeschenAktion(): Promise<FormularZustand> {
     const supabase = await createClient()
     await supabase.auth.signOut({ scope: 'local' })
   } catch {}
-  redirect('/?konto=geloescht')
+  redirect('/?hinweis=geloescht')
 }
