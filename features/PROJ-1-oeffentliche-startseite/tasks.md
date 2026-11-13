@@ -48,6 +48,8 @@
 - [x] T19  Inhalte: Was dich erwartet nur Titel, So geht's mit Passwort + Bestätigungslink, FAQ (Anmeldung, „Ist die Plattform kostenlos?"), Dabei sein ohne Zusatztexte  · files: src/features/startseite/startseite.content.ts, src/features/startseite/was-dich-erwartet.tsx, src/features/startseite/dabei-sein.tsx  · → AC-2, AC-4, AC-14, AC-17
 - [x] T20  Tests nachziehen  · files: src/features/startseite/was-dich-erwartet.test.tsx, src/features/startseite/dabei-sein.test.tsx, src/features/startseite/so-gehts.test.tsx, src/features/startseite/faq.test.tsx, src/app/page.test.tsx  · → AC-2, AC-4, AC-14, AC-17
 
+- [x] T21  „Dabei sein": FAQ-Kachel entfernen, ungenutzten Stern löschen + Test  · files: src/features/startseite/dabei-sein.tsx, src/features/startseite/dabei-sein.test.tsx, src/features/startseite/stern.tsx (löschen)  · → AC-17
+
 ## Parallelization
 
 - **Level sind Schranken.** Ein Level startet erst, wenn das vorherige integriert und gegen seine AC-IDs geprüft ist.

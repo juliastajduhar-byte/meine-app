@@ -29,8 +29,7 @@ Startseite (/)
 |   |   +-- Großer Pfeil nach rechts (→) als runder roter Link „Jetzt registrieren" → /registrieren, gut sichtbar neben der Überschrift
 |   +-- FAQ (h2, id faq)                                                                                                  → AC-4
 |   +-- „Dabei sein" (h2)                                                                                                 → AC-17
-|       +-- Kachel rot: Display-Headline, Button „Registrieren" (schwarz) → /registrieren
-|       +-- Kachel schwarz: Stern, Button „Zum FAQ" (rot) → #faq
+|       +-- Kachel rot (volle Breite): Display-Headline, Button „Registrieren" (schwarz) → /registrieren
 +-- SiteFooter (gemeinsam)                                                                                                → AC-6
 ```
 
@@ -56,17 +55,16 @@ Alle Texte stehen in `startseite.content.ts`.
 | `src/components/site-footer.tsx` | Footer im neuen Look, Links unverändert | – |
 | `src/features/startseite/startseite.content.ts` | Alle Texte und Demo-Inhalte als Daten (Tabelle oben); jeder Demo-Block hat ein Feld `demo: true` | – |
 | `src/features/startseite/kachel.tsx` | Fläche mit Variante `grau` · `rot` · `schwarz` · `weiss`, Radius 16 px, Innenabstand 18 px | shadcn `card` |
-| `src/features/startseite/stern.tsx` | Das Stern-Zeichen als Inline-SVG, dekorativ | – |
 | `src/features/startseite/bild-platzhalter.tsx` | S/W-Bildfläche mit festem Seitenverhältnis und Alt-Text (`role="img"` + `aria-label`); `dekorativ` blendet sie für Screenreader aus. Später ersetzt `next/image` die Fläche, die Schnittstelle (Alt-Text, Seitenverhältnis) bleibt gleich | – |
 | `src/features/startseite/hero.tsx` | Hero mit Meta-Zeile, Überschrift, Button und Foto | `button`, `pfeil-punkt`, `bild-platzhalter` |
 | `src/features/startseite/was-dich-erwartet.tsx` | Vier nummerierte Kacheln (ersetzt `nutzen.tsx`) | `kachel` |
 | `src/features/startseite/so-gehts.tsx` | Drei Schritte als geordnete Liste, großer Pfeil-Link zur Registrierung | – |
 | `src/features/startseite/faq.tsx` | FAQ-Accordion im neuen Look (bleibt) | shadcn `accordion` |
-| `src/features/startseite/dabei-sein.tsx` | Abschluss-Kacheln | `kachel`, `button`, `stern` |
+| `src/features/startseite/dabei-sein.tsx` | Abschluss-Kachel | `kachel`, `button` |
 | `src/features/startseite/placeholder-page.tsx` | Platzhalterseite im neuen Look (bleibt) | `button` |
 | `src/app/page.tsx` | Setzt die Abschnitte in der Reihenfolge oben zusammen | `src/features/startseite/`, Header, Footer |
 
-**Entfällt:** `src/features/startseite/nutzen.tsx`, `studiengaenge.tsx`, `jobs-vorschau.tsx`, `alumni-story.tsx`, `zahlen.tsx` samt ihren Tests sowie `src/components/theme-provider.tsx`.
+**Entfällt:** `src/features/startseite/nutzen.tsx`, `studiengaenge.tsx`, `jobs-vorschau.tsx`, `alumni-story.tsx`, `zahlen.tsx`, `stern.tsx` samt ihren Tests sowie `src/components/theme-provider.tsx`.
 
 Alle Komponenten sind Server Components, außer dem Accordion (shadcn, Client). Es gibt keine weitere Client-Logik und keine Animationen, die Bewegung voraussetzen.
 
