@@ -105,7 +105,7 @@ Jedes Profil hat:
 - ID (eindeutig, identisch mit der Konto-ID von Supabase Auth; Pflicht)
 - Erstellt am (Zeitstempel, automatisch)
 - Geändert am (Zeitstempel, automatisch)
-- Nutzungsbedingungen akzeptiert am (Zeitstempel; beim Registrieren über die Website gesetzt; leer bei Konten, die das Team im Supabase-Dashboard mit „Auto Confirm User" anlegt)
+- Nutzungsbedingungen akzeptiert am (Zeitstempel; beim Registrieren über die Website gesetzt; leer, wenn ohne das Formular angelegt, z. B. im Supabase-Dashboard)
 - Weitere Felder (Name, Studiengang, Abschlussjahr usw.) ergänzt PROJ-4
 
 Gehört zu: genau einem Konto. Wird das Konto gelöscht, verschwindet das Profil sofort mit.
@@ -269,7 +269,8 @@ Alle `now`-Werte gehören zum Dev-Projekt. Das Prod-Projekt bekommt dieselben Ei
 - [ ] Nachrichten und Beiträge gelöschter Konten (EC-5): Entscheidung fällt in PROJ-7 bis PROJ-9, bis dahin gibt es keine solchen Daten.
 - [ ] Text der Nutzungsbedingungen und der Datenschutzerklärung (rechtlich zu klären). Turnstile (Cloudflare) und Supabase müssen in der Datenschutzerklärung stehen; mit beiden braucht es einen Auftragsverarbeitungsvertrag.
 - [ ] Unbestätigte Konten, deren Link nie geklickt wurde: nach einer Frist (z. B. 7 Tage) automatisch löschen? Vorschlag für später; bis dahin bleiben sie liegen und enthalten nur E-Mail und Passwort-Hash.
-- [ ] Das Dev-Projekt in Supabase (EU, Frankfurt) und seine Schlüssel in `.env.local` müssen vor dem Bauen stehen (`/verify-setup`).
+- [x] Das Dev-Projekt in Supabase (EU, Frankfurt) und seine Schlüssel in `.env.local` müssen vor dem Bauen stehen. → steht, geprüft am 2026-11-13
+- [ ] Konten mit leerem Zustimmungs-Zeitpunkt (am Formular vorbei angelegt): Sollen sie beim ersten Login die Nutzungsbedingungen bestätigen müssen? Vorschlag: ja, mit PROJ-4 (Profil anlegen).
 
 ## Umsetzungsnotizen (`/build`, 2026-11-13)
 
@@ -289,7 +290,7 @@ Alle `now`-Werte gehören zum Dev-Projekt. Das Prod-Projekt bekommt dieselben Ei
   - Das Turnstile-Widget lädt mit dem echten Site Key.
 - **Nicht automatisch geprüft (T22, Teil 2, Durchlauf durch das Team):** Registrieren mit echter Mail, Bestätigen, Anmelden, Abmelden, Passwort vergessen, neues Passwort, Sperre nach 5 Fehlversuchen, Löschen und Export. Der Grund: Das CAPTCHA verlangt einen Klick von einem Menschen, und der Testversand von Supabase liefert nur an Team-Adressen.
 - **RLS live gegengeprüft:** noch nicht. `supabase db dump` braucht Docker, das hier nicht installiert ist. Die Zugriffsregeln stehen in den Migrationen; `/qa` prüft sie mit dem öffentlichen Schlüssel gegen.
-- **Konten aus dem Dashboard (2026-11-13):** Der erste Trigger hat jedes Konto ohne Zustimmungs-Kennzeichen abgelehnt, also auch Test-Nutzer, die das Team im Supabase-Dashboard anlegt. Die Migration `20261113170000_profiles_dashboard_konten.sql` erlaubt deshalb Konten, die beim Anlegen schon bestätigt sind („Auto Confirm User“). Für sie bleibt der Zeitpunkt der Zustimmung leer. Registrierungen über die Website sind bei „Confirm email“ beim Anlegen immer unbestätigt und brauchen weiterhin den Haken (AC-15).
+- **Konten aus dem Dashboard (2026-11-13):** Der erste Trigger hat jedes Konto ohne Zustimmungs-Kennzeichen abgelehnt, also auch Test-Nutzer aus dem Supabase-Dashboard. Ein erster Versuch, solche Konten am Status „bestätigt“ zu erkennen (`20261113170000_…`), hat nicht funktioniert: Supabase legt auch Dashboard-Konten zuerst unbestätigt an. Seit `20261113171000_profiles_zustimmung_vermerken.sql` lehnt der Trigger nichts mehr ab. Er hält nur fest, ob und wann zugestimmt wurde. **Die Pflicht zur Zustimmung (AC-15) setzen das Formular und die Server Action durch.** Ein leerer Zeitstempel heißt „bei der Registrierung nicht zugestimmt“. Das betrifft Dashboard-Konten oder eine Registrierung direkt über die Supabase-Schnittstelle am Formular vorbei, die das CAPTCHA trotzdem verlangt.
 - **Fehlermeldungen nachgeschärft beim Durchlauf:**
   - `email_address_invalid` → „Bitte gib eine gültige E-Mail-Adresse ein …“
   - `over_email_send_rate_limit` → eigene Meldung „in einer Stunde“
