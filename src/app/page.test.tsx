@@ -14,7 +14,6 @@ describe("Startseite", () => {
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1)
     const h2 = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)
     expect(h2).toEqual([
-      "Der Studiengang Digitale Medien",
       "Was dich erwartet",
       "So geht's",
       "Häufige Fragen",

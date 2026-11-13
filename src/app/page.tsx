@@ -5,7 +5,6 @@ import { Faq } from "@/features/startseite/faq"
 import { Hero } from "@/features/startseite/hero"
 import { SoGehts } from "@/features/startseite/so-gehts"
 import { WasDichErwartet } from "@/features/startseite/was-dich-erwartet"
-import { Zahlen } from "@/features/startseite/zahlen"
 
 export default function Home() {
   return (
@@ -13,7 +12,6 @@ export default function Home() {
       <SiteHeader />
       <main id="inhalt">
         <Hero />
-        <Zahlen />
         <WasDichErwartet />
         <SoGehts />
         <Faq />

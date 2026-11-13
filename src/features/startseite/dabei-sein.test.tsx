@@ -9,6 +9,11 @@ describe("DabeiSein", () => {
     expect(screen.getByRole("link", { name: "Zum FAQ" })).toHaveAttribute("href", "#faq")
   })
 
+  it("zeigt nur Überschrift und Buttons, ohne Zusatztexte", () => {
+    const { container } = render(<DabeiSein />)
+    expect(container.textContent).toBe("Dabei seinRegistrierenZum FAQ")
+  })
+
   it("enthält kein Formular, die Registrierung bleibt auf ihrer eigenen Seite", () => {
     const { container } = render(<DabeiSein />)
     expect(container.querySelector("form, input")).toBeNull()

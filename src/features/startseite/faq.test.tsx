@@ -4,13 +4,19 @@ import { Faq } from "./faq"
 describe("Faq", () => {
   it("klappt eine Antwort per Klick auf und wieder zu", () => {
     render(<Faq />)
-    const frage = screen.getByRole("button", { name: "Was kostet das Netzwerk?" })
+    const frage = screen.getByRole("button", { name: "Ist die Plattform kostenlos?" })
     expect(frage).toHaveAttribute("aria-expanded", "false")
     fireEvent.click(frage)
     expect(frage).toHaveAttribute("aria-expanded", "true")
-    expect(screen.getByText("Die Teilnahme ist kostenlos.")).toBeVisible()
+    expect(screen.getByText("Ja, sie ist vollständig kostenlos.")).toBeVisible()
     fireEvent.click(frage)
     expect(frage).toHaveAttribute("aria-expanded", "false")
+  })
+
+  it("erklärt die Anmeldung mit E-Mail, Passwort und Bestätigungslink", () => {
+    render(<Faq />)
+    fireEvent.click(screen.getByRole("button", { name: "Wie melde ich mich an?" }))
+    expect(screen.getByText(/E-Mail-Adresse ein und erstellst ein Passwort.*Bestätigungslink/)).toBeVisible()
   })
 
   it("hat den Anker faq für den Footer-Link", () => {

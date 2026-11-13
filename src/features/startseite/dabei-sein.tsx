@@ -12,8 +12,7 @@ export function DabeiSein() {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-2.5 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Kachel ton="rot" className="p-6 md:p-11">
           <h2 id="dabei-titel" className="display text-[clamp(64px,10vw,140px)]">{dabeiSein.titel}</h2>
-          <p className="mt-6 max-w-[40ch]">{dabeiSein.text}</p>
-          <Button asChild variant="contrast" className="mt-6">
+          <Button asChild variant="contrast" className="mt-8">
             <Link href="/registrieren">
               Registrieren
               <PfeilPunkt />
@@ -22,16 +21,12 @@ export function DabeiSein() {
         </Kachel>
         <Kachel ton="schwarz" className="flex min-h-[220px] flex-col justify-between gap-6 p-6">
           <Stern className="size-16 text-primary" />
-          <div>
-            <p className="text-[22px] font-light uppercase">{dabeiSein.fragenTitel}</p>
-            <p className="mt-1.5 text-sm opacity-80">{dabeiSein.fragenText}</p>
-            <Button asChild className="mt-4">
-              <Link href="#faq">
-                Zum FAQ
-                <PfeilPunkt />
-              </Link>
-            </Button>
-          </div>
+          <Button asChild className="self-start">
+            <Link href="#faq">
+              Zum FAQ
+              <PfeilPunkt />
+            </Link>
+          </Button>
         </Kachel>
       </div>
     </section>

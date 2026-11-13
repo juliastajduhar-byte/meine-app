@@ -9,9 +9,9 @@ describe("SoGehts", () => {
     expect(liste.tagName).toBe("OL")
     const titel = within(liste).getAllByRole("heading", { level: 3 }).map((h) => h.textContent)
     expect(titel).toEqual([
-      "Mit einem Link per Mail registrieren",
-      "Profil anlegen – in zwei Minuten",
-      "Leute finden und direkt schreiben",
+      "E-Mail eingeben und Passwort erstellen",
+      "Bestätigungslink in der Mail klicken",
+      "Loslegen",
     ])
   })
 

@@ -21,13 +21,13 @@
 - Registrierung und Login selbst (PROJ-2)
 - Navigation für eingeloggte Mitglieder (PROJ-3)
 - Dunkelmodus – die Seite ist immer hell
-- Eigener Studiengang-Bereich mit Beschreibungstexten (die Studiengang-Kacheln aus AC-13 nennen nur die Eckdaten)
+- Eigener Studiengang-Bereich oder Studiengang-Kacheln
 - Mehrsprachigkeit (laut PRD nur Deutsch)
 
 ## Acceptance Criteria
 
 - [ ] **AC-1** — Angenommen ein Besucher öffnet die Startseite, wenn die Seite lädt, dann sieht er ohne Scrollen die große Überschrift „digital.connect", die Zeile „DHBW Mannheim · Digitale Medien · MMK · MPG", einen kurzen Erklärtext, einen Button zur Registrierung und einen Link „Anmelden"
-- [ ] **AC-2** — Angenommen ein Besucher scrollt, wenn er den Bereich „Was dich erwartet" erreicht, dann sieht er vier nummerierte Kacheln (Mitglieder, Chats, Jobbörse, Wissen) mit je Titel und einem Satz
+- [ ] **AC-2** — Angenommen ein Besucher scrollt, wenn er den Bereich „Was dich erwartet" erreicht, dann sieht er vier nummerierte Kacheln nur mit Titel: 01 Mitglieder, 02 Chats, 03 Jobbörse, 04 Wissen – ohne Beschreibungstexte _(neu gefasst 2026-11-13)_
 - ~~**AC-3**~~ — entfällt: kein eigener Studiengang-Bereich mehr (siehe Decision Log, 2026-11-11)
 - [ ] **AC-4** — Angenommen ein Besucher scrollt zum FAQ, wenn er eine Frage anklickt, dann klappt die Antwort auf, und ein erneuter Klick klappt sie wieder zu
 - [ ] **AC-5** — Angenommen ein Besucher ist auf einer beliebigen Stelle der Seite, wenn er auf das Logo oben links klickt, dann gelangt er zur Startseite
@@ -38,11 +38,11 @@
 - ~~**AC-10**~~ — entfällt: kein Dunkelmodus, ersetzt durch AC-19 (siehe Decision Log, 2026-11-11)
 - [ ] **AC-11** — Angenommen die Seite wird von Screenreadern gelesen, wenn Überschriften, Bilder und Buttons ausgelesen werden, dann sind Überschriften hierarchisch, Bilder haben Alt-Texte und Buttons verständliche Beschriftungen
 - [ ] **AC-12** — Angenommen die Startseite zeigt Beispielinhalte (Zahlen, Jobs, Zitate, Chat-Vorschau), wenn sie erfundene Daten enthält, dann sind diese sichtbar als „Demo" gekennzeichnet
-- [ ] **AC-13** — Angenommen ein Besucher sieht den Hero, wenn er darunter scrollt, dann sieht er eine Reihe Kacheln mit Eckdaten zum Studiengang Digitale Medien der DHBW Mannheim (Abschluss und Dauer, duales Studium, die zwei Schwerpunkte MMK und MPG) mit Quellenangabe; Mitgliederzahlen gibt es dort nicht _(neu gefasst 2026-11-11)_
-- [ ] **AC-14** — Angenommen ein Besucher erreicht den Bereich „So geht's", wenn er ihn liest, dann sieht er drei nummerierte Schritte: per Link registrieren, Profil anlegen, Leute finden und schreiben; ein großer Pfeil nach rechts führt zur Registrierung
+- ~~**AC-13**~~ — entfällt: keine Studiengang-Kacheln auf der Startseite (siehe Decision Log, 2026-11-13)
+- [ ] **AC-14** — Angenommen ein Besucher erreicht den Bereich „So geht's", wenn er ihn liest, dann sieht er drei nummerierte Schritte: E-Mail eingeben und Passwort erstellen, auf den Bestätigungslink in der Mail klicken, loslegen; ein großer Pfeil nach rechts führt zur Registrierung _(neu gefasst 2026-11-13)_
 - ~~**AC-15**~~ — entfällt: keine Jobs auf der öffentlichen Startseite (siehe Decision Log, 2026-11-11)
 - ~~**AC-16**~~ — entfällt: Alumni-Stories gehören auf die eingeloggte Startseite, PROJ-5 (siehe Decision Log, 2026-11-11)
-- [ ] **AC-17** — Angenommen ein Besucher erreicht das Seitenende vor dem Footer, wenn er den Abschnitt „Dabei sein" sieht, dann gibt es dort einen Button zur Registrierung und eine Kachel mit Link zum FAQ
+- [ ] **AC-17** — Angenommen ein Besucher erreicht das Seitenende vor dem Footer, wenn er den Abschnitt „Dabei sein" sieht, dann gibt es dort nur die Überschrift, einen Button zur Registrierung und eine Kachel mit Link zum FAQ, ohne weitere Texte _(neu gefasst 2026-11-13)_
 - [ ] **AC-18** — Angenommen ein Besucher sieht den Hero, wenn die Seite lädt, dann gibt es ein Schwarz-Weiß-Bild mit Alt-Text und keine Karten mit Chats, Jobs oder anderen Einblicken darüber _(neu gefasst 2026-11-11)_
 - [ ] **AC-19** — Angenommen die Systemeinstellung ist Dunkelmodus, wenn die Seite lädt, dann erscheint sie trotzdem im hellen Design, und jeder Text erreicht gegenüber seinem Hintergrund mindestens 4,5:1 Kontrast
 
@@ -64,7 +64,8 @@
 - [ ] Endgültiger Text für Impressum, Datenschutz und Kontakt-Adresse (rechtlich zu klären)
 - [ ] Bildmaterial: echte Schwarz-Weiß-Fotos (Bildrechte, Einverständnis der Abgebildeten). Bis dahin Platzhalterflächen
 - [x] Ab wann werden die Demo-Zahlen und Demo-Jobs durch echte Inhalte ersetzt? → Gar nicht auf dieser Seite: Einblicke gibt es nur eingeloggt (PROJ-5) (2026-11-11)
-- [ ] „So geht's": Wie genau läuft die Registrierung, und wie stellen wir sicher, dass nur Alumni und aktive Studis beitreten (z. B. Hochschul-E-Mail, Freischaltung)? Wird mit dem Team besprochen und betrifft PROJ-2; bis dahin bleiben die drei Schritte als Platzhalter
+- [x] „So geht's": Wie läuft die Registrierung? → E-Mail eingeben, Passwort erstellen, Bestätigungslink per Mail klicken, loslegen (2026-11-13). Weicht von PRD und PROJ-2 (Anmeldung ohne Passwort per Link) ab – PROJ-2 muss per `/refine PROJ-2` nachgezogen werden
+- [ ] Wie stellen wir sicher, dass nur Alumni und aktive Studis beitreten (z. B. Hochschul-E-Mail, Freischaltung)? Betrifft PROJ-2
 - [ ] Logo: noch keines vorhanden – bis dahin ein neutraler Platzhalter „Logo"
 
 ## Decision Log
@@ -91,3 +92,8 @@
 | Kacheln unter dem Hero zeigen echte Eckdaten des Studiengangs (B.A., 6 Semester, 210 ECTS, dual, MMK/MPG) mit Quelle DHBW Mannheim | Kein Demo-Inhalt mehr nötig; Infos sind öffentlich und erklären, für wen das Netzwerk ist | 2026-11-11 |
 | Button „Umschauen" und schwebende Chat-/Job-Karten im Hero entfallen | Kein Einblick ins Netzwerk; Foto bleibt | 2026-11-11 |
 | Logo vorerst neutraler Platzhalter statt Bildmarke im DHBW-Stil | Es gibt noch kein Logo | 2026-11-11 |
+| Studiengang-Kacheln entfernt (AC-13 gestrichen) | Vom Team so entschieden; die Seite bleibt knapp | 2026-11-13 |
+| „Was dich erwartet" nur mit Titeln, ohne Beschreibungen und ohne Fußzeile (AC-2 neu gefasst) | Weniger Text, klarere Kacheln (Usability-Heuristik 8) | 2026-11-13 |
+| „Dabei sein" ohne Zusatztexte, nur Überschrift, Registrieren und FAQ-Link (AC-17 neu gefasst) | Weniger Text | 2026-11-13 |
+| Anmeldeweg auf der Startseite: E-Mail + Passwort, dann Bestätigungslink per Mail (AC-14 neu gefasst, FAQ angepasst) | Vom Team so festgelegt; ersetzt „ohne Passwort, nur Link" – PRD und PROJ-2 sind noch nachzuziehen | 2026-11-13 |
+| FAQ „Was kostet das Netzwerk?" heißt jetzt „Ist die Plattform kostenlos?" – „Ja, sie ist vollständig kostenlos." | Vom Team so formuliert | 2026-11-13 |

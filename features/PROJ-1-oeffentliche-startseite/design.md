@@ -22,21 +22,15 @@ Startseite (/)
 |   |   +-- Erklärtext (ein Satz)
 |   |   +-- Button „Profil anlegen" (rot) → /registrieren
 |   |   +-- Hero-Bild: S/W-Bildfläche mit Alt-Text, ohne Karten darüber
-|   +-- Studiengang-Kacheln (h2 „Der Studiengang Digitale Medien", meta-klein)                                           → AC-13
-|   |   +-- Kachel rot: „B.A. · 6 Semester, 210 ECTS"
-|   |   +-- Kachel hellgrau: „Dual · Theorie in Mannheim, Praxis im Partnerunternehmen"
-|   |   +-- Kachel hellgrau: „MMK · MPG · Medienmanagement & Kommunikation / Mediapublishing & Gestaltung"
-|   |   +-- Kachel schwarz mit rotem Stern (dekorativ)
-|   |   +-- Quellenzeile „Quelle: DHBW Mannheim" mit Link auf die Studiengangsseite (neuer Tab)
 |   +-- „Was dich erwartet" (h2, id was-dich-erwartet)                                                                    → AC-2
-|   |   +-- 4 Kacheln, nummeriert 01–04: Mitglieder (grau) · Chats (rot) · Jobbörse (grau) · Wissen (schwarz)
+|   |   +-- 4 Kacheln, nummeriert 01–04, nur Titel: Mitglieder (grau) · Chats (rot) · Jobbörse (grau) · Wissen (schwarz)
 |   +-- „So geht's" (h2)                                                                                                  → AC-14
-|   |   +-- Geordnete Liste mit 3 Schritten (Platzhalter, bis der Registrierungsweg besprochen ist)
+|   |   +-- Geordnete Liste mit 3 Schritten: E-Mail + Passwort · Bestätigungslink in der Mail · Loslegen
 |   |   +-- Großer Pfeil nach rechts (→) als runder roter Link „Jetzt registrieren" → /registrieren, gut sichtbar neben der Überschrift
 |   +-- FAQ (h2, id faq)                                                                                                  → AC-4
 |   +-- „Dabei sein" (h2)                                                                                                 → AC-17
-|       +-- Kachel rot: Display-Headline, ein Satz, Button „Registrieren" (schwarz) → /registrieren
-|       +-- Kachel schwarz: Stern, „Fragen?", Button „Zum FAQ" (rot) → #faq
+|       +-- Kachel rot: Display-Headline, Button „Registrieren" (schwarz) → /registrieren
+|       +-- Kachel schwarz: Stern, Button „Zum FAQ" (rot) → #faq
 +-- SiteFooter (gemeinsam)                                                                                                → AC-6
 ```
 
@@ -45,12 +39,6 @@ Startseite (/)
 **Platzhalterseiten** `/anmelden`, `/registrieren`, `/kontakt`, `/impressum`, `/datenschutz`: unverändert.
 
 **Reihenfolge auf dem Handy:** wie oben, alles einspaltig, Kacheln in 2er-Reihen.
-
-### Inhalte
-
-| Abschnitt | Inhalt (Quelle: mannheim.dhbw.de, Studiengang Digitale Medien) |
-| --- | --- |
-| Studiengang-Kacheln | B.A. · 6 Semester, 210 ECTS / Dual · Theorie in Mannheim, Praxis im Partnerunternehmen / Zwei Schwerpunkte · MMK Medienmanagement & Kommunikation, MPG Mediapublishing & Gestaltung |
 
 Alle Texte stehen in `startseite.content.ts`.
 
@@ -71,7 +59,6 @@ Alle Texte stehen in `startseite.content.ts`.
 | `src/features/startseite/stern.tsx` | Das Stern-Zeichen als Inline-SVG, dekorativ | – |
 | `src/features/startseite/bild-platzhalter.tsx` | S/W-Bildfläche mit festem Seitenverhältnis und Alt-Text (`role="img"` + `aria-label`); `dekorativ` blendet sie für Screenreader aus. Später ersetzt `next/image` die Fläche, die Schnittstelle (Alt-Text, Seitenverhältnis) bleibt gleich | – |
 | `src/features/startseite/hero.tsx` | Hero mit Meta-Zeile, Überschrift, Button und Foto | `button`, `pfeil-punkt`, `bild-platzhalter` |
-| `src/features/startseite/zahlen.tsx` | Studiengang-Kacheln mit Quellenzeile (Dateiname bleibt) | `kachel`, `stern` |
 | `src/features/startseite/was-dich-erwartet.tsx` | Vier nummerierte Kacheln (ersetzt `nutzen.tsx`) | `kachel` |
 | `src/features/startseite/so-gehts.tsx` | Drei Schritte als geordnete Liste, großer Pfeil-Link zur Registrierung | – |
 | `src/features/startseite/faq.tsx` | FAQ-Accordion im neuen Look (bleibt) | shadcn `accordion` |
@@ -79,7 +66,7 @@ Alle Texte stehen in `startseite.content.ts`.
 | `src/features/startseite/placeholder-page.tsx` | Platzhalterseite im neuen Look (bleibt) | `button` |
 | `src/app/page.tsx` | Setzt die Abschnitte in der Reihenfolge oben zusammen | `src/features/startseite/`, Header, Footer |
 
-**Entfällt:** `src/features/startseite/nutzen.tsx`, `studiengaenge.tsx`, `jobs-vorschau.tsx`, `alumni-story.tsx` samt ihren Tests sowie `src/components/theme-provider.tsx`.
+**Entfällt:** `src/features/startseite/nutzen.tsx`, `studiengaenge.tsx`, `jobs-vorschau.tsx`, `alumni-story.tsx`, `zahlen.tsx` samt ihren Tests sowie `src/components/theme-provider.tsx`.
 
 Alle Komponenten sind Server Components, außer dem Accordion (shadcn, Client). Es gibt keine weitere Client-Logik und keine Animationen, die Bewegung voraussetzen.
 
@@ -159,3 +146,4 @@ none
 - **Schritte in „So geht's“:** Die Titel sind nicht unterstrichen wie in der Vorlage, weil sie keine Links sind. Eine Unterstreichung würde einen Link vortäuschen (Usability-Heuristik 4).
 - **Handy:** Die Chat-Karte steht unter dem Hero-Foto statt darüber. Header-Button und Logo-Text sind unter 640 px kleiner.
 - **Zu prüfen in `/qa` (EC-1):** Das shadcn-Accordion rendert geschlossene Antworten nicht ins HTML. Ohne JavaScript sind die FAQ-Antworten daher nicht lesbar. Das war schon vor diesem Umbau so.
+| Studiengang-Kacheln (`zahlen.tsx`) entfernt, Texte in „Was dich erwartet" und „Dabei sein" gekürzt | Spec-Änderung 2026-11-13 (AC-13 gestrichen, AC-2/AC-17 neu gefasst) | – | – | 2026-11-13 |

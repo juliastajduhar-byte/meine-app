@@ -42,11 +42,17 @@
 - [x] T16  „So geht's": großer Pfeil nach rechts als Link zur Registrierung + Test  · files: src/features/startseite/so-gehts.tsx, src/features/startseite/so-gehts.test.tsx  · → AC-14
 - [x] T17  Jobs-Vorschau und Alumni-Story entfernen, Startseite neu zusammensetzen, Seitentest anpassen  · files: src/app/page.tsx, src/app/page.test.tsx, src/features/startseite/jobs-vorschau.tsx (+test, löschen), src/features/startseite/alumni-story.tsx (+test, löschen)  · → AC-15, AC-16, AC-20
 
+## Level 6 — Kürzen und Anmeldeweg (2026-11-13)
+
+- [x] T18  Studiengang-Kacheln entfernen  · files: src/app/page.tsx, src/features/startseite/zahlen.tsx (+test, löschen)  · → AC-13
+- [x] T19  Inhalte: Was dich erwartet nur Titel, So geht's mit Passwort + Bestätigungslink, FAQ (Anmeldung, „Ist die Plattform kostenlos?"), Dabei sein ohne Zusatztexte  · files: src/features/startseite/startseite.content.ts, src/features/startseite/was-dich-erwartet.tsx, src/features/startseite/dabei-sein.tsx  · → AC-2, AC-4, AC-14, AC-17
+- [x] T20  Tests nachziehen  · files: src/features/startseite/was-dich-erwartet.test.tsx, src/features/startseite/dabei-sein.test.tsx, src/features/startseite/so-gehts.test.tsx, src/features/startseite/faq.test.tsx, src/app/page.test.tsx  · → AC-2, AC-4, AC-14, AC-17
+
 ## Parallelization
 
 - **Level sind Schranken.** Ein Level startet erst, wenn das vorherige integriert und gegen seine AC-IDs geprüft ist.
 - **`[P]` verlangt disjunkte Dateien.** Keine zwei `[P]`-Aufgaben eines Levels teilen sich einen Pfad.
 - **Grob statt Kleinschritte,** jede Aufgabe passt in den Kontext eines Subagenten (ein Anliegen, höchstens etwa fünf Dateien).
-- **Nicht umgesetzt:** EC-4 (eingeloggtes Mitglied) kommt mit PROJ-2/PROJ-3. AC-3, AC-10, AC-15 und AC-16 sind in der Spec gestrichen.
+- **Nicht umgesetzt:** EC-4 (eingeloggtes Mitglied) kommt mit PROJ-2/PROJ-3. AC-3, AC-10, AC-13, AC-15 und AC-16 sind in der Spec gestrichen.
 - **Keine `[user]`-Aufgaben:** Die Seite braucht keine Einstellungen in einem Dashboard.
 - Während `/build` läuft jede `[P]`-Aufgabe des aktiven Levels in einem eigenen Subagenten mit isoliertem Worktree. Der Hauptagent integriert, prüft gegen die AC-IDs des Levels und hakt die Kästchen ab.

@@ -12,17 +12,13 @@ export function WasDichErwartet() {
           <ol className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             {wasDichErwartet.kacheln.map((k) => (
               <li key={k.nr}>
-                <Kachel ton={k.ton} className="flex h-full min-h-[200px] flex-col justify-between">
+                <Kachel ton={k.ton} className="flex h-full min-h-[160px] flex-col justify-between">
                   <span className="meta" aria-hidden="true">{k.nr}</span>
-                  <span className="text-xs leading-snug">
-                    <span className="block">{k.text}</span>
-                    <b className="mt-1.5 block text-[13px] font-semibold uppercase">{k.titel}</b>
-                  </span>
+                  <b className="block text-sm font-semibold uppercase">{k.titel}</b>
                 </Kachel>
               </li>
             ))}
           </ol>
-          <p className="mt-4 text-[13px] uppercase">{wasDichErwartet.fuss}</p>
         </div>
       </div>
     </section>

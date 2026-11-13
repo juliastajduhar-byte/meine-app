@@ -8,11 +8,10 @@ describe("WasDichErwartet", () => {
     expect(container.querySelector("#was-dich-erwartet")).not.toBeNull()
   })
 
-  it("zeigt vier nummerierte Kacheln mit Titel und einem Satz, ohne erfundene Inhalte", () => {
-    render(<WasDichErwartet />)
+  it("zeigt vier nummerierte Kacheln nur mit Titel, ohne Beschreibung und ohne Fußzeile", () => {
+    const { container } = render(<WasDichErwartet />)
     const kacheln = within(screen.getByRole("list")).getAllByRole("listitem")
-    expect(kacheln.map((k) => k.querySelector("b")?.textContent)).toEqual(["Mitglieder", "Chats", "Jobbörse", "Wissen"])
-    kacheln.forEach((k) => expect(k.textContent!.length).toBeGreaterThan(20))
-    expect(screen.queryByText(/demo/i)).toBeNull()
+    expect(kacheln.map((k) => k.textContent)).toEqual(["01Mitglieder", "02Chats", "03Jobbörse", "04Wissen"])
+    expect(container.textContent).not.toMatch(/Ohne Hochglanz|Demo/)
   })
 })
