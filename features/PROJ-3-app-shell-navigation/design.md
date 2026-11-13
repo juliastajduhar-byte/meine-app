@@ -159,3 +159,45 @@ Nach dem Test des Teams per `/refine` (AC-2 und AC-7 neu gefasst):
 - **Ziel nach Anmeldung und Bestätigung:** jetzt `/profil` (vorher `/konto`). Mit PROJ-5 wechselt es zum Dashboard (UX-Empfehlung, vom Team noch zu bestätigen).
 - **Mobiles Menü:** Navigation plus ein Link „Mein Profil“. Abmelden gibt es nur noch auf der Profilseite.
 - **`src/lib/supabase/abmelden.ts`** wird nur noch von der Profilseite genutzt und bleibt gemeinsam.
+
+## Erweiterung: Dashboard-Bereich mit Seitenleiste (2026-11-13, AC-11 bis AC-15, EC-4, EC-5)
+
+### Komponentenstruktur
+
+```
+/dashboard/*   (nur eingeloggt)
++-- SiteHeader (unverändert: Logo, Dashboard · Wissen & Insights, Profilkreis)
++-- Dashboard-Bereich (gemeinsames Layout für alle vier Unterseiten)
+|   +-- DashboardSeitenleiste  nav „Dashboard-Bereich"                       → AC-11, AC-13, AC-15
+|   |     Dashboard /dashboard · Chats /dashboard/chats
+|   |     Gruppenchats /dashboard/gruppenchats · Mitgliederverzeichnis /dashboard/mitglieder
+|   |     je Icon + Beschriftung; aktiver Punkt rot hinterlegt, aria-current="page"
+|   |     ab md: links, 240 px breit, bleibt beim Scrollen oben (sticky)
+|   |     unter md: waagerechte Reiterleiste über dem Inhalt, wischbar
+|   +-- main#inhalt  – Inhalt der Unterseite (nur dieser wechselt)              → AC-12
++-- SiteFooter
+```
+
+- **Unterseiten:** `/dashboard` (Übersicht, PROJ-5), `/dashboard/chats` und `/dashboard/gruppenchats` (PROJ-7), `/dashboard/mitglieder` (PROJ-6). Bis diese Features gebaut sind, zeigen die drei Unterseiten Seitenkopf und einen Leer-Hinweis „folgt in Kürze“.
+- **Hauptnavigation:** Weil alle Unterseiten unter `/dashboard/` liegen, bleibt „Dashboard“ oben automatisch markiert (bestehende Regel `istAktiv`, AC-13).
+- **Alte Adressen (EC-5):** `/chats` → `/dashboard/chats`, `/netzwerk` → `/dashboard/mitglieder`, als dauerhafte Weiterleitung.
+- **Außerhalb (EC-4):** Wissen & Insights und Mein Profil nutzen das gemeinsame Layout nicht, also keine Seitenleiste.
+- **Anmeldung:** Das Layout prüft die Anmeldung einmal für alle Unterseiten (zusätzlich zum Proxy), wie bisher `/profil`.
+
+### Code Structure (Ergänzung)
+
+| Modul / Pfad | Verantwortung und Schnittstelle | Erlaubte Abhängigkeiten |
+| --- | --- | --- |
+| `src/components/dashboard-seitenleiste.tsx` | Client: `BEREICH_PUNKTE` (4 Einträge mit Icon), `istBereichAktiv(pfad, href)` (Übersicht nur exakt, sonst auch Unterpfade), rendert die Leiste bzw. mobil die Reiter | `next/navigation`, `lucide-react` |
+| `src/app/dashboard/layout.tsx` | Gemeinsamer Rahmen: Anmeldeprüfung, Header, Seitenleiste + `main#inhalt`, Footer | `site-header`, `site-footer`, `dashboard-seitenleiste`, `src/lib/supabase/nutzer.ts` |
+| `src/app/dashboard/{chats,gruppenchats,mitglieder}/page.tsx` | Platzhalter-Inhalt (Seitenkopf + LeerZustand) | `seitenmuster` |
+| `src/app/{chats,netzwerk}/page.tsx` | dauerhafte Weiterleitung auf die neuen Adressen | — |
+
+### Technical Decisions (Ergänzung)
+
+| Decision | Rationale | Alternative considered | Trade-off | Date |
+| --- | --- | --- | --- | --- |
+| Unterseiten unter `/dashboard/…` mit gemeinsamem Layout | Seitenleiste bleibt beim Wechsel stehen, nur der Inhalt wechselt (AC-12); „Dashboard" oben bleibt markiert (AC-13) | Eigene Routen `/chats` usw. mit Seitenleiste in jeder Seite | Alte Adressen brauchen Weiterleitungen (EC-5) | 2026-11-13 |
+| Eigene schlanke Seitenleiste statt shadcn `Sidebar` | Die shadcn-Sidebar ist eine volle App-Seitenleiste über die ganze Höhe mit eigener Mobil-Schublade und Einklapp-Zustand. Unsere sitzt unter dem bestehenden Header und wird mobil zu Reitern (AC-15); eine zweite Schublade neben „Menü" wollen wir nicht | shadcn `Sidebar` | Eine kleine eigene Navigationsliste (wie `HauptNavigation`), keine Kopie der shadcn-Komponente | 2026-11-13 |
+| Icons aus `lucide-react`, immer mit Beschriftung | Heuristik 6; Paket ist schon installiert | Nur Text | — | 2026-11-13 |
+| Kein eigenes Logo in der Seitenleiste (abweichend vom Wireframe) | Der bestehende Header mit Logo bleibt darüber | Logo doppelt | — | 2026-11-13 |

@@ -1,32 +1,31 @@
 # PROJ-5 Aufgaben
 
-> Erstellt von `/tasks` aus `spec.md` + `design.md`. Der geordnete, nachvollziehbare Bauplan – die Brücke zwischen Vertrag (WAS) und Bau (WIE).
-> `[P]` = parallel: Die Dateien der Aufgabe überschneiden sich mit keiner anderen `[P]`-Aufgabe derselben Stufe, `/build` kann sie an einen eigenen Sub-Agenten geben.
-> Stufen laufen **nacheinander** (jede ist eine Schranke). Aufgaben **innerhalb** einer Stufe laufen parallel, wo `[P]` steht. Jede Aufgabe nennt die AC-IDs aus `spec.md`, die sie erfüllt (Kette AC → Aufgabe → Test).
-> Kein Status hier – die Häkchen sind der Fortschritt, der Status des Features steht nur in `features/INDEX.md`.
+> Erstellt von `/tasks` aus `spec.md` + `design.md`. Neu gefasst am 2026-11-13 nach dem Wireframe; die erste Fassung (T1–T10) steht unten als abgelöst.
+> `[P]` = parallel: Die Dateien der Aufgabe überschneiden sich mit keiner anderen `[P]`-Aufgabe derselben Stufe.
+> Stufen laufen nacheinander. Jede Aufgabe nennt die AC-IDs aus `spec.md` (Kette AC → Aufgabe → Test).
+> Voraussetzung: PROJ-3 Level 7 und 8 (Dashboard-Layout mit Seitenleiste).
 
 ## Stufe 1 — Grundlagen
 
-- [x] T1 [P]  Reine Regeln: `begruessung(vorname)` („Hallo, Lea!" / „Hallo!"), `anzahlText(n)` („99+" ab 100), die vier Einstiege als Daten (Nummer, Titel, Ziel, Kachel-Ton) · files: src/features/dashboard/dashboard.rules.ts, src/features/dashboard/dashboard.rules.test.ts · → AC-1, AC-2, EC-2, EC-3
-- [x] T2 [P]  Datenquellen: `profilUebersicht()` (nur Server, liefert vorerst `{ vorname: null, vollstaendig: false }`), `neueNachrichten()` und `neuesteBeitraege()` (liefern vorerst leere Listen) · files: src/features/dashboard/dashboard.data.ts, src/features/dashboard/dashboard.data.test.ts, src/features/dashboard/vorschau-quellen.ts, src/features/dashboard/vorschau-quellen.test.ts · → AC-1, AC-4, AC-5, AC-6
-- [x] T3 [P]  Kachel teilen: `kachel.tsx` von `src/features/startseite/` nach `src/components/` verschieben, Importe der Startseite anpassen · files: src/features/startseite/kachel.tsx, src/components/kachel.tsx, src/features/startseite/was-dich-erwartet.tsx, src/features/startseite/dabei-sein.tsx · → AC-2
-- [x] T4 [P]  Landung auf dem Dashboard: `STANDARD_ZIEL` → `/dashboard`; nach Bestätigung `?hinweis=willkommen`, nach neuem Passwort `?hinweis=passwort` (bzw. Ziel aus `weiter`); Tests anpassen · files: src/features/konto/konto.rules.ts, src/features/konto/konto.rules.test.ts, src/features/konto/konto.actions.ts, src/features/konto/konto.actions.test.ts, src/proxy.test.ts · → AC-9
-- [x] T5 [P]  Einblendungen `willkommen` („Willkommen bei digital.connect! Deine E-Mail-Adresse ist bestätigt.") und `passwort` („Dein neues Passwort ist gespeichert.") in der Rückmeldung; alte Meldungen auf „Mein Profil" entfernen · files: src/components/rueckmeldung.tsx, src/components/rueckmeldung.test.tsx, src/app/profil/page.tsx · → AC-9
+- [ ] T11 [P]  Reine Regeln: `begruessung` („Willkommen zurück, …!"), `kennzahlText` („999+"), `relativeZeit`, `initialen` + Test  · files: src/features/dashboard/dashboard.rules.ts, src/features/dashboard/dashboard.rules.test.ts  · → AC-1, AC-11, EC-2, EC-3
+- [ ] T12 [P]  Demo-Daten und Datenfunktionen `kennzahlen()`, `neuigkeiten()` mit `demo: true` + Test der Demo-Daten (nur erlaubte Arten, AC-14)  · files: src/features/dashboard/dashboard.demo.ts, src/features/dashboard/dashboard.demo.test.ts, src/features/dashboard/dashboard.data.ts  · → AC-10, AC-11, AC-12, AC-14
+- [ ] T13 [P]  Rückbau der ersten Fassung: Einstiege, Vorschau, Vorschau-Quellen löschen; Fehlergrenze umbenennen  · files: src/features/dashboard/einstiege.tsx (+test), src/features/dashboard/vorschau.tsx (+test), src/features/dashboard/vorschau-quellen.ts, src/features/dashboard/vorschau-fehlergrenze.tsx (+test) → bereich-fehlergrenze.tsx (+test)  · → AC-7, EC-1
 
 ## Stufe 2 — Bausteine
 
-- [x] T6 [P]  Vorschau-Rahmen: Titel, eigene Suspense-Grenze mit LadeZustand, eigene Fehlergrenze mit FehlerZustand und „Erneut versuchen", höchstens 3 Einträge oder LeerZustand mit Aktion · files: src/features/dashboard/vorschau.tsx, src/features/dashboard/vorschau.test.tsx, src/features/dashboard/vorschau-fehlergrenze.tsx, src/features/dashboard/vorschau-fehlergrenze.test.tsx · → AC-4, AC-5, AC-7, EC-1
-- [x] T7 [P]  Einstiegs-Kacheln: vier Links (01 Mitglieder, 02 Chats, 03 Wissen & Insights, 04 Mein Profil) mit Hover und rotem Fokusring; mobil 2 × 2, ab `md` vier in einer Reihe · files: src/features/dashboard/einstiege.tsx, src/features/dashboard/einstiege.test.tsx · → AC-2, AC-3
-- [x] T8 [P]  Platzhalterseiten `/netzwerk` („Mitglieder folgt in Kürze") und `/chats` („Chats folgt in Kürze") · files: src/app/netzwerk/page.tsx, src/app/chats/page.tsx · → AC-3
+- [ ] T14 [P]  Kennzahlen: drei Kacheln mit Icon, Zahl, Beschriftung, Demo-Badge + Test  · files: src/features/dashboard/kennzahlen.tsx, src/features/dashboard/kennzahlen.test.tsx  · → AC-10, AC-12, EC-3
+- [ ] T15 [P]  Neuigkeiten: Liste (Avatar, Name, Beschreibung, Zeit), Leer-Hinweis, Demo-Badge, keine Links + Test  · files: src/features/dashboard/neuigkeiten.tsx, src/features/dashboard/neuigkeiten.test.tsx  · → AC-11, AC-12, AC-13
 
 ## Stufe 3 — Seite und Abschluss
 
-- [x] T9  Dashboard-Seite: Seitenkopf mit Begrüßung, Profil-Hinweis (nur bei unvollständigem Profil), Einstiege, „Neues für dich" mit zwei Vorschauen und ihren Leer-Hinweisen; ersetzt den Platzhalter, prüft die Anmeldung wie `/profil` · files: src/features/dashboard/dashboard-seite.tsx, src/features/dashboard/dashboard-seite.test.tsx, src/app/dashboard/page.tsx · → AC-1, AC-4, AC-5, AC-6, AC-8
-- [ ] T10  Prüfen: `npm run check`, Ansicht bei 360 px, Tastaturbedienung, Login landet auf dem Dashboard, Logo führt dorthin · files: — · → AC-1 bis AC-9
+- [ ] T16  Übersichtsseite: Seitenkopf, Profil-Hinweis, Kennzahlen und Neuigkeiten mit je Suspense + Fehlergrenze; Seite ohne eigenen Header (kommt aus dem Layout) + Test  · files: src/features/dashboard/dashboard-seite.tsx, src/features/dashboard/dashboard-seite.test.tsx, src/app/dashboard/page.tsx  · → AC-1, AC-6, AC-7, AC-8, EC-1
+- [ ] T17  Prüfen: `npm run check`, Browser (Desktop, 360 px, Tastatur), Login landet auf der Übersicht  · files: —  · → AC-1, AC-6 bis AC-14
+
+## Erste Fassung (abgelöst am 2026-11-13)
+
+T1–T9 wurden gebaut (Commits 6e3105c, d634013, 822f594). T1, T4 und T5 bleiben gültig (Regeln werden in T11 neu gefasst; Landung auf dem Dashboard und Einblendungen bleiben). T2, T6, T7, T8, T9 werden durch T12–T16 und PROJ-3 T14 ersetzt. T10 entfällt.
 
 ## Parallelisierung
 
-- **Stufen sind Schranken.** Eine Stufe beginnt erst, wenn die vorherige zusammengeführt und gegen ihre AC-IDs geprüft ist.
-- **`[P]` heißt: keine gemeinsamen Dateien.** Die `files:`-Listen der `[P]`-Aufgaben einer Stufe überschneiden sich nicht.
-- **Keine `[user]`-Aufgaben:** Das Dashboard braucht keine Einstellungen in Supabase oder Cloudflare.
-- Während `/build` läuft jede `[P]`-Aufgabe einer Stufe in einem eigenen Sub-Agenten; der Haupt-Agent führt zusammen, prüft und hakt hier ab.
+- Stufen sind Schranken; `[P]`-Aufgaben einer Stufe teilen keine Dateien.
+- Keine `[user]`-Aufgaben.
