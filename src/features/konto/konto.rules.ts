@@ -28,6 +28,7 @@ export const MELDUNGEN = {
   passwortGeaendert: "Dein neues Passwort ist gespeichert.",
   schwachesPasswort: "Dieses Passwort ist zu unsicher. Bitte wähl ein anderes mit mindestens 8 Zeichen.",
   emailUngueltig: "Bitte gib eine gültige E-Mail-Adresse ein, an die wir dir schreiben können.",
+  mailGrenze: "Gerade wurden zu viele Mails verschickt. Bitte versuch es in einer Stunde noch einmal.",
 } as const
 
 /** Only internal paths are allowed as return targets, so a login can never forward to a foreign site. */
@@ -82,8 +83,10 @@ export function anmeldeFehler(code: string | undefined, status?: number): Anmeld
 export function linkFehler(
   code: string | undefined,
   status?: number
-): "zuViele" | "botSchutz" | "schwachesPasswort" | "emailUngueltig" | "technisch" | null {
-  if (code === "over_request_rate_limit" || code === "over_email_send_rate_limit") return "zuViele"
+): "zuViele" | "mailGrenze" | "botSchutz" | "schwachesPasswort" | "emailUngueltig" | "technisch" | null {
+  if (code === "over_request_rate_limit") return "zuViele"
+  // Supabase's own mail quota, not our 15-minute lock – its wait time is longer and not ours to promise.
+  if (code === "over_email_send_rate_limit") return "mailGrenze"
   if (code === "captcha_failed") return "botSchutz"
   // These say something about the password or the address itself, never whether an account exists.
   if (code === "weak_password") return "schwachesPasswort"

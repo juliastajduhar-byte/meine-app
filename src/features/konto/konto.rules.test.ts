@@ -55,7 +55,8 @@ describe("linkFehler", () => {
   })
 
   it("meldet nur Grenzen, Bot-Schutz, unsichere Passwörter und Serverfehler", () => {
-    expect(linkFehler("over_email_send_rate_limit", 429)).toBe("zuViele")
+    expect(linkFehler("over_request_rate_limit", 429)).toBe("zuViele")
+    expect(linkFehler("over_email_send_rate_limit", 429)).toBe("mailGrenze")
     expect(linkFehler("captcha_failed", 400)).toBe("botSchutz")
     expect(linkFehler("weak_password", 422)).toBe("schwachesPasswort")
     expect(linkFehler("email_address_invalid", 400)).toBe("emailUngueltig")
