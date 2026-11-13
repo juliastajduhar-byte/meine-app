@@ -105,7 +105,7 @@ Jedes Profil hat:
 - ID (eindeutig, identisch mit der Konto-ID von Supabase Auth; Pflicht)
 - Erstellt am (Zeitstempel, automatisch)
 - Geändert am (Zeitstempel, automatisch)
-- Nutzungsbedingungen akzeptiert am (Zeitstempel; Pflicht, beim Registrieren aus dem Haken übernommen)
+- Nutzungsbedingungen akzeptiert am (Zeitstempel; beim Registrieren über die Website gesetzt; leer bei Konten, die das Team im Supabase-Dashboard mit „Auto Confirm User" anlegt)
 - Weitere Felder (Name, Studiengang, Abschlussjahr usw.) ergänzt PROJ-4
 
 Gehört zu: genau einem Konto. Wird das Konto gelöscht, verschwindet das Profil sofort mit.
@@ -289,3 +289,10 @@ Alle `now`-Werte gehören zum Dev-Projekt. Das Prod-Projekt bekommt dieselben Ei
   - Das Turnstile-Widget lädt mit dem echten Site Key.
 - **Nicht automatisch geprüft (T22, Teil 2, Durchlauf durch das Team):** Registrieren mit echter Mail, Bestätigen, Anmelden, Abmelden, Passwort vergessen, neues Passwort, Sperre nach 5 Fehlversuchen, Löschen und Export. Der Grund: Das CAPTCHA verlangt einen Klick von einem Menschen, und der Testversand von Supabase liefert nur an Team-Adressen.
 - **RLS live gegengeprüft:** noch nicht. `supabase db dump` braucht Docker, das hier nicht installiert ist. Die Zugriffsregeln stehen in den Migrationen; `/qa` prüft sie mit dem öffentlichen Schlüssel gegen.
+- **Konten aus dem Dashboard (2026-11-13):** Der erste Trigger hat jedes Konto ohne Zustimmungs-Kennzeichen abgelehnt, also auch Test-Nutzer, die das Team im Supabase-Dashboard anlegt. Die Migration `20261113170000_profiles_dashboard_konten.sql` erlaubt deshalb Konten, die beim Anlegen schon bestätigt sind („Auto Confirm User“). Für sie bleibt der Zeitpunkt der Zustimmung leer. Registrierungen über die Website sind bei „Confirm email“ beim Anlegen immer unbestätigt und brauchen weiterhin den Haken (AC-15).
+- **Fehlermeldungen nachgeschärft beim Durchlauf:**
+  - `email_address_invalid` → „Bitte gib eine gültige E-Mail-Adresse ein …“
+  - `over_email_send_rate_limit` → eigene Meldung „in einer Stunde“
+  - Schutzprüfung gegen einen geheimen Schlüssel in `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+  - Prüfung der Projekt-Adresse (ohne Pfad)
+  - Ablehnungs-Codes von Supabase stehen im Server-Protokoll
