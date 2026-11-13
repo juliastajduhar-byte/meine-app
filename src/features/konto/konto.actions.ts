@@ -50,6 +50,11 @@ function feldFehler(issues: { path: PropertyKey[]; message: string }[]) {
   return fehler
 }
 
+/** Logs why a flow failed for the server log – the message only, never input values or keys. */
+function protokolliere(ablauf: string, ursache: unknown) {
+  console.error(`[konto] ${ablauf} fehlgeschlagen:`, ursache instanceof Error ? ursache.message : String(ursache))
+}
+
 function fehler(meldung: string, email?: string, extra: Partial<FormularZustand> = {}): FormularZustand {
   return { status: 'fehler', meldung, email, ...extra }
 }
@@ -94,8 +99,10 @@ export async function registrieren(_vorher: FormularZustand, formData: FormData)
       options: { captchaToken: botToken, data: { terms_accepted: true } },
     })
     const problem = error ? linkFehler(error.code, error.status) : null
+    if (problem === 'technisch') protokolliere('supabase', error)
     if (problem) return fehler(MELDUNGEN[problem], email)
-  } catch {
+  } catch (ursache) {
+    protokolliere('registrieren', ursache)
     return fehler(MELDUNGEN.technisch, email)
   }
   // Same answer for new and already registered addresses (AC-10, EC-7).
@@ -127,11 +134,13 @@ export async function anmelden(_vorher: FormularZustand, formData: FormData): Pr
     })
     if (error) {
       const art = anmeldeFehler(error.code, error.status)
+      if (art === 'technisch') protokolliere('supabase', error)
       // Only wrong credentials count towards the lock (AC-8); a correct login is never blocked by old typos.
       if (art === 'falscheDaten') await zaehle(THROTTLE.fehlversuche, email)
       return fehler(MELDUNGEN[art], email, art === 'nichtBestaetigt' ? { nichtBestaetigt: true } : {})
     }
-  } catch {
+  } catch (ursache) {
+    protokolliere('anmelden', ursache)
     return fehler(MELDUNGEN.technisch, email)
   }
   redirect(sichererRueckkehrPfad(weiter))
@@ -152,8 +161,10 @@ async function linkAnfordern(
     if (!(await innerhalbDerGrenzen(email))) return fehler(MELDUNGEN.zuViele, email)
     const { error } = await senden(email, botToken)
     const problem = error ? linkFehler(error.code, error.status) : null
+    if (problem === 'technisch') protokolliere('supabase', error)
     if (problem) return fehler(MELDUNGEN[problem], email)
-  } catch {
+  } catch (ursache) {
+    protokolliere('link anfordern', ursache)
     return fehler(MELDUNGEN.technisch, email)
   }
   return { status: 'erfolg', meldung: MELDUNGEN.linkGesendet, email }
@@ -185,7 +196,8 @@ export async function adresseBestaetigen(_vorher: FormularZustand, formData: For
     const supabase = await createClient()
     const { error } = await supabase.auth.verifyOtp({ type: 'email', token_hash: eingabe.data.tokenHash })
     if (error) return fehler(error.status && error.status >= 500 ? MELDUNGEN.technisch : MELDUNGEN.linkUngueltig)
-  } catch {
+  } catch (ursache) {
+    protokolliere('adresse bestaetigen', ursache)
     return fehler(MELDUNGEN.technisch)
   }
   const ziel = sichererRueckkehrPfad(eingabe.data.weiter)
@@ -215,7 +227,8 @@ export async function neuesPasswortSetzen(_vorher: FormularZustand, formData: Fo
     }
     // Whoever resets a password usually wants to end someone else's access.
     await supabase.auth.signOut({ scope: 'others' })
-  } catch {
+  } catch (ursache) {
+    protokolliere('neues passwort', ursache)
     return fehler(MELDUNGEN.technisch)
   }
   redirect(`${STANDARD_ZIEL}?passwort=neu`)
@@ -232,7 +245,8 @@ export async function kontoLoeschenAktion(): Promise<FormularZustand> {
   if (!nutzer) redirect('/anmelden')
   try {
     await kontoLoeschen(nutzer.id)
-  } catch {
+  } catch (ursache) {
+    protokolliere('konto loeschen', ursache)
     return fehler(MELDUNGEN.technisch)
   }
   // The account is gone; clearing the local session cookies may fail without consequence.
