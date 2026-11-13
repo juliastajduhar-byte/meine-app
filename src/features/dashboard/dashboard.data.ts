@@ -1,5 +1,6 @@
-// Server-only data for the dashboard: what it needs to know about the member's own profile.
+// Server-only data for the dashboard overview.
 import 'server-only'
+import { DEMO_KENNZAHLEN, demoNeuigkeiten, type Kennzahlen, type Neuigkeit } from './dashboard.demo'
 
 export type ProfilUebersicht = { vorname: string | null; vollstaendig: boolean }
 
@@ -9,4 +10,13 @@ export type ProfilUebersicht = { vorname: string | null; vollstaendig: boolean }
  */
 export async function profilUebersicht(): Promise<ProfilUebersicht> {
   return { vorname: null, vollstaendig: false }
+}
+
+// AC-12: the data says itself whether it is demo, so whoever swaps in a real source drops the label too.
+export async function kennzahlen(): Promise<{ werte: Kennzahlen; demo: boolean }> {
+  return { werte: DEMO_KENNZAHLEN, demo: true }
+}
+
+export async function neuigkeiten(): Promise<{ eintraege: Neuigkeit[]; demo: boolean }> {
+  return { eintraege: demoNeuigkeiten(new Date()), demo: true }
 }

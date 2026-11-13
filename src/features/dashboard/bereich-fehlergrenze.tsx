@@ -4,7 +4,7 @@ import * as React from "react"
 import { useRouter } from "next/navigation"
 import { FehlerZustand } from "@/components/seitenmuster"
 
-// AC-7, EC-1: a preview that fails to load shows its own error with "Erneut versuchen";
+// AC-7, EC-1: a section that fails to load shows its own error with "Erneut versuchen";
 // the rest of the dashboard stays.
 class Grenze extends React.Component<
   { children: React.ReactNode; onErneut: () => void },
@@ -29,8 +29,8 @@ class Grenze extends React.Component<
   }
 }
 
-export function VorschauFehlergrenze({ children }: { children: React.ReactNode }) {
+export function BereichFehlergrenze({ children }: { children: React.ReactNode }) {
   const router = useRouter()
-  // Fetches the server part of the page again, so the failed preview loads anew.
+  // Fetches the server part of the page again, so the failed section loads anew.
   return <Grenze onErneut={() => router.refresh()}>{children}</Grenze>
 }

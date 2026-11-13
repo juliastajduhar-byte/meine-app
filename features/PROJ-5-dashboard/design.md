@@ -33,7 +33,7 @@ Kennzahlen und Neuigkeiten laden je für sich (eigene Suspense- und Fehlergrenze
 | `src/features/dashboard/dashboard.demo.ts` | Rein: Demo-Kennzahlen (12 · 5 · 248) und 5 Demo-Neuigkeiten (erfundene Namen, Zeitpunkte als Abstand zu „jetzt") | keine |
 | `src/features/dashboard/dashboard.data.ts` | Nur Server: `profilUebersicht()` (wie bisher), `kennzahlen()` → `{ werte, demo: true }`, `neuigkeiten()` → `{ eintraege, demo: true }`. Heute aus der Demo-Datei; PROJ-4/6/7/9 tauschen die Quelle | `server-only`, `dashboard.demo` |
 | `src/features/dashboard/bereich-fehlergrenze.tsx` | Client: Fehlergrenze je Abschnitt mit „Erneut versuchen" (umbenannt aus `vorschau-fehlergrenze.tsx`) | `seitenmuster` |
-| `src/features/dashboard/kennzahlen.tsx` | Die drei Kennzahl-Kacheln + Demo-Badge | `kachel`, `badge`, `lucide-react`, `dashboard.rules` |
+| `src/features/dashboard/kennzahlen.tsx` | Die drei Kennzahl-Kacheln + Demo-Badge (Töne: Rot zart, Hellgrau, Weiß mit Rahmen – Grau als Fläche hätte zu wenig Kontrast für die kleine Beschriftung) | `kachel`, `badge`, `lucide-react`, `dashboard.rules` |
 | `src/features/dashboard/neuigkeiten.tsx` | Die Liste bzw. LeerZustand + Demo-Badge | `avatar`, `badge`, `seitenmuster`, `dashboard.rules` |
 | `src/features/dashboard/dashboard-seite.tsx` | Setzt Seitenkopf, Profil-Hinweis, Kennzahlen und Neuigkeiten mit je Suspense + Fehlergrenze zusammen | die obigen |
 | `src/app/dashboard/page.tsx` | lädt `profilUebersicht()`, rendert `DashboardSeite` (Header, Footer und Anmeldeprüfung kommen aus dem Layout von PROJ-3) | `src/features/dashboard/` |

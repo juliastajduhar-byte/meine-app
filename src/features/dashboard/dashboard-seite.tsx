@@ -1,19 +1,23 @@
+import * as React from "react"
 import Link from "next/link"
 import { Kachel } from "@/components/kachel"
 import { PfeilPunkt } from "@/components/pfeil-punkt"
-import { Seitenkopf } from "@/components/seitenmuster"
+import { LadeZustand, Seitenkopf } from "@/components/seitenmuster"
 import { Button } from "@/components/ui/button"
-import type { ProfilUebersicht } from "./dashboard.data"
+import { BereichFehlergrenze } from "./bereich-fehlergrenze"
+import { kennzahlen, neuigkeiten, type ProfilUebersicht } from "./dashboard.data"
 import { begruessung } from "./dashboard.rules"
-import { Einstiege } from "./einstiege"
-import { Vorschau } from "./vorschau"
-import { neueNachrichten, neuesteBeitraege } from "./vorschau-quellen"
+import { Kennzahlen } from "./kennzahlen"
+import { Neuigkeiten } from "./neuigkeiten"
 
-// The member's start page after login (AC-9): greeting, profile hint, the areas and two small previews.
+// The overview after login (AC-1, AC-9), inside the dashboard area of PROJ-3.
 export function DashboardSeite({ profil }: { profil: ProfilUebersicht }) {
   return (
-    <div className="grid gap-10">
-      <Seitenkopf titel={begruessung(profil.vorname)} untertitel="Schön, dass du da bist." />
+    <div className="grid gap-8">
+      <Seitenkopf
+        titel={begruessung(profil.vorname)}
+        untertitel="Schön, dass du da bist. Hier findest du deine Chats, Gruppen und Kontakte."
+      />
 
       {!profil.vollstaendig && (
         // AC-6: a reminder, not an error – grey, not red.
@@ -31,35 +35,28 @@ export function DashboardSeite({ profil }: { profil: ProfilUebersicht }) {
         </Kachel>
       )}
 
-      <Einstiege />
+      {/* AC-7, EC-1: each part loads and fails on its own. */}
+      <BereichFehlergrenze>
+        <React.Suspense fallback={<LadeZustand zeilen={1} beschriftung="Zahlen werden geladen …" />}>
+          <KennzahlenLaden />
+        </React.Suspense>
+      </BereichFehlergrenze>
 
-      <section aria-labelledby="neues-titel" className="grid gap-4">
-        <h2 id="neues-titel" className="display text-[clamp(40px,6vw,72px)]">
-          Neues für dich
-        </h2>
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-2.5 md:grid-cols-2">
-          <Vorschau
-            id="vorschau-nachrichten"
-            titel="Nachrichten"
-            laden={neueNachrichten}
-            alleHref="/chats"
-            leer={{
-              text: "Noch keine Nachrichten. Finde Leute aus deinem Jahrgang und schreib ihnen.",
-              aktion: { label: "Mitglieder finden", href: "/netzwerk" },
-            }}
-          />
-          <Vorschau
-            id="vorschau-beitraege"
-            titel="Alumni-Stories & Beiträge"
-            laden={neuesteBeitraege}
-            alleHref="/wissen"
-            leer={{
-              text: "Noch keine Stories. Teile als Erste:r deine Erfahrungen.",
-              aktion: { label: "Zu Wissen & Insights", href: "/wissen" },
-            }}
-          />
-        </div>
-      </section>
+      <BereichFehlergrenze>
+        <React.Suspense fallback={<LadeZustand zeilen={3} beschriftung="Neuigkeiten werden geladen …" />}>
+          <NeuigkeitenLaden />
+        </React.Suspense>
+      </BereichFehlergrenze>
     </div>
   )
+}
+
+export async function KennzahlenLaden() {
+  const { werte, demo } = await kennzahlen()
+  return <Kennzahlen werte={werte} demo={demo} />
+}
+
+export async function NeuigkeitenLaden() {
+  const { eintraege, demo } = await neuigkeiten()
+  return <Neuigkeiten eintraege={eintraege} demo={demo} jetzt={new Date()} />
 }

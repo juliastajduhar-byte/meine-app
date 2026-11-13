@@ -7,18 +7,18 @@
 
 ## Stufe 1 — Grundlagen
 
-- [ ] T11 [P]  Reine Regeln: `begruessung` („Willkommen zurück, …!"), `kennzahlText` („999+"), `relativeZeit`, `initialen` + Test  · files: src/features/dashboard/dashboard.rules.ts, src/features/dashboard/dashboard.rules.test.ts  · → AC-1, AC-11, EC-2, EC-3
-- [ ] T12 [P]  Demo-Daten und Datenfunktionen `kennzahlen()`, `neuigkeiten()` mit `demo: true` + Test der Demo-Daten (nur erlaubte Arten, AC-14)  · files: src/features/dashboard/dashboard.demo.ts, src/features/dashboard/dashboard.demo.test.ts, src/features/dashboard/dashboard.data.ts  · → AC-10, AC-11, AC-12, AC-14
-- [ ] T13 [P]  Rückbau der ersten Fassung: Einstiege, Vorschau, Vorschau-Quellen löschen; Fehlergrenze umbenennen  · files: src/features/dashboard/einstiege.tsx (+test), src/features/dashboard/vorschau.tsx (+test), src/features/dashboard/vorschau-quellen.ts, src/features/dashboard/vorschau-fehlergrenze.tsx (+test) → bereich-fehlergrenze.tsx (+test)  · → AC-7, EC-1
+- [x] T11 [P]  Reine Regeln: `begruessung` („Willkommen zurück, …!"), `kennzahlText` („999+"), `relativeZeit`, `initialen` + Test  · files: src/features/dashboard/dashboard.rules.ts, src/features/dashboard/dashboard.rules.test.ts  · → AC-1, AC-11, EC-2, EC-3
+- [x] T12 [P]  Demo-Daten und Datenfunktionen `kennzahlen()`, `neuigkeiten()` mit `demo: true` + Test der Demo-Daten (nur erlaubte Arten, AC-14)  · files: src/features/dashboard/dashboard.demo.ts, src/features/dashboard/dashboard.demo.test.ts, src/features/dashboard/dashboard.data.ts  · → AC-10, AC-11, AC-12, AC-14
+- [x] T13 [P]  Rückbau der ersten Fassung: Einstiege, Vorschau, Vorschau-Quellen löschen; Fehlergrenze umbenennen  · files: src/features/dashboard/einstiege.tsx (+test), src/features/dashboard/vorschau.tsx (+test), src/features/dashboard/vorschau-quellen.ts, src/features/dashboard/vorschau-fehlergrenze.tsx (+test) → bereich-fehlergrenze.tsx (+test)  · → AC-7, EC-1
 
 ## Stufe 2 — Bausteine
 
-- [ ] T14 [P]  Kennzahlen: drei Kacheln mit Icon, Zahl, Beschriftung, Demo-Badge + Test  · files: src/features/dashboard/kennzahlen.tsx, src/features/dashboard/kennzahlen.test.tsx  · → AC-10, AC-12, EC-3
-- [ ] T15 [P]  Neuigkeiten: Liste (Avatar, Name, Beschreibung, Zeit), Leer-Hinweis, Demo-Badge, keine Links + Test  · files: src/features/dashboard/neuigkeiten.tsx, src/features/dashboard/neuigkeiten.test.tsx  · → AC-11, AC-12, AC-13
+- [x] T14 [P]  Kennzahlen: drei Kacheln mit Icon, Zahl, Beschriftung, Demo-Badge + Test  · files: src/features/dashboard/kennzahlen.tsx, src/features/dashboard/kennzahlen.test.tsx  · → AC-10, AC-12, EC-3
+- [x] T15 [P]  Neuigkeiten: Liste (Avatar, Name, Beschreibung, Zeit), Leer-Hinweis, Demo-Badge, keine Links + Test  · files: src/features/dashboard/neuigkeiten.tsx, src/features/dashboard/neuigkeiten.test.tsx  · → AC-11, AC-12, AC-13
 
 ## Stufe 3 — Seite und Abschluss
 
-- [ ] T16  Übersichtsseite: Seitenkopf, Profil-Hinweis, Kennzahlen und Neuigkeiten mit je Suspense + Fehlergrenze; Seite ohne eigenen Header (kommt aus dem Layout) + Test  · files: src/features/dashboard/dashboard-seite.tsx, src/features/dashboard/dashboard-seite.test.tsx, src/app/dashboard/page.tsx  · → AC-1, AC-6, AC-7, AC-8, EC-1
+- [x] T16  Übersichtsseite: Seitenkopf, Profil-Hinweis, Kennzahlen und Neuigkeiten mit je Suspense + Fehlergrenze; Seite ohne eigenen Header (kommt aus dem Layout) + Test  · files: src/features/dashboard/dashboard-seite.tsx, src/features/dashboard/dashboard-seite.test.tsx, src/app/dashboard/page.tsx  · → AC-1, AC-6, AC-7, AC-8, EC-1
 - [ ] T17  Prüfen: `npm run check`, Browser (Desktop, 360 px, Tastatur), Login landet auf der Übersicht  · files: —  · → AC-1, AC-6 bis AC-14
 
 ## Erste Fassung (abgelöst am 2026-11-13)

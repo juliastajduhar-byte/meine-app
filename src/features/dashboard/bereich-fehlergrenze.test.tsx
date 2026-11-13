@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react"
-import { VorschauFehlergrenze } from "./vorschau-fehlergrenze"
+import { BereichFehlergrenze } from "./bereich-fehlergrenze"
 
 const m = vi.hoisted(() => ({ refresh: vi.fn(), kaputt: true }))
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: m.refresh }) }))
@@ -9,29 +9,29 @@ function Inhalt() {
   return <p>Geladen</p>
 }
 
-describe("VorschauFehlergrenze", () => {
+describe("BereichFehlergrenze", () => {
   beforeEach(() => vi.spyOn(console, "error").mockImplementation(() => {}))
 
-  it("zeigt nur für diese Vorschau einen Fehler, der Rest bleibt stehen (AC-7, EC-1)", () => {
+  it("zeigt nur für diesen Abschnitt einen Fehler, der Rest bleibt stehen (AC-7, EC-1)", () => {
     m.kaputt = true
     render(
       <>
-        <VorschauFehlergrenze>
+        <BereichFehlergrenze>
           <Inhalt />
-        </VorschauFehlergrenze>
-        <p>Andere Vorschau</p>
+        </BereichFehlergrenze>
+        <p>Anderer Abschnitt</p>
       </>
     )
     expect(screen.getByRole("alert")).toHaveTextContent("Das konnten wir gerade nicht laden.")
-    expect(screen.getByText("Andere Vorschau")).toBeInTheDocument()
+    expect(screen.getByText("Anderer Abschnitt")).toBeInTheDocument()
   })
 
   it("lädt mit „Erneut versuchen“ neu (AC-7)", () => {
     m.kaputt = true
     render(
-      <VorschauFehlergrenze>
+      <BereichFehlergrenze>
         <Inhalt />
-      </VorschauFehlergrenze>
+      </BereichFehlergrenze>
     )
     m.kaputt = false
     fireEvent.click(screen.getByRole("button", { name: "Erneut versuchen" }))
