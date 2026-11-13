@@ -1,0 +1,30 @@
+"use client"
+
+import * as React from "react"
+import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import { toast } from "sonner"
+
+// Feedback after a redirect (app shell → "Rückmeldung"): a redirect target carries ?hinweis=<art>,
+// this shows the matching message once and removes the parameter, so a reload does not repeat it.
+export const HINWEISE: Record<string, string> = {
+  abgemeldet: "Du bist abgemeldet.",
+  geloescht: "Dein Konto ist gelöscht.",
+}
+
+export function Rueckmeldung() {
+  const parameter = useSearchParams()
+  const pfad = usePathname()
+  const router = useRouter()
+  const hinweis = parameter.get("hinweis")
+
+  React.useEffect(() => {
+    if (!hinweis || !HINWEISE[hinweis]) return
+    toast.success(HINWEISE[hinweis])
+    const rest = new URLSearchParams(parameter.toString())
+    rest.delete("hinweis")
+    const suche = rest.toString()
+    router.replace(suche ? `${pfad}?${suche}` : pfad, { scroll: false })
+  }, [hinweis, parameter, pfad, router])
+
+  return null
+}

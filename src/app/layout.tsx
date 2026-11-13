@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Oswald, Plus_Jakarta_Sans } from "next/font/google";
+import { Rueckmeldung } from "@/components/rueckmeldung";
+import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
 // next/font downloads the files at build time and serves them from this app: no request to Google on page load.
@@ -31,6 +34,11 @@ export default function RootLayout({
           Zum Inhalt springen
         </a>
         {children}
+        <Toaster position="top-right" />
+        {/* useSearchParams needs a Suspense boundary so pages can still be prerendered. */}
+        <Suspense>
+          <Rueckmeldung />
+        </Suspense>
       </body>
     </html>
   );

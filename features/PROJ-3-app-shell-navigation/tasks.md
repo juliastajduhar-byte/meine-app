@@ -8,9 +8,9 @@
 
 ## Level 1 — Grundlagen
 
-- [ ] T1 [P]  Anmeldestatus lesen und gemeinsame Abmelde-Aktion (→ `/?hinweis=abgemeldet`) + Tests  · files: src/lib/supabase/nutzer.ts, src/lib/supabase/nutzer.test.ts, src/lib/supabase/abmelden.ts, src/lib/supabase/abmelden.test.ts  · → AC-2, AC-7, EC-1
-- [ ] T2 [P]  Seitenmuster: Seitenkopf, LadeZustand, LeerZustand, FehlerZustand mit „Erneut versuchen" + Test  · files: src/components/seitenmuster.tsx, src/components/seitenmuster.test.tsx  · → AC-9
-- [ ] T3 [P]  Rückmeldung nach Weiterleitungen (`?hinweis=`) und Toaster im Layout + Test  · files: src/components/rueckmeldung.tsx, src/components/rueckmeldung.test.tsx, src/app/layout.tsx  · → AC-7
+- [x] T1 [P]  Anmeldestatus lesen und gemeinsame Abmelde-Aktion (→ `/?hinweis=abgemeldet`) + Tests  · files: src/lib/supabase/nutzer.ts, src/lib/supabase/nutzer.test.ts, src/lib/supabase/abmelden.ts, src/lib/supabase/abmelden.test.ts  · → AC-2, AC-7, EC-1
+- [x] T2 [P]  Seitenmuster: Seitenkopf, LadeZustand, LeerZustand, FehlerZustand mit „Erneut versuchen" + Test  · files: src/components/seitenmuster.tsx, src/components/seitenmuster.test.tsx  · → AC-9
+- [x] T3 [P]  Rückmeldung nach Weiterleitungen (`?hinweis=`) und Toaster im Layout + Test  · files: src/components/rueckmeldung.tsx, src/components/rueckmeldung.test.tsx, src/app/layout.tsx  · → AC-7
 
 ## Level 2 — Bausteine
 
