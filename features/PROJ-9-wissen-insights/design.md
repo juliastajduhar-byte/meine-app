@@ -133,3 +133,37 @@ none
 - Neu anlegen über `upsert … ignoreDuplicates` auf (autor_id, client_id); ein zweiter Klick findet den vorhandenen Beitrag (EC-1).
 - Der Text bleibt bei jedem Fehler stehen, weil das Formular Titel, Thema und Text selbst hält (EC-5).
 - Die Profil-Karte der Autor:in nutzt den Dialog aus dem Mitgliederverzeichnis (PROJ-6).
+
+## Änderung nach Review (2026-11-16): Editor mit sichtbarer Formatierung und Bildern
+
+### Editor (AC-12)
+- **Tiptap 3.32.2** (`@tiptap/react`, `@tiptap/starter-kit`, `@tiptap/extension-image`, `@tiptap/pm`; MIT) ersetzt Textfeld, Markdown-Zeichen und Vorschau-Reiter. Formatierung erscheint direkt beim Schreiben. Erlaubt sind nur: Absatz, Zwischenüberschrift (Ebene 2), fett, Aufzählung, nummerierte Liste, Link (nur http/https), Bild. Alles andere (Zitat, Code, Tabellen …) ist im Editor abgeschaltet.
+- Werkzeugleiste wie bisher (Zwischenüberschrift, Fett, Aufzählung, Nummerierung, Link) plus **„Bild einfügen"**; Knöpfe zeigen an, ob die Formatierung gerade aktiv ist (`aria-pressed`). Tastenkürzel von Tiptap (Strg/Cmd+B usw.) funktionieren.
+- **Gespeichert wird das Dokument als JSON** (neue Spalte `inhalt`, Tiptap-Format) und zusätzlich als reiner Text in `text` (für Suche, Kurztext, Längenprüfung 20–10 000 Zeichen). Der Server prüft das JSON gegen eine **Positivliste** (nur die erlaubten Knoten, Marken und Attribute; Links nur http/https; Bilder nur eigene Pfade) und verwirft alles andere (EC-2).
+- **Anzeige:** eigener Renderer aus dem geprüften JSON → React-Elemente (kein HTML-String). Ältere Beiträge ohne `inhalt` werden wie bisher aus dem Markdown-Text angezeigt.
+
+### Bilder (AC-14 bis AC-17, EC-6, EC-7)
+- „Bild einfügen" öffnet einen Dialog: Datei wählen, **Bildbeschreibung (Pflicht, max. 150 Zeichen)**, Hinweis zu Bildrechten und abgebildeten Personen (AC-17).
+- Server: Typ/Größe prüfen (JPG/PNG/WebP, ≤ 5 MB), mit `sharp` aufrichten, auf höchstens 1600 px Breite verkleinern, als WebP ohne Metadaten speichern (wie das Profilfoto, `src/lib/bild.ts` bekommt `beitragsbildAufbereiten`).
+- **Privater Bucket `beitragsbilder`**, Ordner je Autor:in: `<Konto-ID>/<Zufalls-ID>.webp`. Lesen nur eingeloggt, Schreiben/Löschen nur im eigenen Ordner (Zugriffsregeln wie bei `profilfotos`). Im Dokument steht nur der Pfad; beim Anzeigen werden signierte Adressen (1 Stunde) erzeugt.
+- Höchstens 10 Bilder pro Beitrag (Editor zählt, Server prüft beim Speichern).
+- **Titelbild (AC-15):** das erste Bild im Dokument; Liste und Dashboard-Kachel zeigen es oben auf der Karte.
+- **Aufräumen (EC-7):** Beim Speichern werden Bilder des Beitrags gelöscht, die nicht mehr im Dokument stehen; „Abbrechen" verwirft frisch hochgeladene Bilder; Beitrag löschen löscht seine Bilder; Konto löschen leert den Ordner (in `kontoLoeschen`).
+
+### Code Structure (Ergänzung)
+| Modul / Pfad | Verantwortung |
+| --- | --- |
+| `src/features/wissen/wissen.dokument.rules.ts` | Rein: Positivliste `dokumentBereinigen(json, nutzerId)`, `alsText(json)`, `bilderIn(json)`, Typen der erlaubten Knoten |
+| `src/features/wissen/beitrag-editor.tsx` | Client: Tiptap mit erlaubten Erweiterungen, Werkzeugleiste, Bild-Dialog |
+| `src/features/wissen/dokument-anzeige.tsx` | Rendert das geprüfte Dokument (mit signierten Bildadressen) |
+| `src/features/wissen/wissen.actions.ts` | + `beitragsbildHochladen`, `beitragsbildVerwerfen`; `beitragSpeichern` nimmt `inhalt` (JSON) entgegen, räumt Bilder auf |
+| `src/lib/bild.ts` | + `beitragsbildAufbereiten` |
+| `supabase/migrations/…_beitragsbilder.sql` | Spalte `inhalt jsonb`, Bucket `beitragsbilder` mit Zugriffsregeln |
+
+### Technical Decisions (Ergänzung)
+| Decision | Rationale | Alternative considered | Trade-off | Date |
+| --- | --- | --- | --- | --- |
+| Tiptap als Editor | Formatierung direkt sichtbar (Team-Wunsch), verbreitet, MIT, React 19 | Eigenes `contenteditable`; Lexical | Neue Abhängigkeit (~4 Pakete) | 2026-11-16 |
+| Dokument als JSON + reiner Text, Positivliste auf dem Server | Kein HTML in der Datenbank, nichts Unerlaubtes kommt durch, Suche bleibt einfach | HTML speichern und säubern | Zwei Spalten | 2026-11-16 |
+| Bilder in eigenem privaten Bucket, signierte Adressen | Wie Profilfotos: nur Mitglieder sehen sie | öffentlicher Bucket | Adressen laufen ab, werden je Seitenaufruf erzeugt | 2026-11-16 |
+| Bildbeschreibung als Pflichtfeld | Barrierefreiheit (BFSG) | optional | Ein Feld mehr beim Hochladen | 2026-11-16 |
