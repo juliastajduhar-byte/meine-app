@@ -1,12 +1,12 @@
 // Server-only data access for the own profile: read it, map it to and from the database row,
 // and sign photo addresses (the bucket is private, AC-13).
 import 'server-only'
+import { fotoSignieren } from '@/lib/supabase/profilfoto'
 import { createClient } from '@/lib/supabase/server'
 import type { Profil } from './profil.rules'
 import type { ProfilDaten } from './profil.schema'
 
-export const FOTO_BUCKET = 'profilfotos'
-const FOTO_GUELTIG_SEKUNDEN = 60 * 60
+export { FOTO_BUCKET } from '@/lib/supabase/profilfoto'
 
 const SPALTEN =
   'vorname, nachname, studiengang, abschlussjahr, beruf, stadt, kurzvorstellung, interessen, linkedin, foto_pfad, stadt_sichtbar, beruf_sichtbar, linkedin_sichtbar'
@@ -73,8 +73,5 @@ export async function eigenesProfil(nutzerId: string): Promise<Profil | null> {
 
 /** A short-lived signed address for a photo; members only (AC-13). */
 export async function fotoAdresse(pfad: string | null): Promise<string | null> {
-  if (!pfad) return null
-  const supabase = await createClient()
-  const { data } = await supabase.storage.from(FOTO_BUCKET).createSignedUrl(pfad, FOTO_GUELTIG_SEKUNDEN)
-  return data?.signedUrl ?? null
+  return fotoSignieren(pfad)
 }

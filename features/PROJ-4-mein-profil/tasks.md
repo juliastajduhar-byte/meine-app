@@ -16,9 +16,9 @@
 
 ## Stufe 3 — Formular und Anbindung
 
-- [ ] T6 [P]  Profilformular mit Interessen- und Foto-Feld, Hinweisen, Abbrechen mit Rückfrage + Tests  · files: src/features/profil/profil-formular.tsx, src/features/profil/interessen-feld.tsx, src/features/profil/foto-feld.tsx, src/features/profil/profil-formular.test.tsx  · → AC-2, AC-3, AC-5, AC-6, AC-7, AC-15, EC-2, EC-3, EC-6, EC-8
-- [ ] T7 [P]  Foto im Profilkreis: `angemeldeterNutzer()` mit Name und Foto, Header zeigt Avatar + Tests  · files: src/lib/supabase/nutzer.ts, src/components/kopfzeile.tsx, src/components/profil-link.tsx, src/components/profil-link.test.tsx, src/components/mobil-menue.tsx  · → AC-11
-- [ ] T8 [P]  Erster Login zum Formular, Fotos beim Konto löschen entfernen, echter Vorname auf dem Dashboard + Tests  · files: src/features/konto/konto.actions.ts, src/features/konto/konto.actions.test.ts, src/features/konto/konto.data.ts, src/features/dashboard/dashboard.data.ts  · → AC-1, AC-16, EC-7
+- [x] T6 [P]  Profilformular mit Interessen- und Foto-Feld, Hinweisen, Abbrechen mit Rückfrage + Tests  · files: src/features/profil/profil-formular.tsx, src/features/profil/interessen-feld.tsx, src/features/profil/foto-feld.tsx, src/features/profil/profil-formular.test.tsx  · → AC-2, AC-3, AC-5, AC-6, AC-7, AC-15, EC-2, EC-3, EC-6, EC-8
+- [x] T7 [P]  Foto im Profilkreis: `angemeldeterNutzer()` mit Name und Foto, Header zeigt Avatar + Tests  · files: src/lib/supabase/nutzer.ts, src/components/kopfzeile.tsx, src/components/profil-link.tsx, src/components/profil-link.test.tsx, src/components/mobil-menue.tsx  · → AC-11
+- [x] T8 [P]  Erster Login zum Formular, Fotos beim Konto löschen entfernen, echter Vorname auf dem Dashboard + Tests  · files: src/features/konto/konto.actions.ts, src/features/konto/konto.actions.test.ts, src/features/konto/konto.data.ts, src/features/dashboard/dashboard.data.ts  · → AC-1, AC-16, EC-7
 
 ## Stufe 4 — Seiten und Abschluss
 

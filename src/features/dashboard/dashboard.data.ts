@@ -1,15 +1,17 @@
 // Server-only data for the dashboard overview.
 import 'server-only'
+import { angemeldeterNutzer } from '@/lib/supabase/nutzer'
+import { eigenesProfil } from '@/features/profil/profil.data'
+import { istVollstaendig } from '@/features/profil/profil.rules'
 import { DEMO_KENNZAHLEN, demoNeuigkeiten, type Kennzahlen, type Neuigkeit } from './dashboard.demo'
 
 export type ProfilUebersicht = { vorname: string | null; vollstaendig: boolean }
 
-/**
- * AC-1, AC-6. The profile has no name or study fields yet – PROJ-4 adds them and reads them here,
- * through the member's own session (RLS: own row only). Until then: no first name, not complete.
- */
+/** AC-1, AC-6: first name and completeness from the own profile (PROJ-4), read under RLS. */
 export async function profilUebersicht(): Promise<ProfilUebersicht> {
-  return { vorname: null, vollstaendig: false }
+  const nutzer = await angemeldeterNutzer()
+  const profil = nutzer ? await eigenesProfil(nutzer.id) : null
+  return { vorname: profil?.vorname ?? null, vollstaendig: profil ? istVollstaendig(profil) : false }
 }
 
 // AC-12: the data says itself whether it is demo, so whoever swaps in a real source drops the label too.

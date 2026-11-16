@@ -3,7 +3,7 @@
 import * as React from "react"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
-import { feldKlassen } from "./formular-teile"
+import { feldKlassen } from "@/components/formular-teile"
 
 // Password input with a labelled "show" toggle (AC-19). autoComplete decides whether the browser's
 // password manager offers a saved password ("current-password") or a new one ("new-password").

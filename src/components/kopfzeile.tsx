@@ -43,7 +43,15 @@ export function KopfzeileAusgeloggt() {
   )
 }
 
-export function KopfzeileEingeloggt({ email }: { email: string }) {
+export function KopfzeileEingeloggt({
+  email,
+  initialen,
+  fotoAdresse,
+}: {
+  email: string
+  initialen: string
+  fotoAdresse: string | null
+}) {
   return (
     <header className="border-b bg-background">
       <div className={rahmen}>
@@ -52,7 +60,7 @@ export function KopfzeileEingeloggt({ email }: { email: string }) {
           <HauptNavigation />
         </div>
         <div className="hidden md:block">
-          <ProfilLink email={email} />
+          <ProfilLink email={email} initialen={initialen} fotoAdresse={fotoAdresse} />
         </div>
         <div className="md:hidden">
           <MobilMenue email={email} />

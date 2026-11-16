@@ -3,7 +3,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Label } from "@/components/ui/label"
 import { cn } from "@/lib/utils"
 
-// Shared pieces of the account forms, styled after docs/design-system.md (pill fields, label above,
+// Shared pieces of the forms (account, profile), styled after docs/design-system.md (pill fields, label above,
 // error in red below the field, success as a black message).
 
 export const feldKlassen =

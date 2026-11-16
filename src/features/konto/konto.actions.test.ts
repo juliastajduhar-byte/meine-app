@@ -24,6 +24,7 @@ const m = vi.hoisted(() => ({
   istGesperrt: vi.fn(),
   aktuellerNutzer: vi.fn(),
   kontoLoeschen: vi.fn(),
+  profil: vi.fn(),
 }))
 
 vi.mock("server-only", () => ({}))
@@ -33,7 +34,12 @@ vi.mock("next/navigation", () => ({
     throw new Error(`REDIRECT:${ziel}`)
   },
 }))
-vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ auth: m.auth }) }))
+vi.mock("@/lib/supabase/server", () => ({
+  createClient: async () => ({
+    auth: m.auth,
+    from: () => ({ select: () => ({ eq: () => ({ maybeSingle: m.profil }) }) }),
+  }),
+}))
 vi.mock("@/lib/rate-limit", () => ({ zaehle: m.zaehle, istGesperrt: m.istGesperrt }))
 vi.mock("./konto.data", () => ({ aktuellerNutzer: m.aktuellerNutzer, kontoLoeschen: m.kontoLoeschen }))
 
@@ -54,6 +60,7 @@ beforeEach(() => {
   m.istGesperrt.mockReset().mockResolvedValue(false)
   m.aktuellerNutzer.mockReset()
   m.kontoLoeschen.mockReset().mockResolvedValue(undefined)
+  m.profil.mockReset().mockResolvedValue({ data: { vorname: "Lea" } })
 })
 
 describe("registrieren", () => {
@@ -154,6 +161,29 @@ describe("Link anfordern", () => {
   it("schickt den Bestätigungslink erneut (AC-17)", async () => {
     await bestaetigungErneutSenden(leer, formular({ email: "lea@web.de", "cf-turnstile-response": "tok" }))
     expect(m.auth.resend).toHaveBeenCalledWith({ type: "signup", email: "lea@web.de", options: { captchaToken: "tok" } })
+  })
+})
+
+describe("erstes Login ohne Profil (PROJ-4 AC-1)", () => {
+  const mitNutzer = { data: { user: { id: "u-1" } }, error: null }
+
+  it("schickt Mitglieder ohne Namen zum Profilformular", async () => {
+    m.auth.signInWithPassword.mockResolvedValue(mitNutzer)
+    m.profil.mockResolvedValue({ data: { vorname: null } })
+    await expect(anmelden(leer, formular(anmeldung))).rejects.toThrow("REDIRECT:/profil/bearbeiten")
+  })
+
+  it("lässt Mitglieder mit Profil und bestimmte Ziele unverändert", async () => {
+    m.auth.signInWithPassword.mockResolvedValue(mitNutzer)
+    await expect(anmelden(leer, formular(anmeldung))).rejects.toThrow("REDIRECT:/dashboard")
+    m.profil.mockResolvedValue({ data: { vorname: null } })
+    await expect(anmelden(leer, formular({ ...anmeldung, weiter: "/wissen" }))).rejects.toThrow("REDIRECT:/wissen")
+  })
+
+  it("begrüßt nach der Bestätigung im Profilformular", async () => {
+    m.auth.verifyOtp.mockResolvedValue(mitNutzer)
+    m.profil.mockResolvedValue({ data: { vorname: null } })
+    await expect(adresseBestaetigen(leer, formular({ tokenHash: "abc" }))).rejects.toThrow("REDIRECT:/profil/bearbeiten?hinweis=willkommen")
   })
 })
 

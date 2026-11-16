@@ -5,6 +5,7 @@ const m = vi.hoisted(() => ({ nutzer: null as null | { id: string; email: string
 vi.mock("server-only", () => ({}))
 vi.mock("@/lib/supabase/nutzer", () => ({ angemeldeterNutzer: async () => m.nutzer }))
 vi.mock("@/lib/supabase/abmelden", () => ({ abmelden: vi.fn() }))
+vi.mock("@/lib/supabase/profilfoto", () => ({ kopfzeilenProfil: async () => ({ initialen: "LW", fotoAdresse: null }) }))
 vi.mock("next/navigation", () => ({ usePathname: () => "/wissen" }))
 
 async function kopfzeile() {
@@ -29,6 +30,7 @@ describe("SiteHeader", () => {
     expect(kopf.getByRole("navigation", { name: "Hauptnavigation" })).toBeInTheDocument()
     expect(kopf.getByRole("link", { name: "Wissen & Insights" })).toHaveAttribute("aria-current", "page")
     expect(kopf.getByRole("link", { name: "Mein Profil" })).toHaveAttribute("href", "/profil")
+    expect(kopf.getByRole("link", { name: "Mein Profil" })).toHaveTextContent("LW")
     expect(kopf.getByRole("button", { name: "Menü" })).toBeInTheDocument()
     expect(kopf.queryByRole("link", { name: "Anmelden" })).toBeNull()
     expect(kopf.queryByRole("link", { name: "Registrieren" })).toBeNull()

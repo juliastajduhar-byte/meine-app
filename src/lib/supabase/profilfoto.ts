@@ -1,0 +1,28 @@
+// Profile photos live in a private bucket (PROJ-4 AC-13): every address is signed and short-lived.
+// Shared by the header (profile circle) and the profile feature.
+import 'server-only'
+import { createClient } from './server'
+
+export const FOTO_BUCKET = 'profilfotos'
+const GUELTIG_SEKUNDEN = 60 * 60
+
+export async function fotoSignieren(pfad: string | null): Promise<string | null> {
+  if (!pfad) return null
+  const supabase = await createClient()
+  const { data } = await supabase.storage.from(FOTO_BUCKET).createSignedUrl(pfad, GUELTIG_SEKUNDEN)
+  return data?.signedUrl ?? null
+}
+
+export type KopfzeilenProfil = { initialen: string; fotoAdresse: string | null }
+
+/** What the profile circle needs (AC-11): the photo, otherwise initials from the name or the e-mail. */
+export async function kopfzeilenProfil(nutzerId: string, email: string): Promise<KopfzeilenProfil> {
+  const supabase = await createClient()
+  const { data } = await supabase
+    .from('profiles')
+    .select('vorname, nachname, foto_pfad')
+    .eq('id', nutzerId)
+    .maybeSingle<{ vorname: string | null; nachname: string | null; foto_pfad: string | null }>()
+  const initialen = [data?.vorname, data?.nachname].map((t) => t?.trim().charAt(0) ?? '').join('') || email.charAt(0) || '?'
+  return { initialen: initialen.toUpperCase(), fotoAdresse: await fotoSignieren(data?.foto_pfad ?? null) }
+}

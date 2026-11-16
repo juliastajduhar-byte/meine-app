@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { passwortVergessen, type FormularZustand } from "./konto.actions"
 import { emailFelder, type EmailFelder } from "./konto.schema"
-import { beschreibung, Feld, feldKlassen, Meldung } from "./formular-teile"
+import { beschreibung, Feld, feldKlassen, Meldung } from "@/components/formular-teile"
 import { TurnstileFeld } from "./turnstile-feld"
 
 export function PasswortVergessenFormular() {

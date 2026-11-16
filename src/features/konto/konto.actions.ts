@@ -13,6 +13,7 @@ import {
   linkFehler,
   MELDUNGEN,
   sichererRueckkehrPfad,
+  PROFIL_ANLEGEN,
   STANDARD_ZIEL,
   THROTTLE,
 } from './konto.rules'
@@ -118,6 +119,19 @@ export async function registrieren(_vorher: FormularZustand, formData: FormData)
   return { status: 'erfolg', meldung: MELDUNGEN.registriert, email }
 }
 
+type SupabaseServer = Awaited<ReturnType<typeof createClient>>
+
+/** PROJ-4 AC-1: true when the member has not filled in a name yet. On doubt false – never block the login. */
+async function profilIstLeer(supabase: SupabaseServer, nutzerId: string | undefined) {
+  if (!nutzerId) return false
+  try {
+    const { data } = await supabase.from('profiles').select('vorname').eq('id', nutzerId).maybeSingle<{ vorname: string | null }>()
+    return Boolean(data) && !data?.vorname
+  } catch {
+    return false
+  }
+}
+
 export async function anmelden(_vorher: FormularZustand, formData: FormData): Promise<FormularZustand> {
   const eingabe = anmeldungAnfrage.safeParse({
     email: text(formData, 'email'),
@@ -131,13 +145,14 @@ export async function anmelden(_vorher: FormularZustand, formData: FormData): Pr
   }
   const { email, passwort, botToken, weiter } = eingabe.data
 
+  let ziel = sichererRueckkehrPfad(weiter)
   try {
     const grenze = await grenzeUeberschritten()
     if (grenze) return fehler(grenze, email)
     if (await istGesperrt(THROTTLE.fehlversuche, email)) return fehler(MELDUNGEN.zuViele, email)
 
     const supabase = await createClient()
-    const { error } = await supabase.auth.signInWithPassword({
+    const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password: passwort,
       options: { captchaToken: botToken },
@@ -150,11 +165,12 @@ export async function anmelden(_vorher: FormularZustand, formData: FormData): Pr
       if (art === 'falscheDaten') await zaehle(THROTTLE.fehlversuche, email)
       return fehler(MELDUNGEN[art], email, art === 'nichtBestaetigt' ? { nichtBestaetigt: true } : {})
     }
+    if (!weiter && (await profilIstLeer(supabase, data?.user?.id))) ziel = PROFIL_ANLEGEN
   } catch (ursache) {
     protokolliere('anmelden', ursache)
     return fehler(MELDUNGEN.technisch, email)
   }
-  redirect(sichererRueckkehrPfad(weiter))
+  redirect(ziel)
 }
 
 /** Shared by "send confirmation again" and "forgot password": always the same answer (AC-10). */
@@ -204,16 +220,19 @@ export async function adresseBestaetigen(_vorher: FormularZustand, formData: For
   })
   if (!eingabe.success) return fehler(MELDUNGEN.linkUngueltig)
 
+  let ziel = sichererRueckkehrPfad(eingabe.data.weiter)
   try {
     const supabase = await createClient()
-    const { error } = await supabase.auth.verifyOtp({ type: 'email', token_hash: eingabe.data.tokenHash })
+    const { data, error } = await supabase.auth.verifyOtp({ type: 'email', token_hash: eingabe.data.tokenHash })
     if (error) return fehler(error.status && error.status >= 500 ? MELDUNGEN.technisch : MELDUNGEN.linkUngueltig)
+    if (ziel === STANDARD_ZIEL) {
+      ziel = `${(await profilIstLeer(supabase, data?.user?.id)) ? PROFIL_ANLEGEN : STANDARD_ZIEL}?hinweis=willkommen`
+    }
   } catch (ursache) {
     protokolliere('adresse bestaetigen', ursache)
     return fehler(MELDUNGEN.technisch)
   }
-  const ziel = sichererRueckkehrPfad(eingabe.data.weiter)
-  redirect(ziel === STANDARD_ZIEL ? `${STANDARD_ZIEL}?hinweis=willkommen` : ziel)
+  redirect(ziel)
 }
 
 export async function neuesPasswortSetzen(_vorher: FormularZustand, formData: FormData): Promise<FormularZustand> {

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { adresseBestaetigen, type FormularZustand } from "./konto.actions"
 import { MELDUNGEN } from "./konto.rules"
 import { BestaetigungErneutSenden } from "./bestaetigung-erneut-senden"
-import { Meldung } from "./formular-teile"
+import { Meldung } from "@/components/formular-teile"
 
 // Target of the confirmation link. Only the button (POST) confirms the address (AC-2), so a mail
 // scanner opening the link cannot use it up. Expired or used links offer a new one (AC-4).

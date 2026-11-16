@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input"
 import { registrieren, type FormularZustand } from "./konto.actions"
 import { registrierungFelder, type RegistrierungFelder } from "./konto.schema"
 import { BestaetigungErneutSenden } from "./bestaetigung-erneut-senden"
-import { beschreibung, Feld, feldKlassen, Meldung } from "./formular-teile"
+import { beschreibung, Feld, feldKlassen, Meldung } from "@/components/formular-teile"
 import { PasswortFeld } from "./passwort-feld"
 import { TurnstileFeld } from "./turnstile-feld"
 

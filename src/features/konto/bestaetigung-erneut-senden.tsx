@@ -5,7 +5,7 @@ import { PfeilPunkt } from "@/components/pfeil-punkt"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { bestaetigungErneutSenden, type FormularZustand } from "./konto.actions"
-import { Feld, feldKlassen, Meldung } from "./formular-teile"
+import { Feld, feldKlassen, Meldung } from "@/components/formular-teile"
 import { TurnstileFeld } from "./turnstile-feld"
 
 // "Send the confirmation link again" – used after sign-up, for unconfirmed logins (AC-17) and for

@@ -4,6 +4,9 @@
 // Members land on the dashboard after login and confirmation (PROJ-5 AC-9).
 export const STANDARD_ZIEL = "/dashboard"
 
+// New members without a profile go to the profile form first (PROJ-4 AC-1).
+export const PROFIL_ANLEGEN = "/profil/bearbeiten"
+
 // Pages behind the login. Later features add their paths here.
 export const GESCHUETZTE_PFADE = ["/konto", "/dashboard", "/profil", "/netzwerk", "/chats", "/wissen"]
 

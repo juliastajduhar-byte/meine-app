@@ -15,7 +15,7 @@ import { PfeilPunkt } from "@/components/pfeil-punkt"
 import { Button } from "@/components/ui/button"
 import { abmelden } from "@/lib/supabase/abmelden"
 import { kontoLoeschenAktion, type FormularZustand } from "./konto.actions"
-import { Meldung } from "./formular-teile"
+import { Meldung } from "@/components/formular-teile"
 
 const kachel = "flex min-h-[190px] flex-col justify-between gap-5 rounded-lg p-6"
 

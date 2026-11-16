@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button"
 import { neuesPasswortSetzen, type FormularZustand } from "./konto.actions"
 import { MELDUNGEN } from "./konto.rules"
 import { neuesPasswortFelder, type NeuesPasswortFelder } from "./konto.schema"
-import { beschreibung, Feld, Meldung } from "./formular-teile"
+import { beschreibung, Feld, Meldung } from "@/components/formular-teile"
 import { PasswortFeld } from "./passwort-feld"
 
 const HINWEIS = "Mindestens 8 Zeichen."

@@ -4,10 +4,21 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { istAktiv } from "./haupt-navigation"
+import { ProfilAvatar } from "./profil-avatar"
 
 // "Mein Profil" as the circle top right (AC-2): one click leads straight to the profile page –
-// no menu in between. Shows the initial until profiles have a photo (PROJ-4).
-export function ProfilLink({ email, beiKlick }: { email: string; beiKlick?: () => void }) {
+// no menu in between. Shows the member's photo, otherwise their initials (PROJ-4 AC-11).
+export function ProfilLink({
+  email,
+  initialen,
+  fotoAdresse,
+  beiKlick,
+}: {
+  email: string
+  initialen: string
+  fotoAdresse: string | null
+  beiKlick?: () => void
+}) {
   const aktiv = istAktiv(usePathname(), "/profil")
   return (
     <Link
@@ -18,15 +29,15 @@ export function ProfilLink({ email, beiKlick }: { email: string; beiKlick?: () =
       className="group flex items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
     >
       <span className="sr-only">Mein Profil</span>
-      <span
-        aria-hidden="true"
+      <ProfilAvatar
+        fotoAdresse={fotoAdresse}
+        initialen={initialen}
+        name=""
         className={cn(
-          "grid size-10 place-items-center rounded-full bg-grau text-sm font-bold uppercase text-white ring-offset-2 transition-shadow group-hover:ring-2 group-hover:ring-foreground",
+          "ring-offset-2 transition-shadow group-hover:ring-2 group-hover:ring-foreground",
           aktiv && "ring-2 ring-foreground"
         )}
-      >
-        {email.trim().charAt(0) || "?"}
-      </span>
+      />
     </Link>
   )
 }
