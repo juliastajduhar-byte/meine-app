@@ -11,9 +11,9 @@
 
 ## Stufe 2 — Server
 
-- [ ] T4 [P]  Daten laden: eigene Chats, Chat mit Nachrichten, Gruppenübersicht, Verwaltung, Mitgliedersuche, Ungelesen-Zahl + Tests  · files: src/features/chats/chats.data.ts, src/features/chats/chats.data.test.ts  · → AC-1, AC-2, AC-10, AC-15, AC-17, AC-21
-- [ ] T5 [P]  Server Actions (senden, Einzelchat, Gruppen, Anfragen, Verwalter, verlassen, stumm, gelesen, melden) + Tests  · files: src/features/chats/chats.actions.ts, src/features/chats/chats.actions.test.ts  · → AC-3, AC-5, AC-7, AC-9, AC-11, AC-16, AC-19, AC-20, AC-22, AC-23, EC-1, EC-2, EC-9, EC-10
-- [ ] T6 [P]  Echtzeit-Hook mit Nachladen nach Verbindungsabbruch + Test  · files: src/features/chats/use-echtzeit.ts, src/features/chats/use-echtzeit.test.ts  · → AC-4, EC-3, EC-6
+- [x] T4 [P]  Daten laden: eigene Chats, Chat mit Nachrichten, Gruppenübersicht, Verwaltung, Mitgliedersuche, Ungelesen-Zahl + Tests  · files: src/features/chats/chats.data.ts, src/features/chats/chats.data.test.ts  · → AC-1, AC-2, AC-10, AC-15, AC-17, AC-21
+- [x] T5 [P]  Server Actions (senden, Einzelchat, Gruppen, Anfragen, Verwalter, verlassen, stumm, gelesen, melden) + Tests  · files: src/features/chats/chats.actions.ts, src/features/chats/chats.actions.test.ts  · → AC-3, AC-5, AC-7, AC-9, AC-11, AC-16, AC-19, AC-20, AC-22, AC-23, EC-1, EC-2, EC-9, EC-10
+- [x] T6 [P]  Echtzeit-Hook mit Nachladen nach Verbindungsabbruch + Test  · files: src/features/chats/use-echtzeit.ts, src/features/chats/use-echtzeit.test.ts  · → AC-4, EC-3, EC-6
 
 ## Stufe 3 — Oberfläche
 

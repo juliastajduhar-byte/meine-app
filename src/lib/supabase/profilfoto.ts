@@ -13,6 +13,17 @@ export async function fotoSignieren(pfad: string | null): Promise<string | null>
   return data?.signedUrl ?? null
 }
 
+/** Many photos at once (chat lists, members): one request instead of one per photo. */
+export async function fotosSignieren(pfade: (string | null)[]): Promise<Map<string, string>> {
+  const echte = [...new Set(pfade.filter((p): p is string => Boolean(p)))]
+  const ergebnis = new Map<string, string>()
+  if (!echte.length) return ergebnis
+  const supabase = await createClient()
+  const { data } = await supabase.storage.from(FOTO_BUCKET).createSignedUrls(echte, GUELTIG_SEKUNDEN)
+  for (const eintrag of data ?? []) if (eintrag.path && eintrag.signedUrl) ergebnis.set(eintrag.path, eintrag.signedUrl)
+  return ergebnis
+}
+
 export type KopfzeilenProfil = { initialen: string; fotoAdresse: string | null }
 
 /** What the profile circle needs (AC-11): the photo, otherwise initials from the name or the e-mail. */
