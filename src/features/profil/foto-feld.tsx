@@ -107,7 +107,7 @@ export function FotoFeld({
         {fehler && <Meldung art="fehler">{fehler} Bitte versuch es erneut.</Meldung>}
         {!fehler && geaendert && (
           <p role="status" className="text-sm">
-            Wird mit „Speichern" übernommen. Mit „Abbrechen" bleibt dein bisheriges Foto.
+            Wird mit „Speichern“ übernommen. Mit „Abbrechen“ bleibt dein bisheriges Foto.
           </p>
         )}
       </div>

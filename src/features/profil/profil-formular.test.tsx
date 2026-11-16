@@ -125,7 +125,7 @@ describe("Foto im Formular", () => {
     m.profilSpeichern.mockResolvedValue({ status: "leer" })
     zeige()
     await neuesFotoWaehlen()
-    expect(await screen.findByText(/Wird mit „Speichern" übernommen/)).toBeInTheDocument()
+    expect(await screen.findByText(/Wird mit „Speichern“ übernommen/)).toBeInTheDocument()
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Speichern" })))
     await waitFor(() => expect(m.profilSpeichern).toHaveBeenCalled())
     const daten = m.profilSpeichern.mock.calls[0]![1] as FormData
@@ -137,7 +137,7 @@ describe("Foto im Formular", () => {
     m.fotoEntwurfHochladen.mockResolvedValue({ status: "erfolg", fotoPfad: "u-1/neu.webp", fotoAdresse: "https://signiert/neu.webp" })
     zeige()
     await neuesFotoWaehlen()
-    await screen.findByText(/Wird mit „Speichern" übernommen/)
+    await screen.findByText(/Wird mit „Speichern“ übernommen/)
     fireEvent.click(screen.getByRole("button", { name: "Abbrechen" }))
     const frage = await screen.findByRole("alertdialog")
     fireEvent.click(within(frage).getByRole("button", { name: "Verwerfen" }))
