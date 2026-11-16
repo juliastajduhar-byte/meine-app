@@ -12,6 +12,9 @@ export const HINWEISE: Record<string, string> = {
   willkommen: "Willkommen bei digital.connect! Deine E-Mail-Adresse ist bestätigt.",
   passwort: "Dein neues Passwort ist gespeichert.",
   "profil-gespeichert": "Profil gespeichert.",
+  "beitrag-veroeffentlicht": "Beitrag veröffentlicht.",
+  "beitrag-gespeichert": "Änderungen gespeichert.",
+  "beitrag-geloescht": "Beitrag gelöscht.",
 }
 
 export function Rueckmeldung() {

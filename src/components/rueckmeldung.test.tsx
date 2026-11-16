@@ -46,6 +46,18 @@ describe("Rueckmeldung", () => {
     expect(m.success).toHaveBeenCalledWith("Profil gespeichert.", { id: "hinweis-profil-gespeichert" })
   })
 
+  it("bestätigt Veröffentlichen, Speichern und Löschen von Beiträgen (PROJ-9 AC-4, AC-6)", () => {
+    for (const [hinweis, text] of [
+      ["beitrag-veroeffentlicht", "Beitrag veröffentlicht."],
+      ["beitrag-gespeichert", "Änderungen gespeichert."],
+      ["beitrag-geloescht", "Beitrag gelöscht."],
+    ]) {
+      m.suche = `hinweis=${hinweis}`
+      render(<Rueckmeldung />)
+      expect(m.success).toHaveBeenCalledWith(text, { id: `hinweis-${hinweis}` })
+    }
+  })
+
   it("ignoriert unbekannte Hinweise", () => {
     m.suche = "hinweis=irgendwas"
     render(<Rueckmeldung />)

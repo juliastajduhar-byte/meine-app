@@ -126,3 +126,10 @@ none
 ## Open Questions
 
 none
+
+## Umsetzungsnotizen (/build, 2026-11-16)
+
+- Migration `20261116190000_wissensbeitraege.sql` ins Test-Projekt übertragen; mit dem öffentlichen Schlüssel geprüft: Lesen, Schreiben und Löschen für Besucher gesperrt (42501). Nicht automatisch geprüft: ein eingeloggtes Mitglied, das einen fremden Beitrag ändert – Server Action und Zeilenregel lehnen ab; gehört in `/qa`.
+- Neu anlegen über `upsert … ignoreDuplicates` auf (autor_id, client_id); ein zweiter Klick findet den vorhandenen Beitrag (EC-1).
+- Der Text bleibt bei jedem Fehler stehen, weil das Formular Titel, Thema und Text selbst hält (EC-5).
+- Die Profil-Karte der Autor:in nutzt den Dialog aus dem Mitgliederverzeichnis (PROJ-6).

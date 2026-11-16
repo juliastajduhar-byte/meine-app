@@ -5,6 +5,8 @@ import { PfeilPunkt } from "@/components/pfeil-punkt"
 import { LadeZustand, Seitenkopf } from "@/components/seitenmuster"
 import { Button } from "@/components/ui/button"
 import { meineChats } from "@/features/chats/chats.data"
+import { neuesteBeitraege } from "@/features/wissen/wissen.data"
+import { BeitragsVorschau } from "./beitrags-vorschau"
 import { BereichFehlergrenze } from "./bereich-fehlergrenze"
 import { ChatVorschau } from "./chat-vorschau"
 import { kennzahlen, type ProfilUebersicht } from "./dashboard.data"
@@ -50,6 +52,13 @@ export function DashboardSeite({ profil }: { profil: ProfilUebersicht }) {
           <ChatVorschauLaden />
         </React.Suspense>
       </BereichFehlergrenze>
+
+      {/* AC-16: the newest posts, loading and failing on their own. */}
+      <BereichFehlergrenze>
+        <React.Suspense fallback={<LadeZustand zeilen={3} beschriftung="Beiträge werden geladen …" />}>
+          <BeitragsVorschauLaden />
+        </React.Suspense>
+      </BereichFehlergrenze>
     </div>
   )
 }
@@ -61,4 +70,8 @@ export async function KennzahlenLaden() {
 
 export async function ChatVorschauLaden() {
   return <ChatVorschau chats={await meineChats()} jetzt={new Date()} />
+}
+
+export async function BeitragsVorschauLaden() {
+  return <BeitragsVorschau beitraege={await neuesteBeitraege(3)} />
 }

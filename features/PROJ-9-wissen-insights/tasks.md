@@ -16,8 +16,8 @@
 
 ## Stufe 3 — Seiten und Anbindung
 
-- [ ] T6  Seiten `/wissen`, `/wissen/neu`, `/wissen/[id]`, `/wissen/[id]/bearbeiten`; Hinweise in der Rückmeldung  · files: src/app/wissen/page.tsx, src/app/wissen/neu/page.tsx, src/app/wissen/[id]/page.tsx, src/app/wissen/[id]/bearbeiten/page.tsx, src/components/rueckmeldung.tsx  · → AC-1 bis AC-8
-- [ ] T7  Dashboard-Kachel „Neueste Beiträge" + Test  · files: src/features/dashboard/beitrags-vorschau.tsx, src/features/dashboard/beitrags-vorschau.test.tsx, src/features/dashboard/dashboard-seite.tsx  · → PROJ-5 AC-16
+- [x] T6  Seiten `/wissen`, `/wissen/neu`, `/wissen/[id]`, `/wissen/[id]/bearbeiten`; Hinweise in der Rückmeldung  · files: src/app/wissen/page.tsx, src/app/wissen/neu/page.tsx, src/app/wissen/[id]/page.tsx, src/app/wissen/[id]/bearbeiten/page.tsx, src/components/rueckmeldung.tsx  · → AC-1 bis AC-8
+- [x] T7  Dashboard-Kachel „Neueste Beiträge" + Test  · files: src/features/dashboard/beitrags-vorschau.tsx, src/features/dashboard/beitrags-vorschau.test.tsx, src/features/dashboard/dashboard-seite.tsx  · → PROJ-5 AC-16
 - [ ] T8  Migration ins Test-Projekt, Zugriffsregeln als Besucher prüfen, `npm run check`, Browser  · files: —  · → AC-1 bis AC-13
 
 ## Parallelisierung

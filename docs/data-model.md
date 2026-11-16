@@ -24,7 +24,7 @@
 - Ein Chat hat viele Nachrichten; jede Nachricht gehört zu genau einem Chat und hat genau einen Absender (ein Profil, nach Kontolöschung „Ehemaliges Mitglied").
 - Zwei Mitglieder haben höchstens einen gemeinsamen Einzelchat. Eine Gruppe hat einen oder mehrere Verwalter.
 - Eine Meldung verweist auf die meldende und die gemeldete Person und den Chat.
-- Ein Profil schreibt viele Wissensbeiträge; jeder Beitrag gehört zu genau einem Profil.
+- Ein Profil schreibt viele Wissensbeiträge; jeder Beitrag gehört zu genau einem Profil und wird mit dem Konto gelöscht.
 
 ## Diagramm
 

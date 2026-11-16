@@ -7,6 +7,7 @@ vi.mock("@/features/chats/chats.data", () => ({
   chatKennzahlen: async () => ({ aktiveChats: 3, gruppenchats: 2, mitglieder: 41 }),
   meineChats: async () => [],
 }))
+vi.mock("@/features/wissen/wissen.data", () => ({ neuesteBeitraege: async () => [] }))
 
 describe("DashboardSeite", () => {
   it("begrüßt mit dem Vornamen und zeigt bei vollständigem Profil keinen Hinweis (AC-1, AC-6)", () => {
@@ -29,6 +30,7 @@ describe("DashboardSeite", () => {
     render(<DashboardSeite profil={{ vorname: "Lea", vollstaendig: true }} />)
     expect(screen.getByRole("status", { name: "Zahlen werden geladen …" })).toBeInTheDocument()
     expect(screen.getByRole("status", { name: "Chats werden geladen …" })).toBeInTheDocument()
+    expect(screen.getByRole("status", { name: "Beiträge werden geladen …" })).toBeInTheDocument()
   })
 
   it("lädt die echten Kennzahlen ohne Demo-Kennzeichnung (AC-10)", async () => {
