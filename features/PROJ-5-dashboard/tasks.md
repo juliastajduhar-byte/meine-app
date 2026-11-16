@@ -19,7 +19,7 @@
 ## Stufe 3 — Seite und Abschluss
 
 - [x] T16  Übersichtsseite: Seitenkopf, Profil-Hinweis, Kennzahlen und Neuigkeiten mit je Suspense + Fehlergrenze; Seite ohne eigenen Header (kommt aus dem Layout) + Test  · files: src/features/dashboard/dashboard-seite.tsx, src/features/dashboard/dashboard-seite.test.tsx, src/app/dashboard/page.tsx  · → AC-1, AC-6, AC-7, AC-8, EC-1
-- [ ] T17  Prüfen: `npm run check`, Browser (Desktop, 360 px, Tastatur), Login landet auf der Übersicht  · files: —  · → AC-1, AC-6 bis AC-14
+- [x] T17  Prüfen: `npm run check`, Browser (Desktop, 360 px, Tastatur), Login landet auf der Übersicht  · files: —  · → AC-1, AC-6 bis AC-14
 
 ## Erste Fassung (abgelöst am 2026-11-13)
 

@@ -44,7 +44,7 @@
 ## Level 8 — Dashboard-Bereich: Rahmen
 
 - [x] T15  Gemeinsames Layout `/dashboard`: Anmeldeprüfung, Header, Seitenleiste + `main#inhalt`, Footer  · files: src/app/dashboard/layout.tsx  · → AC-11, AC-12, AC-14, EC-4
-- [ ] T16  Prüfung im Browser und Abschluss-Checks (mit PROJ-5 zusammen)  · files: —  · → AC-11 bis AC-15, EC-4, EC-5
+- [x] T16  Prüfung im Browser und Abschluss-Checks (mit PROJ-5 zusammen)  · files: —  · → AC-11 bis AC-15, EC-4, EC-5
 
 ## Parallelization
 
