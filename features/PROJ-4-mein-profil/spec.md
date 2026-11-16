@@ -8,6 +8,7 @@
 - Als Mitglied möchte ich mein Profil jederzeit ändern.
 - Als Mitglied möchte ich selbst bestimmen, was andere sehen, vor allem beim Standort.
 - Als Mitglied möchte ich sehen, wie mein Profil für andere aussieht.
+- Als Mitglied möchte ich ein Foto von mir zeigen, damit andere mich wiedererkennen.
 
 ## Out of Scope
 - Profile anderer ansehen (PROJ-6)
@@ -26,6 +27,12 @@
 - [ ] **AC-8** — Angenommen ein Mitglied will ein fremdes Profil ändern, wenn es das versucht (auch direkt über die Schnittstelle), dann wird es serverseitig abgelehnt
 - [ ] **AC-9** — Angenommen ein Mitglied hat ein Profil, wenn es „Vorschau" wählt, dann sieht es sein Profil so, wie andere Mitglieder es sehen
 - [ ] **AC-10** — Angenommen Text enthält HTML oder Skripte, wenn er gespeichert und angezeigt wird, dann wird er sicher dargestellt und nicht ausgeführt
+- [ ] **AC-11** — Angenommen ein Mitglied möchte ein Profilfoto, wenn es freiwillig ein Bild (JPG, PNG oder WebP, höchstens 5 MB) hochlädt, dann erscheint es rund zugeschnitten überall dort, wo sonst seine Initialen stehen (Profilkreis im Header, Chats, Verzeichnis, Neuigkeiten)
+- [ ] **AC-12** — Angenommen ein Mitglied hat ein Profilfoto, wenn es „Foto ändern" oder „Foto entfernen" wählt, dann wird das alte Bild ersetzt bzw. gelöscht und nicht weiter aufbewahrt; ohne Foto erscheinen wieder die Initialen
+- [ ] **AC-13** — Angenommen jemand ist nicht eingeloggt, wenn er die Adresse eines Profilfotos aufruft, dann bekommt er das Bild nicht; Fotos sehen nur eingeloggte Mitglieder
+- [ ] **AC-14** — Angenommen ein Mitglied lädt ein Foto hoch, wenn es gespeichert wird, dann sind versteckte Bildinformationen (z. B. GPS-Aufnahmeort, Kameradaten) entfernt *(aus der Datenschutz-Prüfung, Art. 5 Abs. 1 lit. c DSGVO)*
+- [ ] **AC-15** — Angenommen ein Mitglied füllt die Kurzvorstellung aus oder wählt ein Foto, wenn das Feld angezeigt wird, dann steht ein kurzer Hinweis dabei: keine sensiblen Angaben (z. B. Gesundheit, Religion), nur ein Foto von dir selbst, und wer es sieht (nur eingeloggte Mitglieder) *(aus der Datenschutz-Prüfung)*
+- [ ] **AC-16** — Angenommen ein Mitglied löscht sein Konto, wenn die Löschung bestätigt ist, dann sind Profil und Profilfoto sofort entfernt *(aus der Datenschutz-Prüfung, Art. 17 DSGVO)*
 
 ## Edge Cases
 - **EC-1** — Angenommen das Mitglied speichert zweimal schnell, wenn beide Anfragen ankommen, dann entsteht kein doppeltes Profil
@@ -33,12 +40,15 @@
 - **EC-3** — Angenommen die Kurzvorstellung ist über dem Limit (500 Zeichen), wenn das Mitglied tippt, dann sieht es einen Zeichenzähler und kann nicht weiter speichern, bis es kürzt
 - **EC-4** — Angenommen zwei Tabs bearbeiten dasselbe Profil, wenn beide speichern, dann gewinnt der letzte Stand und beide sehen danach den aktuellen
 - **EC-5** — Angenommen das Mitglied hat noch kein Profilfoto, wenn Profil oder Verzeichnis es zeigen, dann erscheint ein Avatar mit Initialen
+- **EC-6** — Angenommen die Datei ist zu groß oder kein Bild, wenn das Mitglied sie hochladen will, dann erscheint „Bitte wähl ein Bild (JPG, PNG oder WebP) bis 5 MB" und nichts wird gespeichert
+- **EC-7** — Angenommen das Mitglied löscht sein Konto, wenn die Löschung abgeschlossen ist, dann ist auch sein Profilfoto gelöscht
+- **EC-8** — Angenommen das Hochladen bricht ab, wenn das Netzwerk ausfällt, dann bleibt das bisherige Foto (oder die Initialen) und es erscheint eine Meldung mit „Erneut versuchen"
 
 ## Technical Requirements
 - Datenschutz: Datensparsamkeit; nicht öffentliche Felder werden nie an andere Mitglieder ausgeliefert (serverseitig und per Row Level Security)
 
 ## Open Questions
-- [ ] Soll es ein Profilfoto geben (Upload, Speicherung, Löschung)?
+- [x] Soll es ein Profilfoto geben (Upload, Speicherung, Löschung)? → Ja, freiwillig, nur für eingeloggte Mitglieder sichtbar (AC-11 bis AC-13, 2026-11-16)
 - [ ] Liste der Interessen/Themen: freie Eingabe oder feste Auswahl?
 
 ## Decision Log
@@ -48,4 +58,7 @@
 |----------|-----------|------|
 | Wenige Pflichtfelder | Fehlervermeidung und geringe Hürde (Heuristik 5) | 2026-11-04 |
 | Standort nur Stadtebene, freiwillig | Vorgabe aus dem PRD (Datensparsamkeit) | 2026-11-04 |
-| Foto-Upload vorerst nicht dabei | Spart Speicher- und Datenschutzaufwand, später per `/refine` | 2026-11-04 |
+| ~~Foto-Upload vorerst nicht dabei~~ – ersetzt am 2026-11-16 | – | 2026-11-04 |
+| Freiwilliges Profilfoto (AC-11 bis AC-13) | Vom Team gewünscht (Wireframe zeigt Fotos); Wiedererkennen macht die Community lebendiger | 2026-11-16 |
+| Das Foto bleibt immer freiwillig; wer eins hochlädt, entscheidet sich damit selbst dafür. Keine an die Mitgliedschaft gekoppelte Einwilligung | Eine gekoppelte Einwilligung wäre nicht freiwillig (Art. 7 Abs. 4 DSGVO); Rechtsgrundlage ist die Mitgliedschaft (Art. 6 Abs. 1 lit. b) | 2026-11-16 |
+| Datenschutz-Kriterien AC-14 bis AC-16 aufgenommen; kein Daten-Download | Aus `/dsgvo PROJ-4`; der Download aus PROJ-2 entfällt auf Wunsch des Teams | 2026-11-16 |
