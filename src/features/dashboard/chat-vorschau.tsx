@@ -92,7 +92,7 @@ export function ChatVorschau({ chats, jetzt }: { chats: ChatEintrag[]; jetzt: Da
           </ul>
         )}
         {alle.length > auswahl.length && (
-          <p className="px-2.5 text-xs text-muted-foreground">und {alle.length - auswahl.length} weitere in „Alle Chats"</p>
+          <p className="px-2.5 text-xs text-muted-foreground">und {alle.length - auswahl.length} weitere in „Alle Chats“</p>
         )}
       </section>
     </Kachel>

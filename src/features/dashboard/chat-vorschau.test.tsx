@@ -49,7 +49,7 @@ describe("ChatVorschau", () => {
   it("zeigt höchstens drei und verweist auf den Rest", () => {
     render(<ChatVorschau chats={["1", "2", "3", "4", "5"].map((id) => chat(id))} jetzt={jetzt} />)
     expect(within(screen.getByRole("region")).getAllByRole("listitem")).toHaveLength(3)
-    expect(screen.getByText("und 2 weitere in „Alle Chats\"")).toBeInTheDocument()
+    expect(screen.getByText("und 2 weitere in „Alle Chats“")).toBeInTheDocument()
   })
 
   it("sagt, wenn alles gelesen ist, und lädt ohne Chats zum Verzeichnis ein", () => {
