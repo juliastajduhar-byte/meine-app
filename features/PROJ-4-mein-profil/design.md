@@ -1,0 +1,139 @@
+# PROJ-4 — Tech Design
+
+> Technisches Design (das WIE) für „Mein Profil". Der Vertrag (WAS) steht in `spec.md`, die Aufgabenliste in `tasks.md`.
+>
+> „Mein Profil" ist die Seite hinter dem Profilkreis (PROJ-3). Heute stehen dort nur Abmelden und Konto löschen (PROJ-2); dieses Feature setzt das eigene Profil darüber.
+
+## Komponentenstruktur
+
+```
+/profil   (nur eingeloggt)
++-- SiteHeader – Profilkreis zeigt jetzt das Foto bzw. die Initialen               → AC-11
++-- main#inhalt
+|   +-- Seitenkopf „Mein Profil" · Aktionen „Profil bearbeiten", „Vorschau"
+|   +-- ProfilAnsicht (eigene Sicht: alle Felder, mit Schloss-Symbol an „nicht öffentlich")
+|   |     Foto/Initialen 120 px · Name · Studiengang + Jahrgang · Beruf/Firma · Stadt
+|   |     Kurzvorstellung · Interessen als Chips · LinkedIn-Link
+|   |     leer (Profil noch nicht angelegt): LeerZustand „Leg dein Profil an" → /profil/bearbeiten
+|   +-- Vorschau-Umschalter: zeigt die ProfilKarte so, wie andere Mitglieder sie sehen   → AC-9
+|   +-- KontoEinstellungen (unverändert aus PROJ-2: Abmelden, Konto löschen)
++-- SiteFooter
+
+/profil/bearbeiten   (nur eingeloggt)                                                  → AC-1 bis AC-7, AC-10 bis AC-15
++-- Seitenkopf „Profil anlegen" (erstes Mal) bzw. „Profil bearbeiten"
++-- FotoFeld: Foto/Initialen · „Foto wählen"/„Foto ändern" · „Foto entfernen"
+|     Hinweis: „Nur ein Foto von dir. Sehen nur eingeloggte Mitglieder."            → AC-15
+|     eigener Upload, sofort gespeichert, mit Lade- und Fehlerzustand               → EC-6, EC-8
++-- ProfilFormular (react-hook-form + Zod)
+|     Pflicht (mit *): Vorname · Nachname · Studiengang (MMK/MPG) · Abschlussjahr
+|     Freiwillig: Beruf/Firma · Stadt · Kurzvorstellung (Zähler 0/500 + Hinweis „keine sensiblen
+|       Angaben") · Interessen (Schlagworte, Enter zum Hinzufügen) · LinkedIn-Link
+|     Neben Stadt, Beruf/Firma, LinkedIn je ein Schalter „Für Mitglieder sichtbar"     → AC-7
+|     Beispieltexte in allen Feldern (Heuristik 6), Fehler direkt am Feld            → AC-3
+|     „Abbrechen" (bei Änderungen Rückfrage im AlertDialog) · „Speichern"             → AC-5
++-- nach dem Speichern: Weiterleitung zu /profil?hinweis=profil-gespeichert            → AC-4
+```
+
+**Erster Login (AC-1):** Anmelden und E-Mail-Bestätigung prüfen nach Erfolg, ob das Profil Vorname und Nachname hat. Wenn nicht und kein bestimmtes Ziel (`weiter`) angegeben ist, geht es zu `/profil/bearbeiten` statt zum Dashboard. Danach erinnert nur noch der Profil-Hinweis auf dem Dashboard (PROJ-5 AC-6).
+
+## Code Structure
+
+| Modul / Pfad | Verantwortung und Schnittstelle | Erlaubte Abhängigkeiten |
+| --- | --- | --- |
+| `src/features/profil/profil.schema.ts` | Zod-Schemas: `profilEingabe` (alle Felder mit Grenzen, siehe Data Model) und `fotoDatei` (Typ, Größe); Client und Server nutzen dasselbe | `zod` |
+| `src/features/profil/profil.rules.ts` | Rein: `istVollstaendig(profil)`, `sichtbareFelder(profil)` (was andere sehen, AC-7/AC-9), `interessenBereinigen(liste)` (trimmen, doppelte ohne Groß/Klein entfernen, max. 10), `initialen(vorname, nachname)` | `zod` (nur Typen) |
+| `src/features/profil/profil.data.ts` | Nur Server: `eigenesProfil()` (über die Sitzung, RLS), `fotoAdresse(pfad)` → signierte Adresse (1 Stunde) | `server-only`, `src/lib/supabase/server.ts` |
+| `src/features/profil/profil.actions.ts` | Server Actions: `profilSpeichern` (validiert, schreibt nur eigene Zeile, leitet weiter), `fotoHochladen` (prüft, verarbeitet, lädt hoch, löscht altes), `fotoEntfernen` | `profil.schema`, `profil.rules`, `src/lib/supabase/server.ts`, `src/lib/bild.ts` |
+| `src/lib/bild.ts` | Nur Server: `profilbildAufbereiten(datei)` → quadratisch 512 × 512, WebP, Drehung nach EXIF korrigiert, **alle Metadaten entfernt** (AC-14) | `sharp` |
+| `src/features/profil/profil-ansicht.tsx`, `profil-karte.tsx` | Eigene Ansicht bzw. Karte für andere (Vorschau; später auch PROJ-6) | `avatar`, `badge`, `profil.rules` |
+| `src/features/profil/profil-formular.tsx`, `foto-feld.tsx`, `interessen-feld.tsx` | Client: Formular, Foto-Upload, Schlagwort-Eingabe | `form`, `input`, `textarea`, `select`, `switch`, `alert-dialog`, `profil.schema`, `profil.actions` |
+| `src/components/profil-avatar.tsx` | Gemeinsam: rundes Foto oder Initialen in Größen 40/120 px; ersetzt die Initialen im Profilkreis | shadcn `avatar` |
+| `src/lib/supabase/nutzer.ts` | `angemeldeterNutzer()` liefert zusätzlich `vorname`, `nachname`, `fotoAdresse` für den Header | `profil`-Tabelle über die Sitzung |
+| `src/app/profil/page.tsx`, `src/app/profil/bearbeiten/page.tsx` | Seiten | `src/features/profil/` |
+| `src/features/konto/konto.actions.ts` | `anmelden`/`adresseBestaetigen`: Ziel bei leerem Profil `/profil/bearbeiten`; `kontoLoeschenAktion`: löscht vor dem Konto die Fotos des Mitglieds (EC-7, AC-16) | `src/features/profil/profil.data.ts` |
+| `src/features/dashboard/dashboard.data.ts` | `profilUebersicht()` liest jetzt echt: Vorname und `istVollstaendig` (PROJ-5 AC-1, AC-6) | `src/features/profil/` |
+| `supabase/migrations/2026111…_profil_felder.sql` | Spalten, Prüfregeln, Spaltenrechte, Sicht für andere Mitglieder, Foto-Speicher mit Zugriffsregeln | — |
+| `next.config.ts` | Server Actions dürfen bis 6 MB empfangen (Foto bis 5 MB + Formular) | — |
+
+## Footprint
+
+- **Code und Tests:** `src/features/profil/` (≈ 11 Module mit Tests), `src/lib/bild.ts`, `src/components/profil-avatar.tsx`, 2 Seiten; Änderungen in `nutzer.ts`, `kopfzeile.tsx`/`profil-link.tsx`, `konto.actions.ts`, `dashboard.data.ts`, `next.config.ts`
+- **Migrationen, Tabellen, Zugriffsregeln:** 1 Migration: neue Spalten in `profiles`, Spaltenrechte, Sicht `profile_fuer_mitglieder`, Storage-Bucket `profilfotos` mit 4 Zugriffsregeln
+- **Umgebungsvariablen:** none
+- **Pakete:** `sharp` (ist über Next.js schon installiert, wird ausdrücklich als Abhängigkeit eingetragen)
+- **Anbindung:** Route `/profil` (besteht), neue Route `/profil/bearbeiten`, Profilkreis im Header, Ziel nach dem ersten Login
+
+## Data Model
+
+**Tabelle `profiles` (besteht, eine Zeile pro Konto)** – neue Spalten, alle anfangs leer:
+
+| Feld | Typ und Grenzen | Pflicht im Formular |
+| --- | --- | --- |
+| Vorname, Nachname | Text, 1–50 Zeichen | ja |
+| Studiengang | genau einer von: MMK, MPG | ja |
+| Abschlussjahr | Zahl, 1990 bis aktuelles Jahr + 5 (für Studis das voraussichtliche) | ja |
+| Beruf/Firma | Text, max. 100 | nein |
+| Stadt | Text, max. 60, nur Stadt (keine Straße; Hinweis am Feld) | nein |
+| Kurzvorstellung | Text, max. 500 | nein |
+| Interessen | Liste von Schlagworten, max. 10, je 2–30 Zeichen, frei eingegeben | nein |
+| LinkedIn | Adresse, muss mit `https://www.linkedin.com/` oder `https://linkedin.com/` beginnen | nein |
+| Foto-Pfad | Pfad der Datei im Foto-Speicher oder leer | – |
+| Sichtbarkeit Stadt | ja/nein, **Standard: nein** (Datenschutz durch Voreinstellung, Art. 25 Abs. 2 DSGVO) | – |
+| Sichtbarkeit Beruf/Firma | ja/nein, Standard: ja | – |
+| Sichtbarkeit LinkedIn | ja/nein, Standard: ja | – |
+
+Die Grenzen prüft die Datenbank zusätzlich selbst (Prüfregeln), nicht nur das Formular.
+
+**Vollständig** ist ein Profil, wenn Vorname, Nachname, Studiengang und Abschlussjahr gesetzt sind.
+
+**Sicht `profile_fuer_mitglieder` (neu):** Das, was andere Mitglieder von einem Profil sehen dürfen: id, Vorname, Nachname, Studiengang, Abschlussjahr, Kurzvorstellung, Interessen, Foto-Pfad – und Stadt, Beruf/Firma, LinkedIn **nur, wenn freigegeben**, sonst leer. Nur vollständige Profile, nur für eingeloggte Mitglieder, nie für Besucher. PROJ-6 und PROJ-7 lesen fremde Profile ausschließlich hierüber; die Tabelle selbst bleibt „nur die eigene Zeile".
+
+**Foto-Speicher `profilfotos` (neu, privat):** Eine Datei pro Mitglied unter `<Konto-ID>/<Zufalls-ID>.webp`. Die Zufalls-ID macht alte Adressen nach einem Wechsel wertlos.
+
+## Behaviors & Access
+
+```
+- Eigenes Profil lesen — nur die Person selbst (bestehende Regel „read own row")
+- Eigenes Profil ändern — nur die Person selbst, nur die neuen Profilspalten (Spaltenrechte; id, Zeitstempel und Zustimmung bleiben gesperrt)   → AC-8
+- Fremde Profile lesen — eingeloggte Mitglieder, nur über die Sicht, nur freigegebene Felder   → AC-7
+- Profil anlegen/löschen — niemand direkt (Zeile entsteht mit dem Konto, verschwindet mit ihm)
+- Foto hochladen, ersetzen, löschen — nur in den eigenen Ordner (`<eigene Konto-ID>/…`)
+- Foto ansehen — nur eingeloggte Mitglieder, über signierte Adressen mit 1 Stunde Gültigkeit; Besucher bekommen nichts   → AC-13
+```
+
+**Server-Prüfung:** Jede Aktion prüft die Anmeldung, validiert mit demselben Zod-Schema wie das Formular und schreibt über die Sitzung des Mitglieds – die Zugriffsregeln der Datenbank greifen also zusätzlich. Text wird nie als HTML ausgegeben (React escapt; AC-10).
+
+**Foto-Ablauf (AC-11, AC-12, AC-14, EC-6, EC-8):** Datei ankommt → Typ (JPG/PNG/WebP, am Inhalt erkannt, nicht nur an der Endung) und Größe (≤ 5 MB) prüfen → zuschneiden, umwandeln, Metadaten entfernen → neue Datei hochladen → Pfad im Profil setzen → alte Datei löschen. Schlägt ein Schritt fehl, bleibt das alte Foto und es erscheint eine Meldung.
+
+**Konto löschen (AC-16, EC-7):** Vor dem Löschen des Kontos werden alle Dateien im Ordner des Mitglieds entfernt; das Profil verschwindet wie bisher mit dem Konto.
+
+## Design-Umsetzung
+
+- Profilansicht als weiße Kachel: Foto links (120 px, rund), rechts Name in Oswald, Studiengang-Badge (`mmk`/`mpg`) und Jahrgang; darunter Kurzvorstellung und Interessen-Chips (hellgrau).
+- Formular einspaltig auf Mobil, ab `md` zweispaltig für kurze Felder (Vorname/Nachname, Studiengang/Jahrgang).
+- Schalter „Für Mitglieder sichtbar" direkt rechts neben dem jeweiligen Feld, beschriftet.
+
+## Dependencies
+
+- `sharp` – Bildbearbeitung auf dem Server (Zuschneiden, WebP, Metadaten entfernen). Wird von Next.js schon mitgebracht.
+
+## Settings the user makes
+
+none – Foto-Speicher, Zugriffsregeln und Spalten kommen per Migration (`supabase db push`).
+
+## Technical Decisions
+
+| Decision | Rationale | Alternative considered | Trade-off | Date |
+| --- | --- | --- | --- | --- |
+| Profil als eigenes Feature-Modul `src/features/profil/` | Pack-Konvention; Konto (PROJ-2) bleibt getrennt | Im Konto-Modul | Zwei Module für eine Seite | 2026-11-16 |
+| Fremde Profile nur über eine Sicht mit freigegebenen Feldern | AC-7 an der Datenbank durchgesetzt, nicht nur im Code; PROJ-6/7 können es nicht vergessen | Spalten-Filter im Code | Eine zusätzliche Sicht | 2026-11-16 |
+| Privater Foto-Speicher mit signierten Adressen | AC-13: Besucher bekommen keine Fotos, auch nicht mit der Adresse | Öffentlicher Bucket | Adressen laufen nach 1 Stunde ab und werden je Seitenaufruf neu erzeugt | 2026-11-16 |
+| Foto auf dem Server neu kodieren (sharp) statt die Originaldatei zu speichern | Entfernt GPS und Kameradaten zuverlässig (AC-14), einheitliche Größe, kleinere Dateien | Original speichern, im Browser verkleinern | Rechenzeit beim Hochladen | 2026-11-16 |
+| Stadt standardmäßig nicht sichtbar, Beruf/LinkedIn standardmäßig sichtbar | Datenschutz durch Voreinstellung für den Standort (PRD: Standort freiwillig und grob) | Alles sichtbar | Mitglieder müssen die Stadt aktiv freigeben | 2026-11-16 |
+| Interessen als freie Schlagworte, bereinigt (Leerzeichen, Doppelte) | Vom Team gewählt | Feste Liste | Schlechter filterbar in PROJ-6 | 2026-11-16 |
+| Erstes Login führt zu `/profil/bearbeiten`, nur wenn das Profil leer ist | AC-1, ohne dauerhaften Zwang | Dashboard sperren, bis das Profil steht | Wer abbricht, sieht danach nur noch den Hinweis auf dem Dashboard | 2026-11-16 |
+| Upload-Grenze der Server Actions auf 6 MB | Standard ist 1 MB, Fotos dürfen 5 MB haben | Upload direkt aus dem Browser in den Speicher | Größere Anfragen an den Server | 2026-11-16 |
+
+## Open Questions
+
+- [ ] Stadt ist freier Text. Für die Karte in PROJ-6 braucht es Koordinaten – dort entscheiden, ob die Stadt aus einer Liste gewählt wird (dann ändert sich dieses Feld per `/refine PROJ-4`).

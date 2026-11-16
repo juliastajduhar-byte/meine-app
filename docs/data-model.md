@@ -9,7 +9,7 @@
 | Entität | Was sie darstellt | Gehört / sichtbar für |
 |---------|-------------------|-----------------------|
 | Konto | Anmeldedaten einer Person (E-Mail, Passwort nur als Hash, Bestätigungsstatus), verwaltet von der Anmeldung selbst, nicht von uns gespeichert | nur die Person selbst |
-| Profil | Das Profil einer Person: Zeitpunkt der Zustimmung zu den Nutzungsbedingungen, dazu Name, Studiengang (MMK/MPG), Abschlussjahr, Beruf, Kurzvorstellung, optional grober Standort | Besitzer ändert; Mitglieder sehen nur die freigegebenen Felder; nicht öffentliche Felder nie öffentlich |
+| Profil | Das Profil einer Person: Zeitpunkt der Zustimmung zu den Nutzungsbedingungen, dazu Vorname, Nachname, Studiengang (MMK/MPG), Abschlussjahr, Beruf/Firma, Kurzvorstellung, Interessen (freie Schlagworte), LinkedIn, optional Stadt, optional Profilfoto, und je Feld, ob Stadt, Beruf/Firma und LinkedIn für Mitglieder sichtbar sind | Besitzer ändert; andere eingeloggte Mitglieder sehen nur freigegebene Felder (über eine eigene Sicht); Besucher sehen nichts, auch keine Fotos |
 | Chat | Eine Unterhaltung, einzeln oder als Gruppe; eine Gruppe hat Name, Beschreibung, Kategorie (Studium, Karriere, Regionen, Interessen) und Sichtbarkeit (offen/privat) | Einzelchat: nur Teilnehmer. Gruppe: Name, Kategorie, Beschreibung und Mitgliederzahl sehen alle Mitglieder, Nachrichten und Teilnehmerliste nur Teilnehmer |
 | Chat-Teilnahme | Wer in welchem Chat ist, mit Rolle (Verwalter oder Mitglied) und Status (dabei oder angefragt) | Teilnehmer des Chats; eine Anfrage sehen die anfragende Person und der Verwalter |
 | Nachricht | Eine Text-Nachricht in einem Chat | nur Teilnehmer des Chats |
@@ -18,7 +18,7 @@
 
 ## Beziehungen
 
-- Eine Person hat genau ein Konto und genau ein Profil; das Profil entsteht automatisch beim ersten Anlegen des Kontos und verschwindet mit dem Konto.
+- Eine Person hat genau ein Konto und genau ein Profil; das Profil entsteht automatisch beim ersten Anlegen des Kontos und verschwindet mit dem Konto, samt Profilfoto.
 - Ein Profil nimmt an vielen Chats teil, und ein Chat hat viele Teilnehmer (über die Chat-Teilnahme).
 - Ein Chat hat viele Nachrichten; jede Nachricht gehört zu genau einem Chat und hat genau einen Absender (ein Profil).
 - Ein Profil schreibt viele Wissensbeiträge; jeder Beitrag gehört zu genau einem Profil.

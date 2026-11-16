@@ -1,0 +1,32 @@
+# PROJ-4 Aufgaben
+
+> Erstellt von `/tasks` aus `spec.md` + `design.md`. `[P]` = parallel: keine gemeinsamen Dateien mit anderen `[P]`-Aufgaben derselben Stufe.
+> Stufen laufen nacheinander. Jede Aufgabe nennt die AC-IDs aus `spec.md` (Kette AC → Aufgabe → Test).
+
+## Stufe 1 — Daten und Regeln
+
+- [ ] T1 [P]  Migration: Profilspalten mit Prüfregeln, Spaltenrechte, Sicht `profile_fuer_mitglieder`, privater Bucket `profilfotos` mit Zugriffsregeln  · files: supabase/migrations/20261116120000_profil_felder.sql  · → AC-6, AC-7, AC-8, AC-11, AC-13
+- [ ] T2 [P]  Zod-Schemas und reine Regeln (`istVollstaendig`, `sichtbareFelder`, `interessenBereinigen`, `initialen`) + Tests  · files: src/features/profil/profil.schema.ts, src/features/profil/profil.schema.test.ts, src/features/profil/profil.rules.ts, src/features/profil/profil.rules.test.ts  · → AC-2, AC-3, AC-6, AC-7, AC-9, EC-3, EC-6
+- [ ] T3 [P]  Bildaufbereitung (512 × 512, WebP, Metadaten weg) + Test; `sharp` als Abhängigkeit; Upload-Grenze 6 MB  · files: src/lib/bild.ts, src/lib/bild.test.ts, package.json, next.config.ts  · → AC-11, AC-14, EC-6
+
+## Stufe 2 — Server und Anzeige
+
+- [ ] T4 [P]  Datenzugriff und Server Actions: `eigenesProfil`, `fotoAdresse`, `profilSpeichern`, `fotoHochladen`, `fotoEntfernen` + Tests  · files: src/features/profil/profil.data.ts, src/features/profil/profil.actions.ts, src/features/profil/profil.actions.test.ts  · → AC-3, AC-4, AC-8, AC-11, AC-12, AC-14, EC-1, EC-2, EC-6, EC-8
+- [ ] T5 [P]  Avatar (Foto oder Initialen), Profilansicht und Vorschau-Karte + Tests  · files: src/components/profil-avatar.tsx, src/features/profil/profil-ansicht.tsx, src/features/profil/profil-karte.tsx, src/features/profil/profil-ansicht.test.tsx  · → AC-9, AC-10, AC-11, EC-5
+
+## Stufe 3 — Formular und Anbindung
+
+- [ ] T6 [P]  Profilformular mit Interessen- und Foto-Feld, Hinweisen, Abbrechen mit Rückfrage + Tests  · files: src/features/profil/profil-formular.tsx, src/features/profil/interessen-feld.tsx, src/features/profil/foto-feld.tsx, src/features/profil/profil-formular.test.tsx  · → AC-2, AC-3, AC-5, AC-6, AC-7, AC-15, EC-2, EC-3, EC-6, EC-8
+- [ ] T7 [P]  Foto im Profilkreis: `angemeldeterNutzer()` mit Name und Foto, Header zeigt Avatar + Tests  · files: src/lib/supabase/nutzer.ts, src/components/kopfzeile.tsx, src/components/profil-link.tsx, src/components/profil-link.test.tsx, src/components/mobil-menue.tsx  · → AC-11
+- [ ] T8 [P]  Erster Login zum Formular, Fotos beim Konto löschen entfernen, echter Vorname auf dem Dashboard + Tests  · files: src/features/konto/konto.actions.ts, src/features/konto/konto.actions.test.ts, src/features/konto/konto.data.ts, src/features/dashboard/dashboard.data.ts  · → AC-1, AC-16, EC-7
+
+## Stufe 4 — Seiten und Abschluss
+
+- [ ] T9  Seiten `/profil` und `/profil/bearbeiten`, Hinweis „Profil gespeichert"  · files: src/app/profil/page.tsx, src/app/profil/bearbeiten/page.tsx, src/components/rueckmeldung.tsx, src/components/rueckmeldung.test.tsx  · → AC-1, AC-4, AC-5, AC-9
+- [ ] T10  Migration ins Test-Projekt übertragen; Zugriffsregeln mit dem öffentlichen Schlüssel prüfen (Sicht und Fotos für Besucher gesperrt, fremde Zeilen nicht änderbar)  · files: —  · → AC-7, AC-8, AC-13
+- [ ] T11  Prüfen: `npm run check`, Browser (Anlegen, Bearbeiten, Foto, Vorschau, 360 px, Tastatur)  · files: —  · → AC-1 bis AC-16
+
+## Parallelisierung
+
+- Stufen sind Schranken; `[P]`-Aufgaben einer Stufe teilen keine Dateien.
+- Keine `[user]`-Aufgaben: Bucket und Zugriffsregeln kommen per Migration.
