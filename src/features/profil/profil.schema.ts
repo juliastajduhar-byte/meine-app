@@ -1,0 +1,73 @@
+import { z } from "zod"
+import { interessenBereinigen, MAX_INTERESSEN } from "./profil.rules"
+
+// Validation for the profile form. The same schema checks while typing (client) and in the
+// Server Action (server, AC-3). Form values are strings and booleans; the output is ready to store.
+
+export const MELDUNGEN_PROFIL = {
+  vorname: "Bitte gib deinen Vornamen ein.",
+  nachname: "Bitte gib deinen Nachnamen ein.",
+  studiengang: "Bitte wähl deinen Studiengang.",
+  abschlussjahr: "Bitte gib ein Jahr zwischen 1990 und {max} ein, z. B. 2024.",
+  stadt: "Bitte nur die Stadt angeben, ohne Straße oder Hausnummer.",
+  linkedin: "Bitte gib einen LinkedIn-Link ein, der mit https://www.linkedin.com/ beginnt.",
+  interesse: "Ein Schlagwort braucht 2 bis 30 Zeichen.",
+  foto: "Bitte wähl ein Bild (JPG, PNG oder WebP) bis 5 MB.",
+} as const
+
+const LEER_ZU_NULL = (wert: string) => (wert === "" ? null : wert)
+
+function freiwillig(max: number, meldung?: string) {
+  return z
+    .string()
+    .trim()
+    .max(max, { error: meldung ?? `Bitte höchstens ${max} Zeichen.` })
+    .transform(LEER_ZU_NULL)
+}
+
+export function hoechstesAbschlussjahr(heute = new Date()) {
+  return heute.getFullYear() + 5
+}
+
+export const profilEingabe = z.object({
+  vorname: z.string().trim().min(1, { error: MELDUNGEN_PROFIL.vorname }).max(50, { error: "Bitte höchstens 50 Zeichen." }),
+  nachname: z.string().trim().min(1, { error: MELDUNGEN_PROFIL.nachname }).max(50, { error: "Bitte höchstens 50 Zeichen." }),
+  studiengang: z.enum(["MMK", "MPG"], { error: MELDUNGEN_PROFIL.studiengang }),
+  abschlussjahr: z
+    .string()
+    .trim()
+    .regex(/^\d{4}$/, { error: MELDUNGEN_PROFIL.abschlussjahr.replace("{max}", String(hoechstesAbschlussjahr())) })
+    .transform(Number)
+    .refine((jahr) => jahr >= 1990 && jahr <= hoechstesAbschlussjahr(), {
+      error: MELDUNGEN_PROFIL.abschlussjahr.replace("{max}", String(hoechstesAbschlussjahr())),
+    }),
+  beruf: freiwillig(100),
+  // City level only (AC-6): no digits, so no street numbers or postcodes.
+  stadt: freiwillig(60).refine((wert) => wert === null || !/\d/.test(wert), { error: MELDUNGEN_PROFIL.stadt }),
+  // EC-3: the form shows a counter and blocks saving above 500.
+  kurzvorstellung: freiwillig(500, "Bitte kürz deine Kurzvorstellung auf 500 Zeichen."),
+  interessen: z
+    .array(z.string())
+    .transform(interessenBereinigen)
+    .pipe(z.array(z.string().min(2, { error: MELDUNGEN_PROFIL.interesse }).max(30, { error: MELDUNGEN_PROFIL.interesse })).max(MAX_INTERESSEN)),
+  linkedin: z
+    .string()
+    .trim()
+    .refine((wert) => wert === "" || /^https:\/\/(www\.)?linkedin\.com\/\S+$/.test(wert), { error: MELDUNGEN_PROFIL.linkedin })
+    .transform(LEER_ZU_NULL),
+  stadtSichtbar: z.boolean(),
+  berufSichtbar: z.boolean(),
+  linkedinSichtbar: z.boolean(),
+})
+
+export type ProfilFormularWerte = z.input<typeof profilEingabe>
+export type ProfilDaten = z.output<typeof profilEingabe>
+
+export const ERLAUBTE_BILDTYPEN = ["image/jpeg", "image/png", "image/webp"] as const
+export const MAX_FOTO_BYTES = 5 * 1024 * 1024
+
+/** EC-6, first check on the declared type and size; the image itself is checked again on the server. */
+export const fotoDatei = z
+  .instanceof(Blob, { error: MELDUNGEN_PROFIL.foto })
+  .refine((d) => d.size > 0 && d.size <= MAX_FOTO_BYTES, { error: MELDUNGEN_PROFIL.foto })
+  .refine((d) => (ERLAUBTE_BILDTYPEN as readonly string[]).includes(d.type), { error: MELDUNGEN_PROFIL.foto })

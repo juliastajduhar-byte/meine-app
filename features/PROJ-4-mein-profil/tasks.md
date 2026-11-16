@@ -5,9 +5,9 @@
 
 ## Stufe 1 — Daten und Regeln
 
-- [ ] T1 [P]  Migration: Profilspalten mit Prüfregeln, Spaltenrechte, Sicht `profile_fuer_mitglieder`, privater Bucket `profilfotos` mit Zugriffsregeln  · files: supabase/migrations/20261116120000_profil_felder.sql  · → AC-6, AC-7, AC-8, AC-11, AC-13
-- [ ] T2 [P]  Zod-Schemas und reine Regeln (`istVollstaendig`, `sichtbareFelder`, `interessenBereinigen`, `initialen`) + Tests  · files: src/features/profil/profil.schema.ts, src/features/profil/profil.schema.test.ts, src/features/profil/profil.rules.ts, src/features/profil/profil.rules.test.ts  · → AC-2, AC-3, AC-6, AC-7, AC-9, EC-3, EC-6
-- [ ] T3 [P]  Bildaufbereitung (512 × 512, WebP, Metadaten weg) + Test; `sharp` als Abhängigkeit; Upload-Grenze 6 MB  · files: src/lib/bild.ts, src/lib/bild.test.ts, package.json, next.config.ts  · → AC-11, AC-14, EC-6
+- [x] T1 [P]  Migration: Profilspalten mit Prüfregeln, Spaltenrechte, Sicht `profile_fuer_mitglieder`, privater Bucket `profilfotos` mit Zugriffsregeln  · files: supabase/migrations/20261116120000_profil_felder.sql  · → AC-6, AC-7, AC-8, AC-11, AC-13
+- [x] T2 [P]  Zod-Schemas und reine Regeln (`istVollstaendig`, `sichtbareFelder`, `interessenBereinigen`, `initialen`) + Tests  · files: src/features/profil/profil.schema.ts, src/features/profil/profil.schema.test.ts, src/features/profil/profil.rules.ts, src/features/profil/profil.rules.test.ts  · → AC-2, AC-3, AC-6, AC-7, AC-9, EC-3, EC-6
+- [x] T3 [P]  Bildaufbereitung (512 × 512, WebP, Metadaten weg) + Test; `sharp` als Abhängigkeit; Upload-Grenze 6 MB  · files: src/lib/bild.ts, src/lib/bild.test.ts, package.json, next.config.ts  · → AC-11, AC-14, EC-6
 
 ## Stufe 2 — Server und Anzeige
 
