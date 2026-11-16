@@ -5,9 +5,9 @@
 
 ## Stufe 1 — Daten, Regeln, Mail
 
-- [ ] T1 [P]  Migration: `chats`, `chat_teilnahmen`, `nachrichten`, `meldungen`, Sicht `gruppen_uebersicht`, Datenbankfunktionen (Einzelchat öffnen, Gruppe erstellen/beitreten/verlassen/bearbeiten, Anfrage beantworten, Verwalter ernennen, stummschalten, gelesen, melden), Aufräum-Trigger, Zugriffsregeln, Realtime  · files: supabase/migrations/20261116150000_chats.sql  · → AC-1 bis AC-8, AC-10 bis AC-12, AC-16, AC-19 bis AC-24, EC-2 bis EC-4, EC-8 bis EC-11
-- [ ] T2 [P]  Zod-Schemas und reine Regeln + Tests  · files: src/features/chats/chats.schema.ts, src/features/chats/chats.schema.test.ts, src/features/chats/chats.rules.ts, src/features/chats/chats.rules.test.ts  · → AC-1, AC-9, AC-10, AC-16, AC-17, AC-18, EC-5, EC-7
-- [ ] T3 [P]  Mailversand über Brevo (ohne Schlüssel: nur Log) + Test; Platzhalter in `.env.local.example`  · files: src/lib/mail.ts, src/lib/mail.test.ts, .env.local.example  · → AC-23
+- [x] T1 [P]  Migration: `chats`, `chat_teilnahmen`, `nachrichten`, `meldungen`, Sicht `gruppen_uebersicht`, Datenbankfunktionen (Einzelchat öffnen, Gruppe erstellen/beitreten/verlassen/bearbeiten, Anfrage beantworten, Verwalter ernennen, stummschalten, gelesen, melden), Aufräum-Trigger, Zugriffsregeln, Realtime  · files: supabase/migrations/20261116150000_chats.sql  · → AC-1 bis AC-8, AC-10 bis AC-12, AC-16, AC-19 bis AC-24, EC-2 bis EC-4, EC-8 bis EC-11
+- [x] T2 [P]  Zod-Schemas und reine Regeln + Tests  · files: src/features/chats/chats.schema.ts, src/features/chats/chats.schema.test.ts, src/features/chats/chats.rules.ts, src/features/chats/chats.rules.test.ts  · → AC-1, AC-9, AC-10, AC-16, AC-17, AC-18, EC-5, EC-7
+- [x] T3 [P]  Mailversand über Brevo (ohne Schlüssel: nur Log) + Test; Platzhalter in `.env.local.example`  · files: src/lib/mail.ts, src/lib/mail.test.ts, .env.local.example  · → AC-23
 
 ## Stufe 2 — Server
 
