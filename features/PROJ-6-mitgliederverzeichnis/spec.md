@@ -22,7 +22,7 @@
 - [ ] **AC-2** — Angenommen ein Mitglied tippt in die Suche, wenn es einen Namen oder Begriff eingibt, dann filtert die Liste passend
 - [ ] **AC-3** — Angenommen ein Mitglied wählt Filter (Studiengang: Alle/MMK/MPG, Stadt, Jahrgang), wenn es sie setzt, dann zeigen Liste und Karte sofort nur Treffer; „Filter zurücksetzen" stellt alles wieder her _(neu gefasst 2026-11-16)_
 - [ ] **AC-4** — Angenommen es gibt keine Treffer, wenn gesucht oder gefiltert wird, dann erscheint ein Leer-Hinweis mit „Filter zurücksetzen"
-- [ ] **AC-5** — Angenommen ein Mitglied sieht die Karte, wenn Mitglieder ihre Stadt freigegeben haben, dann zeigt eine eigene, feste Deutschlandkarte (ohne Zoomen, ohne fremden Kartendienst) je Stadt einen Kreis mit der Zahl der Mitglieder dort, nie einzelne Personen oder genaue Orte _(neu gefasst 2026-11-16)_
+- [ ] **AC-5** — Angenommen ein Mitglied sieht die Karte, wenn Mitglieder ihre Stadt freigegeben haben, dann zeigt eine eigene, feste Deutschlandkarte (ohne Zoomen, ohne fremden Kartendienst) je Ballungsraum einen Kreis mit der Zahl der Mitglieder dort und dem Namen der größten Stadt; Städte im Umkreis von 25 km zählen zum selben Ballungsraum (z. B. Heidelberg zu Mannheim); nie einzelne Personen oder genaue Orte _(neu gefasst 2026-11-16)_
 - [ ] **AC-6** — Angenommen ein Mitglied klickt auf einen Eintrag der Liste, wenn das Profil geöffnet wird, dann sieht es nur die freigegebenen Felder _(neu gefasst 2026-11-16: Klick auf einen Kreis siehe AC-13)_
 - [ ] **AC-7** — Angenommen ein Mitglied sieht ein fremdes Profil, wenn es „Nachricht schreiben" klickt, dann öffnet sich der Chat mit dieser Person (PROJ-7)
 - [ ] **AC-8** — Angenommen ein Mitglied hat Standort oder Felder auf „nicht öffentlich" gestellt, wenn andere das Verzeichnis nutzen, dann tauchen diese Daten nirgends auf, auch nicht in Karte oder Suche
@@ -30,7 +30,7 @@
 - [ ] **AC-10** — Angenommen ein Besucher ist nicht eingeloggt, wenn er das Verzeichnis aufruft, dann wird er zum Login geleitet
 - [ ] **AC-11** — ~~Angenommen die Karte nutzt einen externen Kartendienst, wenn sie geladen wird, dann geschieht dies erst nach einer Zustimmung des Mitglieds~~ _(gestrichen 2026-11-16: die Karte kommt ohne fremden Dienst aus, es wird nichts an Dritte geladen)_
 - [ ] **AC-12** — Angenommen ein Mitglied hat keine Stadt, sie nicht freigegeben oder eine Stadt, die das System nicht kennt, wenn das Verzeichnis angezeigt wird, dann steht es weiter in der Liste, aber auf der Karte zählt es nicht mit
-- [ ] **AC-13** — Angenommen ein Mitglied klickt auf einen Kreis der Karte, wenn er ausgewählt ist, dann zeigt die Liste nur die Mitglieder dieser Stadt (mit sichtbarem, entfernbarem Filter „Stadt: Mannheim"); ein zweiter Klick oder „×" hebt das wieder auf
+- [ ] **AC-13** — Angenommen ein Mitglied klickt auf einen Kreis der Karte, wenn er ausgewählt ist, dann zeigt die Liste nur die Mitglieder dieses Ballungsraums (mit sichtbarem, entfernbarem Filter „Karte: Mannheim und Umgebung"); ein zweiter Klick oder „×" hebt das wieder auf
 - [ ] **AC-14** — Angenommen ein Mitglied nutzt nur die Tastatur oder einen Screenreader, wenn es die Karte bedient, dann sind die Kreise als Knöpfe erreichbar und beschriftet („Mannheim, 12 Mitglieder")
 
 ## Edge Cases
@@ -59,3 +59,4 @@
 | Nur Deutschland auf der Karte | Vom Team gewählt; übersichtlicher | 2026-11-16 |
 | Liste und Karte nebeneinander statt Umschalter (AC-1, AC-3) | Wireframe | 2026-11-16 |
 | Kein komplettes Ausblenden aus dem Verzeichnis; der Standort-Schalter im Profil entscheidet über die Karte | Vom Team entschieden | 2026-11-16 |
+| Städte im Umkreis von 25 km zu einem Ballungsraum zusammengefasst (AC-5, AC-13) | Nahe Städte (Mannheim/Heidelberg) überdeckten sich sonst auf der Karte; das Team wollte Ballungsräume sehen | 2026-11-16 |

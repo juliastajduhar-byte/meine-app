@@ -5,7 +5,11 @@ import { DEUTSCHLAND_PFAD, KARTE } from "./deutschland-umriss.rules"
 import { kreisGroesse, type StadtPunkt } from "./mitglieder.rules"
 
 // AC-5, AC-13, AC-14, EC-1, EC-2: a fixed map of Germany (no zoom, no outside service) with one
-// circle per city. Circles are real buttons, so keyboard and screen reader can use them.
+// circle per metropolitan area. Circles are real buttons, so keyboard and screen reader can use them.
+
+function bezeichnung(p: StadtPunkt) {
+  return p.staedte.length > 1 ? `${p.stadt} und Umgebung` : p.stadt
+}
 export function DeutschlandKarte({
   punkte,
   ohneKarte,
@@ -42,8 +46,8 @@ export function DeutschlandKarte({
                   <button
                     type="button"
                     aria-pressed={aktiv}
-                    aria-label={`${p.stadt}, ${p.anzahl} ${p.anzahl === 1 ? "Mitglied" : "Mitglieder"}`}
-                    title={p.stadt}
+                    aria-label={`${bezeichnung(p)}, ${p.anzahl} ${p.anzahl === 1 ? "Mitglied" : "Mitglieder"}`}
+                    title={p.staedte.join(", ")}
                     onClick={() => onAuswahl(aktiv ? null : p.stadt)}
                     className={cn(
                       "absolute grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-white text-[11px] font-bold text-white shadow-sm transition-transform hover:z-10 hover:scale-110 focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2",
@@ -58,6 +62,16 @@ export function DeutschlandKarte({
                   >
                     {p.anzahl}
                   </button>
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -translate-y-1/2 whitespace-nowrap text-[11px] font-medium text-foreground"
+                    style={{
+                      left: `calc(${(p.x / KARTE.breite) * 100}% + ${groesse / 2 + 3}px)`,
+                      top: `${(p.y / KARTE.hoehe) * 100}%`,
+                    }}
+                  >
+                    {p.stadt}
+                  </span>
                 </li>
               )
             })}

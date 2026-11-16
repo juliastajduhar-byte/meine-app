@@ -3,14 +3,15 @@ import { DeutschlandKarte } from "./deutschland-karte"
 import type { StadtPunkt } from "./mitglieder.rules"
 
 const punkte: StadtPunkt[] = [
-  { stadt: "Mannheim", anzahl: 12, x: 200, y: 600 },
-  { stadt: "Berlin", anzahl: 1, x: 480, y: 280 },
+  { stadt: "Mannheim", staedte: ["Mannheim", "Heidelberg"], anzahl: 12, x: 200, y: 600 },
+  { stadt: "Berlin", staedte: ["Berlin"], anzahl: 1, x: 480, y: 280 },
 ]
 
 describe("DeutschlandKarte", () => {
   it("zeigt je Stadt einen beschrifteten Kreis mit der Zahl, ohne Namen von Personen (AC-5, AC-14)", () => {
     render(<DeutschlandKarte punkte={punkte} ohneKarte={0} ausgewaehlt={null} onAuswahl={vi.fn()} />)
-    const mannheim = screen.getByRole("button", { name: "Mannheim, 12 Mitglieder" })
+    const mannheim = screen.getByRole("button", { name: "Mannheim und Umgebung, 12 Mitglieder" })
+    expect(mannheim).toHaveAttribute("title", "Mannheim, Heidelberg")
     expect(mannheim).toHaveTextContent("12")
     expect(screen.getByRole("button", { name: "Berlin, 1 Mitglied" })).toBeInTheDocument()
     expect(parseInt(mannheim.style.width)).toBeGreaterThan(parseInt(screen.getByRole("button", { name: /Berlin/ }).style.width))

@@ -1,4 +1,4 @@
-import { erkenneStadt, STAEDTE, stadtVorschlaege } from "./staedte.rules"
+import { erkenneStadt, regionVon, STAEDTE, stadtVorschlaege } from "./staedte.rules"
 
 describe("erkenneStadt", () => {
   it("erkennt Städte unabhängig von Schreibweise und Umlauten (PROJ-6 AC-5)", () => {
@@ -27,6 +27,18 @@ describe("stadtVorschlaege", () => {
 
 // The map's bounds (src/features/mitglieder/deutschland-umriss.ts); shared code must not import features.
 const GRENZEN = { westen: 5.8, osten: 15.1, sueden: 47.2, norden: 55.1 }
+
+describe("regionVon", () => {
+  it("fasst nahe Städte zu einem Ballungsraum um die größere Stadt zusammen (PROJ-6 AC-5)", () => {
+    expect(regionVon("Heidelberg")?.name).toBe("Mannheim")
+    expect(regionVon("Ludwigshafen")?.name).toBe("Mannheim")
+    expect(regionVon("Offenbach am Main")?.name).toBe("Frankfurt am Main")
+    expect(regionVon("Mannheim")?.name).toBe("Mannheim")
+    expect(regionVon("Stuttgart")?.name).toBe("Stuttgart")
+    expect(regionVon("München")?.name).toBe("München")
+    expect(regionVon("Hintertupfingen")).toBeNull()
+  })
+})
 
 describe("STAEDTE", () => {
   it("liegen alle innerhalb der Karte und sind eindeutig", () => {

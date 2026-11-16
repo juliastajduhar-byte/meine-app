@@ -189,3 +189,32 @@ export function stadtVorschlaege(eingabe: string, hoechstens = 8): string[] {
   const enthalten = STAEDTE.filter((st) => !schluessel(st.name).startsWith(s) && schluessel(st.name).includes(s))
   return [...anfang, ...enthalten].slice(0, hoechstens).map((st) => st.name)
 }
+
+/** Cities closer than this belong to one metropolitan area on the map (PROJ-6 AC-5). */
+export const REGION_RADIUS_KM = 25
+
+function abstandKm(a: Stadt, b: Stadt): number {
+  const rad = Math.PI / 180
+  const dLat = (b.lat - a.lat) * rad
+  const dLon = (b.lon - a.lon) * rad * Math.cos(((a.lat + b.lat) / 2) * rad)
+  return 6371 * Math.sqrt(dLat * dLat + dLon * dLon)
+}
+
+// The list is ordered roughly by size, so the bigger city of an area becomes its centre:
+// Heidelberg and Ludwigshafen belong to Mannheim, Offenbach to Frankfurt am Main.
+const REGION = new Map<string, Stadt>()
+const ZENTREN: Stadt[] = []
+for (const stadt of STAEDTE) {
+  const zentrum = ZENTREN.find((z) => abstandKm(z, stadt) <= REGION_RADIUS_KM)
+  if (zentrum) REGION.set(stadt.name, zentrum)
+  else {
+    ZENTREN.push(stadt)
+    REGION.set(stadt.name, stadt)
+  }
+}
+
+/** The centre city of the area a known city belongs to, or null for unknown places. */
+export function regionVon(eingabe: string | null | undefined): Stadt | null {
+  const stadt = erkenneStadt(eingabe)
+  return stadt ? (REGION.get(stadt.name) ?? stadt) : null
+}

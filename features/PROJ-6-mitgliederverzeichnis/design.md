@@ -94,3 +94,9 @@ none
 ## Open Questions
 
 - [x] Ganz ausblenden? → Nein; der Standort-Schalter im Profil steuert, ob man auf der Karte erscheint (PROJ-4 AC-21).
+
+## Umsetzungsnotizen (/build, 2026-11-16)
+
+- **Ballungsräume statt einzelner Städte:** Beim Prüfen als Bild überdeckte Heidelberg die Zahl von Mannheim. Deshalb ordnet `regionVon` (in `src/lib/staedte.rules.ts`) jede Stadt der ersten größeren Stadt der Liste im Umkreis von 25 km zu; die Karte zählt je Ballungsraum, ein Klick setzt den Filter `region` (in der Adresse), der Stadt-Filter der Auswahlliste bleibt die einzelne Stadt. Kreise tragen die Zahl, daneben steht klein der Name der größten Stadt; der Tooltip nennt alle Städte darin.
+- `staedte.ts` und der Umriss heißen `*.rules.ts`, weil die Strukturregel reinen Regeln nur Imports aus `.rules`/`.schema` erlaubt; beide sind reine Daten ohne IO.
+- Keine Migration; Liste und Karte lesen nur `profile_fuer_mitglieder`.

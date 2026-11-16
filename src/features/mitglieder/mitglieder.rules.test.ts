@@ -41,8 +41,10 @@ describe("mitgliederFiltern", () => {
     expect(ids(mitgliederFiltern(alle, filter({ stadt: "Mannheim", studiengang: "MMK" })))).toEqual(["a"])
   })
 
-  it("lässt den Stadtfilter für die Kartenzählung weg", () => {
-    expect(ids(mitgliederFiltern(alle, filter({ stadt: "Mannheim" }), true))).toHaveLength(5)
+  it("filtert nach einem Ballungsraum der Karte und lässt ihn für die Kartenzählung weg (AC-13)", () => {
+    const mitHeidelberg = [...alle, mitglied("f", { stadt: "Heidelberg" })]
+    expect(ids(mitgliederFiltern(mitHeidelberg, filter({ region: "Mannheim" })))).toEqual(["a", "b", "f"])
+    expect(ids(mitgliederFiltern(mitHeidelberg, filter({ region: "Mannheim" }), true))).toHaveLength(6)
   })
 
   it("ignoriert kaputte Filterwerte aus der Adresse", () => {
@@ -51,11 +53,11 @@ describe("mitgliederFiltern", () => {
 })
 
 describe("nachStadtZaehlen", () => {
-  it("zählt je bekannter Stadt und zählt den Rest nicht auf der Karte (AC-5, AC-12)", () => {
-    const { punkte, ohneKarte } = nachStadtZaehlen(alle)
-    expect(punkte.map((p) => [p.stadt, p.anzahl])).toEqual([
-      ["Mannheim", 2],
-      ["München", 1],
+  it("zählt je Ballungsraum und zählt den Rest nicht auf der Karte (AC-5, AC-12, EC-2)", () => {
+    const { punkte, ohneKarte } = nachStadtZaehlen([...alle, mitglied("f", { stadt: "Heidelberg" })])
+    expect(punkte.map((p) => [p.stadt, p.anzahl, p.staedte])).toEqual([
+      ["Mannheim", 3, ["Mannheim", "Heidelberg"]],
+      ["München", 1, ["München"]],
     ])
     expect(ohneKarte).toBe(2)
   })
