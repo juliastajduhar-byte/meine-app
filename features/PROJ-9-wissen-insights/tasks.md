@@ -32,4 +32,5 @@
 - [x] T12  Aktionen: Bild hochladen, Dokument speichern, Bilder aufräumen; Kontolöschung leert den Bildordner + Tests  · files: src/features/wissen/wissen.actions.ts (+test), src/features/konto/konto.data.ts, src/lib/supabase/profilfoto.ts  · → AC-14, EC-6, EC-7
 - [x] T13  Editor mit Werkzeugleiste, Link- und Bild-Dialog; Formular + Tests  · files: src/features/wissen/beitrag-editor.tsx, src/features/wissen/beitrag-formular.tsx (+test)  · → AC-12, AC-14, AC-17
 - [x] T14  Anzeige des Dokuments mit Bildern, Titelbild in Liste und Dashboard + Tests  · files: src/features/wissen/dokument-anzeige.tsx, src/features/wissen/beitrags-liste.tsx, src/features/dashboard/beitrags-vorschau.tsx  · → AC-14, AC-15
-- [ ] T15  Migration ins Test-Projekt übertragen (Supabase-Anmeldung der Befehlszeile abgelaufen), dann Browser-Prüfung eingeloggt  · files: —  · → AC-1 bis AC-17
+- [x] T15  Migration ins Test-Projekt übertragen und Zugriffsregeln als Besucher geprüft  · files: —  · → AC-1 bis AC-17
+- [ ] T16  Browser-Prüfung eingeloggt (Beitrag mit Überschrift, Liste, Link und Bild schreiben, bearbeiten, löschen; zweites Konto ohne Bearbeiten)  · files: —  · → AC-1 bis AC-17
