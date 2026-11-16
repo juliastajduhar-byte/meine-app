@@ -1,6 +1,6 @@
 import { Lock } from "lucide-react"
 import { Kachel } from "@/components/kachel"
-import { ProfilAvatar } from "@/components/profil-avatar"
+import { ProfilFotoGross } from "@/components/profil-foto-gross"
 import { Badge } from "@/components/ui/badge"
 import { initialen, type SichtbaresProfil } from "./profil.rules"
 
@@ -30,7 +30,7 @@ export function ProfilKarte({
     <Kachel ton="weiss" className="grid gap-5 p-6 md:p-8">
       {/* Photo and name side by side, the photo sized to the name block rather than dominating it. */}
       <div className="flex items-center gap-4 md:gap-5">
-        <ProfilAvatar fotoAdresse={fotoAdresse} initialen={initialen(profil.vorname, profil.nachname)} name={name} groesse="mittel" />
+        <ProfilFotoGross fotoAdresse={fotoAdresse} initialen={initialen(profil.vorname, profil.nachname)} name={name} />
         <div className="min-w-0">
           {/* AC-10: everything below is plain text – React escapes it, nothing is rendered as HTML. */}
           <h2 className="display break-words text-[clamp(42px,7vw,76px)]">{name}</h2>

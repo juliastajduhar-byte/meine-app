@@ -33,6 +33,7 @@
 - [ ] **AC-14** — Angenommen ein Mitglied lädt ein Foto hoch, wenn es gespeichert wird, dann sind versteckte Bildinformationen (z. B. GPS-Aufnahmeort, Kameradaten) entfernt *(aus der Datenschutz-Prüfung, Art. 5 Abs. 1 lit. c DSGVO)*
 - [ ] **AC-15** — Angenommen ein Mitglied füllt die Kurzvorstellung aus oder wählt ein Foto, wenn das Feld angezeigt wird, dann steht ein kurzer Hinweis dabei: keine sensiblen Angaben (z. B. Gesundheit, Religion), nur ein Foto von dir selbst, und wer es sieht (nur eingeloggte Mitglieder) *(aus der Datenschutz-Prüfung)*
 - [ ] **AC-16** — Angenommen ein Mitglied löscht sein Konto, wenn die Löschung bestätigt ist, dann sind Profil und Profilfoto sofort entfernt *(aus der Datenschutz-Prüfung, Art. 17 DSGVO)*
+- [ ] **AC-17** — Angenommen ein Profil mit Foto wird angezeigt (eigene Vorschau, später Verzeichnis und Chats), wenn ein Mitglied auf das Foto klickt, dann öffnet sich das Foto groß in einem Fenster, das sich per „Schließen" oder Esc wieder schließt; ohne Foto gibt es nichts zu vergrößern
 
 ## Edge Cases
 - **EC-1** — Angenommen das Mitglied speichert zweimal schnell, wenn beide Anfragen ankommen, dann entsteht kein doppeltes Profil
@@ -62,3 +63,4 @@
 | Freiwilliges Profilfoto (AC-11 bis AC-13) | Vom Team gewünscht (Wireframe zeigt Fotos); Wiedererkennen macht die Community lebendiger | 2026-11-16 |
 | Das Foto bleibt immer freiwillig; wer eins hochlädt, entscheidet sich damit selbst dafür. Keine an die Mitgliedschaft gekoppelte Einwilligung | Eine gekoppelte Einwilligung wäre nicht freiwillig (Art. 7 Abs. 4 DSGVO); Rechtsgrundlage ist die Mitgliedschaft (Art. 6 Abs. 1 lit. b) | 2026-11-16 |
 | Datenschutz-Kriterien AC-14 bis AC-16 aufgenommen; kein Daten-Download | Aus `/dsgvo PROJ-4`; der Download aus PROJ-2 entfällt auf Wunsch des Teams | 2026-11-16 |
+| Profilfoto per Klick groß ansehen (AC-17) | Vom Team gewünscht; der gemeinsame Baustein wird später in Verzeichnis und Chats wiederverwendet | 2026-11-16 |
