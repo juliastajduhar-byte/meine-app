@@ -3,7 +3,7 @@ import { anmeldeFehler, entscheideWeiterleitung, linkFehler, sichererRueckkehrPf
 describe("sichererRueckkehrPfad", () => {
   it("lässt interne Pfade durch", () => {
     expect(sichererRueckkehrPfad("/konto")).toBe("/konto")
-    expect(sichererRueckkehrPfad("/wissen?filter=mmk")).toBe("/wissen?filter=mmk")
+    expect(sichererRueckkehrPfad("/insights?filter=mmk")).toBe("/insights?filter=mmk")
   })
 
   it.each([null, undefined, "", "https://boese.de", "//boese.de", "/\\boese.de", "konto", "/a\nb"])(
@@ -17,7 +17,7 @@ describe("sichererRueckkehrPfad", () => {
 describe("entscheideWeiterleitung", () => {
   it("schickt Ausgeloggte von geschützten Seiten zum Login und merkt sich das Ziel (AC-6)", () => {
     expect(entscheideWeiterleitung("/konto", "", false)).toEqual({ ziel: "/anmelden?weiter=%2Fkonto" })
-    expect(entscheideWeiterleitung("/wissen/42", "?x=1", false)).toEqual({ ziel: "/anmelden?weiter=%2Fwissen%2F42%3Fx%3D1" })
+    expect(entscheideWeiterleitung("/insights/42", "?x=1", false)).toEqual({ ziel: "/anmelden?weiter=%2Finsights%2F42%3Fx%3D1" })
   })
 
   it("lässt Ausgeloggte auf öffentliche Seiten", () => {

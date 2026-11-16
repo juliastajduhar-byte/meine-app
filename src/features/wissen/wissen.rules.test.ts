@@ -43,12 +43,12 @@ describe("kurztext", () => {
 
 describe("beitraegeFiltern", () => {
   const b = (id: string, thema: BeitragKurz["thema"], titel: string, text = "Text"): BeitragKurz => ({ id, thema, titel, text, erstelltAm: "" })
-  const liste = [b("1", "karriere", "Mein erster Job"), b("2", "alumni-story", "Von Mannheim nach Berlin", "Agenturleben"), b("3", "karriere", "Bewerbung")]
+  const liste = [b("1", "karriere", "Mein erster Job"), b("2", "sonstiges", "Von Mannheim nach Berlin", "Agenturleben"), b("3", "karriere", "Bewerbung")]
 
   it("kombiniert Thema und Suche in Titel und Text (AC-2)", () => {
     expect(beitraegeFiltern(liste, wissenFilter.parse({ thema: "karriere" })).map((x) => x.id)).toEqual(["1", "3"])
     expect(beitraegeFiltern(liste, wissenFilter.parse({ q: "agentur" })).map((x) => x.id)).toEqual(["2"])
-    expect(beitraegeFiltern(liste, wissenFilter.parse({ q: "job", thema: "alumni-story" }))).toEqual([])
+    expect(beitraegeFiltern(liste, wissenFilter.parse({ q: "job", thema: "sonstiges" }))).toEqual([])
     expect(wissenFilter.parse({ thema: "quatsch" }).thema).toBe("alle")
   })
 })

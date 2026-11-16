@@ -49,7 +49,7 @@ export function BeitragFormular({
   const [fragen, setFragen] = React.useState(false)
   const fehler = zustand.feldFehler ?? {}
   const geaendert = textGeaendert || titel !== (beitrag?.titel ?? "") || thema !== (beitrag?.thema ?? "")
-  const zurueck = beitrag ? `/wissen/${beitrag.id}` : "/wissen"
+  const zurueck = beitrag ? `/insights/${beitrag.id}` : "/insights"
 
   function verwerfen() {
     // EC-7: images uploaded for this unsaved text are removed again; saved ones stay.

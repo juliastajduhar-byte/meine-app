@@ -1,8 +1,8 @@
 import { z } from "zod"
 
-// Validation for posts in "Wissen & Insights" (PROJ-9). Form and Server Actions use the same schemas.
+// Validation for posts in "Insights" (PROJ-9). Form and Server Actions use the same schemas.
 
-export const THEMEN = ["alumni-story", "karriere", "studium-praxis", "tools-skills", "selbststaendigkeit", "branche-trends"] as const
+export const THEMEN = ["hochschule", "praxis", "karriere", "tipps", "sonstiges"] as const
 export type Thema = (typeof THEMEN)[number]
 
 export const MAX_TEXT = 10000

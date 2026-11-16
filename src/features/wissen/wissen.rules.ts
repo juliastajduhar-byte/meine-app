@@ -1,14 +1,13 @@
-// Pure rules for "Wissen & Insights": topics, the small Markdown selection (AC-12), short texts,
+// Pure rules for "Insights": topics, the small Markdown selection (AC-12), short texts,
 // filters and the toolbar. No framework, no IO (see .dependency-cruiser.cjs → pure-rules).
 import type { Thema, WissenFilter } from "./wissen.schema"
 
 export const THEMA_NAMEN: Record<Thema, string> = {
-  "alumni-story": "Alumni-Story",
-  karriere: "Karriere & Berufseinstieg",
-  "studium-praxis": "Studium & Praxis",
-  "tools-skills": "Tools & Skills",
-  selbststaendigkeit: "Selbstständigkeit",
-  "branche-trends": "Branche & Trends",
+  hochschule: "Hochschule",
+  praxis: "Praxis",
+  karriere: "Karriere",
+  tipps: "Tipps",
+  sonstiges: "Sonstiges",
 }
 
 // --- Markdown selection → blocks. Only these shapes exist; everything else stays plain text (EC-2).

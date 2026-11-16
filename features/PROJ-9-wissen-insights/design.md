@@ -1,6 +1,6 @@
 # PROJ-9 — Tech Design
 
-> Technisches Design (das WIE) für „Wissen & Insights". Der Vertrag (WAS) steht in `spec.md`, die Aufgabenliste in `tasks.md`.
+> Technisches Design (das WIE) für „Insights". Der Vertrag (WAS) steht in `spec.md`, die Aufgabenliste in `tasks.md`.
 >
 > Eigener Bereich der Hauptnavigation (`/wissen`), außerhalb des Dashboard-Bereichs – also ohne Seitenleiste (PROJ-3 EC-4), mit Header, Footer und Seitenmuster.
 
@@ -8,7 +8,7 @@
 
 ```
 /wissen?q=&thema=                                                     → AC-1, AC-2, EC-3
-+-- Seitenkopf „Wissen & Insights" · Button „Beitrag schreiben"
++-- Seitenkopf „Insights" · Button „Beitrag schreiben"
 +-- Suchfeld · Themen-Chips (Alle + 6 Themen)
 +-- Beitragsliste (Karten, 1 / 2 Spalten): Thema-Badge · Titel · Kurztext (erste ~180 Zeichen ohne Formatierung)
 |     · Avatar + Name · Datum („4. Nov. 2026")
@@ -17,7 +17,7 @@
 +-- je 12, darunter „Weitere anzeigen"
 
 /wissen/[id]                                                          → AC-3, AC-6, AC-13, EC-2
-+-- „Zurück zu Wissen & Insights" · Thema-Badge · Titel (Oswald)
++-- „Zurück zu Insights" · Thema-Badge · Titel (Oswald)
 +-- Autor:in (Avatar + Name, Klick → Profil-Dialog mit „Nachricht schreiben", wie im Verzeichnis) · Datum (· „bearbeitet")
 +-- Text, formatiert (nur die erlaubte Auswahl)
 +-- für den Autor: „Bearbeiten" · „Löschen" (AlertDialog „Beitrag wirklich löschen?")
@@ -70,7 +70,7 @@ Ein eigener, kleiner Übersetzer baut daraus **React-Elemente** – kein HTML-St
 - **Migrationen, Tabellen, Zugriffsregeln:** 1 Migration: Tabelle `wissensbeitraege` mit 4 Zugriffsregeln
 - **Umgebungsvariablen:** none
 - **Pakete:** none (eigener Übersetzer statt Markdown-Bibliothek)
-- **Anbindung:** Hauptnavigation „Wissen & Insights" (besteht), Dashboard-Kachel
+- **Anbindung:** Hauptnavigation „Insights" (besteht), Dashboard-Kachel
 
 ## Data Model
 

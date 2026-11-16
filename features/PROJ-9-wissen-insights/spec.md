@@ -1,4 +1,4 @@
-# PROJ-9: Wissen & Insights
+# PROJ-9: Insights
 
 ## Dependencies
 - Requires: PROJ-2 (Benutzerkonto & Login), PROJ-4 (Profil für den Autor: Name, Foto, vollständiges Profil)
@@ -18,7 +18,7 @@
 
 ## Acceptance Criteria
 
-- [ ] **AC-1** — Angenommen ein Mitglied öffnet „Wissen & Insights", wenn Beiträge existieren, dann sieht es eine Liste mit Titel, Kurztext, Autor, Thema und Datum
+- [ ] **AC-1** — Angenommen ein Mitglied öffnet „Insights", wenn Beiträge existieren, dann sieht es eine Liste mit Titel, Kurztext, Autor, Thema und Datum
 - [ ] **AC-2** — Angenommen ein Mitglied wählt ein Thema oder sucht, wenn es filtert, dann zeigt die Liste nur Treffer, mit Leer-Hinweis bei keinem Treffer
 - [ ] **AC-3** — Angenommen ein Mitglied klickt einen Beitrag, wenn er sich öffnet, dann liest es den vollen Text mit Autor und Datum
 - [ ] **AC-4** — Angenommen ein Mitglied schreibt einen Beitrag, wenn es Titel, Thema und Text ausfüllt und speichert, dann erscheint der Beitrag mit Bestätigung in der Liste
@@ -27,7 +27,7 @@
 - [ ] **AC-7** — Angenommen ein Mitglied ist nicht Autor, wenn es einen fremden Beitrag ändern will (auch direkt über die Schnittstelle), dann wird dies serverseitig abgelehnt
 - [ ] **AC-8** — Angenommen ein Besucher ist nicht eingeloggt, wenn er einen Beitrag aufruft, dann wird er zum Login geleitet
 - [ ] **AC-9** — Angenommen ein Mitglied löscht sein Konto, wenn die Löschung abgeschlossen ist, dann sind auch alle seine Beiträge gelöscht _(neu gefasst 2026-11-16: löschen statt anonymisieren – Beiträge erzählen oft Persönliches)_
-- [ ] **AC-10** — Angenommen ein Mitglied schreibt einen Beitrag, wenn es das Thema wählt, dann stehen genau diese zur Wahl: Alumni-Story, Karriere & Berufseinstieg, Studium & Praxis, Tools & Skills, Selbstständigkeit, Branche & Trends
+- [ ] **AC-10** — Angenommen ein Mitglied schreibt einen Beitrag, wenn es das Thema wählt, dann stehen genau diese zur Wahl: Hochschule, Praxis, Karriere, Tipps, Sonstiges _(neu gefasst 2026-11-16)_
 - [ ] **AC-11** — Angenommen ein Mitglied hat ein vollständiges Profil (Studi oder Alumni), wenn es „Beitrag schreiben" wählt, dann darf es schreiben; ohne vollständiges Profil sieht es stattdessen einen Hinweis mit Weg zu „Mein Profil" (auch serverseitig geprüft)
 - [ ] **AC-12** — Angenommen ein Mitglied schreibt den Text, wenn es über die Werkzeugleiste (oder Tastenkürzel) Zwischenüberschriften, Fettdruck, Aufzählungen, nummerierte Listen oder Links setzt, dann sieht es die Formatierung direkt beim Schreiben im Textfeld, ohne Vorschau und ohne Sonderzeichen; angezeigt wird nur diese Formatierung, nie eingefügtes HTML _(neu gefasst 2026-11-16)_
 - [ ] **AC-13** — Angenommen ein Mitglied liest einen Beitrag, wenn es auf Autor:in klickt, dann sieht es deren Profil (nur freigegebene Felder) mit „Nachricht schreiben"
@@ -64,3 +64,4 @@
 | Bilder im Text, erstes Bild als Titelbild, bis 10 pro Beitrag (AC-14, AC-15) | Vom Team gewünscht | 2026-11-16 |
 | Formatierung direkt im Textfeld sichtbar statt Vorschau (AC-12 neu gefasst) | Vom Team gewünscht (Usability) | 2026-11-16 |
 | Bildbeschreibung ist Pflicht (AC-14) | Barrierefreiheit (BFSG/WCAG: Alt-Texte) | 2026-11-16 |
+| Bereich heißt nur noch „Insights“ (Adresse `/insights`, alte Adressen leiten weiter); fünf Themen: Hochschule, Praxis, Karriere, Tipps, Sonstiges (AC-10 neu gefasst; vorhandene Beiträge umsortiert) | Vom Team gewünscht | 2026-11-16 |

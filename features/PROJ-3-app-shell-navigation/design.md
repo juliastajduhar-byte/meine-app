@@ -16,7 +16,7 @@ Jede Seite
 |   +-- eingeloggt:
 |       +-- Logo-Platzhalter → /dashboard                                              → AC-4
 |       +-- ab md:  Hauptnavigation (Pillen-Tabs)                                       → AC-2, AC-3
-|       |     Dashboard · Mein Profil · Wissen & Insights
+|       |     Dashboard · Mein Profil · Insights
 |       |     aktiver Bereich schwarz gefüllt + aria-current="page"
 |       +-- ab md:  Profilmenü (Kreis mit Anfangsbuchstaben, ▾)                         → AC-2, EC-2
 |       |     ├ E-Mail-Adresse (gekürzt, ganze Adresse als title)
@@ -45,7 +45,7 @@ FehlerZustand   Meldung in einfachen Worten + Button „Erneut versuchen"
 **Platzhalterseiten** für die Navigationsziele, die es noch nicht gibt (nur eingeloggt erreichbar, Proxy schützt sie schon):
 - `/dashboard`: „Dashboard folgt in Kürze“ (PROJ-5)
 - `/profil`: „Mein Profil folgt in Kürze“ (PROJ-4)
-- `/wissen`: „Wissen & Insights folgt in Kürze“ (PROJ-9)
+- `/wissen`: „Insights folgt in Kürze“ (PROJ-9)
 
 Sie nutzen die vorhandene Platzhalterseite aus PROJ-1. Die späteren Features ersetzen sie.
 
@@ -57,7 +57,7 @@ Sie nutzen die vorhandene Platzhalterseite aus PROJ-1. Die späteren Features er
 | `src/lib/supabase/abmelden.ts` | Server Action `abmelden()`: meldet ab und leitet zu `/?hinweis=abgemeldet` | `src/lib/supabase/server.ts` |
 | `src/components/site-header.tsx` | Async Server-Komponente: liest `angemeldeterNutzer()` und rendert `KopfzeileAusgeloggt` oder `KopfzeileEingeloggt` | `nutzer.ts`, die beiden Kopfzeilen |
 | `src/components/kopfzeile.tsx` | `KopfzeileAusgeloggt` (bisheriger Inhalt) und `KopfzeileEingeloggt({ email })`, reine Darstellung, testbar ohne Server | `haupt-navigation`, `profil-menue`, `mobil-menue`, `button`, `pfeil-punkt` |
-| `src/components/haupt-navigation.tsx` | Client: `NAV_PUNKTE` (Dashboard `/dashboard`, Mein Profil `/profil`, Wissen & Insights `/wissen`), markiert den aktiven Punkt über den Pfad | `next/navigation` |
+| `src/components/haupt-navigation.tsx` | Client: `NAV_PUNKTE` (Dashboard `/dashboard`, Mein Profil `/profil`, Insights `/wissen`), markiert den aktiven Punkt über den Pfad | `next/navigation` |
 | `src/components/profil-menue.tsx` | Client: shadcn DropdownMenu mit Anfangsbuchstabe, E-Mail, „Mein Konto“, „Abmelden“ (Formular → `abmelden`) | shadcn `dropdown-menu`, `abmelden.ts` |
 | `src/components/mobil-menue.tsx` | Client: shadcn Sheet mit Button „Menü“, Navigation und Konto-Punkten | shadcn `sheet`, `haupt-navigation`, `abmelden.ts` |
 | `src/components/rueckmeldung.tsx` | Client: liest `?hinweis=…`, zeigt die Meldung per Sonner-Toast, entfernt den Parameter | `next/navigation`, shadcn `sonner` |
@@ -153,7 +153,7 @@ none
 ## Änderung nach Review (2026-11-13)
 
 Nach dem Test des Teams per `/refine` (AC-2 und AC-7 neu gefasst):
-- **Navigation:** nur noch **Dashboard · Wissen & Insights** (`NAV_PUNKTE`).
+- **Navigation:** nur noch **Dashboard · Insights** (`NAV_PUNKTE`).
 - **Profilkreis statt Profilmenü:** `src/components/profil-link.tsx` ersetzt `profil-menue.tsx`. Der Kreis ist ein Link direkt zu **Mein Profil** (`/profil`), ohne Dreieck und ohne Menü. Auf der Profilseite ist er als aktuelle Seite markiert.
 - **„Mein Profil“ (`/profil`)** ist die bisherige Konto-Seite: Begrüßung, Herunterladen, Abmelden, Konto löschen. PROJ-4 ergänzt dort später das eigentliche Profil. `/konto` leitet zu `/profil` weiter, die Export-Route bleibt `/konto/export`.
 - **Ziel nach Anmeldung und Bestätigung:** jetzt `/profil` (vorher `/konto`). Mit PROJ-5 wechselt es zum Dashboard (UX-Empfehlung, vom Team noch zu bestätigen).
@@ -166,7 +166,7 @@ Nach dem Test des Teams per `/refine` (AC-2 und AC-7 neu gefasst):
 
 ```
 /dashboard/*   (nur eingeloggt)
-+-- SiteHeader (unverändert: Logo, Dashboard · Wissen & Insights, Profilkreis)
++-- SiteHeader (unverändert: Logo, Dashboard · Insights, Profilkreis)
 +-- Dashboard-Bereich (gemeinsames Layout für alle vier Unterseiten)
 |   +-- DashboardSeitenleiste  nav „Dashboard-Bereich"                       → AC-11, AC-13, AC-15
 |   |     Dashboard /dashboard · Chats /dashboard/chats
@@ -181,7 +181,7 @@ Nach dem Test des Teams per `/refine` (AC-2 und AC-7 neu gefasst):
 - **Unterseiten:** `/dashboard` (Übersicht, PROJ-5), `/dashboard/chats` und `/dashboard/gruppenchats` (PROJ-7), `/dashboard/mitglieder` (PROJ-6). Bis diese Features gebaut sind, zeigen die drei Unterseiten Seitenkopf und einen Leer-Hinweis „folgt in Kürze“.
 - **Hauptnavigation:** Weil alle Unterseiten unter `/dashboard/` liegen, bleibt „Dashboard“ oben automatisch markiert (bestehende Regel `istAktiv`, AC-13).
 - **Alte Adressen (EC-5):** `/chats` → `/dashboard/chats`, `/netzwerk` → `/dashboard/mitglieder`, als dauerhafte Weiterleitung.
-- **Außerhalb (EC-4):** Wissen & Insights und Mein Profil nutzen das gemeinsame Layout nicht, also keine Seitenleiste.
+- **Außerhalb (EC-4):** Insights und Mein Profil nutzen das gemeinsame Layout nicht, also keine Seitenleiste.
 - **Anmeldung:** Das Layout prüft die Anmeldung einmal für alle Unterseiten (zusätzlich zum Proxy), wie bisher `/profil`.
 
 ### Code Structure (Ergänzung)

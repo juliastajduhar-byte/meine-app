@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils"
 // "Mein Profil" is the circle top right (ProfilLink).
 export const NAV_PUNKTE = [
   { href: "/dashboard", label: "Dashboard" },
-  { href: "/wissen", label: "Wissen & Insights" },
+  { href: "/insights", label: "Insights" },
 ] as const
 
 export function istAktiv(pfad: string, href: string) {

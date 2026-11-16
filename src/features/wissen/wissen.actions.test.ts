@@ -51,7 +51,7 @@ function formular(werte: Record<string, string>) {
   return fd
 }
 
-const gueltig = { titel: "Mein Weg in die Agentur", thema: "alumni-story", text: "Nach dem Studium habe ich …".padEnd(40, "."), clientId: CLIENT }
+const gueltig = { titel: "Mein Weg in die Agentur", thema: "sonstiges", text: "Nach dem Studium habe ich …".padEnd(40, "."), clientId: CLIENT }
 
 beforeEach(() => {
   Object.values(m).forEach((f) => f.mockReset())
@@ -74,7 +74,7 @@ const dokument = (bilder: string[]) =>
 describe("beitragSpeichern mit Editor-Inhalt (AC-12, AC-14, EC-7)", () => {
   it("speichert das geprüfte Dokument und den reinen Text daraus", async () => {
     m.antwort.mockReturnValue({ data: [{ id: "b-1" }], error: null })
-    await expect(beitragSpeichern(null, leer, formular({ ...gueltig, text: "", inhalt: dokument([BILD]) }))).rejects.toThrow("REDIRECT:/wissen/b-1")
+    await expect(beitragSpeichern(null, leer, formular({ ...gueltig, text: "", inhalt: dokument([BILD]) }))).rejects.toThrow("REDIRECT:/insights/b-1")
     const gespeichert = m.upsert.mock.calls[0]![0]
     expect(gespeichert.text).toBe("Nach dem Studium bin ich in eine Agentur gegangen.")
     expect(gespeichert.inhalt.content.map((b: { type: string }) => b.type)).toEqual(["paragraph", "image"])
@@ -135,9 +135,9 @@ describe("beitragSpeichern", () => {
 
   it("veröffentlicht unter dem eigenen Namen, einmal je Client-ID (AC-4, EC-1)", async () => {
     m.antwort.mockReturnValue({ data: [{ id: "b-1" }], error: null })
-    await expect(beitragSpeichern(null, leer, formular(gueltig))).rejects.toThrow("REDIRECT:/wissen/b-1?hinweis=beitrag-veroeffentlicht")
+    await expect(beitragSpeichern(null, leer, formular(gueltig))).rejects.toThrow("REDIRECT:/insights/b-1?hinweis=beitrag-veroeffentlicht")
     expect(m.upsert).toHaveBeenCalledWith(
-      expect.objectContaining({ autor_id: "u-1", client_id: CLIENT, thema: "alumni-story" }),
+      expect.objectContaining({ autor_id: "u-1", client_id: CLIENT, thema: "sonstiges" }),
       { onConflict: "autor_id,client_id", ignoreDuplicates: true }
     )
   })
@@ -145,7 +145,7 @@ describe("beitragSpeichern", () => {
   it("findet beim doppelten Absenden den schon angelegten Beitrag (EC-1)", async () => {
     m.antwort.mockReturnValue({ data: [], error: null })
     m.vorhanden.mockResolvedValue({ data: { id: "b-1" } })
-    await expect(beitragSpeichern(null, leer, formular(gueltig))).rejects.toThrow("REDIRECT:/wissen/b-1")
+    await expect(beitragSpeichern(null, leer, formular(gueltig))).rejects.toThrow("REDIRECT:/insights/b-1")
   })
 
   it("verlangt ein vollständiges Profil – die Zugriffsregel lehnt sonst ab (AC-11)", async () => {
@@ -155,7 +155,7 @@ describe("beitragSpeichern", () => {
 
   it("ändert nur eigene Beiträge (AC-6, AC-7)", async () => {
     m.antwort.mockReturnValue({ data: [{ id: "b-1" }], error: null })
-    await expect(beitragSpeichern("b-1", leer, formular(gueltig))).rejects.toThrow("REDIRECT:/wissen/b-1?hinweis=beitrag-gespeichert")
+    await expect(beitragSpeichern("b-1", leer, formular(gueltig))).rejects.toThrow("REDIRECT:/insights/b-1?hinweis=beitrag-gespeichert")
     expect(m.eq).toHaveBeenCalledWith("autor_id", "u-1")
     m.antwort.mockReturnValue({ data: [], error: null })
     expect((await beitragSpeichern("fremd", leer, formular(gueltig))).meldung).toMatch(/nur du ändern/)
@@ -173,7 +173,7 @@ describe("beitragSpeichern", () => {
 describe("beitragLoeschen", () => {
   it("löscht nur eigene Beiträge (AC-6, AC-7)", async () => {
     m.antwort.mockReturnValue({ data: [{ id: "b-1" }], error: null })
-    await expect(beitragLoeschen("b-1")).rejects.toThrow("REDIRECT:/wissen?hinweis=beitrag-geloescht")
+    await expect(beitragLoeschen("b-1")).rejects.toThrow("REDIRECT:/insights?hinweis=beitrag-geloescht")
     expect(m.eq).toHaveBeenCalledWith("autor_id", "u-1")
     m.antwort.mockReturnValue({ data: [], error: null })
     expect((await beitragLoeschen("fremd")).status).toBe("fehler")

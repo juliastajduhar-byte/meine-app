@@ -16,11 +16,11 @@ async function editorBereit() {
 }
 
 describe("BeitragFormular", () => {
-  it("bietet genau die sechs Themen an (AC-10)", async () => {
+  it("bietet genau die fünf Themen an (AC-10)", async () => {
     render(<BeitragFormular />)
     await editorBereit()
     const optionen = within(screen.getByRole("combobox", { name: /^Thema/ })).getAllByRole("option").slice(1).map((o) => o.textContent)
-    expect(optionen).toEqual(["Alumni-Story", "Karriere & Berufseinstieg", "Studium & Praxis", "Tools & Skills", "Selbstständigkeit", "Branche & Trends"])
+    expect(optionen).toEqual(["Hochschule", "Praxis", "Karriere", "Tipps", "Sonstiges"])
   })
 
   it("schreibt mit sichtbarer Formatierung: Knöpfe zeigen, was aktiv ist, ohne Vorschau-Reiter (AC-12)", async () => {
@@ -99,13 +99,13 @@ describe("BeitragFormular", () => {
     render(<BeitragFormular beitrag={{ id: "b-1", titel: "Mein Weg", thema: "karriere", text: "x".repeat(30), inhalt: null }} />)
     await editorBereit()
     fireEvent.click(screen.getByRole("button", { name: "Abbrechen" }))
-    expect(m.push).toHaveBeenCalledWith("/wissen/b-1")
+    expect(m.push).toHaveBeenCalledWith("/insights/b-1")
     m.push.mockReset()
     fireEvent.change(screen.getByRole("textbox", { name: /^Titel/ }), { target: { value: "Neuer Titel" } })
     fireEvent.click(screen.getByRole("button", { name: "Abbrechen" }))
     const frage = await screen.findByRole("alertdialog", { name: "Änderungen verwerfen?" })
     fireEvent.click(within(frage).getByRole("link", { name: "Verwerfen" }))
     expect(m.verwerfen).toHaveBeenCalled()
-    expect(m.push).toHaveBeenCalledWith("/wissen/b-1")
+    expect(m.push).toHaveBeenCalledWith("/insights/b-1")
   })
 })

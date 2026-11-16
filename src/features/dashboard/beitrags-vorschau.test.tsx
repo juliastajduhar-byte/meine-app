@@ -5,7 +5,7 @@ import { BeitragsVorschau } from "./beitrags-vorschau"
 const beitrag = (id: string, werte: Partial<Beitrag> = {}): Beitrag => ({
   id,
   titel: `Beitrag ${id}`,
-  thema: "alumni-story",
+  thema: "sonstiges",
   text: "Text",
   erstelltAm: "2026-11-04T10:00:00Z",
   bearbeitetAm: null,
@@ -21,15 +21,15 @@ describe("BeitragsVorschau", () => {
     render(<BeitragsVorschau beitraege={[beitrag("1"), beitrag("2", { autor: null })]} />)
     const bereich = within(screen.getByRole("region", { name: "Neueste Beiträge" }))
     const erster = bereich.getByRole("link", { name: /Beitrag 1/ })
-    expect(erster).toHaveAttribute("href", "/wissen/1")
-    expect(erster).toHaveTextContent("Alumni-Story")
+    expect(erster).toHaveAttribute("href", "/insights/1")
+    expect(erster).toHaveTextContent("Sonstiges")
     expect(erster).toHaveTextContent("Lisa Müller · 4. Nov. 2026")
     expect(bereich.getByRole("link", { name: /Beitrag 2/ })).toHaveTextContent("Ehemaliges Mitglied")
-    expect(bereich.getByRole("link", { name: "Alle Beiträge" })).toHaveAttribute("href", "/wissen")
+    expect(bereich.getByRole("link", { name: "Alle Beiträge" })).toHaveAttribute("href", "/insights")
   })
 
   it("lädt ohne Beiträge zum ersten Beitrag ein", () => {
     render(<BeitragsVorschau beitraege={[]} />)
-    expect(screen.getByRole("link", { name: "Beitrag schreiben" })).toHaveAttribute("href", "/wissen/neu")
+    expect(screen.getByRole("link", { name: "Beitrag schreiben" })).toHaveAttribute("href", "/insights/neu")
   })
 })

@@ -14,7 +14,7 @@
 | Chat-Teilnahme | Wer in welchem Chat ist, mit Rolle (Verwalter oder Mitglied) und Status (dabei oder angefragt) | Teilnehmer des Chats; eine Anfrage sehen die anfragende Person und der Verwalter |
 | Nachricht | Eine Text-Nachricht in einem Chat | nur Teilnehmer des Chats |
 | Meldung | Hinweis eines Mitglieds auf belästigendes Verhalten: meldende und gemeldete Person, Chat, Grund, Zeitpunkt | niemand in der App; die Moderation bekommt sie per Mail (PROJ-7) |
-| Wissensbeitrag | Ein Beitrag in „Wissen & Insights" (z. B. Alumni-Story, Tipp) | alle Mitglieder; ändern nur die Autoren |
+| Wissensbeitrag | Ein Beitrag in „Insights" (z. B. Alumni-Story, Tipp) | alle Mitglieder; ändern nur die Autoren |
 | Anmelde-Zähler | Technischer Zähler gegen Passwort-Raten: Hash von E-Mail oder IP, Anzahl, Ablaufzeit; verfällt nach 15 Min bzw. 1 Stunde | niemand außer dem Server (PROJ-2) |
 
 ## Beziehungen

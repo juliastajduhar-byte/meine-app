@@ -27,7 +27,7 @@
 ## Acceptance Criteria
 
 - [ ] **AC-1** — Angenommen ein Besucher öffnet die Startseite, wenn die Seite lädt, dann sieht er ohne Scrollen die große Überschrift „digital.connect", die Zeile „DHBW Mannheim · Digitale Medien · MMK · MPG", einen kurzen Erklärtext, einen Button zur Registrierung und einen Link „Anmelden"
-- [ ] **AC-2** — Angenommen ein Besucher scrollt, wenn er den Bereich „Was dich erwartet" erreicht, dann sieht er drei nummerierte Kacheln nur mit Titel: 01 Mitglieder, 02 Chats, 03 Wissen – ohne Beschreibungstexte _(neu gefasst 2026-11-13: Jobbörse gestrichen)_
+- [ ] **AC-2** — Angenommen ein Besucher scrollt, wenn er den Bereich „Was dich erwartet" erreicht, dann sieht er drei nummerierte Kacheln nur mit Titel: 01 Mitglieder, 02 Chats, 03 Insights – ohne Beschreibungstexte _(neu gefasst 2026-11-13: Jobbörse gestrichen)_
 - ~~**AC-3**~~ — entfällt: kein eigener Studiengang-Bereich mehr (siehe Decision Log, 2026-11-11)
 - [ ] **AC-4** — Angenommen ein Besucher scrollt zum FAQ, wenn er eine Frage anklickt, dann klappt die Antwort auf, und ein erneuter Klick klappt sie wieder zu
 - [ ] **AC-5** — Angenommen ein Besucher ist auf einer beliebigen Stelle der Seite, wenn er auf das Logo oben links klickt, dann gelangt er zur Startseite

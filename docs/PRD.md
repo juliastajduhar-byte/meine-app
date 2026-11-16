@@ -8,7 +8,7 @@ Das Alumni-Netzwerk der DHBW Mannheim ist eine moderne, responsive Plattform fü
 - **Alumni:** wollen Austausch auf Augenhöhe, Kooperationen, Karriere, Nachwuchs finden und Wissen weitergeben. Sie sind digital-affin, wollen schnell sehen, was ihnen das Portal bringt.
 
 ## Kernfunktionen
-Die Funktionsübersicht steht in `features/INDEX.md`. Es gibt keine Roadmap mit späteren Ausbaustufen: Die Plattform bringt alle Hauptbereiche aus der Sitemap von Anfang an mit: öffentliche Startseite, Dashboard, Networking (Chats, Gruppenchats, Mitgliederverzeichnis mit Karte), Mein Profil sowie Wissen & Insights. Eine Jobbörse gehört nicht dazu (2026-11-13 gestrichen).
+Die Funktionsübersicht steht in `features/INDEX.md`. Es gibt keine Roadmap mit späteren Ausbaustufen: Die Plattform bringt alle Hauptbereiche aus der Sitemap von Anfang an mit: öffentliche Startseite, Dashboard, Networking (Chats, Gruppenchats, Mitgliederverzeichnis mit Karte), Mein Profil sowie Insights. Eine Jobbörse gehört nicht dazu (2026-11-13 gestrichen).
 
 ## Erfolgskriterien
 Noch nicht festgelegt.

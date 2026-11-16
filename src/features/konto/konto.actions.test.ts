@@ -125,7 +125,7 @@ describe("registrieren", () => {
 
 describe("anmelden", () => {
   it("meldet an und leitet zum geprüften Ziel weiter (AC-6)", async () => {
-    await expect(anmelden(leer, formular({ ...anmeldung, weiter: "/wissen" }))).rejects.toThrow("REDIRECT:/wissen")
+    await expect(anmelden(leer, formular({ ...anmeldung, weiter: "/insights" }))).rejects.toThrow("REDIRECT:/insights")
     await expect(anmelden(leer, formular({ ...anmeldung, weiter: "https://boese.de" }))).rejects.toThrow("REDIRECT:/dashboard")
     expect(m.auth.signInWithPassword).toHaveBeenCalledWith({ email: "lea@web.de", password: "geheim123", options: { captchaToken: "tok" } })
   })
@@ -177,7 +177,7 @@ describe("erstes Login ohne Profil (PROJ-4 AC-1)", () => {
     m.auth.signInWithPassword.mockResolvedValue(mitNutzer)
     await expect(anmelden(leer, formular(anmeldung))).rejects.toThrow("REDIRECT:/dashboard")
     m.profil.mockResolvedValue({ data: { vorname: null } })
-    await expect(anmelden(leer, formular({ ...anmeldung, weiter: "/wissen" }))).rejects.toThrow("REDIRECT:/wissen")
+    await expect(anmelden(leer, formular({ ...anmeldung, weiter: "/insights" }))).rejects.toThrow("REDIRECT:/insights")
   })
 
   it("begrüßt nach der Bestätigung im Profilformular", async () => {

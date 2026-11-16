@@ -6,7 +6,7 @@ vi.mock("server-only", () => ({}))
 vi.mock("@/lib/supabase/nutzer", () => ({ angemeldeterNutzer: async () => m.nutzer }))
 vi.mock("@/lib/supabase/abmelden", () => ({ abmelden: vi.fn() }))
 vi.mock("@/lib/supabase/profilfoto", () => ({ kopfzeilenProfil: async () => ({ initialen: "LW", fotoAdresse: null }) }))
-vi.mock("next/navigation", () => ({ usePathname: () => "/wissen" }))
+vi.mock("next/navigation", () => ({ usePathname: () => "/insights" }))
 
 async function kopfzeile() {
   render(await SiteHeader())
@@ -32,7 +32,7 @@ describe("SiteHeader", () => {
     const kopf = within(await kopfzeile())
     expect(kopf.getByRole("link", { name: "digital.connect – zum Dashboard" })).toHaveAttribute("href", "/dashboard")
     expect(kopf.getByRole("navigation", { name: "Hauptnavigation" })).toBeInTheDocument()
-    expect(kopf.getByRole("link", { name: "Wissen & Insights" })).toHaveAttribute("aria-current", "page")
+    expect(kopf.getByRole("link", { name: "Insights" })).toHaveAttribute("aria-current", "page")
     expect(kopf.getByRole("link", { name: "Mein Profil" })).toHaveAttribute("href", "/profil")
     expect(kopf.getByRole("link", { name: "Mein Profil" })).toHaveTextContent("LW")
     expect(kopf.getByRole("button", { name: "Menü" })).toBeInTheDocument()

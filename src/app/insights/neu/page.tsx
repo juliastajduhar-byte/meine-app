@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Beitrag schreiben – Alumni-Netzwer
 // PROJ-9 AC-4, AC-11: members with a complete profile write; everybody else is sent to the profile first.
 export default async function Page() {
   const nutzer = await angemeldeterNutzer()
-  if (!nutzer) redirect("/anmelden?weiter=%2Fwissen%2Fneu")
+  if (!nutzer) redirect("/anmelden?weiter=%2Finsights%2Fneu")
   const profil = await eigenesProfil(nutzer.id)
   return (
     <>

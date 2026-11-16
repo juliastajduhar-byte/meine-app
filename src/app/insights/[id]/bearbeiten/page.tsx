@@ -7,16 +7,16 @@ import { BeitragFormular } from "@/features/wissen/beitrag-formular"
 import { beitrag } from "@/features/wissen/wissen.data"
 import { angemeldeterNutzer } from "@/lib/supabase/nutzer"
 
-export const metadata: Metadata = { title: "Beitrag bearbeiten – Wissen & Insights" }
+export const metadata: Metadata = { title: "Beitrag bearbeiten – Insights" }
 
 // PROJ-9 AC-6, AC-7: only the author gets the form; the server action and the row rule check again.
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const nutzer = await angemeldeterNutzer()
-  if (!nutzer) redirect(`/anmelden?weiter=${encodeURIComponent(`/wissen/${id}/bearbeiten`)}`)
+  if (!nutzer) redirect(`/anmelden?weiter=${encodeURIComponent(`/insights/${id}/bearbeiten`)}`)
   const gefunden = await beitrag(id)
   if (!gefunden) notFound()
-  if (gefunden.autorId !== nutzer.id) redirect(`/wissen/${id}`)
+  if (gefunden.autorId !== nutzer.id) redirect(`/insights/${id}`)
   return (
     <>
       <SiteHeader />

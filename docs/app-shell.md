@@ -18,17 +18,17 @@ Owner: **PROJ-3 App-Shell & Navigation**. Der öffentliche Header und Footer ent
 | Mein Profil | Eigenes Profil ansehen und pflegen | eingeloggte Mitglieder | PROJ-4 |
 | Mein Profil (Profilkreis) | eigenes Profil; dazu Konto löschen und abmelden | eingeloggte Mitglieder | PROJ-2 / PROJ-4 |
 | Anmelden / Registrieren | Konto mit E-Mail und Passwort anlegen, Adresse per Link bestätigen, anmelden, Passwort zurücksetzen | ausgeloggte Besucher | PROJ-2 |
-| Wissen & Insights | Beiträge und Alumni-Stories lesen und schreiben | eingeloggte Mitglieder | PROJ-9 |
+| Insights | Beiträge und Alumni-Stories lesen und schreiben | eingeloggte Mitglieder | PROJ-9 |
 
 Chats, Gruppenchats und Mitgliederverzeichnis sind Unterseiten des Dashboard-Bereichs. Man wechselt zwischen ihnen über die Dashboard-Seitenleiste (PROJ-3 AC-11 bis AC-15).
 
 ## Layout-Bereiche
 
 - **Header (ausgeloggt):** Logo oben links (führt zur Startseite), Anmelden, Registrieren.
-- **Header (eingeloggt):** Logo oben links (führt zum Dashboard), Hauptnavigation Dashboard · Wissen & Insights mit markierter aktiver Seite, rechts der Profilkreis als direkter Link zu „Mein Profil“ (dort u. a. Abmelden).
+- **Header (eingeloggt):** Logo oben links (führt zum Dashboard), Hauptnavigation Dashboard · Insights mit markierter aktiver Seite, rechts der Profilkreis als direkter Link zu „Mein Profil“ (dort u. a. Abmelden).
 - **Inhalt:** das jeweilige Feature, zentriert, `max-w-6xl`.
 - **Dashboard-Bereich:** unter dem Header links eine Seitenleiste (Dashboard, Chats, Gruppenchats, Mitgliederverzeichnis) mit markierter Unterseite, rechts der Inhalt der Unterseite. Nur der Inhalt wechselt. Keine eigene Kopfzeile, keine Profil- oder Einstellungs-Einträge. Mobil (unter `md`) wird die Seitenleiste zur waagerechten Reiterleiste über dem Inhalt. Außerhalb des Bereichs gibt es keine Seitenleiste.
-- **Footer:** Kontakt, FAQ, Impressum, Datenschutz – auf jeder Seite.
+- **Footer:** Kontakt, Impressum, Datenschutz und „© 2026 digital.connect“ – auf jeder Seite (FAQ nur auf der Startseite).
 - **Mobil (unter `md`):** Hauptnavigation als Menü-Schublade (Burger mit Beschriftung „Menü").
 
 ## Seitenmuster

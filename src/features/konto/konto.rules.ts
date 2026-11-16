@@ -8,7 +8,7 @@ export const STANDARD_ZIEL = "/dashboard"
 export const PROFIL_ANLEGEN = "/profil/bearbeiten"
 
 // Pages behind the login. Later features add their paths here.
-export const GESCHUETZTE_PFADE = ["/konto", "/dashboard", "/profil", "/netzwerk", "/chats", "/wissen"]
+export const GESCHUETZTE_PFADE = ["/konto", "/dashboard", "/profil", "/netzwerk", "/chats", "/insights"]
 
 // Pages a logged-in member does not need (app shell: login/sign-up disappear when logged in).
 export const NUR_AUSGELOGGT_PFADE = ["/anmelden", "/registrieren", "/passwort-vergessen"]

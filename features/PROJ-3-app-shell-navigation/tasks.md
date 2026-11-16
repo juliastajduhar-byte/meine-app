@@ -25,7 +25,7 @@
 ## Level 4 — Header und Seiten
 
 - [x] T8 [P]  Kopfzeilen aus-/eingeloggt und SiteHeader als Server-Komponente; Seitentests mocken den Header  · files: src/components/kopfzeile.tsx, src/components/site-header.tsx, src/components/site-header.test.tsx, src/app/page.test.tsx, src/features/startseite/placeholder-page.test.tsx  · → AC-1, AC-2, AC-4, EC-1
-- [x] T9 [P]  Platzhalterseiten Dashboard, Mein Profil, Wissen & Insights  · files: src/app/dashboard/page.tsx, src/app/profil/page.tsx, src/app/wissen/page.tsx  · → AC-2, AC-6
+- [x] T9 [P]  Platzhalterseiten Dashboard, Mein Profil, Insights  · files: src/app/dashboard/page.tsx, src/app/profil/page.tsx, src/app/wissen/page.tsx  · → AC-2, AC-6
 
 ## Level 5 — Durchlauf
 
@@ -33,7 +33,7 @@
 
 ## Level 6 — Änderung nach Review (2026-11-13)
 
-- [x] T11  Navigation nur Dashboard · Wissen & Insights; Profilkreis als direkter Link zu Mein Profil statt Profilmenü + Tests  · files: src/components/haupt-navigation.tsx (+test), src/components/profil-link.tsx (+test), src/components/kopfzeile.tsx, src/components/profil-menue.tsx (+test, löschen)  · → AC-2, AC-3
+- [x] T11  Navigation nur Dashboard · Insights; Profilkreis als direkter Link zu Mein Profil statt Profilmenü + Tests  · files: src/components/haupt-navigation.tsx (+test), src/components/profil-link.tsx (+test), src/components/kopfzeile.tsx, src/components/profil-menue.tsx (+test, löschen)  · → AC-2, AC-3
 - [x] T12  Konto-Seite wird „Mein Profil" unter /profil, /konto leitet weiter, Standardziel /profil; mobiles Menü mit Link „Mein Profil" + Tests  · files: src/app/profil/page.tsx, src/app/konto/page.tsx, src/features/konto/konto.rules.ts, src/components/mobil-menue.tsx (+test)  · → AC-2, AC-5, AC-7
 
 ## Level 7 — Dashboard-Bereich: Bausteine (2026-11-13)

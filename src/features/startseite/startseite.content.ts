@@ -15,7 +15,7 @@ export const wasDichErwartet = {
   kacheln: [
     { nr: "01", titel: "Mitglieder", ton: "grau" },
     { nr: "02", titel: "Chats", ton: "rot" },
-    { nr: "03", titel: "Wissen", ton: "schwarz" },
+    { nr: "03", titel: "Insights", ton: "schwarz" },
   ],
 } as const
 

@@ -26,7 +26,7 @@ describe("MobilMenue", () => {
   it("schließt nach einem Klick auf einen Navigationspunkt", async () => {
     render(<MobilMenue email="lea@web.de" />)
     fireEvent.click(screen.getByRole("button", { name: "Menü" }))
-    fireEvent.click(await screen.findByRole("link", { name: "Wissen & Insights" }))
+    fireEvent.click(await screen.findByRole("link", { name: "Insights" }))
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
   })
 

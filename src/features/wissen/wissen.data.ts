@@ -1,4 +1,4 @@
-// Server-only data for "Wissen & Insights", read through the member's session (row rules: members only).
+// Server-only data for "Insights", read through the member's session (row rules: members only).
 // Author names and photos come from profile_fuer_mitglieder, never from the profiles table.
 import 'server-only'
 import type { Mitglied } from '@/features/mitglieder/mitglieder.rules'
