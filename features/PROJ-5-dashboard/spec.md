@@ -34,6 +34,7 @@
 - [ ] **AC-13** — ~~Angenommen es gibt mit echten Daten noch keine Neuigkeiten, wenn das Dashboard angezeigt wird, dann steht dort ein freundlicher Leer-Hinweis mit einem Weg zur ersten Aktion~~ _(gestrichen 2026-11-16 mit AC-11)_
 - [ ] **AC-14** — ~~Angenommen andere Mitglieder sind aktiv, wenn Neuigkeiten entstehen, dann erscheinen nur Dinge, die ohnehin alle Mitglieder sehen dürfen (z. B. neues Mitglied, neue offene Gruppe, neuer Beitrag), nie Inhalte privater Chats oder nicht freigegebene Profilfelder~~ _(gestrichen 2026-11-16 mit AC-11)_
 - [ ] **AC-15** — Angenommen ein Mitglied hat ungelesene Chats, wenn das Dashboard angezeigt wird, dann zeigt „Deine ungelesenen Chats" einen Satz wie „Du hast 2 ungelesene Chats." und bis zu drei Einträge „Ungelesene Nachricht von Lisa Müller" (bei Gruppen „… in MMK 2023") mit Bild, letzter Nachricht und Zeit; ein Klick öffnet den Chat, „Alle Chats" führt zur Chat-Seite; stummgeschaltete zählen nicht; ist alles gelesen, steht „Du hast keine ungelesenen Nachrichten.", ohne Chats ein Leer-Hinweis mit Weg zum Mitgliederverzeichnis _(neu gefasst 2026-11-16)_
+- [ ] **AC-16** — Angenommen es gibt Beiträge in „Wissen & Insights", wenn das Dashboard angezeigt wird, dann zeigt „Neueste Beiträge" unter den ungelesenen Chats die drei neuesten mit Titel, Thema, Autor:in und Datum; ein Klick öffnet den Beitrag, „Alle Beiträge" führt zu Wissen & Insights; ohne Beiträge lädt ein Hinweis ein, den ersten zu schreiben
 
 ## Edge Cases
 - **EC-1** — ~~Angenommen die Kennzahlen oder die Neuigkeiten laden nicht, wenn der andere Teil lädt, dann fällt nur dieser Teil aus~~ _(gestrichen 2026-11-16: ohne Neuigkeiten gibt es nur noch einen Teil; AC-7 gilt weiter)_
@@ -63,3 +64,4 @@
 | „Neuigkeiten aus dem Netzwerk" gestrichen (AC-11, AC-13, AC-14, EC-1); Willkommenstext in einer Zeile (AC-1) | Vom Team gewünscht | 2026-11-16 |
 | Vorschau „Deine Chats" mit bis zu drei Chats auf dem Dashboard (AC-15) | Vom Team gewünscht | 2026-11-16 |
 | Vorschau zeigt nur ungelesene Chats als „Ungelesene Nachricht von …" (AC-15 neu gefasst) | Vom Team gewünscht | 2026-11-16 |
+| Vorschau „Neueste Beiträge" (AC-16) | Vom Team gewünscht, kommt mit PROJ-9 | 2026-11-16 |
