@@ -19,7 +19,7 @@
 ## Stufe 3 — Zusammenbau
 
 - [x] T8  Verzeichnis mit Filterleiste (Adresse), Liste und Karte verbunden, Fehlergrenze für die Karte; Seite + Test  · files: src/features/mitglieder/mitglieder-verzeichnis.tsx, src/features/mitglieder/mitglieder-verzeichnis.test.tsx, src/app/dashboard/mitglieder/page.tsx  · → AC-2, AC-3, AC-4, AC-13, EC-4
-- [ ] T9  Prüfen: `npm run check`, Browser (Filter, Kreis anklicken, Profil öffnen, Nachricht schreiben, 360 px, Tastatur)  · files: —  · → AC-1 bis AC-14
+- [x] T9  Prüfen: `npm run check`, Browser (Filter, Kreis anklicken, Profil öffnen, Nachricht schreiben, 360 px, Tastatur)  · files: —  · → AC-1 bis AC-14
 
 ## Parallelisierung
 
