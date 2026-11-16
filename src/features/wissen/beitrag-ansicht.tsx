@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button"
 import { MitgliedDialog } from "@/features/mitglieder/mitglied-dialog"
 import type { Mitglied } from "@/features/mitglieder/mitglieder.rules"
 import { autorName } from "./beitrags-liste"
+import { DokumentAnzeige } from "./dokument-anzeige"
 import { FormatierterText } from "./formatierter-text"
 import { beitragLoeschen } from "./wissen.actions"
 import type { Beitrag } from "./wissen.data"
@@ -74,7 +75,7 @@ export function BeitragAnsicht({ beitrag, ichId }: { beitrag: Beitrag; ichId: st
         </div>
       </header>
 
-      <FormatierterText text={beitrag.text} />
+      {beitrag.inhalt ? <DokumentAnzeige dokument={beitrag.inhalt} /> : <FormatierterText text={beitrag.text} />}
 
       {meiner && (
         <footer className="flex flex-wrap gap-2 border-t border-border pt-6">

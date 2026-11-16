@@ -181,3 +181,35 @@ export function formatEinfuegen(text: string, start: number, ende: number, forma
     .join("\n")
   return { text: `${text.slice(0, von)}${neu}${text.slice(bis)}`, start: von, ende: von + neu.length }
 }
+
+// --- Older posts were written in Markdown; the editor opens them as a document.
+
+type DokInline = { type: "text"; text: string; marks?: ({ type: "bold" } | { type: "link"; attrs: { href: string } })[] }
+
+function alsDokInline(teile: Inline[], fett = false): DokInline[] {
+  return teile.flatMap((t): DokInline[] => {
+    if (t.art === "fett") return alsDokInline(t.teile, true)
+    const marks: DokInline["marks"] = []
+    if (fett) marks.push({ type: "bold" })
+    if (t.art === "link") marks.push({ type: "link", attrs: { href: t.href } })
+    const text = t.text
+    return text ? [marks.length ? { type: "text", text, marks } : { type: "text", text }] : []
+  })
+}
+
+/** The Markdown of an older post as an editor document (same shapes the editor allows). */
+export function markdownAlsDokument(text: string) {
+  return {
+    type: "doc",
+    content: zerlege(text).map((b) =>
+      b.art === "ueberschrift"
+        ? { type: "heading", attrs: { level: 2 }, content: alsDokInline(b.teile) }
+        : b.art === "absatz"
+          ? { type: "paragraph", content: alsDokInline(b.teile) }
+          : {
+              type: b.geordnet ? "orderedList" : "bulletList",
+              content: b.punkte.map((p) => ({ type: "listItem", content: [{ type: "paragraph", content: alsDokInline(p) }] })),
+            }
+    ),
+  }
+}

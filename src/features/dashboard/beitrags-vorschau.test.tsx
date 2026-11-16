@@ -10,6 +10,8 @@ const beitrag = (id: string, werte: Partial<Beitrag> = {}): Beitrag => ({
   erstelltAm: "2026-11-04T10:00:00Z",
   bearbeitetAm: null,
   autorId: "u-2",
+  inhalt: null,
+  titelbild: null,
   autor: { id: "u-2", vorname: "Lisa", nachname: "Müller", studiengang: "MMK", abschlussjahr: 2021, stadt: null, beruf: null, kurzvorstellung: null, interessen: [], linkedin: null, fotoAdresse: null },
   ...werte,
 })

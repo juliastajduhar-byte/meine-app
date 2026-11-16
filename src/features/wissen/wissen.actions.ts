@@ -2,9 +2,13 @@
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
+import { beitragsbildAufbereiten, KeinBild } from '@/lib/bild'
 import { angemeldeterNutzer } from '@/lib/supabase/nutzer'
+import { BEITRAGSBILD_BUCKET, fotoSignieren } from '@/lib/supabase/profilfoto'
 import { createClient } from '@/lib/supabase/server'
+import { alsText, bilderIn, dokumentBereinigen, MAX_BILDER, type Dokument } from './wissen.dokument.rules'
 import { beitragEingabe } from './wissen.schema'
+import { fotoDatei, MELDUNGEN_PROFIL } from '@/features/profil/profil.schema'
 
 export type WissenZustand = {
   status: 'leer' | 'erfolg' | 'fehler'
@@ -24,6 +28,31 @@ function text(formData: FormData, name: string) {
   return typeof wert === 'string' ? wert : ''
 }
 
+type SupabaseServer = Awaited<ReturnType<typeof createClient>>
+
+/**
+ * EC-7: removes the member's post images that no saved post uses any more – images taken out of a
+ * text, drafts of a cancelled post, images of a deleted post.
+ */
+async function bilderAufraeumen(supabase: SupabaseServer, nutzerId: string) {
+  const [{ data: dateien }, { data: beitraege }] = await Promise.all([
+    supabase.storage.from(BEITRAGSBILD_BUCKET).list(nutzerId),
+    supabase.from('wissensbeitraege').select('inhalt').eq('autor_id', nutzerId),
+  ])
+  const genutzt = new Set((beitraege ?? []).flatMap((b) => bilderIn(b.inhalt as Dokument | null)))
+  const weg = (dateien ?? []).map((d) => `${nutzerId}/${d.name}`).filter((pfad) => !genutzt.has(pfad))
+  if (weg.length) await supabase.storage.from(BEITRAGSBILD_BUCKET).remove(weg)
+}
+
+/** The editor document from the form, checked against the positive list (AC-12, EC-2). */
+function dokumentAus(formData: FormData, nutzerId: string): Dokument {
+  try {
+    return dokumentBereinigen(JSON.parse(text(formData, 'inhalt') || '{}'), nutzerId)
+  } catch {
+    return { type: 'doc', content: [] }
+  }
+}
+
 /**
  * AC-4 to AC-7, AC-11, EC-1, EC-5. Without an id it publishes, with an id it edits – the row rules let
  * only the author change a post and only members with a complete profile write one.
@@ -31,18 +60,22 @@ function text(formData: FormData, name: string) {
 export async function beitragSpeichern(id: string | null, _vorher: WissenZustand, formData: FormData): Promise<WissenZustand> {
   const nutzer = await angemeldeterNutzer()
   if (!nutzer) redirect('/anmelden?weiter=%2Fwissen')
+  // The plain text comes from the checked document, so search and the length limit see what is shown.
+  const dokument = formData.has('inhalt') ? dokumentAus(formData, nutzer.id) : null
   const eingabe = beitragEingabe.safeParse({
     titel: text(formData, 'titel'),
     thema: text(formData, 'thema'),
-    text: text(formData, 'text'),
+    text: dokument ? alsText(dokument) : text(formData, 'text'),
     clientId: text(formData, 'clientId'),
   })
-  if (!eingabe.success) {
-    const feldFehler: Record<string, string> = {}
-    for (const issue of eingabe.error.issues) feldFehler[String(issue.path[0])] ??= issue.message
+  const feldFehler: Record<string, string> = {}
+  if (!eingabe.success) for (const issue of eingabe.error.issues) feldFehler[String(issue.path[0])] ??= issue.message
+  if (dokument && bilderIn(dokument).length > MAX_BILDER) feldFehler.text ??= `Höchstens ${MAX_BILDER} Bilder pro Beitrag.`
+  if (!eingabe.success || Object.keys(feldFehler).length) {
     return { status: 'fehler', meldung: 'Bitte prüf die markierten Felder.', feldFehler }
   }
   const { titel, thema, text: inhalt, clientId } = eingabe.data
+  const mitDokument = dokument ? { inhalt: dokument } : {}
 
   let ziel: string
   try {
@@ -50,7 +83,7 @@ export async function beitragSpeichern(id: string | null, _vorher: WissenZustand
     if (id) {
       const { data, error } = await supabase
         .from('wissensbeitraege')
-        .update({ titel, thema, text: inhalt, bearbeitet_am: new Date().toISOString() })
+        .update({ titel, thema, text: inhalt, ...mitDokument, bearbeitet_am: new Date().toISOString() })
         .eq('id', id)
         .eq('autor_id', nutzer.id)
         .select('id')
@@ -61,7 +94,7 @@ export async function beitragSpeichern(id: string | null, _vorher: WissenZustand
     } else {
       const { data, error } = await supabase
         .from('wissensbeitraege')
-        .upsert({ autor_id: nutzer.id, titel, thema, text: inhalt, client_id: clientId }, { onConflict: 'autor_id,client_id', ignoreDuplicates: true })
+        .upsert({ autor_id: nutzer.id, titel, thema, text: inhalt, ...mitDokument, client_id: clientId }, { onConflict: 'autor_id,client_id', ignoreDuplicates: true })
         .select('id')
       if (error?.code === '42501') return { status: 'fehler', meldung: PROFIL_FEHLT }
       if (error) throw new Error(error.message)
@@ -74,6 +107,7 @@ export async function beitragSpeichern(id: string | null, _vorher: WissenZustand
       if (!neueId) throw new Error('kein Beitrag zurück')
       ziel = `/wissen/${neueId}?hinweis=beitrag-veroeffentlicht`
     }
+    await bilderAufraeumen(supabase, nutzer.id)
   } catch (ursache) {
     protokolliere('speichern', ursache)
     return { status: 'fehler', meldung: TECHNISCH }
@@ -92,6 +126,7 @@ export async function beitragLoeschen(id: string): Promise<WissenZustand> {
     const { data, error } = await supabase.from('wissensbeitraege').delete().eq('id', id).eq('autor_id', nutzer.id).select('id')
     if (error) throw new Error(error.message)
     if (!data?.length) return { status: 'fehler', meldung: 'Diesen Beitrag kannst nur du löschen, wenn du ihn geschrieben hast.' }
+    await bilderAufraeumen(supabase, nutzer.id)
   } catch (ursache) {
     protokolliere('löschen', ursache)
     return { status: 'fehler', meldung: TECHNISCH }
@@ -99,4 +134,45 @@ export async function beitragLoeschen(id: string): Promise<WissenZustand> {
   revalidatePath('/wissen')
   revalidatePath('/dashboard')
   redirect('/wissen?hinweis=beitrag-geloescht')
+}
+
+export type BildHochgeladen = { status: 'erfolg'; pfad: string; adresse: string } | { status: 'fehler'; meldung: string }
+
+/** AC-14, AC-16, EC-6: prepares and stores one image in the member's folder; the post uses it once saved. */
+export async function beitragsbildHochladen(formData: FormData): Promise<BildHochgeladen> {
+  const nutzer = await angemeldeterNutzer()
+  if (!nutzer) redirect('/anmelden?weiter=%2Fwissen')
+  const datei = fotoDatei.safeParse(formData.get('bild'))
+  if (!datei.success) return { status: 'fehler', meldung: MELDUNGEN_PROFIL.foto }
+  let bild: Buffer
+  try {
+    bild = await beitragsbildAufbereiten(await datei.data.arrayBuffer())
+  } catch (ursache) {
+    if (ursache instanceof KeinBild) return { status: 'fehler', meldung: MELDUNGEN_PROFIL.foto }
+    protokolliere('bild aufbereiten', ursache)
+    return { status: 'fehler', meldung: TECHNISCH }
+  }
+  try {
+    const supabase = await createClient()
+    const pfad = `${nutzer.id}/${crypto.randomUUID()}.webp`
+    const { error } = await supabase.storage.from(BEITRAGSBILD_BUCKET).upload(pfad, bild, { contentType: 'image/webp', upsert: false })
+    if (error) throw new Error(error.message)
+    const adresse = await fotoSignieren(pfad, BEITRAGSBILD_BUCKET)
+    if (!adresse) throw new Error('keine Adresse')
+    return { status: 'erfolg', pfad, adresse }
+  } catch (ursache) {
+    protokolliere('bild hochladen', ursache)
+    return { status: 'fehler', meldung: TECHNISCH }
+  }
+}
+
+/** EC-7: "Abbrechen" drops images uploaded for a post that is not saved. */
+export async function beitragsbilderVerwerfen(): Promise<void> {
+  const nutzer = await angemeldeterNutzer()
+  if (!nutzer) return
+  try {
+    await bilderAufraeumen(await createClient(), nutzer.id)
+  } catch (ursache) {
+    protokolliere('bilder verwerfen', ursache)
+  }
 }

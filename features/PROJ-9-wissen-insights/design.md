@@ -167,3 +167,8 @@ none
 | Dokument als JSON + reiner Text, Positivliste auf dem Server | Kein HTML in der Datenbank, nichts Unerlaubtes kommt durch, Suche bleibt einfach | HTML speichern und säubern | Zwei Spalten | 2026-11-16 |
 | Bilder in eigenem privaten Bucket, signierte Adressen | Wie Profilfotos: nur Mitglieder sehen sie | öffentlicher Bucket | Adressen laufen ab, werden je Seitenaufruf erzeugt | 2026-11-16 |
 | Bildbeschreibung als Pflichtfeld | Barrierefreiheit (BFSG) | optional | Ein Feld mehr beim Hochladen | 2026-11-16 |
+
+### Umsetzungsnotizen (/build, 2026-11-16, Editor und Bilder)
+- Im echten Browser geprüft (eigene Testseite, danach gelöscht): Zwischenüberschrift und Fett erscheinen direkt im Text, die Knöpfe zeigen den aktiven Zustand. In jsdom (Vitest) lassen sich Formatierungen nicht umschalten, weil es dort keine echte Auswahl gibt; die Tests prüfen Werkzeugleiste, Bild-Dialog, Dokument und Server.
+- Aufräumen der Bilder: Beim Speichern, Löschen und Abbrechen werden alle Bilder im eigenen Ordner entfernt, die kein gespeicherter Beitrag verwendet. Ein Entwurf, der gleichzeitig in einem zweiten Tab bearbeitet wird, kann dadurch frisch hochgeladene Bilder verlieren – bewusst in Kauf genommen.
+- Ältere Beiträge ohne `inhalt` werden wie bisher aus Markdown angezeigt und beim Bearbeiten in ein Editor-Dokument umgewandelt.

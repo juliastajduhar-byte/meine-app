@@ -3,24 +3,50 @@
 import 'server-only'
 import type { Mitglied } from '@/features/mitglieder/mitglieder.rules'
 import { angemeldeterNutzer } from '@/lib/supabase/nutzer'
-import { fotosSignieren } from '@/lib/supabase/profilfoto'
+import { BEITRAGSBILD_BUCKET, fotosSignieren } from '@/lib/supabase/profilfoto'
 import { createClient } from '@/lib/supabase/server'
+import { bilderIn, type Dokument } from './wissen.dokument.rules'
 import type { BeitragKurz } from './wissen.rules'
 import type { Thema } from './wissen.schema'
 
 export type Beitrag = BeitragKurz & {
   bearbeitetAm: string | null
   autorId: string
+  /** The editor document with signed image addresses (src); null for older Markdown-only posts. */
+  inhalt: Dokument | null
+  /** AC-15: the first image of the post, signed. */
+  titelbild: string | null
   /** null when the author's profile is no longer complete – shown as "Ehemaliges Mitglied". */
   autor: Mitglied | null
 }
 
-type Zeile = { id: string; autor_id: string; titel: string; thema: Thema; text: string; erstellt_am: string; bearbeitet_am: string | null }
+type Zeile = {
+  id: string
+  autor_id: string
+  titel: string
+  thema: Thema
+  text: string
+  inhalt: Dokument | null
+  erstellt_am: string
+  bearbeitet_am: string | null
+}
 type ProfilZeile = Omit<Mitglied, 'fotoAdresse' | 'interessen'> & { interessen: string[] | null; foto_pfad: string | null }
 
-const SPALTEN = 'id, autor_id, titel, thema, text, erstellt_am, bearbeitet_am'
+const SPALTEN = 'id, autor_id, titel, thema, text, inhalt, erstellt_am, bearbeitet_am'
 
-async function mitAutoren(zeilen: Zeile[]): Promise<Beitrag[]> {
+/** Signs the images of the posts – all of them for full posts, only the cover image for lists. */
+async function mitBildern(zeilen: Zeile[], alleBilder: boolean): Promise<Map<string, string>> {
+  const pfade = zeilen.flatMap((z) => (alleBilder ? bilderIn(z.inhalt) : bilderIn(z.inhalt).slice(0, 1)))
+  return fotosSignieren(pfade, BEITRAGSBILD_BUCKET)
+}
+
+function signiert(dok: Dokument | null, adressen: Map<string, string>): Dokument | null {
+  if (!dok) return null
+  return { ...dok, content: dok.content.map((b) => (b.type === 'image' ? { ...b, attrs: { ...b.attrs, src: adressen.get(b.attrs.pfad) } } : b)) }
+}
+
+async function mitAutoren(zeilen: Zeile[], alleBilder = false): Promise<Beitrag[]> {
+  const adressen = await mitBildern(zeilen, alleBilder)
   const ids = [...new Set(zeilen.map((z) => z.autor_id))]
   const supabase = await createClient()
   const { data } = ids.length
@@ -45,6 +71,8 @@ async function mitAutoren(zeilen: Zeile[]): Promise<Beitrag[]> {
     erstelltAm: z.erstellt_am,
     bearbeitetAm: z.bearbeitet_am,
     autorId: z.autor_id,
+    inhalt: alleBilder ? signiert(z.inhalt, adressen) : z.inhalt,
+    titelbild: adressen.get(bilderIn(z.inhalt)[0] ?? '') ?? null,
     autor: autoren.get(z.autor_id) ?? null,
   }))
 }
@@ -64,7 +92,7 @@ export async function beitrag(id: string): Promise<Beitrag | null> {
   const supabase = await createClient()
   const { data, error } = await supabase.from('wissensbeitraege').select(SPALTEN).eq('id', id).maybeSingle<Zeile>()
   if (error) throw new Error(`Beitrag nicht lesbar: ${error.message}`)
-  return data ? (await mitAutoren([data]))[0]! : null
+  return data ? (await mitAutoren([data], true))[0]! : null
 }
 
 /** PROJ-5 AC-16: the newest posts for the dashboard. */

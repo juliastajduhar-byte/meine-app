@@ -103,7 +103,12 @@ export function BeitragsListe({ beitraege, filter }: { beitraege: Beitrag[]; fil
           <ul aria-label="Beiträge" className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
             {treffer.slice(0, anzahl).map((b) => (
               <li key={b.id}>
-                <article className="relative grid h-full content-start gap-3 rounded-lg border border-border bg-background p-5 transition-shadow focus-within:ring-2 focus-within:ring-ring hover:shadow-md">
+                <article className="relative grid h-full content-start gap-3 overflow-hidden rounded-lg border border-border bg-background p-5 transition-shadow focus-within:ring-2 focus-within:ring-ring hover:shadow-md">
+                  {/* AC-15: the first image of the post as its cover. */}
+                  {b.titelbild && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={b.titelbild} alt="" loading="lazy" className="-mx-5 -mt-5 mb-1 h-44 w-[calc(100%+2.5rem)] max-w-none object-cover" />
+                  )}
                   <Badge variant="neu" className="justify-self-start border-accent bg-accent text-accent-foreground">
                     {THEMA_NAMEN[b.thema]}
                   </Badge>

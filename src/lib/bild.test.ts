@@ -1,6 +1,6 @@
 // @vitest-environment node
 import sharp from 'sharp'
-import { KeinBild, PROFILBILD_GROESSE, profilbildAufbereiten } from './bild'
+import { BEITRAGSBILD_BREITE, beitragsbildAufbereiten, KeinBild, PROFILBILD_GROESSE, profilbildAufbereiten } from './bild'
 
 vi.mock('server-only', () => ({}))
 
@@ -42,5 +42,23 @@ describe('profilbildAufbereiten', () => {
     await expect(profilbildAufbereiten(text)).rejects.toBeInstanceOf(KeinBild)
     const gif = await sharp({ create: { width: 10, height: 10, channels: 3, background: '#000' } }).gif().toBuffer()
     await expect(profilbildAufbereiten(gif.buffer.slice(gif.byteOffset, gif.byteOffset + gif.byteLength) as ArrayBuffer)).rejects.toBeInstanceOf(KeinBild)
+  })
+})
+
+describe('beitragsbildAufbereiten', () => {
+  it('verkleinert große Bilder auf 1600 px Breite, ohne Metadaten (PROJ-9 AC-14, AC-16)', async () => {
+    const gross = await sharp({ create: { width: 3200, height: 1800, channels: 3, background: '#e2001a' } })
+      .jpeg()
+      .withExif({ IFD0: { Make: 'Testkamera' } })
+      .toBuffer()
+    const ergebnis = await sharp(await beitragsbildAufbereiten(gross.buffer.slice(gross.byteOffset, gross.byteOffset + gross.byteLength) as ArrayBuffer)).metadata()
+    expect(ergebnis).toMatchObject({ format: 'webp', width: BEITRAGSBILD_BREITE, height: 900 })
+    expect(ergebnis.exif).toBeUndefined()
+  })
+
+  it('vergrößert kleine Bilder nicht und lehnt Nicht-Bilder ab (EC-6)', async () => {
+    const klein = await sharp({ create: { width: 400, height: 300, channels: 3, background: '#000' } }).png().toBuffer()
+    expect((await sharp(await beitragsbildAufbereiten(klein.buffer.slice(klein.byteOffset, klein.byteOffset + klein.byteLength) as ArrayBuffer)).metadata()).width).toBe(400)
+    await expect(beitragsbildAufbereiten(new TextEncoder().encode('nein').buffer as ArrayBuffer)).rejects.toBeInstanceOf(KeinBild)
   })
 })

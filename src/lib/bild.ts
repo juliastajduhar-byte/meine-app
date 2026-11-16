@@ -37,3 +37,24 @@ export async function profilbildAufbereiten(eingabe: ArrayBuffer, ausschnitt?: A
     .webp({ quality: 82 })
     .toBuffer()
 }
+
+export const BEITRAGSBILD_BREITE = 1600
+
+/**
+ * An image for a post (PROJ-9 AC-14, AC-16): the same checks as the profile photo, upright, at most
+ * 1600 px wide (never enlarged), WebP without metadata.
+ */
+export async function beitragsbildAufbereiten(eingabe: ArrayBuffer): Promise<Buffer> {
+  let format: string | undefined
+  try {
+    format = (await sharp(Buffer.from(eingabe)).metadata()).format
+  } catch {
+    throw new KeinBild('Die Datei ist kein lesbares Bild.')
+  }
+  if (!format || !ERLAUBTE_FORMATE.has(format)) throw new KeinBild(`Format ${format ?? 'unbekannt'} ist nicht erlaubt.`)
+  return sharp(Buffer.from(eingabe), { failOn: 'error' })
+    .rotate()
+    .resize({ width: BEITRAGSBILD_BREITE, withoutEnlargement: true })
+    .webp({ quality: 80 })
+    .toBuffer()
+}

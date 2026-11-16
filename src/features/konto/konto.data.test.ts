@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock("server-only", () => ({}))
-vi.mock("@/lib/supabase/profilfoto", () => ({ FOTO_BUCKET: "profilfotos" }))
+vi.mock("@/lib/supabase/profilfoto", () => ({ FOTO_BUCKET: "profilfotos", BEITRAGSBILD_BUCKET: "beitragsbilder" }))
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
     auth: { getUser: mocks.getUser },

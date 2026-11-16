@@ -1,4 +1,4 @@
-import { beitragLoeschen, beitragSpeichern, type WissenZustand } from "./wissen.actions"
+import { beitragLoeschen, beitragsbildHochladen, beitragSpeichern, type WissenZustand } from "./wissen.actions"
 
 const m = vi.hoisted(() => ({
   nutzer: vi.fn(),
@@ -8,7 +8,12 @@ const m = vi.hoisted(() => ({
   eq: vi.fn(),
   antwort: vi.fn(),
   vorhanden: vi.fn(),
+  liste: vi.fn(),
+  entfernen: vi.fn(),
+  hochladen: vi.fn(),
+  aufbereiten: vi.fn(),
 }))
+const { KeinBild } = vi.hoisted(() => ({ KeinBild: class KeinBild extends Error {} }))
 
 vi.mock("server-only", () => ({}))
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }))
@@ -18,8 +23,11 @@ vi.mock("next/navigation", () => ({
   },
 }))
 vi.mock("@/lib/supabase/nutzer", () => ({ angemeldeterNutzer: m.nutzer }))
+vi.mock("@/lib/bild", () => ({ KeinBild, beitragsbildAufbereiten: m.aufbereiten }))
+vi.mock("@/lib/supabase/profilfoto", () => ({ BEITRAGSBILD_BUCKET: "beitragsbilder", fotoSignieren: async (p: string) => `https://signiert/${p}` }))
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
+    storage: { from: () => ({ list: m.liste, remove: m.entfernen, upload: m.hochladen }) },
     from: () => {
       const kette: Record<string, unknown> = {}
       kette.upsert = (...a: unknown[]) => (m.upsert(...a), kette)
@@ -48,6 +56,69 @@ const gueltig = { titel: "Mein Weg in die Agentur", thema: "alumni-story", text:
 beforeEach(() => {
   Object.values(m).forEach((f) => f.mockReset())
   m.nutzer.mockResolvedValue({ id: "u-1", email: "lea@web.de" })
+  m.liste.mockResolvedValue({ data: [] })
+  m.entfernen.mockResolvedValue({ error: null })
+})
+
+const BILD = "u-1/0b3c7a8e-1111-4222-8333-944455556666.webp"
+const dokument = (bilder: string[]) =>
+  JSON.stringify({
+    type: "doc",
+    content: [
+      { type: "paragraph", content: [{ type: "text", text: "Nach dem Studium bin ich in eine Agentur gegangen." }] },
+      ...bilder.map((pfad) => ({ type: "image", attrs: { pfad, alt: "Bild", src: "https://signiert/x" } })),
+      { type: "codeBlock", content: [{ type: "text", text: "<script>" }] },
+    ],
+  })
+
+describe("beitragSpeichern mit Editor-Inhalt (AC-12, AC-14, EC-7)", () => {
+  it("speichert das geprüfte Dokument und den reinen Text daraus", async () => {
+    m.antwort.mockReturnValue({ data: [{ id: "b-1" }], error: null })
+    await expect(beitragSpeichern(null, leer, formular({ ...gueltig, text: "", inhalt: dokument([BILD]) }))).rejects.toThrow("REDIRECT:/wissen/b-1")
+    const gespeichert = m.upsert.mock.calls[0]![0]
+    expect(gespeichert.text).toBe("Nach dem Studium bin ich in eine Agentur gegangen.")
+    expect(gespeichert.inhalt.content.map((b: { type: string }) => b.type)).toEqual(["paragraph", "image"])
+    expect(gespeichert.inhalt.content[1].attrs).toEqual({ pfad: BILD, alt: "Bild" })
+  })
+
+  it("lehnt mehr als 10 Bilder ab", async () => {
+    const elf = Array.from({ length: 11 }, (_, i) => `u-1/0b3c7a8e-1111-4222-8333-9444555566${String(i).padStart(2, "0")}.webp`)
+    const z = await beitragSpeichern(null, leer, formular({ ...gueltig, text: "", inhalt: dokument(elf) }))
+    expect(z.feldFehler?.text).toMatch(/Höchstens 10 Bilder/)
+    expect(m.upsert).not.toHaveBeenCalled()
+  })
+
+  it("räumt nach dem Speichern Bilder weg, die kein Beitrag mehr nutzt", async () => {
+    m.antwort.mockReturnValue({ data: [{ id: "b-1", inhalt: JSON.parse(dokument([BILD])) }], error: null })
+    m.liste.mockResolvedValue({ data: [{ name: "0b3c7a8e-1111-4222-8333-944455556666.webp" }, { name: "alt.webp" }] })
+    await expect(beitragSpeichern("b-1", leer, formular({ ...gueltig, text: "", inhalt: dokument([BILD]) }))).rejects.toThrow("REDIRECT:")
+    expect(m.entfernen).toHaveBeenCalledWith(["u-1/alt.webp"])
+  })
+})
+
+describe("beitragsbildHochladen (AC-14, AC-16, EC-6)", () => {
+  function mitBild(typ = "image/jpeg") {
+    const fd = new FormData()
+    fd.append("bild", new Blob(["bild"], { type: typ }), "foto.jpg")
+    return fd
+  }
+
+  it("lehnt falsche Dateien ab", async () => {
+    expect(await beitragsbildHochladen(mitBild("application/pdf"))).toMatchObject({ status: "fehler" })
+    m.aufbereiten.mockRejectedValue(new KeinBild("nein"))
+    expect(await beitragsbildHochladen(mitBild())).toMatchObject({ status: "fehler" })
+    expect(m.hochladen).not.toHaveBeenCalled()
+  })
+
+  it("lädt das aufbereitete Bild in den eigenen Ordner und gibt eine signierte Adresse zurück", async () => {
+    m.aufbereiten.mockResolvedValue(Buffer.from("webp"))
+    m.hochladen.mockResolvedValue({ error: null })
+    const z = await beitragsbildHochladen(mitBild())
+    const [pfad, , optionen] = m.hochladen.mock.calls[0]!
+    expect(pfad).toMatch(/^u-1\/[0-9a-f-]{36}\.webp$/)
+    expect(optionen).toMatchObject({ contentType: "image/webp" })
+    expect(z).toEqual({ status: "erfolg", pfad, adresse: `https://signiert/${pfad}` })
+  })
 })
 
 describe("beitragSpeichern", () => {

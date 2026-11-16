@@ -22,7 +22,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <SiteHeader />
       <main id="inhalt" className="mx-auto grid max-w-[880px] gap-6 px-4 pb-24">
         <Seitenkopf titel="Beitrag bearbeiten" />
-        <BeitragFormular beitrag={{ id: gefunden.id, titel: gefunden.titel, thema: gefunden.thema, text: gefunden.text }} />
+        <BeitragFormular beitrag={{ id: gefunden.id, titel: gefunden.titel, thema: gefunden.thema, text: gefunden.text, inhalt: gefunden.inhalt }} />
       </main>
       <SiteFooter />
     </>

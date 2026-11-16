@@ -19,6 +19,8 @@ const beitrag = (id: string, werte: Partial<Beitrag> = {}): Beitrag => ({
   erstelltAm: "2026-11-04T10:00:00Z",
   bearbeitetAm: null,
   autorId: "u-2",
+  inhalt: null,
+  titelbild: null,
   autor: lisa,
   ...werte,
 })
@@ -58,6 +60,30 @@ describe("BeitragsListe", () => {
   it("lädt ohne Beiträge zum ersten Beitrag ein (EC-3)", () => {
     render(<BeitragsListe beitraege={[]} filter={wissenFilter.parse({})} />)
     expect(screen.getByRole("link", { name: "Beitrag schreiben" })).toHaveAttribute("href", "/wissen/neu")
+  })
+})
+
+describe("BeitragAnsicht mit Editor-Dokument (AC-12, AC-14)", () => {
+  it("zeigt Überschrift, Fett, Liste und Bild mit Beschreibung", () => {
+    const inhalt = {
+      type: "doc" as const,
+      content: [
+        { type: "heading" as const, attrs: { level: 2 as const }, content: [{ type: "text" as const, text: "Mein Weg" }] },
+        { type: "paragraph" as const, content: [{ type: "text" as const, text: "wichtig", marks: [{ type: "bold" as const }] }] },
+        { type: "image" as const, attrs: { pfad: "u-2/x.webp", alt: "Team beim Dreh", src: "https://signiert/x.webp" } },
+        { type: "bulletList" as const, content: [{ type: "listItem" as const, content: [{ type: "paragraph" as const, content: [{ type: "text" as const, text: "Punkt" }] }] }] },
+      ],
+    }
+    const { container } = render(<BeitragAnsicht beitrag={beitrag("1", { inhalt })} ichId="u-9" />)
+    expect(screen.getByRole("heading", { level: 2, name: "Mein Weg" })).toBeInTheDocument()
+    expect(container.querySelector("strong")).toHaveTextContent("wichtig")
+    expect(screen.getByRole("img", { name: "Team beim Dreh" })).toHaveAttribute("src", "https://signiert/x.webp")
+    expect(screen.getByText("Punkt").closest("ul")).not.toBeNull()
+  })
+
+  it("zeigt das erste Bild als Titelbild auf der Karte (AC-15)", () => {
+    const { container } = render(<BeitragsListe beitraege={[beitrag("1", { titelbild: "https://signiert/titel.webp" })]} filter={wissenFilter.parse({})} />)
+    expect(container.querySelector('img[src="https://signiert/titel.webp"]')).not.toBeNull()
   })
 })
 

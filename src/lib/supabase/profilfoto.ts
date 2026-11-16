@@ -4,22 +4,24 @@ import 'server-only'
 import { createClient } from './server'
 
 export const FOTO_BUCKET = 'profilfotos'
+/** Images in posts (PROJ-9), private like the profile photos. */
+export const BEITRAGSBILD_BUCKET = 'beitragsbilder'
 const GUELTIG_SEKUNDEN = 60 * 60
 
-export async function fotoSignieren(pfad: string | null): Promise<string | null> {
+export async function fotoSignieren(pfad: string | null, bucket: string = FOTO_BUCKET): Promise<string | null> {
   if (!pfad) return null
   const supabase = await createClient()
-  const { data } = await supabase.storage.from(FOTO_BUCKET).createSignedUrl(pfad, GUELTIG_SEKUNDEN)
+  const { data } = await supabase.storage.from(bucket).createSignedUrl(pfad, GUELTIG_SEKUNDEN)
   return data?.signedUrl ?? null
 }
 
 /** Many photos at once (chat lists, members): one request instead of one per photo. */
-export async function fotosSignieren(pfade: (string | null)[]): Promise<Map<string, string>> {
+export async function fotosSignieren(pfade: (string | null)[], bucket: string = FOTO_BUCKET): Promise<Map<string, string>> {
   const echte = [...new Set(pfade.filter((p): p is string => Boolean(p)))]
   const ergebnis = new Map<string, string>()
   if (!echte.length) return ergebnis
   const supabase = await createClient()
-  const { data } = await supabase.storage.from(FOTO_BUCKET).createSignedUrls(echte, GUELTIG_SEKUNDEN)
+  const { data } = await supabase.storage.from(bucket).createSignedUrls(echte, GUELTIG_SEKUNDEN)
   for (const eintrag of data ?? []) if (eintrag.path && eintrag.signedUrl) ergebnis.set(eintrag.path, eintrag.signedUrl)
   return ergebnis
 }

@@ -27,12 +27,21 @@ export function BeitragsVorschau({ beitraege }: { beitraege: Beitrag[] }) {
               <li key={b.id}>
                 <Link
                   href={`/wissen/${b.id}`}
-                  className="grid gap-0.5 rounded-lg p-2.5 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-lg p-2.5 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <span className="text-xs font-medium text-primary">{THEMA_NAMEN[b.thema]}</span>
-                  <span className="truncate text-sm font-semibold">{b.titel}</span>
-                  <span className="text-xs text-muted-foreground">
-                    {b.autor ? `${b.autor.vorname} ${b.autor.nachname}` : "Ehemaliges Mitglied"} · <time dateTime={b.erstelltAm}>{datum(b.erstelltAm)}</time>
+                  {/* AC-15: the cover image, or a quiet placeholder in the topic colour. */}
+                  {b.titelbild ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={b.titelbild} alt="" loading="lazy" className="size-14 rounded-md object-cover" />
+                  ) : (
+                    <span aria-hidden="true" className="size-14 rounded-md bg-accent" />
+                  )}
+                  <span className="grid min-w-0 gap-0.5">
+                    <span className="text-xs font-medium text-primary">{THEMA_NAMEN[b.thema]}</span>
+                    <span className="truncate text-sm font-semibold">{b.titel}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {b.autor ? `${b.autor.vorname} ${b.autor.nachname}` : "Ehemaliges Mitglied"} · <time dateTime={b.erstelltAm}>{datum(b.erstelltAm)}</time>
+                    </span>
                   </span>
                 </Link>
               </li>
