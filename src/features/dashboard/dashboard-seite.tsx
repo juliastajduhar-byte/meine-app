@@ -4,7 +4,9 @@ import { Kachel } from "@/components/kachel"
 import { PfeilPunkt } from "@/components/pfeil-punkt"
 import { LadeZustand, Seitenkopf } from "@/components/seitenmuster"
 import { Button } from "@/components/ui/button"
+import { meineChats } from "@/features/chats/chats.data"
 import { BereichFehlergrenze } from "./bereich-fehlergrenze"
+import { ChatVorschau } from "./chat-vorschau"
 import { kennzahlen, type ProfilUebersicht } from "./dashboard.data"
 import { begruessung } from "./dashboard.rules"
 import { Kennzahlen } from "./kennzahlen"
@@ -15,7 +17,7 @@ export function DashboardSeite({ profil }: { profil: ProfilUebersicht }) {
     <div className="grid gap-8">
       <Seitenkopf
         titel={begruessung(profil.vorname)}
-        untertitel="Schön, dass du da bist, hier findest du deine Chats, Gruppen und Kontakte."
+        untertitel="Schön, dass du da bist. Hier findest du deine Chats, Gruppen und Kontakte."
         untertitelBreit
       />
 
@@ -42,6 +44,12 @@ export function DashboardSeite({ profil }: { profil: ProfilUebersicht }) {
         </React.Suspense>
       </BereichFehlergrenze>
 
+      {/* AC-15: the open chats, loading and failing on their own. */}
+      <BereichFehlergrenze>
+        <React.Suspense fallback={<LadeZustand zeilen={3} beschriftung="Chats werden geladen …" />}>
+          <ChatVorschauLaden />
+        </React.Suspense>
+      </BereichFehlergrenze>
     </div>
   )
 }
@@ -49,4 +57,8 @@ export function DashboardSeite({ profil }: { profil: ProfilUebersicht }) {
 export async function KennzahlenLaden() {
   const { werte, demo } = await kennzahlen()
   return <Kennzahlen werte={werte} demo={demo} />
+}
+
+export async function ChatVorschauLaden() {
+  return <ChatVorschau chats={await meineChats()} jetzt={new Date()} />
 }

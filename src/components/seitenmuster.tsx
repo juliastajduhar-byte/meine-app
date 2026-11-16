@@ -25,7 +25,9 @@ export function Seitenkopf({
     <div className="flex flex-wrap items-end justify-between gap-6 pb-8 pt-12 md:pt-16">
       <div>
         <h1 className="display text-[clamp(56px,10vw,140px)]">{titel}</h1>
-        {untertitel && <p className={untertitelBreit ? "mt-5 text-muted-foreground" : "mt-5 max-w-[46ch] text-muted-foreground"}>{untertitel}</p>}
+        {untertitel && (
+          <p className={untertitelBreit ? "mt-5 text-muted-foreground md:whitespace-nowrap" : "mt-5 max-w-[46ch] text-muted-foreground"}>{untertitel}</p>
+        )}
       </div>
       {aktion}
     </div>
