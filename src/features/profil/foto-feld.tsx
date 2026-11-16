@@ -45,8 +45,8 @@ export function FotoFeld({ fotoAdresse, initialen }: { fotoAdresse: string | nul
   }
 
   return (
-    <section aria-labelledby="foto-titel" className="grid gap-4 rounded-lg bg-muted p-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center">
-      <ProfilAvatar fotoAdresse={aktuell} initialen={initialen} name="" groesse="gross" className={beschaeftigt ? "opacity-60" : undefined} />
+    <section aria-labelledby="foto-titel" className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 rounded-lg bg-muted p-5">
+      <ProfilAvatar fotoAdresse={aktuell} initialen={initialen} name="" groesse="mittel" className={beschaeftigt ? "opacity-60" : undefined} />
       <div className="grid gap-3">
         <div>
           <h2 id="foto-titel" className="text-xs font-semibold uppercase tracking-wide">

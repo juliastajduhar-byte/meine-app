@@ -13,16 +13,16 @@ export function ProfilAvatar({
   initialen: string
   /** Read out instead of the picture; empty when the name is right next to it anyway. */
   name: string
-  groesse?: "klein" | "gross"
+  groesse?: "klein" | "mittel"
   className?: string
 }) {
   return (
-    <Avatar className={cn(groesse === "gross" ? "size-[120px]" : "size-10", className)}>
+    <Avatar className={cn(groesse === "mittel" ? "size-16 md:size-20" : "size-10", className)}>
       {fotoAdresse && <AvatarImage src={fotoAdresse} alt={name ? `Profilfoto von ${name}` : ""} className="object-cover" />}
       <AvatarFallback
         aria-hidden={name ? undefined : true}
         aria-label={name ? `Initialen von ${name}` : undefined}
-        className={cn("bg-grau font-bold uppercase text-white", groesse === "gross" ? "text-4xl" : "text-sm")}
+        className={cn("bg-grau font-bold uppercase text-white", groesse === "mittel" ? "text-xl md:text-2xl" : "text-sm")}
       >
         {initialen}
       </AvatarFallback>

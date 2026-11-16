@@ -27,17 +27,20 @@ export function ProfilKarte({
     ) : null
 
   return (
-    <Kachel ton="weiss" className="grid gap-6 p-6 md:grid-cols-[auto_minmax(0,1fr)] md:p-8">
-      <ProfilAvatar fotoAdresse={fotoAdresse} initialen={initialen(profil.vorname, profil.nachname)} name={name} groesse="gross" />
-      <div className="grid content-start gap-4">
-        <div>
+    <Kachel ton="weiss" className="grid gap-5 p-6 md:p-8">
+      {/* Photo and name side by side, the photo sized to the name block rather than dominating it. */}
+      <div className="flex items-center gap-4 md:gap-5">
+        <ProfilAvatar fotoAdresse={fotoAdresse} initialen={initialen(profil.vorname, profil.nachname)} name={name} groesse="mittel" />
+        <div className="min-w-0">
           {/* AC-10: everything below is plain text – React escapes it, nothing is rendered as HTML. */}
-          <h2 className="display text-[clamp(36px,6vw,64px)]">{name}</h2>
+          <h2 className="display break-words text-[clamp(42px,7vw,76px)]">{name}</h2>
           <p className="mt-2 flex flex-wrap items-center gap-2 text-sm">
             {profil.studiengang && <Badge variant={profil.studiengang === "MMK" ? "mmk" : "mpg"}>{profil.studiengang}</Badge>}
             {profil.abschlussjahr && <span>Jahrgang {profil.abschlussjahr}</span>}
           </p>
         </div>
+      </div>
+      <div className="grid content-start gap-4">
         <dl className="grid gap-2 text-sm">
           {profil.beruf && (
             <div>
@@ -73,7 +76,7 @@ export function ProfilKarte({
         {profil.interessen.length > 0 && (
           <ul aria-label="Interessen" className="flex flex-wrap gap-1.5">
             {profil.interessen.map((i) => (
-              <li key={i} className="rounded-full bg-muted px-3 py-1 text-xs">
+              <li key={i} className="flex h-7 items-center rounded-full bg-muted px-3.5 text-xs leading-none">
                 {i}
               </li>
             ))}
