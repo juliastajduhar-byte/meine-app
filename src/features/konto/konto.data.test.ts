@@ -1,4 +1,4 @@
-import { datenExport, kontoLoeschen } from "./konto.data"
+import { kontoLoeschen } from "./konto.data"
 
 const mocks = vi.hoisted(() => ({
   getUser: vi.fn(),
@@ -28,21 +28,6 @@ const nutzer = {
 
 describe("konto.data", () => {
   beforeEach(() => Object.values(mocks).forEach((m) => m.mockReset()))
-
-  it("exportiert Konto und eigenes Profil (AC-14)", async () => {
-    mocks.getUser.mockResolvedValue({ data: { user: nutzer } })
-    mocks.maybeSingle.mockResolvedValue({ data: { id: "u-1", terms_accepted_at: "2026-11-13T10:00:00Z" }, error: null })
-    const daten = await datenExport()
-    expect(mocks.eq).toHaveBeenCalledWith("id", "u-1")
-    expect(daten?.konto).toMatchObject({ id: "u-1", email: "lea@web.de", bestaetigt_am: "2026-11-13T10:05:00Z" })
-    expect(daten?.profil).toMatchObject({ terms_accepted_at: "2026-11-13T10:00:00Z" })
-  })
-
-  it("liefert nichts ohne Anmeldung", async () => {
-    mocks.getUser.mockResolvedValue({ data: { user: null } })
-    expect(await datenExport()).toBeNull()
-    expect(mocks.maybeSingle).not.toHaveBeenCalled()
-  })
 
   it("löscht genau das übergebene Konto (AC-13)", async () => {
     mocks.deleteUser.mockResolvedValue({ error: null })

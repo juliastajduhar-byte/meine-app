@@ -35,7 +35,7 @@
 - [ ] **AC-11** — Angenommen ein Skript ruft die Formulare Registrieren, Anmelden oder Passwort vergessen massenhaft auf, wenn es Anfragen sendet, dann verhindert ein CAPTCHA die automatische Nutzung _(neu gefasst 2026-11-13)_
 - [ ] **AC-12** — Angenommen ein Formular wird abgeschickt, wenn es sendet, dann geschieht dies per POST, und weder E-Mail-Adresse noch Passwort stehen je in der URL _(neu gefasst 2026-11-13)_
 - [ ] **AC-13** — Angenommen ein Mitglied ist eingeloggt, wenn es „Konto löschen" wählt und bestätigt, dann sind Konto, Profil und alle seine Daten innerhalb von 30 Tagen gelöscht und es wird abgemeldet *(aus der Datenschutz-Prüfung)*
-- [ ] **AC-14** — Angenommen ein Mitglied ist eingeloggt, wenn es „Meine Daten herunterladen" wählt, dann erhält es seine gespeicherten Daten in maschinenlesbarer Form *(aus der Datenschutz-Prüfung)*
+- [ ] **AC-14** — ~~Angenommen ein Mitglied ist eingeloggt, wenn es „Meine Daten herunterladen" wählt, dann erhält es seine gespeicherten Daten in maschinenlesbarer Form~~ _(gestrichen 2026-11-16 auf Wunsch des Teams: Auskunft und Datenkopie gibt es auf Anfrage per E-Mail an den Verantwortlichen, siehe `docs/privacy.md`)_
 - [ ] **AC-15** — Angenommen ein Besucher registriert sich, wenn er das Formular sieht, dann steht dort ein Hinweis auf die Datenschutzerklärung, und er muss die Nutzungsbedingungen bestätigen *(aus der Datenschutz-Prüfung)*
 - [ ] **AC-16** — Angenommen ein Besucher wählt ein Passwort mit weniger als 8 Zeichen, wenn er tippt oder absendet, dann erscheint „Dein Passwort braucht mindestens 8 Zeichen" und die Registrierung wird nicht abgeschickt
 - [ ] **AC-17** — Angenommen jemand hat sich registriert, aber die Adresse noch nicht bestätigt, wenn er sich mit E-Mail und Passwort anmeldet, dann wird er nicht eingeloggt, sieht den Hinweis, die Mail zu bestätigen, und kann den Bestätigungslink erneut anfordern
@@ -75,3 +75,4 @@
 | Passwort mindestens 8 Zeichen, keine Pflicht zu Sonderzeichen (AC-16) | Länge schützt besser als Komplexitätsregeln und ist nutzerfreundlicher | 2026-11-13 |
 | Keine Domain-Beschränkung, keine Freischaltung | Nur Studis und Alumni bekommen den Link zur Website | 2026-11-13 |
 | Missbrauchsschutz (AC-8 bis AC-11) gilt jetzt auch für Passwort-Anmeldung und Passwort vergessen | Eine Passwort-Anmeldung ohne Begrenzung lässt sich durch Raten knacken | 2026-11-13 |
+| „Meine Daten herunterladen" entfällt (AC-14 gestrichen) | Vom Team so entschieden. Das Recht auf Auskunft und Datenkopie (Art. 15, 20 DSGVO) bleibt bestehen und wird auf Anfrage per E-Mail innerhalb eines Monats erfüllt | 2026-11-16 |

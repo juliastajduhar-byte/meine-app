@@ -25,20 +25,7 @@ export function KontoEinstellungen() {
   return (
     <div className="grid gap-4">
       {loeschZustand.status === "fehler" && loeschZustand.meldung && <Meldung art="fehler">{loeschZustand.meldung}</Meldung>}
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-2.5 md:grid-cols-3">
-        <section aria-labelledby="daten-titel" className={`${kachel} bg-muted`}>
-          <div>
-            <h2 id="daten-titel" className="text-sm font-semibold uppercase">Meine Daten</h2>
-            <p className="mt-1.5 text-sm opacity-85">Alles, was wir über dich gespeichert haben, als Datei.</p>
-          </div>
-          <Button asChild variant="contrast" className="self-start">
-            <a href="/konto/export" download>
-              Herunterladen
-              <PfeilPunkt />
-            </a>
-          </Button>
-        </section>
-
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-2.5 md:grid-cols-2">
         <section aria-labelledby="abmelden-titel" className={`${kachel} bg-foreground text-background`}>
           <div>
             <h2 id="abmelden-titel" className="text-sm font-semibold uppercase">Abmelden</h2>

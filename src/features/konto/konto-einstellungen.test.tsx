@@ -6,11 +6,9 @@ vi.mock("./konto.actions", () => ({ kontoLoeschenAktion: m.kontoLoeschenAktion }
 vi.mock("@/lib/supabase/abmelden", () => ({ abmelden: m.abmelden }))
 
 describe("KontoEinstellungen", () => {
-  it("bietet den Download der eigenen Daten an (AC-14)", () => {
+  it("bietet keinen Daten-Download mehr an (AC-14 gestrichen)", () => {
     render(<KontoEinstellungen />)
-    const link = screen.getByRole("link", { name: "Herunterladen" })
-    expect(link).toHaveAttribute("href", "/konto/export")
-    expect(link).toHaveAttribute("download")
+    expect(screen.queryByRole("link", { name: "Herunterladen" })).toBeNull()
   })
 
   it("meldet per Formular ab (AC-5)", async () => {
