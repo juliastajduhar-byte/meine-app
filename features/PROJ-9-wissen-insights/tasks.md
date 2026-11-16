@@ -5,8 +5,8 @@
 
 ## Stufe 1 — Daten und Regeln
 
-- [ ] T1 [P]  Migration `wissensbeitraege` mit Prüfregeln und Zugriffsregeln  · files: supabase/migrations/20261116190000_wissensbeitraege.sql  · → AC-7, AC-8, AC-9, AC-11, EC-1, EC-4
-- [ ] T2 [P]  Schema und reine Regeln (Themen, Markdown-Auswahl zerlegen, Kurztext, Filter, Werkzeugleiste) + Tests  · files: src/features/wissen/wissen.schema.ts, src/features/wissen/wissen.rules.ts, src/features/wissen/wissen.rules.test.ts  · → AC-2, AC-5, AC-10, AC-12, EC-2, EC-4
+- [x] T1 [P]  Migration `wissensbeitraege` mit Prüfregeln und Zugriffsregeln  · files: supabase/migrations/20261116190000_wissensbeitraege.sql  · → AC-7, AC-8, AC-9, AC-11, EC-1, EC-4
+- [x] T2 [P]  Schema und reine Regeln (Themen, Markdown-Auswahl zerlegen, Kurztext, Filter, Werkzeugleiste) + Tests  · files: src/features/wissen/wissen.schema.ts, src/features/wissen/wissen.rules.ts, src/features/wissen/wissen.rules.test.ts  · → AC-2, AC-5, AC-10, AC-12, EC-2, EC-4
 
 ## Stufe 2 — Server und Bausteine
 
