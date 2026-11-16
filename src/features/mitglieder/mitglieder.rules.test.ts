@@ -1,0 +1,86 @@
+import { filterOptionen, kreisGroesse, mitgliederFiltern, nachStadtZaehlen, projiziere, type Mitglied } from "./mitglieder.rules"
+import { verzeichnisFilter } from "./mitglieder.schema"
+
+function mitglied(id: string, werte: Partial<Mitglied>): Mitglied {
+  return {
+    id,
+    vorname: "Vor",
+    nachname: id,
+    studiengang: "MMK",
+    abschlussjahr: 2023,
+    stadt: null,
+    beruf: null,
+    kurzvorstellung: null,
+    interessen: [],
+    linkedin: null,
+    fotoAdresse: null,
+    ...werte,
+  }
+}
+
+const alle = [
+  mitglied("a", { vorname: "Lisa", nachname: "Müller", stadt: "Mannheim", abschlussjahr: 2023 }),
+  mitglied("b", { vorname: "Jonas", nachname: "Weber", stadt: "mannheim", studiengang: "MPG", abschlussjahr: 2022 }),
+  mitglied("c", { vorname: "Sophie", nachname: "Reinhardt", stadt: "Muenchen", studiengang: "MPG", abschlussjahr: 2024 }),
+  mitglied("d", { vorname: "Max", nachname: "Fischer", stadt: "Hintertupfingen" }),
+  mitglied("e", { vorname: "Anna", nachname: "Schmidt", stadt: null }),
+]
+const filter = (werte: Record<string, string>) => verzeichnisFilter.parse(werte)
+const ids = (liste: Mitglied[]) => liste.map((m) => m.id)
+
+describe("mitgliederFiltern", () => {
+  it("sucht nach Namen (AC-2)", () => {
+    expect(ids(mitgliederFiltern(alle, filter({ q: "müll" })))).toEqual(["a"])
+    expect(ids(mitgliederFiltern(alle, filter({ q: "Jonas Weber" })))).toEqual(["b"])
+  })
+
+  it("kombiniert Studiengang, Jahrgang und Stadt, egal wie die Stadt geschrieben ist (AC-3, AC-13)", () => {
+    expect(ids(mitgliederFiltern(alle, filter({ studiengang: "MPG" })))).toEqual(["b", "c"])
+    expect(ids(mitgliederFiltern(alle, filter({ jahrgang: "2022" })))).toEqual(["b"])
+    expect(ids(mitgliederFiltern(alle, filter({ stadt: "Mannheim" })))).toEqual(["a", "b"])
+    expect(ids(mitgliederFiltern(alle, filter({ stadt: "Mannheim", studiengang: "MMK" })))).toEqual(["a"])
+  })
+
+  it("lässt den Stadtfilter für die Kartenzählung weg", () => {
+    expect(ids(mitgliederFiltern(alle, filter({ stadt: "Mannheim" }), true))).toHaveLength(5)
+  })
+
+  it("ignoriert kaputte Filterwerte aus der Adresse", () => {
+    expect(filter({ studiengang: "XYZ", jahrgang: "20" })).toMatchObject({ studiengang: "alle", jahrgang: "" })
+  })
+})
+
+describe("nachStadtZaehlen", () => {
+  it("zählt je bekannter Stadt und zählt den Rest nicht auf der Karte (AC-5, AC-12)", () => {
+    const { punkte, ohneKarte } = nachStadtZaehlen(alle)
+    expect(punkte.map((p) => [p.stadt, p.anzahl])).toEqual([
+      ["Mannheim", 2],
+      ["München", 1],
+    ])
+    expect(ohneKarte).toBe(2)
+  })
+
+  it("setzt Städte an die richtige Stelle: München südöstlich von Mannheim, Hamburg im Norden", () => {
+    const mannheim = projiziere(49.489, 8.467)
+    const muenchen = projiziere(48.137, 11.575)
+    const hamburg = projiziere(53.551, 9.994)
+    expect(muenchen.x).toBeGreaterThan(mannheim.x)
+    expect(muenchen.y).toBeGreaterThan(mannheim.y)
+    expect(hamburg.y).toBeLessThan(mannheim.y)
+  })
+})
+
+describe("kreisGroesse", () => {
+  it("wächst mit der Zahl, bleibt aber zwischen 18 und 44 px (EC-2)", () => {
+    expect(kreisGroesse(1, 1)).toBe(18)
+    expect(kreisGroesse(1, 50)).toBe(18)
+    expect(kreisGroesse(50, 50)).toBe(44)
+    expect(kreisGroesse(10, 50)).toBeGreaterThan(18)
+  })
+})
+
+describe("filterOptionen", () => {
+  it("bietet die vorhandenen Städte und Jahrgänge an, einheitlich geschrieben", () => {
+    expect(filterOptionen(alle)).toEqual({ staedte: ["Hintertupfingen", "Mannheim", "München"], jahrgaenge: [2024, 2023, 2022] })
+  })
+})

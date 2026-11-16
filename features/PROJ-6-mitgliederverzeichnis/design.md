@@ -34,19 +34,19 @@ Filter stehen in der Adresse (wie bei den Gruppen), Liste und Karte rechnen aus 
 
 | Modul / Pfad | Verantwortung und Schnittstelle | Erlaubte Abhängigkeiten |
 | --- | --- | --- |
-| `src/lib/staedte.ts` | Rein: `STAEDTE` (≈ 120 deutsche Städte mit Breiten-/Längengrad), `erkenneStadt(eingabe)` → Stadt oder null (Groß/Klein, ä/ae, „Frankfurt" → Frankfurt am Main, …), `stadtVorschlaege(eingabe)` | keine |
-| `src/features/mitglieder/deutschland-umriss.ts` | Rein, einmal erzeugt: SVG-Pfad des Umrisses und die Kartengrenzen; erzeugt mit `scripts/deutschland-umriss.mjs` aus Natural-Earth-Daten (gemeinfrei) | keine |
-| `src/features/mitglieder/mitglieder.rules.ts` | Rein: `projiziere(lat, lon)` (dieselbe Formel wie beim Erzeugen des Pfads), `mitgliederFiltern`, `nachStadtZaehlen`, `kreisGroesse`, `filterOptionen` | `src/lib/staedte.ts` |
+| `src/lib/staedte.rules.ts` | Rein: `STAEDTE` (≈ 120 deutsche Städte mit Breiten-/Längengrad), `erkenneStadt(eingabe)` → Stadt oder null (Groß/Klein, ä/ae, „Frankfurt" → Frankfurt am Main, …), `stadtVorschlaege(eingabe)` | keine |
+| `src/features/mitglieder/deutschland-umriss.rules.ts` | Rein, einmal erzeugt: SVG-Pfad des Umrisses und die Kartengrenzen; erzeugt mit `scripts/deutschland-umriss.mjs` aus Natural-Earth-Daten (gemeinfrei) | keine |
+| `src/features/mitglieder/mitglieder.rules.ts` | Rein: `projiziere(lat, lon)` (dieselbe Formel wie beim Erzeugen des Pfads), `mitgliederFiltern`, `nachStadtZaehlen`, `kreisGroesse`, `filterOptionen` | `src/lib/staedte.rules.ts` |
 | `src/features/mitglieder/mitglieder.schema.ts` | Zod: Filter aus der Adresse (`q`, `studiengang`, `stadt`, `jahrgang`), unbekannte Werte → „alle" | `zod` |
 | `src/features/mitglieder/mitglieder.data.ts` | Nur Server: `alleMitglieder()` aus `profile_fuer_mitglieder` mit signierten Fotos, sortiert nach Nachname | `server-only`, `supabase/server`, `profilfoto` |
 | `src/features/mitglieder/mitglieder-verzeichnis.tsx` | Client: Filterleiste, Zustand, verbindet Liste und Karte | die folgenden |
 | `src/features/mitglieder/mitglieder-liste.tsx`, `deutschland-karte.tsx`, `mitglied-dialog.tsx` | Liste, Karte, Profil-Dialog mit „Nachricht schreiben" | `profil-avatar`, `profil-karte` (PROJ-4), `einzelchatOeffnen` (PROJ-7) |
 | `src/app/dashboard/mitglieder/page.tsx` | ersetzt den Platzhalter | `src/features/mitglieder/` |
-| `src/features/profil/profil-formular.tsx` | Stadtfeld mit Vorschlägen (`<datalist>`, PROJ-4 AC-20); Schalter „Stadt zeigen" mit Hinweis auf die Karte (PROJ-4 AC-21) | `src/lib/staedte.ts` |
+| `src/features/profil/profil-formular.tsx` | Stadtfeld mit Vorschlägen (`<datalist>`, PROJ-4 AC-20); Schalter „Stadt zeigen" mit Hinweis auf die Karte (PROJ-4 AC-21) | `src/lib/staedte.rules.ts` |
 
 ## Footprint
 
-- **Code und Tests:** `src/features/mitglieder/` (≈ 9 Module mit Tests), `src/lib/staedte.ts`, 1 Seite, 1 Erzeugungs-Skript; kleine Änderung im Profilformular
+- **Code und Tests:** `src/features/mitglieder/` (≈ 9 Module mit Tests), `src/lib/staedte.rules.ts`, 1 Seite, 1 Erzeugungs-Skript; kleine Änderung im Profilformular
 - **Migrationen, Tabellen, Zugriffsregeln:** none – es reicht die Sicht `profile_fuer_mitglieder` aus PROJ-4
 - **Umgebungsvariablen:** none
 - **Pakete:** none zur Laufzeit. Das Skript nutzt einmalig `world-atlas` (Natural Earth, gemeinfrei) und `topojson-client`, nur zum Erzeugen des Pfads; das Ergebnis wird eingecheckt

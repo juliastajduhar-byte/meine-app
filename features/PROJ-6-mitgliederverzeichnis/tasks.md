@@ -5,9 +5,9 @@
 
 ## Stufe 1 — Grundlagen
 
-- [ ] T1 [P]  Städteliste mit Koordinaten, Erkennung und Vorschlägen + Test  · files: src/lib/staedte.ts, src/lib/staedte.test.ts  · → AC-5, AC-12, PROJ-4 AC-20
-- [ ] T2 [P]  Deutschland-Umriss als SVG-Pfad (Skript + erzeugte Datei)  · files: scripts/deutschland-umriss.mjs, src/features/mitglieder/deutschland-umriss.ts  · → AC-5
-- [ ] T3 [P]  Filter-Schema und reine Regeln (Projektion, Filtern, Zählen, Kreisgröße, Optionen) + Tests  · files: src/features/mitglieder/mitglieder.schema.ts, src/features/mitglieder/mitglieder.rules.ts, src/features/mitglieder/mitglieder.rules.test.ts  · → AC-2, AC-3, AC-4, AC-5, AC-12, AC-13, EC-2
+- [x] T1 [P]  Städteliste mit Koordinaten, Erkennung und Vorschlägen + Test  · files: src/lib/staedte.rules.ts, src/lib/staedte.rules.test.ts  · → AC-5, AC-12, PROJ-4 AC-20
+- [x] T2 [P]  Deutschland-Umriss als SVG-Pfad (Skript + erzeugte Datei)  · files: scripts/deutschland-umriss.mjs, src/features/mitglieder/deutschland-umriss.rules.ts  · → AC-5
+- [x] T3 [P]  Filter-Schema und reine Regeln (Projektion, Filtern, Zählen, Kreisgröße, Optionen) + Tests  · files: src/features/mitglieder/mitglieder.schema.ts, src/features/mitglieder/mitglieder.rules.ts, src/features/mitglieder/mitglieder.rules.test.ts  · → AC-2, AC-3, AC-4, AC-5, AC-12, AC-13, EC-2
 
 ## Stufe 2 — Bausteine
 
