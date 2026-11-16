@@ -11,10 +11,10 @@
 
 ## Stufe 2 — Bausteine
 
-- [ ] T4 [P]  Daten laden aus `profile_fuer_mitglieder` mit signierten Fotos + Test  · files: src/features/mitglieder/mitglieder.data.ts, src/features/mitglieder/mitglieder.data.test.ts  · → AC-1, AC-8, AC-10
-- [ ] T5 [P]  Liste mit „Weitere anzeigen" und Profil-Dialog mit „Nachricht schreiben" + Tests  · files: src/features/mitglieder/mitglieder-liste.tsx, src/features/mitglieder/mitglied-dialog.tsx, src/features/mitglieder/mitglieder-liste.test.tsx  · → AC-1, AC-6, AC-7, AC-9, EC-3
-- [ ] T6 [P]  Deutschlandkarte mit Kreisen als Knöpfen + Test  · files: src/features/mitglieder/deutschland-karte.tsx, src/features/mitglieder/deutschland-karte.test.tsx  · → AC-5, AC-13, AC-14, EC-1, EC-2
-- [ ] T7 [P]  Profilformular: Stadt-Vorschläge und Schalter „Stadt zeigen" mit Karten-Hinweis + Test  · files: src/features/profil/profil-formular.tsx, src/features/profil/profil-formular.test.tsx  · → PROJ-4 AC-20, PROJ-4 AC-21
+- [x] T4 [P]  Daten laden aus `profile_fuer_mitglieder` mit signierten Fotos + Test  · files: src/features/mitglieder/mitglieder.data.ts, src/features/mitglieder/mitglieder.data.test.ts  · → AC-1, AC-8, AC-10
+- [x] T5 [P]  Liste mit „Weitere anzeigen" und Profil-Dialog mit „Nachricht schreiben" + Tests  · files: src/features/mitglieder/mitglieder-liste.tsx, src/features/mitglieder/mitglied-dialog.tsx, src/features/mitglieder/mitglieder-liste.test.tsx  · → AC-1, AC-6, AC-7, AC-9, EC-3
+- [x] T6 [P]  Deutschlandkarte mit Kreisen als Knöpfen + Test  · files: src/features/mitglieder/deutschland-karte.tsx, src/features/mitglieder/deutschland-karte.test.tsx  · → AC-5, AC-13, AC-14, EC-1, EC-2
+- [x] T7 [P]  Profilformular: Stadt-Vorschläge und Schalter „Stadt zeigen" mit Karten-Hinweis + Test  · files: src/features/profil/profil-formular.tsx, src/features/profil/profil-formular.test.tsx  · → PROJ-4 AC-20, PROJ-4 AC-21
 
 ## Stufe 3 — Zusammenbau
 

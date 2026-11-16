@@ -57,7 +57,7 @@ describe("ProfilFormular", () => {
     const interessen = screen.getByLabelText(/^Interessen/)
     fireEvent.change(interessen, { target: { value: "Social Media" } })
     fireEvent.keyDown(interessen, { key: "Enter" })
-    fireEvent.click(screen.getByLabelText("Stadt für Mitglieder sichtbar"))
+    fireEvent.click(screen.getByRole("switch", { name: "Stadt zeigen" }))
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Speichern" })))
     await waitFor(() => expect(m.profilSpeichern).toHaveBeenCalled())
     const daten = m.profilSpeichern.mock.calls[0]![1] as FormData
@@ -92,6 +92,25 @@ describe("ProfilFormular", () => {
     expect(m.push).not.toHaveBeenCalled()
     fireEvent.click(within(dialog).getByRole("button", { name: "Verwerfen" }))
     expect(m.push).toHaveBeenCalledWith("/profil")
+  })
+})
+
+describe("Stadt im Formular (PROJ-4 AC-20, AC-21)", () => {
+  it("schlägt deutsche Städte vor und lässt freie Eingabe zu", () => {
+    render(<ProfilFormular profil={profil} fotoAdresse={null} initialen="LW" />)
+    const feld = screen.getByRole("combobox", { name: /^Stadt/ })
+    expect(feld).toHaveAttribute("list", "stadt-vorschlaege")
+    const optionen = Array.from(document.querySelectorAll("#stadt-vorschlaege option")).map((o) => o.getAttribute("value"))
+    expect(optionen).toContain("Mannheim")
+    fireEvent.change(feld, { target: { value: "Hintertupfingen" } })
+    expect(feld).toHaveValue("Hintertupfingen")
+  })
+
+  it("sagt am Schalter, dass man mit Stadt auf der Landkarte erscheint", () => {
+    render(<ProfilFormular profil={profil} fotoAdresse={null} initialen="LW" />)
+    const schalter = screen.getByRole("switch", { name: "Stadt zeigen" })
+    expect(schalter).toHaveAccessibleDescription("Dann erscheinst du auch auf der Landkarte im Mitgliederverzeichnis.")
+    expect(schalter).not.toBeChecked()
   })
 })
 
@@ -167,7 +186,7 @@ describe("Foto im Formular", () => {
   it("zeigt die Vorschau mit den ungespeicherten Angaben, ohne nicht freigegebene Felder (AC-18)", async () => {
     zeige()
     fireEvent.change(screen.getByLabelText(/^Vorname/), { target: { value: "Lena" } })
-    fireEvent.change(screen.getByRole("textbox", { name: /^Stadt/ }), { target: { value: "Heidelberg" } })
+    fireEvent.change(screen.getByRole("combobox", { name: /^Stadt/ }), { target: { value: "Heidelberg" } })
     fireEvent.click(screen.getByRole("button", { name: "Vorschau" }))
     const vorschau = await screen.findByRole("dialog", { name: "Vorschau: so sehen dich andere" })
     expect(within(vorschau).getByRole("heading", { name: "Lena Weber" })).toBeInTheDocument()

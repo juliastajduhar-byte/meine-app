@@ -23,6 +23,7 @@ import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
+import { STAEDTE } from "@/lib/staedte.rules"
 import { cn } from "@/lib/utils"
 import { FotoFeld, type FotoWert } from "./foto-feld"
 import { InteressenFeld } from "./interessen-feld"
@@ -142,7 +143,7 @@ export function ProfilFormular({
     name: "vorname" | "nachname" | "abschlussjahr" | "beruf" | "stadt" | "linkedin",
     label: string,
     beispiel: string,
-    extra: { pflicht?: boolean; hinweis?: string; autoComplete?: string; inputMode?: "numeric" | "url" } = {}
+    extra: { pflicht?: boolean; hinweis?: string; autoComplete?: string; inputMode?: "numeric" | "url"; vorschlaege?: string } = {}
   ) {
     return (
       <Feld id={name} label={label} pflicht={extra.pflicht} hinweis={extra.hinweis} fehler={fehler(name)}>
@@ -151,6 +152,7 @@ export function ProfilFormular({
           placeholder={beispiel}
           autoComplete={extra.autoComplete ?? "off"}
           inputMode={extra.inputMode}
+          list={extra.vorschlaege}
           aria-required={extra.pflicht || undefined}
           aria-invalid={Boolean(fehler(name))}
           aria-describedby={beschreibung(name, fehler(name), extra.hinweis)}
@@ -161,17 +163,24 @@ export function ProfilFormular({
     )
   }
 
-  function sichtbar(name: "stadtSichtbar" | "berufSichtbar" | "linkedinSichtbar", wofuer: string) {
+  function sichtbar(name: "stadtSichtbar" | "berufSichtbar" | "linkedinSichtbar", label: string, hinweis?: string) {
     return (
       <Controller
         control={form.control}
         name={name}
         render={({ field }) => (
-          <div className="flex items-center gap-2 pl-5">
-            <Switch id={name} checked={field.value} onCheckedChange={field.onChange} />
-            <Label htmlFor={name} className="text-sm font-normal">
-              {wofuer} für Mitglieder sichtbar
-            </Label>
+          <div className="grid gap-1 pl-5">
+            <div className="flex items-center gap-2">
+              <Switch id={name} checked={field.value} onCheckedChange={field.onChange} aria-describedby={hinweis ? `${name}-hinweis` : undefined} />
+              <Label htmlFor={name} className="text-sm font-normal">
+                {label}
+              </Label>
+            </div>
+            {hinweis && (
+              <p id={`${name}-hinweis`} className="text-xs text-muted-foreground">
+                {hinweis}
+              </p>
+            )}
           </div>
         )}
       />
@@ -236,11 +245,18 @@ export function ProfilFormular({
 
         <div className="grid content-start gap-2">
           {textfeld("beruf", "Beruf / Firma", "z. B. Social Media Managerin bei Agentur X", { autoComplete: "organization-title" })}
-          {sichtbar("berufSichtbar", "Beruf/Firma")}
+          {sichtbar("berufSichtbar", "Beruf/Firma für Mitglieder sichtbar")}
         </div>
         <div className="grid content-start gap-2">
-          {textfeld("stadt", "Stadt", "z. B. Mannheim", { hinweis: HINWEIS_STADT, autoComplete: "address-level2" })}
-          {sichtbar("stadtSichtbar", "Stadt")}
+          {textfeld("stadt", "Stadt", "z. B. Mannheim", { hinweis: HINWEIS_STADT, autoComplete: "address-level2", vorschlaege: "stadt-vorschlaege" })}
+          {/* PROJ-4 AC-20: the browser suggests known German cities; other entries stay possible. */}
+          <datalist id="stadt-vorschlaege">
+            {STAEDTE.map((s) => (
+              <option key={s.name} value={s.name} />
+            ))}
+          </datalist>
+          {/* PROJ-4 AC-21: showing the city also puts the member on the directory map. */}
+          {sichtbar("stadtSichtbar", "Stadt zeigen", "Dann erscheinst du auch auf der Landkarte im Mitgliederverzeichnis.")}
         </div>
       </div>
 
@@ -278,7 +294,7 @@ export function ProfilFormular({
 
       <div className="grid gap-2">
         {textfeld("linkedin", "LinkedIn", "z. B. https://www.linkedin.com/in/lea-weber", { inputMode: "url" })}
-        {sichtbar("linkedinSichtbar", "LinkedIn")}
+        {sichtbar("linkedinSichtbar", "LinkedIn für Mitglieder sichtbar")}
       </div>
 
       <div className="flex flex-wrap gap-3">

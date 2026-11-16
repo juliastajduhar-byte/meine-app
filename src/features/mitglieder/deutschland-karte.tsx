@@ -1,0 +1,74 @@
+"use client"
+
+import { cn } from "@/lib/utils"
+import { DEUTSCHLAND_PFAD, KARTE } from "./deutschland-umriss.rules"
+import { kreisGroesse, type StadtPunkt } from "./mitglieder.rules"
+
+// AC-5, AC-13, AC-14, EC-1, EC-2: a fixed map of Germany (no zoom, no outside service) with one
+// circle per city. Circles are real buttons, so keyboard and screen reader can use them.
+export function DeutschlandKarte({
+  punkte,
+  ohneKarte,
+  ausgewaehlt,
+  onAuswahl,
+}: {
+  punkte: StadtPunkt[]
+  ohneKarte: number
+  ausgewaehlt: string | null
+  onAuswahl: (stadt: string | null) => void
+}) {
+  const groesste = Math.max(1, ...punkte.map((p) => p.anzahl))
+
+  return (
+    <section aria-labelledby="karte-titel" className="grid content-start gap-3 rounded-lg bg-muted p-4">
+      <h2 id="karte-titel" className="text-xs font-semibold uppercase tracking-wide">
+        Wo unsere Mitglieder sind
+      </h2>
+      {punkte.length === 0 ? (
+        <p className="rounded-lg bg-background p-4 text-sm">
+          Noch hat niemand aus deiner Auswahl die Stadt freigegeben. Sobald jemand das tut, erscheint die Stadt hier.
+        </p>
+      ) : (
+        <div className="relative mx-auto w-full max-w-[460px]" style={{ aspectRatio: `${KARTE.breite} / ${KARTE.hoehe}` }}>
+          <svg viewBox={`0 0 ${KARTE.breite} ${KARTE.hoehe}`} className="absolute inset-0 size-full" aria-hidden="true">
+            <path d={DEUTSCHLAND_PFAD} className="fill-background stroke-grau" strokeWidth={1.5} strokeLinejoin="round" />
+          </svg>
+          <ul aria-label="Städte mit Mitgliedern">
+            {punkte.map((p) => {
+              const groesse = kreisGroesse(p.anzahl, groesste)
+              const aktiv = ausgewaehlt === p.stadt
+              return (
+                <li key={p.stadt}>
+                  <button
+                    type="button"
+                    aria-pressed={aktiv}
+                    aria-label={`${p.stadt}, ${p.anzahl} ${p.anzahl === 1 ? "Mitglied" : "Mitglieder"}`}
+                    title={p.stadt}
+                    onClick={() => onAuswahl(aktiv ? null : p.stadt)}
+                    className={cn(
+                      "absolute grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-white text-[11px] font-bold text-white shadow-sm transition-transform hover:z-10 hover:scale-110 focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2",
+                      aktiv ? "z-10 bg-foreground" : "bg-primary"
+                    )}
+                    style={{
+                      left: `${(p.x / KARTE.breite) * 100}%`,
+                      top: `${(p.y / KARTE.hoehe) * 100}%`,
+                      width: groesse,
+                      height: groesse,
+                    }}
+                  >
+                    {p.anzahl}
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      )}
+      {ohneKarte > 0 && (
+        <p className="text-xs text-muted-foreground">
+          {ohneKarte === 1 ? "1 Mitglied ist" : `${ohneKarte} Mitglieder sind`} ohne freigegebene Stadt nicht auf der Karte.
+        </p>
+      )}
+    </section>
+  )
+}
