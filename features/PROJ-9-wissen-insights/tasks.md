@@ -10,9 +10,9 @@
 
 ## Stufe 2 — Server und Bausteine
 
-- [ ] T3 [P]  Daten laden und Server Actions (speichern, löschen) + Tests  · files: src/features/wissen/wissen.data.ts, src/features/wissen/wissen.actions.ts, src/features/wissen/wissen.actions.test.ts  · → AC-1, AC-3, AC-4, AC-6, AC-7, AC-11, EC-1, EC-5
-- [ ] T4 [P]  Formatierter Text, Beitragsliste, Beitragsansicht mit Autor-Dialog und Löschen + Tests  · files: src/features/wissen/formatierter-text.tsx, src/features/wissen/beitrags-liste.tsx, src/features/wissen/beitrag-ansicht.tsx, src/features/wissen/wissen-ansichten.test.tsx  · → AC-1, AC-2, AC-3, AC-6, AC-12, AC-13, EC-2, EC-3
-- [ ] T5 [P]  Beitragsformular mit Werkzeugleiste und Vorschau + Test  · files: src/features/wissen/beitrag-formular.tsx, src/features/wissen/beitrag-formular.test.tsx  · → AC-4, AC-5, AC-10, AC-11, AC-12, EC-4, EC-5
+- [x] T3 [P]  Daten laden und Server Actions (speichern, löschen) + Tests  · files: src/features/wissen/wissen.data.ts, src/features/wissen/wissen.actions.ts, src/features/wissen/wissen.actions.test.ts  · → AC-1, AC-3, AC-4, AC-6, AC-7, AC-11, EC-1, EC-5
+- [x] T4 [P]  Formatierter Text, Beitragsliste, Beitragsansicht mit Autor-Dialog und Löschen + Tests  · files: src/features/wissen/formatierter-text.tsx, src/features/wissen/beitrags-liste.tsx, src/features/wissen/beitrag-ansicht.tsx, src/features/wissen/wissen-ansichten.test.tsx  · → AC-1, AC-2, AC-3, AC-6, AC-12, AC-13, EC-2, EC-3
+- [x] T5 [P]  Beitragsformular mit Werkzeugleiste und Vorschau + Test  · files: src/features/wissen/beitrag-formular.tsx, src/features/wissen/beitrag-formular.test.tsx  · → AC-4, AC-5, AC-10, AC-11, AC-12, EC-4, EC-5
 
 ## Stufe 3 — Seiten und Anbindung
 

@@ -1,0 +1,90 @@
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
+import { BeitragAnsicht } from "./beitrag-ansicht"
+import { BeitragsListe } from "./beitrags-liste"
+import { FormatierterText } from "./formatierter-text"
+import type { Beitrag } from "./wissen.data"
+import { wissenFilter } from "./wissen.schema"
+
+const m = vi.hoisted(() => ({ replace: vi.fn(), loeschen: vi.fn(), oeffnen: vi.fn() }))
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: m.replace, push: vi.fn() }), usePathname: () => "/wissen" }))
+vi.mock("./wissen.actions", () => ({ beitragLoeschen: m.loeschen }))
+vi.mock("@/features/chats/chats.actions", () => ({ einzelchatOeffnen: m.oeffnen }))
+
+const lisa = { id: "u-2", vorname: "Lisa", nachname: "Müller", studiengang: "MMK" as const, abschlussjahr: 2021, stadt: null, beruf: "Social Media", kurzvorstellung: null, interessen: [], linkedin: null, fotoAdresse: null }
+const beitrag = (id: string, werte: Partial<Beitrag> = {}): Beitrag => ({
+  id,
+  titel: `Beitrag ${id}`,
+  thema: "karriere",
+  text: "## Start\nMein **erster** Job.",
+  erstelltAm: "2026-11-04T10:00:00Z",
+  bearbeitetAm: null,
+  autorId: "u-2",
+  autor: lisa,
+  ...werte,
+})
+
+beforeEach(() => Object.values(m).forEach((f) => f.mockReset()))
+
+describe("FormatierterText", () => {
+  it("zeigt Überschrift, Fett, Listen und Links – HTML bleibt Text (AC-12, EC-2)", () => {
+    const { container } = render(<FormatierterText text={"## Tipps\n**Wichtig:** <b>nix</b>\n\n- Eins\n- Zwei\n\n[DHBW](https://dhbw.de)"} />)
+    expect(screen.getByRole("heading", { level: 2, name: "Tipps" })).toBeInTheDocument()
+    expect(container.querySelector("strong")).toHaveTextContent("Wichtig:")
+    expect(screen.getByText(/<b>nix<\/b>/)).toBeInTheDocument()
+    expect(container.querySelector("b")).toBeNull()
+    expect(screen.getAllByRole("listitem")).toHaveLength(2)
+    expect(screen.getByRole("link", { name: "DHBW" })).toHaveAttribute("rel", expect.stringContaining("noopener"))
+  })
+})
+
+describe("BeitragsListe", () => {
+  it("zeigt Titel, Kurztext, Autor:in, Thema und Datum (AC-1)", () => {
+    render(<BeitragsListe beitraege={[beitrag("1", { autor: null })]} filter={wissenFilter.parse({})} />)
+    const karte = within(screen.getByRole("list", { name: "Beiträge" })).getByRole("article")
+    expect(within(karte).getByRole("link", { name: "Beitrag 1" })).toHaveAttribute("href", "/wissen/1")
+    expect(karte).toHaveTextContent("Karriere & Berufseinstieg")
+    expect(karte).toHaveTextContent("Start Mein erster Job.")
+    expect(karte).toHaveTextContent("Ehemaliges Mitglied")
+    expect(karte).toHaveTextContent("4. Nov. 2026")
+  })
+
+  it("filtert nach Thema über die Adresse und zeigt „Filter zurücksetzen“ ohne Treffer (AC-2)", () => {
+    render(<BeitragsListe beitraege={[beitrag("1")]} filter={wissenFilter.parse({ thema: "alumni-story" })} />)
+    expect(screen.getByText("Kein Beitrag passt zu deiner Suche.")).toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: "Tools & Skills" }))
+    expect(m.replace).toHaveBeenCalledWith("/wissen?thema=tools-skills", { scroll: false })
+  })
+
+  it("lädt ohne Beiträge zum ersten Beitrag ein (EC-3)", () => {
+    render(<BeitragsListe beitraege={[]} filter={wissenFilter.parse({})} />)
+    expect(screen.getByRole("link", { name: "Beitrag schreiben" })).toHaveAttribute("href", "/wissen/neu")
+  })
+})
+
+describe("BeitragAnsicht", () => {
+  it("zeigt den vollen Text mit Autor:in und Datum, ohne Bearbeiten für andere (AC-3, AC-7)", () => {
+    render(<BeitragAnsicht beitrag={beitrag("1")} ichId="u-9" />)
+    expect(screen.getByRole("heading", { level: 1, name: "Beitrag 1" })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { level: 2, name: "Start" })).toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "Bearbeiten" })).toBeNull()
+    expect(screen.queryByRole("button", { name: "Löschen" })).toBeNull()
+  })
+
+  it("öffnet das Profil der Autorin mit „Nachricht schreiben“ (AC-13)", async () => {
+    render(<BeitragAnsicht beitrag={beitrag("1")} ichId="u-9" />)
+    fireEvent.click(screen.getByRole("button", { name: /Lisa Müller/ }))
+    const dialog = await screen.findByRole("dialog", { name: "Profil von Lisa Müller" })
+    expect(within(dialog).getByRole("button", { name: "Nachricht schreiben" })).toBeInTheDocument()
+  })
+
+  it("lässt die Autorin bearbeiten und nach Rückfrage löschen (AC-6)", async () => {
+    m.loeschen.mockResolvedValue(undefined)
+    render(<BeitragAnsicht beitrag={beitrag("1")} ichId="u-2" />)
+    expect(screen.getByRole("link", { name: "Bearbeiten" })).toHaveAttribute("href", "/wissen/1/bearbeiten")
+    fireEvent.click(screen.getByRole("button", { name: "Löschen" }))
+    const frage = await screen.findByRole("alertdialog", { name: "Beitrag wirklich löschen?" })
+    expect(m.loeschen).not.toHaveBeenCalled()
+    await act(async () => fireEvent.click(within(frage).getByRole("button", { name: "Löschen" })))
+    await waitFor(() => expect(m.loeschen).toHaveBeenCalledWith("1"))
+  })
+})

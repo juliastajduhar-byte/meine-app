@@ -1,0 +1,110 @@
+import { beitragLoeschen, beitragSpeichern, type WissenZustand } from "./wissen.actions"
+
+const m = vi.hoisted(() => ({
+  nutzer: vi.fn(),
+  upsert: vi.fn(),
+  update: vi.fn(),
+  delete: vi.fn(),
+  eq: vi.fn(),
+  antwort: vi.fn(),
+  vorhanden: vi.fn(),
+}))
+
+vi.mock("server-only", () => ({}))
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }))
+vi.mock("next/navigation", () => ({
+  redirect: (ziel: string) => {
+    throw new Error(`REDIRECT:${ziel}`)
+  },
+}))
+vi.mock("@/lib/supabase/nutzer", () => ({ angemeldeterNutzer: m.nutzer }))
+vi.mock("@/lib/supabase/server", () => ({
+  createClient: async () => ({
+    from: () => {
+      const kette: Record<string, unknown> = {}
+      kette.upsert = (...a: unknown[]) => (m.upsert(...a), kette)
+      kette.update = (...a: unknown[]) => (m.update(...a), kette)
+      kette.delete = (...a: unknown[]) => (m.delete(...a), kette)
+      kette.eq = (...a: unknown[]) => (m.eq(...a), kette)
+      kette.select = () => kette
+      kette.maybeSingle = () => m.vorhanden()
+      kette.then = (fertig: (w: unknown) => unknown) => Promise.resolve(m.antwort()).then(fertig)
+      return kette
+    },
+  }),
+}))
+
+const leer: WissenZustand = { status: "leer" }
+const CLIENT = "0b3c7a8e-1111-4222-8333-944455556666"
+
+function formular(werte: Record<string, string>) {
+  const fd = new FormData()
+  for (const [k, v] of Object.entries(werte)) fd.append(k, v)
+  return fd
+}
+
+const gueltig = { titel: "Mein Weg in die Agentur", thema: "alumni-story", text: "Nach dem Studium habe ich …".padEnd(40, "."), clientId: CLIENT }
+
+beforeEach(() => {
+  Object.values(m).forEach((f) => f.mockReset())
+  m.nutzer.mockResolvedValue({ id: "u-1", email: "lea@web.de" })
+})
+
+describe("beitragSpeichern", () => {
+  it("schickt Ausgeloggte zur Anmeldung (AC-8)", async () => {
+    m.nutzer.mockResolvedValue(null)
+    await expect(beitragSpeichern(null, leer, formular(gueltig))).rejects.toThrow("REDIRECT:/anmelden")
+  })
+
+  it("speichert nichts und meldet Fehler am Feld (AC-5, EC-4)", async () => {
+    const z = await beitragSpeichern(null, leer, formular({ ...gueltig, titel: "Hi", text: "x".repeat(10001) }))
+    expect(Object.keys(z.feldFehler ?? {})).toEqual(["titel", "text"])
+    expect(m.upsert).not.toHaveBeenCalled()
+  })
+
+  it("veröffentlicht unter dem eigenen Namen, einmal je Client-ID (AC-4, EC-1)", async () => {
+    m.antwort.mockReturnValue({ data: [{ id: "b-1" }], error: null })
+    await expect(beitragSpeichern(null, leer, formular(gueltig))).rejects.toThrow("REDIRECT:/wissen/b-1?hinweis=beitrag-veroeffentlicht")
+    expect(m.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({ autor_id: "u-1", client_id: CLIENT, thema: "alumni-story" }),
+      { onConflict: "autor_id,client_id", ignoreDuplicates: true }
+    )
+  })
+
+  it("findet beim doppelten Absenden den schon angelegten Beitrag (EC-1)", async () => {
+    m.antwort.mockReturnValue({ data: [], error: null })
+    m.vorhanden.mockResolvedValue({ data: { id: "b-1" } })
+    await expect(beitragSpeichern(null, leer, formular(gueltig))).rejects.toThrow("REDIRECT:/wissen/b-1")
+  })
+
+  it("verlangt ein vollständiges Profil – die Zugriffsregel lehnt sonst ab (AC-11)", async () => {
+    m.antwort.mockReturnValue({ data: null, error: { code: "42501", message: "row-level security" } })
+    expect((await beitragSpeichern(null, leer, formular(gueltig))).meldung).toMatch(/Leg zuerst dein Profil an/)
+  })
+
+  it("ändert nur eigene Beiträge (AC-6, AC-7)", async () => {
+    m.antwort.mockReturnValue({ data: [{ id: "b-1" }], error: null })
+    await expect(beitragSpeichern("b-1", leer, formular(gueltig))).rejects.toThrow("REDIRECT:/wissen/b-1?hinweis=beitrag-gespeichert")
+    expect(m.eq).toHaveBeenCalledWith("autor_id", "u-1")
+    m.antwort.mockReturnValue({ data: [], error: null })
+    expect((await beitragSpeichern("fremd", leer, formular(gueltig))).meldung).toMatch(/nur du ändern/)
+  })
+
+  it("behält den Text, wenn das Netz weg ist (EC-5)", async () => {
+    m.antwort.mockImplementation(() => {
+      throw new Error("offline")
+    })
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    expect((await beitragSpeichern(null, leer, formular(gueltig))).meldung).toMatch(/Dein Text bleibt hier stehen/)
+  })
+})
+
+describe("beitragLoeschen", () => {
+  it("löscht nur eigene Beiträge (AC-6, AC-7)", async () => {
+    m.antwort.mockReturnValue({ data: [{ id: "b-1" }], error: null })
+    await expect(beitragLoeschen("b-1")).rejects.toThrow("REDIRECT:/wissen?hinweis=beitrag-geloescht")
+    expect(m.eq).toHaveBeenCalledWith("autor_id", "u-1")
+    m.antwort.mockReturnValue({ data: [], error: null })
+    expect((await beitragLoeschen("fremd")).status).toBe("fehler")
+  })
+})
