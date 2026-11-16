@@ -1,14 +1,13 @@
 import type { Metadata } from "next"
-import { LeerZustand, Seitenkopf } from "@/components/seitenmuster"
+import { gruppenUebersicht } from "@/features/chats/chats.data"
+import { gruppenFilter } from "@/features/chats/chats.schema"
+import { GruppenUebersicht } from "@/features/chats/gruppen-uebersicht"
 
-// Placeholder inside the dashboard area until PROJ-7 replaces it.
 export const metadata: Metadata = { title: "Gruppenchats – Alumni-Netzwerk DHBW Mannheim" }
 
-export default function Page() {
-  return (
-    <>
-      <Seitenkopf titel="Gruppenchats" />
-      <LeerZustand text="Hier findest du bald Gruppen zu Studium, Karriere und Interessen. Diese Seite folgt in Kürze." />
-    </>
-  )
+// AC-17, AC-18: all groups; search and filters come from the address.
+export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const suche = await searchParams
+  const filter = gruppenFilter.parse({ q: suche.q ?? "", reiter: suche.reiter, kategorie: suche.kategorie })
+  return <GruppenUebersicht gruppen={await gruppenUebersicht()} filter={filter} />
 }

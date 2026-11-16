@@ -1,14 +1,16 @@
 import type { Metadata } from "next"
-import { LeerZustand, Seitenkopf } from "@/components/seitenmuster"
+import { MessageCircle } from "lucide-react"
 
-// Placeholder inside the dashboard area until PROJ-7 replaces it.
 export const metadata: Metadata = { title: "Chats – Alumni-Netzwerk DHBW Mannheim" }
 
+// Right-hand side before a chat is chosen (only visible from md; on phones the list fills the page).
 export default function Page() {
   return (
-    <>
-      <Seitenkopf titel="Chats" />
-      <LeerZustand text="Hier schreibst du bald direkt mit anderen Mitgliedern. Diese Seite folgt in Kürze." />
-    </>
+    <div className="grid min-h-[70vh] place-items-center rounded-lg border border-dashed border-border p-8 text-center text-muted-foreground">
+      <div className="grid justify-items-center gap-3">
+        <MessageCircle aria-hidden="true" className="size-8" />
+        <p>Wähl links einen Chat oder such nach einer Person, um zu schreiben.</p>
+      </div>
+    </div>
   )
 }

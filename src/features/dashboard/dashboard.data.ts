@@ -1,9 +1,10 @@
 // Server-only data for the dashboard overview.
 import 'server-only'
 import { angemeldeterNutzer } from '@/lib/supabase/nutzer'
+import { chatKennzahlen } from '@/features/chats/chats.data'
 import { eigenesProfil } from '@/features/profil/profil.data'
 import { istVollstaendig } from '@/features/profil/profil.rules'
-import { DEMO_KENNZAHLEN, demoNeuigkeiten, type Kennzahlen, type Neuigkeit } from './dashboard.demo'
+import { demoNeuigkeiten, type Kennzahlen, type Neuigkeit } from './dashboard.demo'
 
 export type ProfilUebersicht = { vorname: string | null; vollstaendig: boolean }
 
@@ -15,8 +16,9 @@ export async function profilUebersicht(): Promise<ProfilUebersicht> {
 }
 
 // AC-12: the data says itself whether it is demo, so whoever swaps in a real source drops the label too.
+// Since PROJ-7 the numbers are real (active = a message in the last 30 days); only the news stay demo.
 export async function kennzahlen(): Promise<{ werte: Kennzahlen; demo: boolean }> {
-  return { werte: DEMO_KENNZAHLEN, demo: true }
+  return { werte: await chatKennzahlen(), demo: false }
 }
 
 export async function neuigkeiten(): Promise<{ eintraege: Neuigkeit[]; demo: boolean }> {

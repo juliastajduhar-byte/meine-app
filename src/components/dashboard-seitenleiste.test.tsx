@@ -29,4 +29,11 @@ describe("DashboardSeitenleiste", () => {
     expect(istBereichAktiv("/dashboard/mitglieder", "/dashboard")).toBe(false)
     expect(istBereichAktiv("/dashboard/gruppenchats", "/dashboard/chats")).toBe(false)
   })
+
+  it("zeigt neben „Chats“ die Zahl ungelesener Chats (PROJ-7 AC-10)", () => {
+    pfad.wert = "/dashboard"
+    render(<DashboardSeitenleiste ungelesen={3} />)
+    expect(screen.getByRole("link", { name: /Chats/ })).toHaveTextContent("3 ungelesen")
+    expect(screen.getByRole("link", { name: /Gruppenchats/ })).not.toHaveTextContent("ungelesen")
+  })
 })

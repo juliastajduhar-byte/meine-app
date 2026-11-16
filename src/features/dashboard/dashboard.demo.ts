@@ -1,5 +1,5 @@
-// Invented example data for the overview (PROJ-5 AC-12), shown with a "Demo" label until chats,
-// groups and members are connected (PROJ-4/6/7/9). No real people.
+// Invented example news for the overview (PROJ-5 AC-12), shown with a "Demo" label until news are
+// stored for real. The numbers have been real since PROJ-7. No real people.
 
 export type Kennzahlen = { aktiveChats: number; gruppenchats: number; mitglieder: number }
 
@@ -15,7 +15,6 @@ export type Neuigkeit = {
   zeitpunkt: Date
 }
 
-export const DEMO_KENNZAHLEN: Kennzahlen = { aktiveChats: 12, gruppenchats: 5, mitglieder: 248 }
 
 const MINUTE = 60_000
 const STUNDE = 60 * MINUTE

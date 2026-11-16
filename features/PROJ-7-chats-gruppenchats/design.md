@@ -168,3 +168,13 @@ Brevo wird erst vor dem Livegang eingerichtet, weil das Konto auf den Studiengan
 
 - [ ] Wie lange werden Meldungen aufbewahrt (Vorschlag: 6 Monate nach Bearbeitung)? → mit der Hilfskraft klären, in `docs/privacy.md` eintragen.
 - [ ] Maximale Gruppengröße – vorerst keine Grenze.
+
+## Umsetzungsnotizen (/build, 2026-11-16)
+
+- Migration `20261116150000_chats.sql` am 2026-11-16 ins Test-Projekt übertragen. Mit dem öffentlichen Schlüssel geprüft: alle vier Tabellen und die Gruppen-Sicht gesperrt (42501), direktes Schreiben gesperrt, alle Datenbankfunktionen für Besucher gesperrt. Nicht automatisch geprüft: zwei eingeloggte Mitglieder gegeneinander (fremde Chats lesen, sich selbst zum Verwalter machen, in private Gruppe schreiben) – das gehört in `/qa`.
+- Die Liste der eigenen Chats und die Ungelesen-Zahl liefern die Datenbankfunktionen `meine_chats()` und `anzahl_ungelesen()` (je eine Abfrage statt vieler).
+- `ChatsRahmen` nutzt das gewählte Layout-Segment, damit unter `md` entweder die Liste oder der Chat zu sehen ist (AC-14).
+- Fotos in Listen werden gesammelt signiert (`fotosSignieren` in `src/lib/supabase/profilfoto.ts`).
+- Die Ungelesen-Zahl steht neben „Chats" in der Seitenleiste; das Dashboard-Layout lädt sie, das Chat-Fenster aktualisiert sie nach dem Lesen.
+- Die Kennzahlen auf dem Dashboard sind jetzt echt (PROJ-5 AC-12 erfüllt für die Zahlen); nur die Neuigkeiten bleiben Demo.
+- Meldungs-Mail: bis Brevo eingerichtet ist (T15, go-live), steht nur der Betreff im Server-Log.

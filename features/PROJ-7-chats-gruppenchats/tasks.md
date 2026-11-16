@@ -24,9 +24,9 @@
 
 ## Stufe 4 — Seiten und Abschluss
 
-- [ ] T11  Seiten `/dashboard/chats`, `/dashboard/chats/[id]`, `/dashboard/gruppenchats`, `/dashboard/gruppenchats/[id]`  · files: src/app/dashboard/chats/layout.tsx, src/app/dashboard/chats/page.tsx, src/app/dashboard/chats/[id]/page.tsx, src/app/dashboard/gruppenchats/page.tsx, src/app/dashboard/gruppenchats/[id]/page.tsx  · → AC-13, AC-14, AC-17, AC-19
-- [ ] T12  Ungelesen-Zahl in der Seitenleiste, echte Kennzahlen auf dem Dashboard  · files: src/components/dashboard-seitenleiste.tsx, src/app/dashboard/layout.tsx, src/features/dashboard/dashboard.data.ts, src/features/dashboard/kennzahlen.tsx  · → AC-10
-- [ ] T13  Migration ins Test-Projekt übertragen; Zugriffsregeln mit dem öffentlichen Schlüssel prüfen  · files: —  · → AC-8, AC-21
+- [x] T11  Seiten `/dashboard/chats`, `/dashboard/chats/[id]`, `/dashboard/gruppenchats`, `/dashboard/gruppenchats/[id]`  · files: src/app/dashboard/chats/layout.tsx, src/app/dashboard/chats/page.tsx, src/app/dashboard/chats/[id]/page.tsx, src/app/dashboard/gruppenchats/page.tsx, src/app/dashboard/gruppenchats/[id]/page.tsx  · → AC-13, AC-14, AC-17, AC-19
+- [x] T12  Ungelesen-Zahl in der Seitenleiste, echte Kennzahlen auf dem Dashboard  · files: src/components/dashboard-seitenleiste.tsx, src/app/dashboard/layout.tsx, src/features/dashboard/dashboard.data.ts, src/features/dashboard/kennzahlen.tsx  · → AC-10
+- [x] T13  Migration ins Test-Projekt übertragen; Zugriffsregeln mit dem öffentlichen Schlüssel prüfen  · files: —  · → AC-8, AC-21
 - [ ] T14  Prüfen: `npm run check`, Browser (zwei Mitglieder: Einzelchat, Gruppe offen/privat, Echtzeit, Melden, 360 px)  · files: —  · → AC-1 bis AC-24
 - [ ] T15 [user go-live]  Brevo: Konto auf den Studiengangsleiter, Absender bestätigen, API-Schlüssel; `BREVO_API_KEY`, `MAIL_ABSENDER`, `MODERATION_EMAIL` beim Hosting eintragen; AVV abschließen  · where: brevo.com → Senders / SMTP & API → API Keys; Hosting → Umgebungsvariablen  · → AC-23
 

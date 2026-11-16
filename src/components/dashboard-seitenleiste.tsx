@@ -20,7 +20,8 @@ export function istBereichAktiv(pfad: string, href: string) {
   return pfad === href || pfad.startsWith(href + "/")
 }
 
-export function DashboardSeitenleiste() {
+/** `ungelesen`: chats with unread messages, shown next to "Chats" (PROJ-7 AC-10). */
+export function DashboardSeitenleiste({ ungelesen = 0 }: { ungelesen?: number }) {
   const pfad = usePathname()
   return (
     <nav aria-label="Dashboard-Bereich" className="md:sticky md:top-6 md:self-start">
@@ -39,6 +40,12 @@ export function DashboardSeitenleiste() {
               >
                 <Icon aria-hidden="true" className={cn("size-4 shrink-0", aktiv && "text-primary")} />
                 {label}
+                {href === "/dashboard/chats" && ungelesen > 0 && (
+                  <span className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-primary-foreground">
+                    {ungelesen > 99 ? "99+" : ungelesen}
+                    <span className="sr-only"> ungelesen</span>
+                  </span>
+                )}
               </Link>
             </li>
           )

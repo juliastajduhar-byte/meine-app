@@ -3,6 +3,7 @@ import { DashboardSeite, KennzahlenLaden, NeuigkeitenLaden } from "./dashboard-s
 
 vi.mock("server-only", () => ({}))
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
+vi.mock("@/features/chats/chats.data", () => ({ chatKennzahlen: async () => ({ aktiveChats: 3, gruppenchats: 2, mitglieder: 41 }) }))
 
 describe("DashboardSeite", () => {
   it("begrüßt mit dem Vornamen und zeigt bei vollständigem Profil keinen Hinweis (AC-1, AC-6)", () => {
@@ -24,7 +25,7 @@ describe("DashboardSeite", () => {
     expect(screen.getByRole("status", { name: "Neuigkeiten werden geladen …" })).toBeInTheDocument()
   })
 
-  it("lädt Kennzahlen und Neuigkeiten als gekennzeichnete Demo-Daten (AC-10, AC-11, AC-12)", async () => {
+  it("lädt echte Kennzahlen und Neuigkeiten als gekennzeichnete Demo-Daten (AC-10, AC-11, AC-12)", async () => {
     render(
       <>
         {await KennzahlenLaden()}
@@ -33,6 +34,8 @@ describe("DashboardSeite", () => {
     )
     expect(screen.getByText("Aktive Chats")).toBeInTheDocument()
     expect(screen.getByRole("heading", { name: "Neuigkeiten aus dem Netzwerk" })).toBeInTheDocument()
-    expect(screen.getAllByText("Demo")).toHaveLength(2)
+    expect(screen.getByText("41")).toBeInTheDocument()
+    // The numbers are real since PROJ-7; only the news still carry the label.
+    expect(screen.getAllByText("Demo")).toHaveLength(1)
   })
 })
