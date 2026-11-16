@@ -1,36 +1,41 @@
 # PROJ-6: Mitgliederverzeichnis mit Karte
 
 ## Dependencies
-- Requires: PROJ-4 (Mein Profil), PROJ-5 (Dashboard) — Unterseite des Dashboards
-- Kontaktieren führt zu PROJ-7
+- Requires: PROJ-4 (Mein Profil) — Profile, Sichtbarkeit, Stadt mit Vorschlägen (PROJ-4 AC-20)
+- Requires: PROJ-3 (Dashboard-Bereich) — Seite `/dashboard/mitglieder` in der Seitenleiste
+- Kontaktieren führt zu PROJ-7 (Einzelchat öffnen)
 
 ## User Stories
 - Als Mitglied möchte ich andere Mitglieder suchen und filtern (Studiengang, Jahrgang, Beruf, Ort), damit ich passende Kontakte finde.
-- Als Mitglied möchte ich Mitglieder auf einer Karte sehen, um Leute in meiner Nähe zu finden.
+- Als Mitglied möchte ich auf einer Deutschlandkarte sehen, in welchen Städten wie viele Mitglieder sind, und per Klick sehen, wer dort ist.
 - Als Mitglied möchte ich ein Profil ansehen und direkt eine Nachricht schreiben.
 
 ## Out of Scope
 - Chat selbst (PROJ-7)
 - Genaue Standorte, nur grobe Stadtebene
 - Kontaktanfragen/Freundschaften
+- Eine echte, zoombare Karte (Google Maps, OpenStreetMap o. Ä.), Profilfotos als Markierungen, Länder außer Deutschland auf der Karte (vom Team entschieden, 2026-11-16)
 
 ## Acceptance Criteria
 
-- [ ] **AC-1** — Angenommen ein Mitglied öffnet das Verzeichnis, wenn Profile existieren, dann sieht es eine Liste mit Karten (Name, Studiengang, Jahrgang, Beruf)
+- [ ] **AC-1** — Angenommen ein Mitglied öffnet das Mitgliederverzeichnis, wenn Profile existieren, dann sieht es links eine scrollbare Liste mit je Profilbild (sonst Initialen), Vor- und Nachname, Studiengang, Jahrgang und Stadt (wenn freigegeben) _(neu gefasst 2026-11-16 nach Wireframe)_
 - [ ] **AC-2** — Angenommen ein Mitglied tippt in die Suche, wenn es einen Namen oder Begriff eingibt, dann filtert die Liste passend
-- [ ] **AC-3** — Angenommen ein Mitglied wählt Filter (Studiengang, Abschlussjahr, Ort), wenn es sie anwendet, dann zeigt die Liste nur Treffer, und aktive Filter sind sichtbar und einzeln entfernbar
+- [ ] **AC-3** — Angenommen ein Mitglied wählt Filter (Studiengang: Alle/MMK/MPG, Stadt, Jahrgang), wenn es sie setzt, dann zeigen Liste und Karte sofort nur Treffer; „Filter zurücksetzen" stellt alles wieder her _(neu gefasst 2026-11-16)_
 - [ ] **AC-4** — Angenommen es gibt keine Treffer, wenn gesucht oder gefiltert wird, dann erscheint ein Leer-Hinweis mit „Filter zurücksetzen"
-- [ ] **AC-5** — Angenommen ein Mitglied wechselt auf „Karte", wenn Profile mit freigegebenem Standort existieren, dann sieht es Markierungen auf Stadtebene, nie genaue Adressen
-- [ ] **AC-6** — Angenommen ein Mitglied klickt auf eine Karte oder Markierung, wenn das Profil geöffnet wird, dann sieht es nur die freigegebenen Felder
+- [ ] **AC-5** — Angenommen ein Mitglied sieht die Karte, wenn Mitglieder ihre Stadt freigegeben haben, dann zeigt eine eigene, feste Deutschlandkarte (ohne Zoomen, ohne fremden Kartendienst) je Stadt einen Kreis mit der Zahl der Mitglieder dort, nie einzelne Personen oder genaue Orte _(neu gefasst 2026-11-16)_
+- [ ] **AC-6** — Angenommen ein Mitglied klickt auf einen Eintrag der Liste, wenn das Profil geöffnet wird, dann sieht es nur die freigegebenen Felder _(neu gefasst 2026-11-16: Klick auf einen Kreis siehe AC-13)_
 - [ ] **AC-7** — Angenommen ein Mitglied sieht ein fremdes Profil, wenn es „Nachricht schreiben" klickt, dann öffnet sich der Chat mit dieser Person (PROJ-7)
 - [ ] **AC-8** — Angenommen ein Mitglied hat Standort oder Felder auf „nicht öffentlich" gestellt, wenn andere das Verzeichnis nutzen, dann tauchen diese Daten nirgends auf, auch nicht in Karte oder Suche
 - [ ] **AC-9** — Angenommen die Liste ist lang, wenn das Mitglied scrollt oder blättert, dann werden Profile seitenweise geladen (z. B. 20 pro Seite)
 - [ ] **AC-10** — Angenommen ein Besucher ist nicht eingeloggt, wenn er das Verzeichnis aufruft, dann wird er zum Login geleitet
-- [ ] **AC-11** — Angenommen die Karte nutzt einen externen Kartendienst, wenn sie geladen wird, dann geschieht dies erst nach einer Zustimmung des Mitglieds *(aus der Datenschutz-Prüfung)*
+- [ ] **AC-11** — ~~Angenommen die Karte nutzt einen externen Kartendienst, wenn sie geladen wird, dann geschieht dies erst nach einer Zustimmung des Mitglieds~~ _(gestrichen 2026-11-16: die Karte kommt ohne fremden Dienst aus, es wird nichts an Dritte geladen)_
+- [ ] **AC-12** — Angenommen ein Mitglied hat keine Stadt, sie nicht freigegeben oder eine Stadt, die das System nicht kennt, wenn das Verzeichnis angezeigt wird, dann steht es weiter in der Liste, aber auf der Karte zählt es nicht mit
+- [ ] **AC-13** — Angenommen ein Mitglied klickt auf einen Kreis der Karte, wenn er ausgewählt ist, dann zeigt die Liste nur die Mitglieder dieser Stadt (mit sichtbarem, entfernbarem Filter „Stadt: Mannheim"); ein zweiter Klick oder „×" hebt das wieder auf
+- [ ] **AC-14** — Angenommen ein Mitglied nutzt nur die Tastatur oder einen Screenreader, wenn es die Karte bedient, dann sind die Kreise als Knöpfe erreichbar und beschriftet („Mannheim, 12 Mitglieder")
 
 ## Edge Cases
 - **EC-1** — Angenommen noch niemand hat einen Standort geteilt, wenn die Karte geöffnet wird, dann steht dort ein Hinweis statt einer leeren Karte
-- **EC-2** — Angenommen viele Mitglieder wohnen in derselben Stadt, wenn die Karte zeigt, dann werden Markierungen zu einer Zahl gruppiert
+- **EC-2** — Angenommen viele Mitglieder wohnen in derselben Stadt, wenn die Karte zeigt, dann steht dort ein Kreis mit der Zahl; der Kreis wächst mit der Zahl, ohne andere Städte ganz zu verdecken _(neu gefasst 2026-11-16)_
 - **EC-3** — Angenommen ein Mitglied schreibt sich selbst, wenn es sein eigenes Profil sieht, dann gibt es keinen „Nachricht schreiben"-Button
 - **EC-4** — Angenommen die Karte oder Suche lädt nicht, wenn ein Fehler auftritt, dann bleibt die Liste nutzbar und es erscheint eine Meldung
 
@@ -39,7 +44,7 @@
 - Barrierefreiheit: Karte hat eine gleichwertige Listenansicht
 
 ## Open Questions
-- [ ] Welcher Kartendienst (EU-konform, kostenlos) kommt zum Einsatz? Entscheidung in `/architecture`
+- [x] Welcher Kartendienst (EU-konform, kostenlos) kommt zum Einsatz? Entscheidung in `/architecture` → keiner: eigene, feste Deutschlandkarte mit Kreisen pro Stadt (2026-11-16)
 - [ ] Sollen sich Mitglieder per Profileinstellung ganz aus dem Verzeichnis ausblenden können?
 
 ## Decision Log
@@ -49,3 +54,7 @@
 |----------|-----------|------|
 | Standort nur auf Stadtebene | Datensparsamkeit (PRD) | 2026-11-04 |
 | Karte gleichwertig mit Liste | Barrierefreiheit und Fallback bei Kartenausfall | 2026-11-04 |
+| Eigene, feste Deutschlandkarte mit Zahlen pro Stadt statt echter Karte (AC-5, AC-11 gestrichen, AC-13) | Vom Team gewünscht: man soll Ballungsräume sehen, nicht hineinzoomen; kein fremder Dienst, keine Zustimmung, kein AVV | 2026-11-16 |
+| Keine Profilfotos auf der Karte; Klick auf einen Kreis zeigt die Personen dieser Stadt in der Liste (AC-13) | Vom Team gewünscht | 2026-11-16 |
+| Nur Deutschland auf der Karte | Vom Team gewählt; übersichtlicher | 2026-11-16 |
+| Liste und Karte nebeneinander statt Umschalter (AC-1, AC-3) | Wireframe | 2026-11-16 |
