@@ -3,6 +3,13 @@ import { Hero } from "./hero"
 import { hero } from "./startseite.content"
 
 describe("Hero", () => {
+  // jsdom cannot play media.
+  beforeEach(() => {
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue()
+    vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {})
+  })
+  afterEach(() => vi.restoreAllMocks())
+
   it("hat genau eine h1 mit digital.connect, die Screenreader als ganzen Satz lesen", () => {
     render(<Hero />)
     const h1 = screen.getAllByRole("heading", { level: 1 })
@@ -25,10 +32,21 @@ describe("Hero", () => {
     expect(links[0]).toHaveAttribute("href", "/registrieren")
   })
 
-  it("zeigt ein Foto mit Alt-Text und keine Karten mit Einblicken", () => {
+  it("zeigt ein beschriebenes Video ohne Ton und keine Karten mit Einblicken (AC-18)", () => {
     const { container } = render(<Hero />)
-    expect(screen.getByRole("img", { name: hero.bildAlt })).toBeInTheDocument()
+    const video = screen.getByLabelText(hero.videoBeschreibung)
+    expect(video.tagName).toBe("VIDEO")
+    expect((video as HTMLVideoElement).muted).toBe(true)
+    expect(video).toHaveAttribute("autoplay")
     expect(container.querySelector("[aria-hidden='true'] p, [data-demo]")).toBeNull()
     expect(container.textContent).not.toMatch(/Demo|Tom|Praktikum/)
+  })
+
+  it("lässt sich jederzeit anhalten und startet nicht bei reduzierter Bewegung (AC-18)", () => {
+    window.matchMedia = vi.fn().mockReturnValue({ matches: true }) as unknown as typeof window.matchMedia
+    render(<Hero />)
+    expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled()
+    expect(HTMLMediaElement.prototype.pause).toHaveBeenCalled()
+    expect(screen.getByRole("button", { name: "Video abspielen" })).toBeInTheDocument()
   })
 })

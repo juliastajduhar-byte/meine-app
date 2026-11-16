@@ -7,7 +7,7 @@ export const hero = {
   anzeige: "digital.connect",
   meta: ["DHBW Mannheim", "Digitale Medien", "MMK · MPG"],
   text: "Im Studium zusammen gewachsen – und danach nicht aus den Augen verloren. Das Netzwerk für Studis und Alumni aus MMK und MPG.",
-  bildAlt: "Schwarz-Weiß-Foto: eine Gruppe Studierender und Alumni",
+  videoBeschreibung: "Schwarz-Weiß-Video: Studierende arbeiten gemeinsam an Laptops",
 } as const
 
 export const wasDichErwartet = {

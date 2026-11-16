@@ -29,9 +29,11 @@ describe("Startseite", () => {
     ])
   })
 
-  it("hat für jedes Bild einen Alt-Text", () => {
-    render(<Home />)
-    screen.getAllByRole("img").forEach((bild) => expect(bild).toHaveAccessibleName())
+  it("beschreibt jedes Bild und Video für Screenreader", () => {
+    const { container } = render(<Home />)
+    const medien = [...screen.queryAllByRole("img"), ...container.querySelectorAll("video")]
+    expect(medien.length).toBeGreaterThan(0)
+    medien.forEach((m) => expect(m).toHaveAccessibleName())
   })
 
   it("gibt Fremden keine Einblicke ins Netzwerk: keine Demo-Inhalte, Mitgliederzahlen, Jobs oder Stories", () => {

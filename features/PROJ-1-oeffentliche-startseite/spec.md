@@ -43,7 +43,7 @@
 - ~~**AC-15**~~ — entfällt: keine Jobs auf der öffentlichen Startseite (siehe Decision Log, 2026-11-11)
 - ~~**AC-16**~~ — entfällt: Alumni-Stories gehören auf die eingeloggte Startseite, PROJ-5 (siehe Decision Log, 2026-11-11)
 - [ ] **AC-17** — Angenommen ein Besucher erreicht das Seitenende vor dem Footer, wenn er den Abschnitt „Dabei sein" sieht, dann gibt es dort nur eine rote Kachel mit der Überschrift und einem Button zur Registrierung _(neu gefasst 2026-11-13)_
-- [ ] **AC-18** — Angenommen ein Besucher sieht den Hero, wenn die Seite lädt, dann gibt es ein Schwarz-Weiß-Bild mit Alt-Text und keine Karten mit Chats, Jobs oder anderen Einblicken darüber _(neu gefasst 2026-11-11)_
+- [ ] **AC-18** — Angenommen ein Besucher sieht den Hero, wenn die Seite lädt, dann läuft dort ein Schwarz-Weiß-Video ohne Ton in Schleife, mit Beschreibung für Screenreader und einem sichtbaren Knopf zum Anhalten; bei „Bewegung reduzieren“ startet es nicht von selbst; es gibt keine Karten mit Chats, Jobs oder anderen Einblicken darüber _(neu gefasst 2026-11-16)_
 - [ ] **AC-19** — Angenommen die Systemeinstellung ist Dunkelmodus, wenn die Seite lädt, dann erscheint sie trotzdem im hellen Design, und jeder Text erreicht gegenüber seinem Hintergrund mindestens 4,5:1 Kontrast
 
 - [ ] **AC-20** — Angenommen ein nicht angemeldeter Besucher öffnet die Startseite, wenn er sie vollständig liest, dann findet er keine Mitgliederzahlen, Namen von Mitgliedern, Nachrichten, Jobs oder Alumni-Stories – nur, was das Netzwerk bietet und wie man beitritt
@@ -62,7 +62,7 @@
 
 ## Open Questions
 - [ ] Endgültiger Text für Impressum, Datenschutz und Kontakt-Adresse (rechtlich zu klären)
-- [ ] Bildmaterial: echte Schwarz-Weiß-Fotos (Bildrechte, Einverständnis der Abgebildeten). Bis dahin Platzhalterflächen
+- [ ] Bildmaterial: Einverständnis der Personen im Hero-Video und Bildrechte schriftlich festhalten, bevor die Seite live geht. Das Video ersetzt den Foto-Platzhalter im Hero (2026-11-16); weitere Platzhalter bleiben bis zu echten Fotos
 - [x] Ab wann werden die Demo-Zahlen und Demo-Jobs durch echte Inhalte ersetzt? → Gar nicht auf dieser Seite: Einblicke gibt es nur eingeloggt (PROJ-5) (2026-11-11)
 - [x] „So geht's": Wie läuft die Registrierung? → E-Mail eingeben, Passwort erstellen, Bestätigungslink per Mail klicken, loslegen (2026-11-13). Weicht von PRD und PROJ-2 (Anmeldung ohne Passwort per Link) ab – PROJ-2 muss per `/refine PROJ-2` nachgezogen werden
 - [x] Wie stellen wir sicher, dass nur Alumni und aktive Studis beitreten? → Keine Freischaltung nötig: Den Link zur Website bekommen nur Studis und Alumni. Registrierung per E-Mail, Passwort und Bestätigungslink (2026-11-13)
@@ -91,6 +91,7 @@
 | Name der Plattform in der Überschrift: „digital.connect"; Meta-Zeile „Digitale Medien" statt „Medien & Kommunikation" | Vom Team so festgelegt; der Studiengang heißt Digitale Medien, MMK und MPG sind seine Schwerpunkte | 2026-11-11 |
 | Kacheln unter dem Hero zeigen echte Eckdaten des Studiengangs (B.A., 6 Semester, 210 ECTS, dual, MMK/MPG) mit Quelle DHBW Mannheim | Kein Demo-Inhalt mehr nötig; Infos sind öffentlich und erklären, für wen das Netzwerk ist | 2026-11-11 |
 | Button „Umschauen" und schwebende Chat-/Job-Karten im Hero entfallen | Kein Einblick ins Netzwerk; Foto bleibt | 2026-11-11 |
+| Hero zeigt das Video „digital.connect" statt des S/W-Foto-Platzhalters, an derselben Stelle (AC-18 neu gefasst) | Vom Team geliefert; ohne Tonspur, 1280×720, 30 statt 60 Bilder pro Sekunde, 1 Mbit/s, rund 9 MB: das ist die volle Schärfe für die größte Anzeige im Hero (rund 600 px breit, doppelt auf Retina-Bildschirmen), mehr wäre nicht sichtbar. Startet direkt beim Laden | 2026-11-16 |
 | Logo vorerst neutraler Platzhalter statt Bildmarke im DHBW-Stil | Es gibt noch kein Logo | 2026-11-11 |
 | Studiengang-Kacheln entfernt (AC-13 gestrichen) | Vom Team so entschieden; die Seite bleibt knapp | 2026-11-13 |
 | „Was dich erwartet" nur mit Titeln, ohne Beschreibungen und ohne Fußzeile (AC-2 neu gefasst) | Weniger Text, klarere Kacheln (Usability-Heuristik 8) | 2026-11-13 |

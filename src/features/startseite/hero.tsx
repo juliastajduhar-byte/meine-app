@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { PfeilPunkt } from "@/components/pfeil-punkt"
 import { Button } from "@/components/ui/button"
-import { BildPlatzhalter } from "./bild-platzhalter"
+import { HeroVideo } from "./hero-video"
 import { hero } from "./startseite.content"
 
 export function Hero() {
@@ -33,7 +33,7 @@ export function Hero() {
             </Link>
           </Button>
         </div>
-        <BildPlatzhalter alt={hero.bildAlt} verhaeltnis="16 / 9" className="max-h-[340px] min-h-[200px]" />
+        <HeroVideo beschreibung={hero.videoBeschreibung} className="max-h-[340px] min-h-[200px]" />
       </div>
     </section>
   )
