@@ -18,7 +18,7 @@
 
 ## Acceptance Criteria
 
-- [ ] **AC-1** — Angenommen ein Mitglied ist eingeloggt, wenn es das Dashboard öffnet, dann sieht es oben eine Begrüßung mit seinem Vornamen („Willkommen zurück, Lea!") und einen kurzen Willkommenstext _(neu gefasst 2026-11-13)_
+- [ ] **AC-1** — Angenommen ein Mitglied ist eingeloggt, wenn es das Dashboard öffnet, dann sieht es oben eine Begrüßung mit seinem Vornamen („Willkommen zurück, Lea!") und darunter in einer Zeile „Schön, dass du da bist, hier findest du deine Chats, Gruppen und Kontakte." _(neu gefasst 2026-11-16)_
 - [ ] **AC-2** — ~~Angenommen das Dashboard ist geöffnet, wenn es angezeigt wird, dann bietet es Einstiegs-Karten für Networking (Mitgliederverzeichnis, Chats), Wissen & Insights und Mein Profil, jeweils mit Beschriftung~~ _(gestrichen 2026-11-13: die Seitenleiste aus PROJ-3 übernimmt die Einstiege)_
 - [ ] **AC-3** — ~~Angenommen ein Mitglied klickt auf eine Einstiegs-Karte, wenn der Klick erfolgt, dann gelangt es direkt zum Bereich (maximal 2 Klicks von der Startseite)~~ _(gestrichen 2026-11-13: die Seitenleiste aus PROJ-3 übernimmt die Einstiege)_
 - [ ] **AC-4** — ~~Angenommen es gibt neue Inhalte, wenn das Dashboard lädt, dann zeigt es kleine, kompakte Vorschauen auf neue Nachrichten und die neuesten Alumni-Stories bzw. Beiträge (je bis zu 3) – ohne eigenen, großen Story-Abschnitt~~ _(ersetzt 2026-11-13 durch AC-10 und AC-11)_
@@ -29,19 +29,19 @@
 
 - [ ] **AC-9** — Angenommen ein Mitglied meldet sich an oder bestätigt seine E-Mail-Adresse, wenn es nicht von einer bestimmten Seite kam, dann landet es auf dem Dashboard; das Logo im Header führt ebenfalls dorthin
 - [ ] **AC-10** — Angenommen das Dashboard ist geöffnet, wenn es angezeigt wird, dann stehen unter der Begrüßung drei Kennzahlen nebeneinander (mobil untereinander), jeweils mit Zahl und Beschriftung: „Aktive Chats", „Gruppenchats" und „Mitglieder im Netzwerk"
-- [ ] **AC-11** — Angenommen das Dashboard ist geöffnet, wenn es angezeigt wird, dann zeigt darunter „Neuigkeiten aus dem Netzwerk" die neuesten Aktivitäten anderer Mitglieder oder Gruppen (bis zu 5), jeweils mit Profil- bzw. Gruppenbild (sonst Initialen), Name, kurzer Beschreibung und Zeitpunkt („vor 2 Stunden")
-- [ ] **AC-12** — Angenommen Chats, Gruppen und Mitglieder sind noch nicht an die Datenbank angebunden, wenn das Dashboard angezeigt wird, dann zeigen Kennzahlen und Neuigkeiten Beispieldaten, die sichtbar als „Demo" gekennzeichnet sind; ein Klick darauf tut nicht so, als gäbe es echte Inhalte
-- [ ] **AC-13** — Angenommen es gibt mit echten Daten noch keine Neuigkeiten, wenn das Dashboard angezeigt wird, dann steht dort ein freundlicher Leer-Hinweis mit einem Weg zur ersten Aktion
-- [ ] **AC-14** — Angenommen andere Mitglieder sind aktiv, wenn Neuigkeiten entstehen, dann erscheinen nur Dinge, die ohnehin alle Mitglieder sehen dürfen (z. B. neues Mitglied, neue offene Gruppe, neuer Beitrag), nie Inhalte privater Chats oder nicht freigegebene Profilfelder
+- [ ] **AC-11** — ~~Angenommen das Dashboard ist geöffnet, wenn es angezeigt wird, dann zeigt darunter „Neuigkeiten aus dem Netzwerk" die neuesten Aktivitäten anderer Mitglieder oder Gruppen (bis zu 5), jeweils mit Profil- bzw. Gruppenbild (sonst Initialen), Name, kurzer Beschreibung und Zeitpunkt („vor 2 Stunden")~~ _(gestrichen 2026-11-16: die Neuigkeiten aus dem Netzwerk entfallen auf Wunsch des Teams)_
+- [ ] **AC-12** — Angenommen Chats, Gruppen und Mitglieder sind noch nicht an die Datenbank angebunden, wenn das Dashboard angezeigt wird, dann zeigen Kennzahlen und Neuigkeiten Beispieldaten, die sichtbar als „Demo" gekennzeichnet sind; ein Klick darauf tut nicht so, als gäbe es echte Inhalte _(seit PROJ-7 sind die Kennzahlen echt; die Neuigkeiten sind gestrichen)_
+- [ ] **AC-13** — ~~Angenommen es gibt mit echten Daten noch keine Neuigkeiten, wenn das Dashboard angezeigt wird, dann steht dort ein freundlicher Leer-Hinweis mit einem Weg zur ersten Aktion~~ _(gestrichen 2026-11-16 mit AC-11)_
+- [ ] **AC-14** — ~~Angenommen andere Mitglieder sind aktiv, wenn Neuigkeiten entstehen, dann erscheinen nur Dinge, die ohnehin alle Mitglieder sehen dürfen (z. B. neues Mitglied, neue offene Gruppe, neuer Beitrag), nie Inhalte privater Chats oder nicht freigegebene Profilfelder~~ _(gestrichen 2026-11-16 mit AC-11)_
 
 ## Edge Cases
-- **EC-1** — Angenommen die Kennzahlen oder die Neuigkeiten laden nicht, wenn der andere Teil lädt, dann fällt nur dieser Teil aus _(neu gefasst 2026-11-13)_
+- **EC-1** — ~~Angenommen die Kennzahlen oder die Neuigkeiten laden nicht, wenn der andere Teil lädt, dann fällt nur dieser Teil aus~~ _(gestrichen 2026-11-16: ohne Neuigkeiten gibt es nur noch einen Teil; AC-7 gilt weiter)_
 - **EC-2** — Angenommen der Vorname ist leer, wenn die Begrüßung entsteht, dann steht dort „Willkommen zurück!" ohne Namen _(neu gefasst 2026-11-13)_
 - **EC-3** — Angenommen eine Kennzahl ist sehr groß, wenn sie angezeigt wird, dann wird sie gekürzt (z. B. „999+"), ohne das Layout zu brechen _(neu gefasst 2026-11-13)_
 
 ## Open Questions
 - [x] Sollen die Vorschauen anfangs Demo-Daten zeigen? → Nein, Leer-Hinweise, bis die Bereiche gebaut sind (2026-11-13) – am selben Tag durch das Wireframe abgelöst: Demo-Daten mit Kennzeichnung (AC-12)
-- [ ] Welche Aktivitäten zählen genau als Neuigkeit, und wo werden sie gespeichert? Klären, wenn echte Daten angebunden werden (`/architecture`, `/dsgvo PROJ-5`).
+- [x] Welche Aktivitäten zählen genau als Neuigkeit, und wo werden sie gespeichert? → entfällt, die Neuigkeiten sind gestrichen (2026-11-16)
 - [ ] Was zählt als „aktiver" Chat (z. B. Nachricht in den letzten 30 Tagen)? Klären mit PROJ-7.
 
 ## Decision Log
@@ -59,3 +59,4 @@
 | Keine Events auf dem Dashboard | Vom Team gestrichen | 2026-11-13 |
 | Demo-Daten mit sichtbarer Kennzeichnung, bis echte Daten angebunden sind (AC-12; ersetzt „keine Demo-Inhalte") | Vom Team gewünscht, damit die Übersicht schon wie geplant aussieht; PRD erlaubt Demo-Daten mit Kennzeichnung | 2026-11-13 |
 | Neuigkeiten nur aus Dingen, die ohnehin alle Mitglieder sehen (AC-14) | Datenschutz-Grundsätze aus dem PRD: private Nachrichten und nicht freigegebene Felder nie zeigen | 2026-11-13 |
+| „Neuigkeiten aus dem Netzwerk" gestrichen (AC-11, AC-13, AC-14, EC-1); Willkommenstext in einer Zeile (AC-1) | Vom Team gewünscht | 2026-11-16 |

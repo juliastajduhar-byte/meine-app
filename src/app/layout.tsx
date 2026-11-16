@@ -6,7 +6,7 @@ import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
 // next/font downloads the files at build time and serves them from this app: no request to Google on page load.
-const oswald = Oswald({ subsets: ["latin"], weight: ["300", "400"], variable: "--font-oswald" });
+const oswald = Oswald({ subsets: ["latin"], weight: ["300", "400", "500"], variable: "--font-oswald" });
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700"],

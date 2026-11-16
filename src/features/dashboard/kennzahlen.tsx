@@ -1,8 +1,7 @@
 import { MessageCircle, Users, UsersRound } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
-import type { Kennzahlen as KennzahlWerte } from "./dashboard.demo"
-import { kennzahlText } from "./dashboard.rules"
+import { kennzahlText, type Kennzahlen as KennzahlWerte } from "./dashboard.rules"
 
 // AC-10: three numbers side by side (stacked on phones), each with icon and label.
 const FELDER = [

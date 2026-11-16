@@ -1,4 +1,4 @@
-import { begruessung, initialen, kennzahlText, relativeZeit } from "./dashboard.rules"
+import { begruessung, kennzahlText, relativeZeit } from "./dashboard.rules"
 
 describe("begruessung", () => {
   it("begrüßt mit dem Vornamen (AC-1)", () => {
@@ -27,7 +27,7 @@ describe("relativeZeit", () => {
   const stunde = 60 * minute
   const tag = 24 * stunde
 
-  it("beschreibt den Zeitpunkt wie im Gespräch (AC-11)", () => {
+  it("beschreibt den Zeitpunkt wie im Gespräch", () => {
     expect(relativeZeit(vor(20_000), jetzt)).toBe("gerade eben")
     expect(relativeZeit(vor(minute), jetzt)).toBe("vor 1 Minute")
     expect(relativeZeit(vor(5 * minute), jetzt)).toBe("vor 5 Minuten")
@@ -39,13 +39,5 @@ describe("relativeZeit", () => {
 
   it("nennt ab einer Woche das Datum", () => {
     expect(relativeZeit(new Date("2026-11-04T09:00:00Z"), jetzt)).toBe("4. Nov.")
-  })
-})
-
-describe("initialen", () => {
-  it("nimmt die Anfangsbuchstaben der ersten beiden Wörter", () => {
-    expect(initialen("Lisa Müller")).toBe("LM")
-    expect(initialen("MMK Jahrgang 2023")).toBe("MJ")
-    expect(initialen("lea")).toBe("L")
   })
 })

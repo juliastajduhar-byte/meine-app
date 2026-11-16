@@ -63,3 +63,4 @@
 | Keine Profil- oder Einstellungs-Einträge in der Seitenleiste | Profil ist schon der Profilkreis oben; Konto-Funktionen bleiben auf „Mein Profil" | 2026-11-13 |
 | Kopfzeile mit Suche und Glocke vorerst weglassen | Vom Team entschieden: erst, wenn beides wirklich funktioniert, keine Attrappen | 2026-11-13 |
 | Mobil wird die Seitenleiste zur waagerechten Reiterleiste über dem Inhalt (AC-15) | Eine zweite Schublade neben dem „Menü" wäre verwirrend; Reiter sind auf einen Blick sichtbar | 2026-11-13 |
+| Logo ist der Schriftzug „digital.connect" in Oswald, schwarz, Punkt in DHBW-Rot | Vom Team gewünscht; ersetzt den Platzhalter | 2026-11-16 |

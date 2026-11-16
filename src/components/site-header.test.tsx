@@ -17,7 +17,11 @@ describe("SiteHeader", () => {
   it("zeigt Ausgeloggten Logo, Anmelden und Registrieren; das Logo führt zur Startseite (AC-1, AC-4)", async () => {
     m.nutzer = null
     const kopf = within(await kopfzeile())
-    expect(kopf.getByRole("link", { name: "digital.connect – zur Startseite" })).toHaveAttribute("href", "/")
+    const logo = kopf.getByRole("link", { name: "digital.connect – zur Startseite" })
+    expect(logo).toHaveAttribute("href", "/")
+    // The wordmark: black text, the dot in red.
+    expect(logo).toHaveTextContent("digital.connect")
+    expect(logo.querySelector(".text-primary")).toHaveTextContent(".")
     expect(kopf.getByRole("link", { name: "Anmelden" })).toHaveAttribute("href", "/anmelden")
     expect(kopf.getByRole("link", { name: "Registrieren" })).toHaveAttribute("href", "/registrieren")
     expect(kopf.queryByRole("navigation", { name: "Hauptnavigation" })).toBeNull()

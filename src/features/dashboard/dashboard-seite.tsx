@@ -5,10 +5,9 @@ import { PfeilPunkt } from "@/components/pfeil-punkt"
 import { LadeZustand, Seitenkopf } from "@/components/seitenmuster"
 import { Button } from "@/components/ui/button"
 import { BereichFehlergrenze } from "./bereich-fehlergrenze"
-import { kennzahlen, neuigkeiten, type ProfilUebersicht } from "./dashboard.data"
+import { kennzahlen, type ProfilUebersicht } from "./dashboard.data"
 import { begruessung } from "./dashboard.rules"
 import { Kennzahlen } from "./kennzahlen"
-import { Neuigkeiten } from "./neuigkeiten"
 
 // The overview after login (AC-1, AC-9), inside the dashboard area of PROJ-3.
 export function DashboardSeite({ profil }: { profil: ProfilUebersicht }) {
@@ -16,7 +15,8 @@ export function DashboardSeite({ profil }: { profil: ProfilUebersicht }) {
     <div className="grid gap-8">
       <Seitenkopf
         titel={begruessung(profil.vorname)}
-        untertitel="Schön, dass du da bist. Hier findest du deine Chats, Gruppen und Kontakte."
+        untertitel="Schön, dass du da bist, hier findest du deine Chats, Gruppen und Kontakte."
+        untertitelBreit
       />
 
       {!profil.vollstaendig && (
@@ -35,18 +35,13 @@ export function DashboardSeite({ profil }: { profil: ProfilUebersicht }) {
         </Kachel>
       )}
 
-      {/* AC-7, EC-1: each part loads and fails on its own. */}
+      {/* AC-7: the numbers load and fail on their own. */}
       <BereichFehlergrenze>
         <React.Suspense fallback={<LadeZustand zeilen={1} beschriftung="Zahlen werden geladen …" />}>
           <KennzahlenLaden />
         </React.Suspense>
       </BereichFehlergrenze>
 
-      <BereichFehlergrenze>
-        <React.Suspense fallback={<LadeZustand zeilen={3} beschriftung="Neuigkeiten werden geladen …" />}>
-          <NeuigkeitenLaden />
-        </React.Suspense>
-      </BereichFehlergrenze>
     </div>
   )
 }
@@ -54,9 +49,4 @@ export function DashboardSeite({ profil }: { profil: ProfilUebersicht }) {
 export async function KennzahlenLaden() {
   const { werte, demo } = await kennzahlen()
   return <Kennzahlen werte={werte} demo={demo} />
-}
-
-export async function NeuigkeitenLaden() {
-  const { eintraege, demo } = await neuigkeiten()
-  return <Neuigkeiten eintraege={eintraege} demo={demo} jetzt={new Date()} />
 }

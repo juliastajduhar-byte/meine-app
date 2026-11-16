@@ -4,7 +4,7 @@ import { angemeldeterNutzer } from '@/lib/supabase/nutzer'
 import { chatKennzahlen } from '@/features/chats/chats.data'
 import { eigenesProfil } from '@/features/profil/profil.data'
 import { istVollstaendig } from '@/features/profil/profil.rules'
-import { demoNeuigkeiten, type Kennzahlen, type Neuigkeit } from './dashboard.demo'
+import type { Kennzahlen } from './dashboard.rules'
 
 export type ProfilUebersicht = { vorname: string | null; vollstaendig: boolean }
 
@@ -15,12 +15,7 @@ export async function profilUebersicht(): Promise<ProfilUebersicht> {
   return { vorname: profil?.vorname ?? null, vollstaendig: profil ? istVollstaendig(profil) : false }
 }
 
-// AC-12: the data says itself whether it is demo, so whoever swaps in a real source drops the label too.
-// Since PROJ-7 the numbers are real (active = a message in the last 30 days); only the news stay demo.
+// The numbers are real since PROJ-7 (active = a message in the last 30 days).
 export async function kennzahlen(): Promise<{ werte: Kennzahlen; demo: boolean }> {
   return { werte: await chatKennzahlen(), demo: false }
-}
-
-export async function neuigkeiten(): Promise<{ eintraege: Neuigkeit[]; demo: boolean }> {
-  return { eintraege: demoNeuigkeiten(new Date()), demo: true }
 }

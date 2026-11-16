@@ -66,7 +66,7 @@
 - [x] Ab wann werden die Demo-Zahlen und Demo-Jobs durch echte Inhalte ersetzt? → Gar nicht auf dieser Seite: Einblicke gibt es nur eingeloggt (PROJ-5) (2026-11-11)
 - [x] „So geht's": Wie läuft die Registrierung? → E-Mail eingeben, Passwort erstellen, Bestätigungslink per Mail klicken, loslegen (2026-11-13). Weicht von PRD und PROJ-2 (Anmeldung ohne Passwort per Link) ab – PROJ-2 muss per `/refine PROJ-2` nachgezogen werden
 - [x] Wie stellen wir sicher, dass nur Alumni und aktive Studis beitreten? → Keine Freischaltung nötig: Den Link zur Website bekommen nur Studis und Alumni. Registrierung per E-Mail, Passwort und Bestätigungslink (2026-11-13)
-- [ ] Logo: noch keines vorhanden – bis dahin ein neutraler Platzhalter „Logo"
+- [x] Logo: noch keines vorhanden – bis dahin ein neutraler Platzhalter „Logo" → ersetzt durch den Schriftzug „digital.connect" in Oswald, schwarz, Punkt in DHBW-Rot (2026-11-16)
 
 ## Decision Log
 
@@ -99,3 +99,4 @@
 | FAQ „Was kostet das Netzwerk?" heißt jetzt „Ist die Plattform kostenlos?" – „Ja, sie ist vollständig kostenlos." | Vom Team so formuliert | 2026-11-13 |
 | FAQ-Kachel unter „Dabei sein" entfernt, nur die rote Kachel bleibt (AC-17 neu gefasst) | Vom Team so entschieden; das FAQ steht direkt darüber und im Footer | 2026-11-13 |
 | Kachel „Jobbörse" entfällt, „Was dich erwartet" hat drei Kacheln (AC-2 neu gefasst) | Die Jobbörse ist aus dem ganzen Produkt gestrichen (PROJ-8) | 2026-11-13 |
+| Schriftzug „digital.connect" (Oswald, schwarz, roter Punkt) statt Logo-Platzhalter, gilt für den ganzen Header (PROJ-3) | Vom Team gewünscht | 2026-11-16 |

@@ -7,15 +7,17 @@ import { ProfilLink } from "./profil-link"
 
 // The two header variants (AC-1, AC-2). Pure display, chosen by SiteHeader on the server.
 
-function LogoPlatzhalter({ href, label }: { href: string; label: string }) {
-  // There is no logo yet: a plainly marked placeholder holds its place.
+// The wordmark: "digital.connect" in Oswald, black, with the dot in DHBW red.
+function Logo({ href, label }: { href: string; label: string }) {
   return (
     <Link
       href={href}
       aria-label={label}
-      className="grid h-10 w-24 shrink-0 place-items-center rounded-md border border-dashed border-grau bg-muted text-xs font-semibold uppercase tracking-widest text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      className="shrink-0 rounded-sm font-[family-name:var(--font-oswald)] text-[26px] font-medium leading-none tracking-[-0.02em] text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
     >
-      Logo
+      <span aria-hidden="true">
+        digital<span className="text-primary">.</span>connect
+      </span>
     </Link>
   )
 }
@@ -26,7 +28,7 @@ export function KopfzeileAusgeloggt() {
   return (
     <header className="border-b bg-background">
       <div className={rahmen}>
-        <LogoPlatzhalter href="/" label="digital.connect – zur Startseite" />
+        <Logo href="/" label="digital.connect – zur Startseite" />
         <nav aria-label="Konto" className="flex items-center gap-3 sm:gap-5">
           <Button asChild variant="link" className="text-sm">
             <Link href="/anmelden">Anmelden</Link>
@@ -55,7 +57,7 @@ export function KopfzeileEingeloggt({
   return (
     <header className="border-b bg-background">
       <div className={rahmen}>
-        <LogoPlatzhalter href="/dashboard" label="digital.connect – zum Dashboard" />
+        <Logo href="/dashboard" label="digital.connect – zum Dashboard" />
         <div className="hidden md:block">
           <HauptNavigation />
         </div>
