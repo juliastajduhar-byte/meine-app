@@ -10,8 +10,8 @@
 |---------|-------------------|-----------------------|
 | Konto | Anmeldedaten einer Person (E-Mail, Passwort nur als Hash, Bestätigungsstatus), verwaltet von der Anmeldung selbst, nicht von uns gespeichert | nur die Person selbst |
 | Profil | Das Profil einer Person: Zeitpunkt der Zustimmung zu den Nutzungsbedingungen, dazu Name, Studiengang (MMK/MPG), Abschlussjahr, Beruf, Kurzvorstellung, optional grober Standort | Besitzer ändert; Mitglieder sehen nur die freigegebenen Felder; nicht öffentliche Felder nie öffentlich |
-| Chat | Eine Unterhaltung, einzeln oder als Gruppe | nur Teilnehmer |
-| Chat-Teilnahme | Wer in welchem Chat ist | Teilnehmer des Chats |
+| Chat | Eine Unterhaltung, einzeln oder als Gruppe; eine Gruppe hat Name, Beschreibung, Kategorie (Studium, Karriere, Regionen, Interessen) und Sichtbarkeit (offen/privat) | Einzelchat: nur Teilnehmer. Gruppe: Name, Kategorie, Beschreibung und Mitgliederzahl sehen alle Mitglieder, Nachrichten und Teilnehmerliste nur Teilnehmer |
+| Chat-Teilnahme | Wer in welchem Chat ist, mit Rolle (Verwalter oder Mitglied) und Status (dabei oder angefragt) | Teilnehmer des Chats; eine Anfrage sehen die anfragende Person und der Verwalter |
 | Nachricht | Eine Text-Nachricht in einem Chat | nur Teilnehmer des Chats |
 | Wissensbeitrag | Ein Beitrag in „Wissen & Insights" (z. B. Alumni-Story, Tipp) | alle Mitglieder; ändern nur die Autoren |
 | Anmelde-Zähler | Technischer Zähler gegen Passwort-Raten: Hash von E-Mail oder IP, Anzahl, Ablaufzeit; verfällt nach 15 Min bzw. 1 Stunde | niemand außer dem Server (PROJ-2) |
