@@ -33,7 +33,7 @@
 - [ ] **AC-12** — Angenommen Chats, Gruppen und Mitglieder sind noch nicht an die Datenbank angebunden, wenn das Dashboard angezeigt wird, dann zeigen Kennzahlen und Neuigkeiten Beispieldaten, die sichtbar als „Demo" gekennzeichnet sind; ein Klick darauf tut nicht so, als gäbe es echte Inhalte _(seit PROJ-7 sind die Kennzahlen echt; die Neuigkeiten sind gestrichen)_
 - [ ] **AC-13** — ~~Angenommen es gibt mit echten Daten noch keine Neuigkeiten, wenn das Dashboard angezeigt wird, dann steht dort ein freundlicher Leer-Hinweis mit einem Weg zur ersten Aktion~~ _(gestrichen 2026-11-16 mit AC-11)_
 - [ ] **AC-14** — ~~Angenommen andere Mitglieder sind aktiv, wenn Neuigkeiten entstehen, dann erscheinen nur Dinge, die ohnehin alle Mitglieder sehen dürfen (z. B. neues Mitglied, neue offene Gruppe, neuer Beitrag), nie Inhalte privater Chats oder nicht freigegebene Profilfelder~~ _(gestrichen 2026-11-16 mit AC-11)_
-- [ ] **AC-15** — Angenommen ein Mitglied hat Chats, wenn das Dashboard angezeigt wird, dann zeigt „Deine Chats" eine kleine Vorschau von bis zu drei Chats (ungelesene zuerst, dann die neuesten) mit Bild, Name, letzter Nachricht und Zeit; ein Klick öffnet den Chat, „Alle Chats" führt zur Chat-Seite; ohne Chats steht ein Leer-Hinweis mit Weg zum Mitgliederverzeichnis
+- [ ] **AC-15** — Angenommen ein Mitglied hat ungelesene Chats, wenn das Dashboard angezeigt wird, dann zeigt „Deine ungelesenen Chats" einen Satz wie „Du hast 2 ungelesene Chats." und bis zu drei Einträge „Ungelesene Nachricht von Lisa Müller" (bei Gruppen „… in MMK 2023") mit Bild, letzter Nachricht und Zeit; ein Klick öffnet den Chat, „Alle Chats" führt zur Chat-Seite; stummgeschaltete zählen nicht; ist alles gelesen, steht „Du hast keine ungelesenen Nachrichten.", ohne Chats ein Leer-Hinweis mit Weg zum Mitgliederverzeichnis _(neu gefasst 2026-11-16)_
 
 ## Edge Cases
 - **EC-1** — ~~Angenommen die Kennzahlen oder die Neuigkeiten laden nicht, wenn der andere Teil lädt, dann fällt nur dieser Teil aus~~ _(gestrichen 2026-11-16: ohne Neuigkeiten gibt es nur noch einen Teil; AC-7 gilt weiter)_
@@ -62,3 +62,4 @@
 | Neuigkeiten nur aus Dingen, die ohnehin alle Mitglieder sehen (AC-14) | Datenschutz-Grundsätze aus dem PRD: private Nachrichten und nicht freigegebene Felder nie zeigen | 2026-11-13 |
 | „Neuigkeiten aus dem Netzwerk" gestrichen (AC-11, AC-13, AC-14, EC-1); Willkommenstext in einer Zeile (AC-1) | Vom Team gewünscht | 2026-11-16 |
 | Vorschau „Deine Chats" mit bis zu drei Chats auf dem Dashboard (AC-15) | Vom Team gewünscht | 2026-11-16 |
+| Vorschau zeigt nur ungelesene Chats als „Ungelesene Nachricht von …" (AC-15 neu gefasst) | Vom Team gewünscht | 2026-11-16 |

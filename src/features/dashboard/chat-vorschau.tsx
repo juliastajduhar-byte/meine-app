@@ -5,7 +5,6 @@ import { ProfilAvatar } from "@/components/profil-avatar"
 import { LeerZustand } from "@/components/seitenmuster"
 import type { ChatEintrag } from "@/features/chats/chats.data"
 import { vorschauText } from "@/features/chats/chats.rules"
-import { cn } from "@/lib/utils"
 import { relativeZeit } from "./dashboard.rules"
 
 export const VORSCHAU_ANZAHL = 3
@@ -19,38 +18,52 @@ function initialenVon(name: string) {
     .toUpperCase()
 }
 
-/** Unread first, then the newest – the chats worth opening now. */
-export function offeneChats(chats: ChatEintrag[]): ChatEintrag[] {
-  const ungelesen = chats.filter((c) => c.ungelesen && !c.stumm)
-  const rest = chats.filter((c) => !(c.ungelesen && !c.stumm))
-  return [...ungelesen, ...rest].slice(0, VORSCHAU_ANZAHL)
+/** Chats with unread messages, newest first; muted chats do not count (PROJ-7 AC-11). */
+export function ungeleseneChats(chats: ChatEintrag[]): ChatEintrag[] {
+  return chats.filter((c) => c.ungelesen && !c.stumm)
 }
 
-// AC-15: a small preview of the member's open chats on the overview, each one click from the chat.
+/** "Du hast 2 ungelesene Chats." */
+export function zusammenfassung(anzahl: number): string {
+  if (anzahl === 0) return "Du hast keine ungelesenen Nachrichten."
+  return anzahl === 1 ? "Du hast 1 ungelesenen Chat." : `Du hast ${anzahl} ungelesene Chats.`
+}
+
+/** "Ungelesene Nachricht von Lisa Müller" or "… in MMK Jahrgang 2023" for groups. */
+export function zeilenTitel(c: Pick<ChatEintrag, "art" | "name">): string {
+  return c.art === "gruppe" ? `Ungelesene Nachricht in ${c.name}` : `Ungelesene Nachricht von ${c.name}`
+}
+
+// AC-15: the member's unread chats on the overview, each one click from the chat.
 export function ChatVorschau({ chats, jetzt }: { chats: ChatEintrag[]; jetzt: Date }) {
-  const auswahl = offeneChats(chats)
+  const alle = ungeleseneChats(chats)
+  const auswahl = alle.slice(0, VORSCHAU_ANZAHL)
   return (
     <Kachel ton="weiss" className="grid gap-3 p-5 md:p-6">
       <section aria-labelledby="chat-vorschau-titel" className="grid gap-3">
         <div className="flex items-center justify-between gap-4">
-          <h2 id="chat-vorschau-titel" className="text-lg font-semibold">
-            Deine Chats
-          </h2>
+          <div>
+            <h2 id="chat-vorschau-titel" className="text-lg font-semibold">
+              Deine ungelesenen Chats
+            </h2>
+            <p className="text-sm text-muted-foreground">{zusammenfassung(alle.length)}</p>
+          </div>
           {chats.length > 0 && (
-            <Link href="/dashboard/chats" className="text-sm font-medium underline underline-offset-4 hover:text-primary">
+            <Link href="/dashboard/chats" className="shrink-0 text-sm font-medium underline underline-offset-4 hover:text-primary">
               Alle Chats
             </Link>
           )}
         </div>
         {auswahl.length === 0 ? (
-          <LeerZustand
-            text="Noch keine Chats. Finde Leute aus deinem Jahrgang und schreib ihnen."
-            aktion={{ label: "Mitglieder finden", href: "/dashboard/mitglieder" }}
-          />
+          chats.length === 0 ? (
+            <LeerZustand
+              text="Noch keine Chats. Finde Leute aus deinem Jahrgang und schreib ihnen."
+              aktion={{ label: "Mitglieder finden", href: "/dashboard/mitglieder" }}
+            />
+          ) : null
         ) : (
           <ul className="grid gap-1">
             {auswahl.map((c) => {
-              const neu = c.ungelesen && !c.stumm
               return (
                 <li key={c.id}>
                   <Link
@@ -65,22 +78,21 @@ export function ChatVorschau({ chats, jetzt }: { chats: ChatEintrag[]; jetzt: Da
                       <ProfilAvatar fotoAdresse={c.fotoAdresse} initialen={initialenVon(c.name)} name="" />
                     )}
                     <span className="min-w-0">
-                      <span className={cn("block truncate text-sm", neu ? "font-bold" : "font-semibold")}>{c.name}</span>
+                      <span className="block truncate text-sm font-semibold">{zeilenTitel(c)}</span>
                       <span className="block truncate text-xs text-muted-foreground">{vorschauText(c.letzteNachricht, c.vonMir)}</span>
                     </span>
                     <span className="grid justify-items-end gap-1 text-xs text-muted-foreground">
                       {c.letzteNachrichtAm && <time dateTime={c.letzteNachrichtAm}>{relativeZeit(new Date(c.letzteNachrichtAm), jetzt)}</time>}
-                      {neu && (
-                        <span className="size-2.5 rounded-full bg-primary">
-                          <span className="sr-only">ungelesen</span>
-                        </span>
-                      )}
+                      <span aria-hidden="true" className="size-2.5 rounded-full bg-primary" />
                     </span>
                   </Link>
                 </li>
               )
             })}
           </ul>
+        )}
+        {alle.length > auswahl.length && (
+          <p className="px-2.5 text-xs text-muted-foreground">und {alle.length - auswahl.length} weitere in „Alle Chats"</p>
         )}
       </section>
     </Kachel>
