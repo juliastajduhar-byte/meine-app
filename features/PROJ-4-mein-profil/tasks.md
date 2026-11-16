@@ -11,8 +11,8 @@
 
 ## Stufe 2 — Server und Anzeige
 
-- [ ] T4 [P]  Datenzugriff und Server Actions: `eigenesProfil`, `fotoAdresse`, `profilSpeichern`, `fotoHochladen`, `fotoEntfernen` + Tests  · files: src/features/profil/profil.data.ts, src/features/profil/profil.actions.ts, src/features/profil/profil.actions.test.ts  · → AC-3, AC-4, AC-8, AC-11, AC-12, AC-14, EC-1, EC-2, EC-6, EC-8
-- [ ] T5 [P]  Avatar (Foto oder Initialen), Profilansicht und Vorschau-Karte + Tests  · files: src/components/profil-avatar.tsx, src/features/profil/profil-ansicht.tsx, src/features/profil/profil-karte.tsx, src/features/profil/profil-ansicht.test.tsx  · → AC-9, AC-10, AC-11, EC-5
+- [x] T4 [P]  Datenzugriff und Server Actions: `eigenesProfil`, `fotoAdresse`, `profilSpeichern`, `fotoHochladen`, `fotoEntfernen` + Tests  · files: src/features/profil/profil.data.ts, src/features/profil/profil.actions.ts, src/features/profil/profil.actions.test.ts  · → AC-3, AC-4, AC-8, AC-11, AC-12, AC-14, EC-1, EC-2, EC-6, EC-8
+- [x] T5 [P]  Avatar (Foto oder Initialen), Profilansicht und Vorschau-Karte + Tests  · files: src/components/profil-avatar.tsx, src/features/profil/profil-ansicht.tsx, src/features/profil/profil-karte.tsx, src/features/profil/profil-ansicht.test.tsx  · → AC-9, AC-10, AC-11, EC-5
 
 ## Stufe 3 — Formular und Anbindung
 

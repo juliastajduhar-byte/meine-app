@@ -1,0 +1,52 @@
+import { fireEvent, render, screen } from "@testing-library/react"
+import { ProfilAnsicht } from "./profil-ansicht"
+import type { Profil } from "./profil.rules"
+
+const profil: Profil = {
+  vorname: "Lea",
+  nachname: "Weber",
+  studiengang: "MMK",
+  abschlussjahr: 2024,
+  beruf: "Social Media Managerin",
+  stadt: "Mannheim",
+  kurzvorstellung: "<script>alert(1)</script> Hallo!",
+  interessen: ["UX", "Film"],
+  linkedin: "https://www.linkedin.com/in/lea",
+  fotoPfad: null,
+  stadtSichtbar: false,
+  berufSichtbar: true,
+  linkedinSichtbar: true,
+}
+
+describe("ProfilAnsicht", () => {
+  it("zeigt ohne Profil einen Leer-Hinweis zum Anlegen", () => {
+    render(<ProfilAnsicht profil={null} fotoAdresse={null} />)
+    expect(screen.getByRole("link", { name: "Profil anlegen" })).toHaveAttribute("href", "/profil/bearbeiten")
+  })
+
+  it("zeigt alle Felder und markiert, was nur das Mitglied sieht (AC-7)", () => {
+    render(<ProfilAnsicht profil={profil} fotoAdresse={null} />)
+    expect(screen.getByRole("heading", { name: "Lea Weber" })).toBeInTheDocument()
+    expect(screen.getByText("Mannheim").parentElement).toHaveTextContent("nur für dich sichtbar")
+    expect(screen.getByText("Social Media Managerin").parentElement).not.toHaveTextContent("nur für dich")
+  })
+
+  it("zeigt in der Vorschau nur, was andere sehen (AC-9)", () => {
+    render(<ProfilAnsicht profil={profil} fotoAdresse={null} />)
+    fireEvent.mouseDown(screen.getByRole("tab", { name: /Vorschau/ }), { button: 0 })
+    const vorschau = screen.getByRole("tabpanel")
+    expect(vorschau).not.toHaveTextContent("Mannheim")
+    expect(vorschau).toHaveTextContent("Social Media Managerin")
+  })
+
+  it("stellt eingegebenes HTML als Text dar (AC-10)", () => {
+    const { container } = render(<ProfilAnsicht profil={profil} fotoAdresse={null} />)
+    expect(screen.getByText(/<script>alert\(1\)<\/script> Hallo!/)).toBeInTheDocument()
+    expect(container.querySelector("script")).toBeNull()
+  })
+
+  it("zeigt ohne Foto die Initialen (EC-5)", () => {
+    render(<ProfilAnsicht profil={profil} fotoAdresse={null} />)
+    expect(screen.getByLabelText("Initialen von Lea Weber")).toHaveTextContent("LW")
+  })
+})
