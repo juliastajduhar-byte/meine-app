@@ -187,7 +187,7 @@ export function ProfilFormular({
       })}
     >
       {zustand.status === "fehler" && zustand.meldung && <Meldung art="fehler">{zustand.meldung}</Meldung>}
-      <FotoFeld wert={foto} geaendert={fotoGeaendert} initialen={initialen} onChange={fotoAendern} />
+      <FotoFeld wert={foto} initialen={initialen} onChange={fotoAendern} />
       <p className="text-sm text-muted-foreground">
         Pflichtfelder sind mit <span className="text-primary">*</span> markiert.
       </p>

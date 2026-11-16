@@ -15,12 +15,10 @@ export type FotoWert = { pfad: string | null; adresse: string | null }
 // result is only a draft until the whole form is saved (AC-12).
 export function FotoFeld({
   wert,
-  geaendert,
   initialen,
   onChange,
 }: {
   wert: FotoWert
-  geaendert: boolean
   initialen: string
   onChange: (neu: FotoWert) => void
 }) {
@@ -105,11 +103,6 @@ export function FotoFeld({
           )}
         </div>
         {fehler && <Meldung art="fehler">{fehler} Bitte versuch es erneut.</Meldung>}
-        {!fehler && geaendert && (
-          <p role="status" className="text-sm">
-            Wird mit „Speichern“ übernommen. Mit „Abbrechen“ bleibt dein bisheriges Foto.
-          </p>
-        )}
       </div>
 
       {/* AC-19: square cut-out, move and zoom before anything is uploaded. */}
