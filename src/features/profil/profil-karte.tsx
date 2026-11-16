@@ -34,7 +34,8 @@ export function ProfilKarte({
         <div className="min-w-0">
           {/* AC-10: everything below is plain text – React escapes it, nothing is rendered as HTML. */}
           <h2 className="display break-words text-[clamp(42px,7vw,76px)]">{name}</h2>
-          <p className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+          {/* The display font sits tight (line-height 0.88), so descenders need room before the next line. */}
+          <p className="mt-4 flex flex-wrap items-center gap-2 text-sm md:mt-5">
             {profil.studiengang && <Badge variant={profil.studiengang === "MMK" ? "mmk" : "mpg"}>{profil.studiengang}</Badge>}
             {profil.abschlussjahr && <span>Jahrgang {profil.abschlussjahr}</span>}
           </p>
