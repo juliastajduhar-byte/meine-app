@@ -17,15 +17,18 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { cn } from "@/lib/utils"
+import { FotoFeld, type FotoWert } from "./foto-feld"
 import { InteressenFeld } from "./interessen-feld"
-import { profilSpeichern, type ProfilZustand } from "./profil.actions"
-import type { Profil } from "./profil.rules"
+import { ProfilKarte } from "./profil-karte"
+import { fotoEntwurfVerwerfen, profilSpeichern, type ProfilZustand } from "./profil.actions"
+import { interessenBereinigen, sichtbareFelder, type Profil } from "./profil.rules"
 import { profilEingabe, type ProfilDaten, type ProfilFormularWerte } from "./profil.schema"
 
 const MAX_KURZ = 500
@@ -49,6 +52,27 @@ function startwerte(p: Profil | null): ProfilFormularWerte {
   }
 }
 
+/** AC-18: the unsaved form as a profile, for the preview. Loose on purpose – nothing is stored from it. */
+function alsProfil(w: ProfilFormularWerte, fotoPfad: string | null): Profil {
+  const leerZuNull = (t: string | undefined) => (t?.trim() ? t.trim() : null)
+  const jahr = Number(w.abschlussjahr)
+  return {
+    vorname: leerZuNull(w.vorname),
+    nachname: leerZuNull(w.nachname),
+    studiengang: w.studiengang === "MMK" || w.studiengang === "MPG" ? w.studiengang : null,
+    abschlussjahr: Number.isInteger(jahr) && jahr > 0 ? jahr : null,
+    beruf: leerZuNull(w.beruf),
+    stadt: leerZuNull(w.stadt),
+    kurzvorstellung: leerZuNull(w.kurzvorstellung),
+    interessen: interessenBereinigen(w.interessen),
+    linkedin: leerZuNull(w.linkedin),
+    fotoPfad,
+    stadtSichtbar: w.stadtSichtbar,
+    berufSichtbar: w.berufSichtbar,
+    linkedinSichtbar: w.linkedinSichtbar,
+  }
+}
+
 function alsFormData(w: ProfilFormularWerte) {
   const daten = new FormData()
   for (const name of ["vorname", "nachname", "studiengang", "abschlussjahr", "beruf", "stadt", "kurzvorstellung", "linkedin"] as const) {
@@ -61,11 +85,23 @@ function alsFormData(w: ProfilFormularWerte) {
   return daten
 }
 
-// The profile form (AC-2 to AC-7, AC-15). Checked while typing, again on the server.
-export function ProfilFormular({ profil }: { profil: Profil | null }) {
+// The profile form (AC-2 to AC-7, AC-12, AC-15, AC-18). Checked while typing, again on the server.
+export function ProfilFormular({
+  profil,
+  fotoAdresse,
+  initialen,
+}: {
+  profil: Profil | null
+  fotoAdresse: string | null
+  initialen: string
+}) {
   const router = useRouter()
   const [zustand, speichern, speichert] = React.useActionState(profilSpeichern, { status: "leer" } as ProfilZustand)
   const [abbrechenFragen, setAbbrechenFragen] = React.useState(false)
+  const [vorschau, setVorschau] = React.useState<Profil | null>(null)
+  const start = React.useMemo<FotoWert>(() => ({ pfad: profil?.fotoPfad ?? null, adresse: fotoAdresse }), [profil, fotoAdresse])
+  const [foto, setFoto] = React.useState<FotoWert>(start)
+  const fotoGeaendert = foto.pfad !== start.pfad
   const form = useForm<ProfilFormularWerte, unknown, ProfilDaten>({
     resolver: zodResolver(profilEingabe),
     mode: "onTouched",
@@ -75,10 +111,31 @@ export function ProfilFormular({ profil }: { profil: Profil | null }) {
   const fehler = (feld: keyof ProfilFormularWerte) => errors[feld]?.message ?? zustand.feldFehler?.[feld]
   const kurzLaenge = useWatch({ control: form.control, name: "kurzvorstellung" })?.length ?? 0
 
+  function entwurfWeg(pfad: string | null) {
+    // A draft that will not be used is deleted right away; the saved photo is never touched (AC-12).
+    if (pfad && pfad !== start.pfad) void fotoEntwurfVerwerfen(pfad)
+  }
+
+  function fotoAendern(neu: FotoWert) {
+    entwurfWeg(foto.pfad)
+    setFoto(neu)
+  }
+
+  function verlassen() {
+    entwurfWeg(foto.pfad)
+    router.push("/profil")
+  }
+
   function abbrechen() {
-    // AC-5: leave without saving; ask first when something was changed.
-    if (isDirty) setAbbrechenFragen(true)
-    else router.push("/profil")
+    // AC-5: leave without saving; ask first when something was changed – the photo counts too.
+    if (isDirty || fotoGeaendert) setAbbrechenFragen(true)
+    else verlassen()
+  }
+
+  function mitFoto(daten: FormData) {
+    daten.append("fotoAktion", !fotoGeaendert ? "behalten" : foto.pfad ? "neu" : "entfernen")
+    if (foto.pfad) daten.append("fotoPfad", foto.pfad)
+    return daten
   }
 
   function textfeld(
@@ -126,10 +183,11 @@ export function ProfilFormular({ profil }: { profil: Profil | null }) {
       noValidate
       className="grid gap-6"
       onSubmit={form.handleSubmit(() => {
-        React.startTransition(() => speichern(alsFormData(form.getValues())))
+        React.startTransition(() => speichern(mitFoto(alsFormData(form.getValues()))))
       })}
     >
       {zustand.status === "fehler" && zustand.meldung && <Meldung art="fehler">{zustand.meldung}</Meldung>}
+      <FotoFeld wert={foto} geaendert={fotoGeaendert} initialen={initialen} onChange={fotoAendern} />
       <p className="text-sm text-muted-foreground">
         Pflichtfelder sind mit <span className="text-primary">*</span> markiert.
       </p>
@@ -228,10 +286,22 @@ export function ProfilFormular({ profil }: { profil: Profil | null }) {
           {speichert ? "Wird gespeichert …" : "Speichern"}
           <PfeilPunkt />
         </Button>
+        <Button type="button" variant="secondary" onClick={() => setVorschau(alsProfil(form.getValues(), foto.pfad))}>
+          Vorschau
+        </Button>
         <Button type="button" variant="outline" onClick={abbrechen}>
           Abbrechen
         </Button>
       </div>
+
+      {/* AC-18: how others would see the profile with the current, unsaved entries. */}
+      <Dialog open={Boolean(vorschau)} onOpenChange={(offen) => !offen && setVorschau(null)}>
+        <DialogContent className="max-h-[90vh] max-w-[min(94vw,860px)] overflow-y-auto">
+          <DialogTitle className="pr-12">Vorschau: so sehen dich andere</DialogTitle>
+          <DialogDescription>Noch nicht gespeichert. Felder, die du nicht freigibst, fehlen hier.</DialogDescription>
+          {vorschau && <ProfilKarte profil={sichtbareFelder(vorschau)} fotoAdresse={foto.adresse} />}
+        </DialogContent>
+      </Dialog>
 
       <AlertDialog open={abbrechenFragen} onOpenChange={setAbbrechenFragen}>
         <AlertDialogContent>
@@ -241,7 +311,7 @@ export function ProfilFormular({ profil }: { profil: Profil | null }) {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Weiter bearbeiten</AlertDialogCancel>
-            <AlertDialogAction onClick={() => router.push("/profil")}>Verwerfen</AlertDialogAction>
+            <AlertDialogAction onClick={verlassen}>Verwerfen</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

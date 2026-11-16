@@ -66,6 +66,15 @@ export type ProfilDaten = z.output<typeof profilEingabe>
 export const ERLAUBTE_BILDTYPEN = ["image/jpeg", "image/png", "image/webp"] as const
 export const MAX_FOTO_BYTES = 5 * 1024 * 1024
 
+/** AC-19: the square the member chose, in pixels of the original photo. Missing means "whole photo". */
+const pixel = z.coerce.number().int().min(0).max(20000)
+export const ausschnitt = z
+  .object({ x: pixel, y: pixel, breite: pixel.min(1), hoehe: pixel.min(1) })
+  .optional()
+
+/** What happens with the photo when the profile is saved (AC-12). */
+export const fotoAktion = z.enum(["behalten", "neu", "entfernen"]).catch("behalten")
+
 /** EC-6, first check on the declared type and size; the image itself is checked again on the server. */
 export const fotoDatei = z
   .instanceof(Blob, { error: MELDUNGEN_PROFIL.foto })

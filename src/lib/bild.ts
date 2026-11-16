@@ -8,7 +8,10 @@ const ERLAUBTE_FORMATE = new Set(['jpeg', 'png', 'webp'])
 
 export class KeinBild extends Error {}
 
-export async function profilbildAufbereiten(eingabe: ArrayBuffer): Promise<Buffer> {
+/** The square the member chose (PROJ-4 AC-19), in pixels of the upright original. */
+export type Ausschnitt = { x: number; y: number; breite: number; hoehe: number }
+
+export async function profilbildAufbereiten(eingabe: ArrayBuffer, ausschnitt?: Ausschnitt): Promise<Buffer> {
   let format: string | undefined
   try {
     // The format is read from the content, not from the file name or the browser's claim.
@@ -18,10 +21,19 @@ export async function profilbildAufbereiten(eingabe: ArrayBuffer): Promise<Buffe
   }
   if (!format || !ERLAUBTE_FORMATE.has(format)) throw new KeinBild(`Format ${format ?? 'unbekannt'} ist nicht erlaubt.`)
 
+  // Upright first: the browser shows the photo turned by its EXIF orientation, so the cut-out refers to that.
+  const { data: aufrecht, info } = await sharp(Buffer.from(eingabe), { failOn: 'error' }).rotate().toBuffer({ resolveWithObject: true })
+  let bild = sharp(aufrecht)
+  if (ausschnitt) {
+    const left = Math.min(Math.max(0, Math.round(ausschnitt.x)), info.width - 1)
+    const top = Math.min(Math.max(0, Math.round(ausschnitt.y)), info.height - 1)
+    const width = Math.max(1, Math.min(Math.round(ausschnitt.breite), info.width - left))
+    const height = Math.max(1, Math.min(Math.round(ausschnitt.hoehe), info.height - top))
+    bild = bild.extract({ left, top, width, height })
+  }
   // sharp writes no metadata unless asked to (no withMetadata()), so EXIF and GPS are gone.
-  return sharp(Buffer.from(eingabe), { failOn: 'error' })
-    .rotate()
-    .resize(PROFILBILD_GROESSE, PROFILBILD_GROESSE, { fit: 'cover', position: 'attention' })
+  return bild
+    .resize(PROFILBILD_GROESSE, PROFILBILD_GROESSE, { fit: 'cover', position: ausschnitt ? 'centre' : 'attention' })
     .webp({ quality: 82 })
     .toBuffer()
 }

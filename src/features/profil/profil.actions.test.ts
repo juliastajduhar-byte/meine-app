@@ -1,4 +1,4 @@
-import { fotoEntfernen, fotoHochladen, profilSpeichern, type ProfilZustand } from "./profil.actions"
+import { fotoEntwurfHochladen, fotoEntwurfVerwerfen, profilSpeichern, type ProfilZustand } from "./profil.actions"
 
 const { KeinBild } = vi.hoisted(() => ({ KeinBild: class KeinBild extends Error {} }))
 
@@ -8,6 +8,7 @@ const m = vi.hoisted(() => ({
   eq: vi.fn(),
   upload: vi.fn(),
   remove: vi.fn(),
+  list: vi.fn(),
   aufbereiten: vi.fn(),
   eigenesProfil: vi.fn(),
   revalidatePath: vi.fn(),
@@ -30,7 +31,7 @@ vi.mock("@/lib/supabase/server", () => ({
         return { eq: async (...args: unknown[]) => m.eq(...args) }
       },
     }),
-    storage: { from: () => ({ upload: m.upload, remove: m.remove }) },
+    storage: { from: () => ({ upload: m.upload, remove: m.remove, list: m.list }) },
   }),
 }))
 vi.mock("./profil.data", async (original) => ({
@@ -60,11 +61,16 @@ const gueltig = {
   berufSichtbar: "on",
 }
 
+const ENTWURF = "u-1/0b3c7a8e-1111-4222-8333-944455556666.webp"
+
 describe("profilSpeichern", () => {
   beforeEach(() => {
     Object.values(m).forEach((f) => f.mockReset())
     m.nutzer.mockResolvedValue(lea)
     m.eq.mockResolvedValue({ error: null })
+    m.list.mockResolvedValue({ data: [] })
+    m.remove.mockResolvedValue({ error: null })
+    m.eigenesProfil.mockResolvedValue({ fotoPfad: "u-1/alt.webp" })
   })
 
   it("schickt Ausgeloggte zur Anmeldung", async () => {
@@ -104,59 +110,88 @@ describe("profilSpeichern", () => {
   })
 })
 
-describe("fotoHochladen", () => {
+describe("Foto beim Speichern (AC-12, EC-9)", () => {
   beforeEach(() => {
     Object.values(m).forEach((f) => f.mockReset())
     m.nutzer.mockResolvedValue(lea)
     m.eq.mockResolvedValue({ error: null })
-    m.upload.mockResolvedValue({ error: null })
     m.remove.mockResolvedValue({ error: null })
-    m.aufbereiten.mockResolvedValue(Buffer.from("webp"))
+    m.list.mockResolvedValue({ data: [{ name: "alt.webp" }, { name: "0b3c7a8e-1111-4222-8333-944455556666.webp" }, { name: "liegengeblieben.webp" }] })
     m.eigenesProfil.mockResolvedValue({ fotoPfad: "u-1/alt.webp" })
   })
 
-  function mitFoto(typ = "image/jpeg", inhalt: BlobPart = "bild") {
+  it("übernimmt einen Entwurf erst beim Speichern und räumt alles andere weg", async () => {
+    await expect(profilSpeichern(leer, formular({ ...gueltig, fotoAktion: "neu", fotoPfad: ENTWURF }))).rejects.toThrow("REDIRECT:")
+    expect(m.update).toHaveBeenCalledWith(expect.objectContaining({ foto_pfad: ENTWURF }))
+    expect(m.remove).toHaveBeenCalledWith(["u-1/alt.webp", "u-1/liegengeblieben.webp"])
+  })
+
+  it("entfernt das Foto beim Speichern", async () => {
+    await expect(profilSpeichern(leer, formular({ ...gueltig, fotoAktion: "entfernen" }))).rejects.toThrow("REDIRECT:")
+    expect(m.update).toHaveBeenCalledWith(expect.objectContaining({ foto_pfad: null }))
+  })
+
+  it("lässt das Foto ohne Änderung in Ruhe und löscht nur liegengebliebene Entwürfe", async () => {
+    await expect(profilSpeichern(leer, formular(gueltig))).rejects.toThrow("REDIRECT:")
+    expect(m.update.mock.calls[0]![0]).not.toHaveProperty("foto_pfad")
+    expect(m.remove).toHaveBeenCalledWith(["u-1/0b3c7a8e-1111-4222-8333-944455556666.webp", "u-1/liegengeblieben.webp"])
+  })
+
+  it("nimmt keine fremden Pfade an (AC-8)", async () => {
+    const z = await profilSpeichern(leer, formular({ ...gueltig, fotoAktion: "neu", fotoPfad: "u-2/0b3c7a8e-1111-4222-8333-944455556666.webp" }))
+    expect(z.status).toBe("fehler")
+    expect(m.update).not.toHaveBeenCalled()
+  })
+})
+
+describe("fotoEntwurfHochladen", () => {
+  beforeEach(() => {
+    Object.values(m).forEach((f) => f.mockReset())
+    m.nutzer.mockResolvedValue(lea)
+    m.upload.mockResolvedValue({ error: null })
+    m.aufbereiten.mockResolvedValue(Buffer.from("webp"))
+  })
+
+  function mitFoto(typ = "image/jpeg", ausschnitt?: Record<string, string>) {
     const fd = new FormData()
-    fd.append("foto", new Blob([inhalt], { type: typ }), "foto.jpg")
+    fd.append("foto", new Blob(["bild"], { type: typ }), "foto.jpg")
+    for (const [k, v] of Object.entries(ausschnitt ?? {})) fd.append(k, v)
     return fd
   }
 
   it("lehnt falsche Dateien ab und lädt nichts hoch (EC-6)", async () => {
-    expect(await fotoHochladen(leer, mitFoto("application/pdf"))).toMatchObject({ status: "fehler", meldung: expect.stringContaining("5 MB") })
+    expect(await fotoEntwurfHochladen({ status: "leer" }, mitFoto("application/pdf"))).toMatchObject({ status: "fehler" })
     m.aufbereiten.mockRejectedValue(new KeinBild("kein Bild"))
-    expect(await fotoHochladen(leer, mitFoto())).toMatchObject({ status: "fehler" })
+    expect(await fotoEntwurfHochladen({ status: "leer" }, mitFoto())).toMatchObject({ status: "fehler" })
     expect(m.upload).not.toHaveBeenCalled()
   })
 
-  it("lädt das aufbereitete Bild in den eigenen Ordner, setzt es und löscht das alte (AC-11, AC-12, AC-14)", async () => {
-    const z = await fotoHochladen(leer, mitFoto())
-    const [pfad, inhalt, optionen] = m.upload.mock.calls[0]!
-    expect(pfad).toMatch(/^u-1\/[0-9a-f-]+\.webp$/)
-    expect(inhalt).toEqual(Buffer.from("webp"))
+  it("schneidet zu, lädt als Entwurf in den eigenen Ordner und ändert das Profil nicht (AC-12, AC-14, AC-19)", async () => {
+    const z = await fotoEntwurfHochladen({ status: "leer" }, mitFoto("image/jpeg", { x: "10", y: "20", breite: "300", hoehe: "300" }))
+    expect(m.aufbereiten).toHaveBeenCalledWith(expect.any(ArrayBuffer), { x: 10, y: 20, breite: 300, hoehe: 300 })
+    const [pfad, , optionen] = m.upload.mock.calls[0]!
+    expect(pfad).toMatch(/^u-1\/[0-9a-f-]{36}\.webp$/)
     expect(optionen).toMatchObject({ contentType: "image/webp" })
-    expect(m.update).toHaveBeenCalledWith({ foto_pfad: pfad })
-    expect(m.remove).toHaveBeenCalledWith(["u-1/alt.webp"])
-    expect(z).toMatchObject({ status: "erfolg", fotoAdresse: `https://signiert/${pfad}` })
-  })
-
-  it("behält das alte Foto, wenn das Speichern scheitert (EC-8)", async () => {
-    m.eq.mockResolvedValue({ error: { message: "kaputt" } })
-    vi.spyOn(console, "error").mockImplementation(() => {})
-    const z = await fotoHochladen(leer, mitFoto())
-    expect(z.status).toBe("fehler")
-    expect(m.remove).not.toHaveBeenCalledWith(["u-1/alt.webp"])
-    expect(m.remove).toHaveBeenCalledWith([m.upload.mock.calls[0]![0]])
+    expect(m.update).not.toHaveBeenCalled()
+    expect(z).toMatchObject({ status: "erfolg", fotoPfad: pfad, fotoAdresse: `https://signiert/${pfad}` })
   })
 })
 
-describe("fotoEntfernen", () => {
-  it("leert das Foto im Profil und löscht die Datei (AC-12)", async () => {
+describe("fotoEntwurfVerwerfen", () => {
+  beforeEach(() => {
     Object.values(m).forEach((f) => f.mockReset())
     m.nutzer.mockResolvedValue(lea)
-    m.eq.mockResolvedValue({ error: null })
+    m.remove.mockResolvedValue({ error: null })
     m.eigenesProfil.mockResolvedValue({ fotoPfad: "u-1/alt.webp" })
-    expect(await fotoEntfernen()).toMatchObject({ status: "erfolg", fotoAdresse: null })
-    expect(m.update).toHaveBeenCalledWith({ foto_pfad: null })
-    expect(m.remove).toHaveBeenCalledWith(["u-1/alt.webp"])
+  })
+
+  it("löscht einen eigenen Entwurf, aber nie das gespeicherte oder fremde Fotos (AC-12)", async () => {
+    await fotoEntwurfVerwerfen(ENTWURF)
+    expect(m.remove).toHaveBeenCalledWith([ENTWURF])
+    m.remove.mockReset()
+    m.eigenesProfil.mockResolvedValue({ fotoPfad: ENTWURF })
+    await fotoEntwurfVerwerfen(ENTWURF)
+    await fotoEntwurfVerwerfen("u-2/0b3c7a8e-1111-4222-8333-944455556666.webp")
+    expect(m.remove).not.toHaveBeenCalled()
   })
 })

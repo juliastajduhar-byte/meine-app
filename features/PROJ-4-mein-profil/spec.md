@@ -28,11 +28,13 @@
 - [ ] **AC-9** — Angenommen ein Mitglied hat ein Profil, wenn es „Vorschau" wählt, dann sieht es sein Profil so, wie andere Mitglieder es sehen
 - [ ] **AC-10** — Angenommen Text enthält HTML oder Skripte, wenn er gespeichert und angezeigt wird, dann wird er sicher dargestellt und nicht ausgeführt
 - [ ] **AC-11** — Angenommen ein Mitglied möchte ein Profilfoto, wenn es freiwillig ein Bild (JPG, PNG oder WebP, höchstens 5 MB) hochlädt, dann erscheint es rund zugeschnitten überall dort, wo sonst seine Initialen stehen (Profilkreis im Header, Chats, Verzeichnis, Neuigkeiten)
-- [ ] **AC-12** — Angenommen ein Mitglied hat ein Profilfoto, wenn es „Foto ändern" oder „Foto entfernen" wählt, dann wird das alte Bild ersetzt bzw. gelöscht und nicht weiter aufbewahrt; ohne Foto erscheinen wieder die Initialen
+- [ ] **AC-12** — Angenommen ein Mitglied ändert oder entfernt sein Foto beim Bearbeiten, wenn es danach „Speichern" klickt, dann gilt das neue Foto bzw. die Initialen und das alte Bild wird gelöscht; klickt es stattdessen „Abbrechen" (oder verlässt die Seite), bleibt das bisherige Foto unverändert _(neu gefasst 2026-11-16: das Foto wird erst mit „Speichern" übernommen)_
 - [ ] **AC-13** — Angenommen jemand ist nicht eingeloggt, wenn er die Adresse eines Profilfotos aufruft, dann bekommt er das Bild nicht; Fotos sehen nur eingeloggte Mitglieder
 - [ ] **AC-14** — Angenommen ein Mitglied lädt ein Foto hoch, wenn es gespeichert wird, dann sind versteckte Bildinformationen (z. B. GPS-Aufnahmeort, Kameradaten) entfernt *(aus der Datenschutz-Prüfung, Art. 5 Abs. 1 lit. c DSGVO)*
 - [ ] **AC-15** — Angenommen ein Mitglied füllt die Kurzvorstellung aus oder wählt ein Foto, wenn das Feld angezeigt wird, dann steht ein kurzer Hinweis dabei: keine sensiblen Angaben (z. B. Gesundheit, Religion), nur ein Foto von dir selbst, und wer es sieht (nur eingeloggte Mitglieder) *(aus der Datenschutz-Prüfung)*
 - [ ] **AC-16** — Angenommen ein Mitglied löscht sein Konto, wenn die Löschung bestätigt ist, dann sind Profil und Profilfoto sofort entfernt *(aus der Datenschutz-Prüfung, Art. 17 DSGVO)*
+- [ ] **AC-18** — Angenommen ein Mitglied bearbeitet sein Profil, wenn es „Vorschau" wählt, dann sieht es noch auf der Bearbeitungsseite groß, wie andere sein Profil mit den aktuellen, noch nicht gespeicherten Angaben und Foto sehen würden
+- [ ] **AC-19** — Angenommen ein Mitglied wählt ein Foto, wenn es hochgeladen werden soll, dann kann es vorher einen quadratischen Ausschnitt verschieben und zoomen; gespeichert wird nur dieser Ausschnitt
 - [ ] **AC-17** — Angenommen ein Profil mit Foto wird angezeigt (eigene Vorschau, später Verzeichnis und Chats), wenn ein Mitglied auf das Foto klickt, dann öffnet sich das Foto groß in einem Fenster, das sich per „Schließen" oder Esc wieder schließt; ohne Foto gibt es nichts zu vergrößern
 
 ## Edge Cases
@@ -43,6 +45,7 @@
 - **EC-5** — Angenommen das Mitglied hat noch kein Profilfoto, wenn Profil oder Verzeichnis es zeigen, dann erscheint ein Avatar mit Initialen
 - **EC-6** — Angenommen die Datei ist zu groß oder kein Bild, wenn das Mitglied sie hochladen will, dann erscheint „Bitte wähl ein Bild (JPG, PNG oder WebP) bis 5 MB" und nichts wird gespeichert
 - **EC-7** — Angenommen das Mitglied löscht sein Konto, wenn die Löschung abgeschlossen ist, dann ist auch sein Profilfoto gelöscht
+- **EC-9** — Angenommen ein Mitglied lädt Fotos hoch und bricht dann ab, wenn es später wieder speichert oder sein Konto löscht, dann werden auch diese nie übernommenen Fotos gelöscht
 - **EC-8** — Angenommen das Hochladen bricht ab, wenn das Netzwerk ausfällt, dann bleibt das bisherige Foto (oder die Initialen) und es erscheint eine Meldung mit „Erneut versuchen"
 
 ## Technical Requirements
@@ -64,3 +67,5 @@
 | Das Foto bleibt immer freiwillig; wer eins hochlädt, entscheidet sich damit selbst dafür. Keine an die Mitgliedschaft gekoppelte Einwilligung | Eine gekoppelte Einwilligung wäre nicht freiwillig (Art. 7 Abs. 4 DSGVO); Rechtsgrundlage ist die Mitgliedschaft (Art. 6 Abs. 1 lit. b) | 2026-11-16 |
 | Datenschutz-Kriterien AC-14 bis AC-16 aufgenommen; kein Daten-Download | Aus `/dsgvo PROJ-4`; der Download aus PROJ-2 entfällt auf Wunsch des Teams | 2026-11-16 |
 | Profilfoto per Klick groß ansehen (AC-17) | Vom Team gewünscht; der gemeinsame Baustein wird später in Verzeichnis und Chats wiederverwendet | 2026-11-16 |
+| Foto wird erst mit „Speichern" übernommen, „Abbrechen" lässt das alte (AC-12 neu gefasst) | Vom Team so gewünscht: ein Bearbeitungsvorgang, eine Entscheidung | 2026-11-16 |
+| Vorschau groß auf der Bearbeitungsseite (AC-18) und Zuschneiden vor dem Hochladen (AC-19) | Vom Team gewünscht | 2026-11-16 |

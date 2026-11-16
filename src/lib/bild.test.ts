@@ -24,6 +24,19 @@ describe('profilbildAufbereiten', () => {
     expect(ergebnis.xmp).toBeUndefined()
   })
 
+  it('schneidet den gewählten Ausschnitt aus (AC-19)', async () => {
+    // Left half red, right half black: a cut-out from the right half must come out black.
+    const zweiFarben = await sharp({ create: { width: 800, height: 400, channels: 3, background: '#e2001a' } })
+      .composite([{ input: { create: { width: 400, height: 400, channels: 3, background: '#000' } }, left: 400, top: 0 }])
+      .png()
+      .toBuffer()
+    const eingabe = zweiFarben.buffer.slice(zweiFarben.byteOffset, zweiFarben.byteOffset + zweiFarben.byteLength) as ArrayBuffer
+    const ergebnis = await profilbildAufbereiten(eingabe, { x: 450, y: 50, breite: 300, hoehe: 300 })
+    const { dominant } = await sharp(ergebnis).stats()
+    expect(dominant.r).toBeLessThan(40)
+    expect((await sharp(ergebnis).metadata()).width).toBe(PROFILBILD_GROESSE)
+  })
+
   it('lehnt Dateien ab, die kein erlaubtes Bild sind, egal wie sie heißen (EC-6)', async () => {
     const text = new TextEncoder().encode('kein Bild').buffer as ArrayBuffer
     await expect(profilbildAufbereiten(text)).rejects.toBeInstanceOf(KeinBild)

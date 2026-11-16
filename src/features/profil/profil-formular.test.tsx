@@ -1,19 +1,18 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
-import { FotoFeld } from "./foto-feld"
 import { ProfilFormular } from "./profil-formular"
 import type { Profil } from "./profil.rules"
 
 const m = vi.hoisted(() => ({
   push: vi.fn(),
   profilSpeichern: vi.fn(),
-  fotoHochladen: vi.fn(),
-  fotoEntfernen: vi.fn(),
+  fotoEntwurfHochladen: vi.fn(),
+  fotoEntwurfVerwerfen: vi.fn(),
 }))
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: m.push }) }))
 vi.mock("./profil.actions", () => ({
   profilSpeichern: m.profilSpeichern,
-  fotoHochladen: m.fotoHochladen,
-  fotoEntfernen: m.fotoEntfernen,
+  fotoEntwurfHochladen: m.fotoEntwurfHochladen,
+  fotoEntwurfVerwerfen: m.fotoEntwurfVerwerfen,
 }))
 
 const profil: Profil = {
@@ -36,7 +35,7 @@ beforeEach(() => Object.values(m).forEach((f) => f.mockReset()))
 
 describe("ProfilFormular", () => {
   it("markiert die Pflichtfelder und hat Beispieltexte (AC-2)", () => {
-    render(<ProfilFormular profil={null} />)
+    render(<ProfilFormular profil={null} fotoAdresse={null} initialen="L" />)
     for (const name of ["Vorname", "Nachname", "Abschlussjahr"]) {
       expect(screen.getByLabelText(new RegExp(`^${name}`))).toHaveAttribute("aria-required", "true")
     }
@@ -45,7 +44,7 @@ describe("ProfilFormular", () => {
   })
 
   it("meldet fehlende Pflichtfelder am Feld und speichert nichts (AC-3)", async () => {
-    render(<ProfilFormular profil={null} />)
+    render(<ProfilFormular profil={null} fotoAdresse={null} initialen="L" />)
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Speichern" })))
     expect(await screen.findByText("Bitte gib deinen Vornamen ein.")).toBeInTheDocument()
     expect(screen.getByText("Bitte wähl deinen Studiengang.")).toBeInTheDocument()
@@ -54,7 +53,7 @@ describe("ProfilFormular", () => {
 
   it("schickt ein gültiges Profil mit Sichtbarkeit und Interessen an den Server (AC-4, AC-7)", async () => {
     m.profilSpeichern.mockResolvedValue({ status: "leer" })
-    render(<ProfilFormular profil={profil} />)
+    render(<ProfilFormular profil={profil} fotoAdresse={null} initialen="LW" />)
     const interessen = screen.getByLabelText(/^Interessen/)
     fireEvent.change(interessen, { target: { value: "Social Media" } })
     fireEvent.keyDown(interessen, { key: "Enter" })
@@ -68,7 +67,7 @@ describe("ProfilFormular", () => {
   })
 
   it("zeigt einen Zähler und blockiert über 500 Zeichen (EC-3)", async () => {
-    render(<ProfilFormular profil={profil} />)
+    render(<ProfilFormular profil={profil} fotoAdresse={null} initialen="LW" />)
     fireEvent.change(screen.getByLabelText(/^Kurzvorstellung/), { target: { value: "x".repeat(501) } })
     expect(screen.getByText("501 / 500 Zeichen")).toBeInTheDocument()
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Speichern" })))
@@ -77,12 +76,12 @@ describe("ProfilFormular", () => {
   })
 
   it("weist an der Kurzvorstellung auf sensible Angaben hin (AC-15)", () => {
-    render(<ProfilFormular profil={profil} />)
+    render(<ProfilFormular profil={profil} fotoAdresse={null} initialen="LW" />)
     expect(screen.getByLabelText(/^Kurzvorstellung/)).toHaveAccessibleDescription(/keine sensiblen Angaben/)
   })
 
   it("fragt beim Abbrechen nur nach, wenn etwas geändert wurde (AC-5)", async () => {
-    render(<ProfilFormular profil={profil} />)
+    render(<ProfilFormular profil={profil} fotoAdresse={null} initialen="LW" />)
     fireEvent.click(screen.getByRole("button", { name: "Abbrechen" }))
     expect(m.push).toHaveBeenCalledWith("/profil")
 
@@ -96,38 +95,81 @@ describe("ProfilFormular", () => {
   })
 })
 
-describe("FotoFeld", () => {
-  function waehle(datei: File) {
-    fireEvent.change(document.getElementById("foto")!, { target: { files: [datei] } })
+describe("Foto im Formular", () => {
+  const MIT_FOTO = { ...profil, fotoPfad: "u-1/alt.webp" }
+
+  function zeige() {
+    render(<ProfilFormular profil={MIT_FOTO} fotoAdresse="https://signiert/alt.webp" initialen="LW" />)
+  }
+
+  async function neuesFotoWaehlen() {
+    fireEvent.change(document.getElementById("foto")!, { target: { files: [new File(["bild"], "ich.jpg", { type: "image/jpeg" })] } })
+    const zuschnitt = await screen.findByRole("dialog", { name: "Ausschnitt wählen" })
+    await act(async () => fireEvent.click(within(zuschnitt).getByRole("button", { name: "Übernehmen" })))
   }
 
   it("weist darauf hin, wer das Foto sieht (AC-15)", () => {
-    render(<FotoFeld fotoAdresse={null} initialen="LW" />)
+    zeige()
     expect(screen.getByText(/Nur ein Foto von dir selbst.*Sehen nur eingeloggte Mitglieder/)).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Foto entfernen" })).toBeNull()
   })
 
   it("lehnt zu große oder falsche Dateien ab, ohne hochzuladen (EC-6)", () => {
-    render(<FotoFeld fotoAdresse={null} initialen="LW" />)
-    waehle(new File(["x"], "lebenslauf.pdf", { type: "application/pdf" }))
+    zeige()
+    fireEvent.change(document.getElementById("foto")!, { target: { files: [new File(["x"], "lebenslauf.pdf", { type: "application/pdf" })] } })
     expect(screen.getByRole("alert")).toHaveTextContent("(JPG, PNG oder WebP) bis 5 MB")
-    expect(m.fotoHochladen).not.toHaveBeenCalled()
+    expect(m.fotoEntwurfHochladen).not.toHaveBeenCalled()
   })
 
-  it("lädt ein Bild hoch und zeigt bei einem Fehler eine Meldung mit „erneut versuchen“ (AC-11, EC-8)", async () => {
-    m.fotoHochladen.mockResolvedValue({ status: "fehler", meldung: "Da ist gerade etwas schiefgelaufen." })
-    render(<FotoFeld fotoAdresse={null} initialen="LW" />)
-    await act(async () => waehle(new File(["bild"], "ich.jpg", { type: "image/jpeg" })))
-    await waitFor(() => expect(m.fotoHochladen).toHaveBeenCalled())
+  it("lässt erst zuschneiden und übernimmt das Foto erst mit „Speichern“ (AC-12, AC-19)", async () => {
+    m.fotoEntwurfHochladen.mockResolvedValue({ status: "erfolg", fotoPfad: "u-1/neu.webp", fotoAdresse: "https://signiert/neu.webp" })
+    m.profilSpeichern.mockResolvedValue({ status: "leer" })
+    zeige()
+    await neuesFotoWaehlen()
+    expect(await screen.findByText(/Wird mit „Speichern" übernommen/)).toBeInTheDocument()
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Speichern" })))
+    await waitFor(() => expect(m.profilSpeichern).toHaveBeenCalled())
+    const daten = m.profilSpeichern.mock.calls[0]![1] as FormData
+    expect(daten.get("fotoAktion")).toBe("neu")
+    expect(daten.get("fotoPfad")).toBe("u-1/neu.webp")
+  })
+
+  it("verwirft beim Abbrechen den Entwurf und lässt das bisherige Foto (AC-12)", async () => {
+    m.fotoEntwurfHochladen.mockResolvedValue({ status: "erfolg", fotoPfad: "u-1/neu.webp", fotoAdresse: "https://signiert/neu.webp" })
+    zeige()
+    await neuesFotoWaehlen()
+    await screen.findByText(/Wird mit „Speichern" übernommen/)
+    fireEvent.click(screen.getByRole("button", { name: "Abbrechen" }))
+    const frage = await screen.findByRole("alertdialog")
+    fireEvent.click(within(frage).getByRole("button", { name: "Verwerfen" }))
+    expect(m.fotoEntwurfVerwerfen).toHaveBeenCalledWith("u-1/neu.webp")
+    expect(m.fotoEntwurfVerwerfen).not.toHaveBeenCalledWith("u-1/alt.webp")
+    expect(m.push).toHaveBeenCalledWith("/profil")
+  })
+
+  it("meldet einen Fehler beim Hochladen und behält das Foto (EC-8)", async () => {
+    m.fotoEntwurfHochladen.mockResolvedValue({ status: "fehler", meldung: "Da ist gerade etwas schiefgelaufen." })
+    zeige()
+    await neuesFotoWaehlen()
     expect(await screen.findByRole("alert")).toHaveTextContent(/schiefgelaufen.*erneut/)
-    expect(screen.getByRole("button", { name: "Foto wählen" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Foto ändern" })).toBeInTheDocument()
   })
 
-  it("entfernt ein vorhandenes Foto (AC-12)", async () => {
-    m.fotoEntfernen.mockResolvedValue({ status: "erfolg", meldung: "Dein Foto ist entfernt.", fotoAdresse: null })
-    render(<FotoFeld fotoAdresse="https://signiert/foto.webp" initialen="LW" />)
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Foto entfernen" })))
-    expect(await screen.findByText("Dein Foto ist entfernt.")).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Foto wählen" })).toBeInTheDocument()
+  it("schickt beim Entfernen „entfernen“ mit (AC-12)", async () => {
+    m.profilSpeichern.mockResolvedValue({ status: "leer" })
+    zeige()
+    fireEvent.click(screen.getByRole("button", { name: "Foto entfernen" }))
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Speichern" })))
+    await waitFor(() => expect(m.profilSpeichern).toHaveBeenCalled())
+    expect((m.profilSpeichern.mock.calls[0]![1] as FormData).get("fotoAktion")).toBe("entfernen")
+  })
+
+  it("zeigt die Vorschau mit den ungespeicherten Angaben, ohne nicht freigegebene Felder (AC-18)", async () => {
+    zeige()
+    fireEvent.change(screen.getByLabelText(/^Vorname/), { target: { value: "Lena" } })
+    fireEvent.change(screen.getByRole("textbox", { name: /^Stadt/ }), { target: { value: "Heidelberg" } })
+    fireEvent.click(screen.getByRole("button", { name: "Vorschau" }))
+    const vorschau = await screen.findByRole("dialog", { name: "Vorschau: so sehen dich andere" })
+    expect(within(vorschau).getByRole("heading", { name: "Lena Weber" })).toBeInTheDocument()
+    expect(vorschau).not.toHaveTextContent("Heidelberg")
   })
 })

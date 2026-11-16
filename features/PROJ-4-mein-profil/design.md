@@ -144,3 +144,11 @@ none – Foto-Speicher, Zugriffsregeln und Spalten kommen per Migration (`supaba
 - Signierte Foto-Adressen und der Bucket-Name liegen in `src/lib/supabase/profilfoto.ts`, weil der Header (gemeinsam) und das Profil sie brauchen. Der Header liest dafür einmal pro Seite Vorname, Nachname und Foto-Pfad.
 - Das Foto-Feld nutzt einen gemeinsamen Zustand für Hochladen und Entfernen; ein fehlgeschlagener Vorgang behält das vorherige Foto (EC-8).
 - Migration am 2026-11-16 ins Test-Projekt übertragen. Mit dem öffentlichen Schlüssel geprüft: Sicht für Besucher gesperrt (42501), Profile leer, Ändern verweigert (42501), Fotos nicht öffentlich abrufbar, Liste leer, Upload abgelehnt (RLS). Nicht automatisch geprüft: ein eingeloggtes Mitglied, das eine fremde Zeile oder einen fremden Foto-Ordner ändern will – das deckt die Zeilen- und Ordnerregel ab und gehört in `/qa`.
+
+## Änderung nach Review (2026-11-16): Foto erst mit „Speichern", Zuschneiden, Vorschau
+
+- **Foto als Entwurf (AC-12, EC-9):** „Foto wählen" lädt das zugeschnittene Bild als Entwurf in den eigenen Ordner, ohne das Profil zu ändern (`fotoEntwurfHochladen`). Erst `profilSpeichern` setzt den Foto-Pfad (`fotoAktion`: behalten, neu, entfernen; ein neuer Pfad muss im eigenen Ordner liegen und das vorgegebene Namensmuster haben). Danach löscht das Speichern alle anderen Dateien im Ordner – altes Foto und liegengebliebene Entwürfe. „Abbrechen" und ein ersetzter Entwurf rufen `fotoEntwurfVerwerfen`, das nie das gespeicherte Foto löscht. Beim Kontolöschen wird ohnehin der ganze Ordner geleert.
+- **Zuschneiden (AC-19):** `react-easy-crop` 6.2.4 im Browser (runder, quadratischer Ausschnitt, Zoom 1–3); übertragen werden nur die Pixel-Koordinaten des Ausschnitts, ausgeschnitten wird auf dem Server (`profilbildAufbereiten(datei, ausschnitt)`), nach dem Aufrichten per EXIF, damit Browser und Server dasselbe Bild meinen.
+- **Vorschau (AC-18):** Button „Vorschau" im Formular öffnet die Profilkarte in einem Dialog, gebaut aus den aktuellen Formularwerten und dem Entwurfsfoto, mit `sichtbareFelder` wie für andere.
+- **Dialoge:** Der Schließen-Knopf aller Dialoge ist größer (40 px, rund, X 20 px).
+- Neue Abhängigkeit: `react-easy-crop` (MIT, ohne weitere Abhängigkeiten).

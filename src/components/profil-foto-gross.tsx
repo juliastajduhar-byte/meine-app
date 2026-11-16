@@ -27,7 +27,7 @@ export function ProfilFotoGross({
         <ProfilAvatar fotoAdresse={fotoAdresse} initialen={initialen} name="" groesse={groesse} />
       </DialogTrigger>
       <DialogContent className="w-auto max-w-[min(90vw,560px)] gap-3 p-4 sm:rounded-lg">
-        <DialogTitle className="pr-8 text-base font-semibold">{name}</DialogTitle>
+        <DialogTitle className="pr-12 text-base font-semibold">{name}</DialogTitle>
         <DialogDescription className="sr-only">Profilfoto in groß</DialogDescription>
         {/* Signed, short-lived address from a private bucket – next/image would cache it beyond its lifetime. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
