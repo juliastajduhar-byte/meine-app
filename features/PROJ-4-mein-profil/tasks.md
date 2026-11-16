@@ -22,8 +22,8 @@
 
 ## Stufe 4 — Seiten und Abschluss
 
-- [ ] T9  Seiten `/profil` und `/profil/bearbeiten`, Hinweis „Profil gespeichert"  · files: src/app/profil/page.tsx, src/app/profil/bearbeiten/page.tsx, src/components/rueckmeldung.tsx, src/components/rueckmeldung.test.tsx  · → AC-1, AC-4, AC-5, AC-9
-- [ ] T10  Migration ins Test-Projekt übertragen; Zugriffsregeln mit dem öffentlichen Schlüssel prüfen (Sicht und Fotos für Besucher gesperrt, fremde Zeilen nicht änderbar)  · files: —  · → AC-7, AC-8, AC-13
+- [x] T9  Seiten `/profil` und `/profil/bearbeiten`, Hinweis „Profil gespeichert"  · files: src/app/profil/page.tsx, src/app/profil/bearbeiten/page.tsx, src/components/rueckmeldung.tsx, src/components/rueckmeldung.test.tsx  · → AC-1, AC-4, AC-5, AC-9
+- [x] T10  Migration ins Test-Projekt übertragen; Zugriffsregeln mit dem öffentlichen Schlüssel prüfen (Sicht und Fotos für Besucher gesperrt, fremde Zeilen nicht änderbar)  · files: —  · → AC-7, AC-8, AC-13
 - [ ] T11  Prüfen: `npm run check`, Browser (Anlegen, Bearbeiten, Foto, Vorschau, 360 px, Tastatur)  · files: —  · → AC-1 bis AC-16
 
 ## Parallelisierung

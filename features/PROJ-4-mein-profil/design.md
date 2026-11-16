@@ -137,3 +137,10 @@ none – Foto-Speicher, Zugriffsregeln und Spalten kommen per Migration (`supaba
 ## Open Questions
 
 - [ ] Stadt ist freier Text. Für die Karte in PROJ-6 braucht es Koordinaten – dort entscheiden, ob die Stadt aus einer Liste gewählt wird (dann ändert sich dieses Feld per `/refine PROJ-4`).
+
+## Umsetzungsnotizen (/build, 2026-11-16)
+
+- `formular-teile.tsx` (Feld, Meldung, Feldklassen) liegt jetzt in `src/components/`, weil Konto und Profil es nutzen.
+- Signierte Foto-Adressen und der Bucket-Name liegen in `src/lib/supabase/profilfoto.ts`, weil der Header (gemeinsam) und das Profil sie brauchen. Der Header liest dafür einmal pro Seite Vorname, Nachname und Foto-Pfad.
+- Das Foto-Feld nutzt einen gemeinsamen Zustand für Hochladen und Entfernen; ein fehlgeschlagener Vorgang behält das vorherige Foto (EC-8).
+- Migration am 2026-11-16 ins Test-Projekt übertragen. Mit dem öffentlichen Schlüssel geprüft: Sicht für Besucher gesperrt (42501), Profile leer, Ändern verweigert (42501), Fotos nicht öffentlich abrufbar, Liste leer, Upload abgelehnt (RLS). Nicht automatisch geprüft: ein eingeloggtes Mitglied, das eine fremde Zeile oder einen fremden Foto-Ordner ändern will – das deckt die Zeilen- und Ordnerregel ab und gehört in `/qa`.

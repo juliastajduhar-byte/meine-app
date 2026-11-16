@@ -9,29 +9,24 @@ import { ERLAUBTE_BILDTYPEN, MAX_FOTO_BYTES, MELDUNGEN_PROFIL } from "./profil.s
 
 // The voluntary profile photo (AC-11, AC-12, AC-15). Saved on its own, right after choosing it.
 export function FotoFeld({ fotoAdresse, initialen }: { fotoAdresse: string | null; initialen: string }) {
-  const [zustand, hochladen, laedt] = React.useActionState(fotoHochladen, { status: "leer" } as ProfilZustand)
-  const [entfernt, entfernen, entfernt_laeuft] = React.useActionState(
-    async () => fotoEntfernen(),
-    { status: "leer" } as ProfilZustand
+  // One state for both actions, so the newest answer decides the picture and the message.
+  // A failed action keeps the picture that was there before (EC-8).
+  const [zustand, ausfuehren, laeuft] = React.useActionState(
+    async (vorher: ProfilZustand, daten: FormData): Promise<ProfilZustand> => {
+      const antwort = daten.get("aktion") === "entfernen" ? await fotoEntfernen() : await fotoHochladen(vorher, daten)
+      return antwort.status === "erfolg" ? antwort : { ...antwort, fotoAdresse: vorher.fotoAdresse }
+    },
+    { status: "leer", fotoAdresse } as ProfilZustand
   )
+  const [vorgang, setVorgang] = React.useState<"hochladen" | "entfernen">("hochladen")
   const [hinweis, setHinweis] = React.useState<string | null>(null)
   const datei = React.useRef<HTMLInputElement>(null)
 
-  // The newest answer decides which picture and which message are shown.
-  const [aktuell, setAktuell] = React.useState(fotoAdresse)
-  const [letzte, setLetzte] = React.useState<ProfilZustand>({ status: "leer" })
-  React.useEffect(() => {
-    if (zustand.status === "leer") return
-    setLetzte(zustand)
-    if (zustand.status === "erfolg") setAktuell(zustand.fotoAdresse ?? null)
-  }, [zustand])
-  React.useEffect(() => {
-    if (entfernt.status === "leer") return
-    setLetzte(entfernt)
-    if (entfernt.status === "erfolg") setAktuell(null)
-  }, [entfernt])
-  const fehler = hinweis ?? (letzte.status === "fehler" ? letzte.meldung : undefined)
-  const beschaeftigt = laedt || entfernt_laeuft
+  const aktuell = zustand.fotoAdresse ?? null
+  const fehler = hinweis ?? (zustand.status === "fehler" ? zustand.meldung : undefined)
+  const laedt = laeuft && vorgang === "hochladen"
+  const entfernt_laeuft = laeuft && vorgang === "entfernen"
+  const beschaeftigt = laeuft
 
   function gewaehlt(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0]
@@ -43,9 +38,10 @@ export function FotoFeld({ fotoAdresse, initialen }: { fotoAdresse: string | nul
       return
     }
     setHinweis(null)
+    setVorgang("hochladen")
     const daten = new FormData()
     daten.append("foto", f)
-    React.startTransition(() => hochladen(daten))
+    React.startTransition(() => ausfuehren(daten))
   }
 
   return (
@@ -75,7 +71,8 @@ export function FotoFeld({ fotoAdresse, initialen }: { fotoAdresse: string | nul
             {laedt ? "Wird hochgeladen …" : aktuell ? "Foto ändern" : "Foto wählen"}
           </Button>
           {aktuell && (
-            <form action={entfernen}>
+            <form action={ausfuehren} onSubmit={() => setVorgang("entfernen")}>
+              <input type="hidden" name="aktion" value="entfernen" />
               <Button type="submit" variant="outline" disabled={beschaeftigt}>
                 {entfernt_laeuft ? "Wird entfernt …" : "Foto entfernen"}
               </Button>
@@ -83,9 +80,9 @@ export function FotoFeld({ fotoAdresse, initialen }: { fotoAdresse: string | nul
           )}
         </div>
         {fehler && <Meldung art="fehler">{fehler} Bitte versuch es erneut.</Meldung>}
-        {!fehler && letzte.status === "erfolg" && (
+        {!fehler && zustand.status === "erfolg" && (
           <p role="status" className="text-sm">
-            {letzte.meldung}
+            {zustand.meldung}
           </p>
         )}
       </div>

@@ -11,6 +11,7 @@ export const HINWEISE: Record<string, string> = {
   geloescht: "Dein Konto ist gelöscht.",
   willkommen: "Willkommen bei digital.connect! Deine E-Mail-Adresse ist bestätigt.",
   passwort: "Dein neues Passwort ist gespeichert.",
+  "profil-gespeichert": "Profil gespeichert.",
 }
 
 export function Rueckmeldung() {

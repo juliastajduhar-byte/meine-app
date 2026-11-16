@@ -40,6 +40,12 @@ describe("Rueckmeldung", () => {
     expect(m.success).toHaveBeenCalledWith("Dein neues Passwort ist gespeichert.", { id: "hinweis-passwort" })
   })
 
+  it("bestätigt das gespeicherte Profil (PROJ-4 AC-4)", () => {
+    m.suche = "hinweis=profil-gespeichert"
+    render(<Rueckmeldung />)
+    expect(m.success).toHaveBeenCalledWith("Profil gespeichert.", { id: "hinweis-profil-gespeichert" })
+  })
+
   it("ignoriert unbekannte Hinweise", () => {
     m.suche = "hinweis=irgendwas"
     render(<Rueckmeldung />)

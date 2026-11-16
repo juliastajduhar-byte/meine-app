@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { useRouter } from "next/navigation"
-import { Controller, useForm } from "react-hook-form"
+import { Controller, useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { beschreibung, Feld, feldKlassen, Meldung } from "@/components/formular-teile"
 import { PfeilPunkt } from "@/components/pfeil-punkt"
@@ -73,7 +73,7 @@ export function ProfilFormular({ profil }: { profil: Profil | null }) {
   })
   const { errors, isDirty } = form.formState
   const fehler = (feld: keyof ProfilFormularWerte) => errors[feld]?.message ?? zustand.feldFehler?.[feld]
-  const kurzLaenge = form.watch("kurzvorstellung")?.length ?? 0
+  const kurzLaenge = useWatch({ control: form.control, name: "kurzvorstellung" })?.length ?? 0
 
   function abbrechen() {
     // AC-5: leave without saving; ask first when something was changed.
