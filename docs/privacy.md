@@ -21,6 +21,8 @@
 |-------|-------|--------|-----------------|--------------|--------------------|
 | Benutzerkonten betreiben (PROJ-2) | E-Mail, Passwort-Hash, Bestätigungs- und Anmeldezeitpunkte, Zeitpunkt der Zustimmung zu den Nutzungsbedingungen | registrierte Mitglieder | Art. 6 Abs. 1 lit. b DSGVO (Mitgliedschaft) | bis zur Kontolöschung | Supabase (EU) |
 | Schutz vor Passwort-Raten und Bots (PROJ-2) | Hash von E-Mail bzw. IP, Zähler, Ablaufzeit; beim Bot-Schutz IP und Browser-Merkmale | alle, die sich anmelden oder registrieren | Art. 6 Abs. 1 lit. f DSGVO (Schutz der Konten) | Zähler 15 Min. bzw. 1 Stunde | Supabase (EU), Cloudflare Turnstile |
+| Chats und Gruppenchats (PROJ-7) | Nachrichten (Text), Teilnahmen, Rollen, Beitrittsanfragen, Lesestand | Mitglieder | Art. 6 Abs. 1 lit. b DSGVO (Austausch ist Zweck der Mitgliedschaft) | solange der Chat besteht; bei Kontolöschung werden Nachrichten anonymisiert („Ehemaliges Mitglied"), Einzelchats ohne verbleibende Konten gelöscht | Supabase (EU) |
+| Meldungen gegen Belästigung (PROJ-7) | meldende und gemeldete Person, Chat, Grund, Zeitpunkt | Mitglieder | Art. 6 Abs. 1 lit. f DSGVO (Schutz der Community) | Vorschlag: 6 Monate nach Bearbeitung löschen – offen | Supabase (EU), Brevo (Mail an die Moderation) |
 | Eigenes Profil zeigen, damit Mitglieder sich finden (PROJ-4) | Pflicht: Vorname, Nachname, Studiengang, Abschlussjahr. Freiwillig: Beruf/Firma, Kurzvorstellung, LinkedIn-Link, Interessen, Stadt, Profilfoto; Sichtbarkeits-Einstellungen | registrierte Mitglieder | Art. 6 Abs. 1 lit. b DSGVO (Zweck der Mitgliedschaft: gefunden werden); freiwillige Felder entscheidet das Mitglied selbst und kann sie jederzeit entfernen | bis das Mitglied das Feld leert bzw. das Foto entfernt, spätestens bis zur Kontolöschung; Konten werden nicht wegen Inaktivität gelöscht (Entscheidung des Teams 2026-11-16) | Supabase (EU): Datenbank und Storage |
 
 ## Besondere Kategorien (Art. 9 DSGVO)
@@ -34,6 +36,7 @@
 |--------|--------------------|--------|--------------------|---------------------------------|
 | Supabase | alle App-Daten: Konten, Profile, Fotos, später Chats | eu-central-1 (Frankfurt), Testprojekt am 2026-11-16 geprüft; Live-Projekt noch nicht angelegt | ☐ | US-Unternehmen, Hosting in der EU |
 | Cloudflare (Turnstile) | IP und Browser-Merkmale beim Anmelden und Registrieren | weltweit | ☐ | US-Unternehmen (EU-US Data Privacy Framework prüfen) |
+| Brevo | Mails: Meldungen an die Moderation (PROJ-7), später auch Bestätigungs- und Passwort-Mails | EU (Frankreich) | ☐ | nein |
 | Hosting | Anfragen, Server-Logs | noch nicht gewählt (`/deploy`) | ☐ | offen |
 
 ## Betroffenenrechte – wie die Plattform sie erfüllt
@@ -55,6 +58,7 @@ Frist: **ein Monat** (Art. 12 Abs. 3 DSGVO), bei komplexen Fällen um zwei Monat
 - [ ] Mit der DHBW klären, ob Name und Logo der Hochschule für eine privat betriebene Plattform genutzt werden dürfen
 - [ ] AVV mit Supabase und Cloudflare abschließen; Hosting-Anbieter bei `/deploy` wählen und AVV abschließen
 - [ ] Live-Supabase-Projekt ebenfalls in eu-central-1 anlegen
+- [ ] Studentische Hilfskraft für die Moderation: schriftlich zur Vertraulichkeit verpflichten (sie sieht Meldungen mit personenbezogenen Daten) und festlegen, wie lange Meldungen aufbewahrt werden
 - [ ] Ablauf für Auskunftsanfragen festlegen: wer beantwortet E-Mails, wie werden die Daten zusammengestellt (es gibt keinen Download in der App)
 - [ ] Datenschutzerklärung und Impressum vor dem Livegang (Seiten `/datenschutz` und `/impressum` sind noch Platzhalter)
 - [x] Löschfrist für inaktive Konten → keine; Konten bleiben, bis das Mitglied sie löscht (Entscheidung des Teams 2026-11-16). Die Datenschutzerklärung muss das so nennen.

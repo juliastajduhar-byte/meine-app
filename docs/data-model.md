@@ -13,6 +13,7 @@
 | Chat | Eine Unterhaltung, einzeln oder als Gruppe; eine Gruppe hat Name, Beschreibung, Kategorie (Studium, Karriere, Regionen, Interessen) und Sichtbarkeit (offen/privat) | Einzelchat: nur Teilnehmer. Gruppe: Name, Kategorie, Beschreibung und Mitgliederzahl sehen alle Mitglieder, Nachrichten und Teilnehmerliste nur Teilnehmer |
 | Chat-Teilnahme | Wer in welchem Chat ist, mit Rolle (Verwalter oder Mitglied) und Status (dabei oder angefragt) | Teilnehmer des Chats; eine Anfrage sehen die anfragende Person und der Verwalter |
 | Nachricht | Eine Text-Nachricht in einem Chat | nur Teilnehmer des Chats |
+| Meldung | Hinweis eines Mitglieds auf belästigendes Verhalten: meldende und gemeldete Person, Chat, Grund, Zeitpunkt | niemand in der App; die Moderation bekommt sie per Mail (PROJ-7) |
 | Wissensbeitrag | Ein Beitrag in „Wissen & Insights" (z. B. Alumni-Story, Tipp) | alle Mitglieder; ändern nur die Autoren |
 | Anmelde-Zähler | Technischer Zähler gegen Passwort-Raten: Hash von E-Mail oder IP, Anzahl, Ablaufzeit; verfällt nach 15 Min bzw. 1 Stunde | niemand außer dem Server (PROJ-2) |
 
@@ -20,7 +21,9 @@
 
 - Eine Person hat genau ein Konto und genau ein Profil; das Profil entsteht automatisch beim ersten Anlegen des Kontos und verschwindet mit dem Konto, samt Profilfoto.
 - Ein Profil nimmt an vielen Chats teil, und ein Chat hat viele Teilnehmer (über die Chat-Teilnahme).
-- Ein Chat hat viele Nachrichten; jede Nachricht gehört zu genau einem Chat und hat genau einen Absender (ein Profil).
+- Ein Chat hat viele Nachrichten; jede Nachricht gehört zu genau einem Chat und hat genau einen Absender (ein Profil, nach Kontolöschung „Ehemaliges Mitglied").
+- Zwei Mitglieder haben höchstens einen gemeinsamen Einzelchat. Eine Gruppe hat einen oder mehrere Verwalter.
+- Eine Meldung verweist auf die meldende und die gemeldete Person und den Chat.
 - Ein Profil schreibt viele Wissensbeiträge; jeder Beitrag gehört zu genau einem Profil.
 
 ## Diagramm

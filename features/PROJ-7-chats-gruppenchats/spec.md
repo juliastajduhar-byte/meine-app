@@ -43,6 +43,9 @@
 - [ ] **AC-19** — Angenommen eine Gruppe ist offen, wenn ein Mitglied „Beitreten" klickt, dann ist es sofort Teilnehmer und der Gruppenchat öffnet sich
 - [ ] **AC-20** — Angenommen eine Gruppe ist privat, wenn ein Mitglied „Anfragen" klickt, dann sieht der Verwalter die Anfrage und kann sie annehmen oder ablehnen; erst nach dem Annehmen sieht das Mitglied Nachrichten (serverseitig geprüft, wie AC-8)
 - [ ] **AC-21** — Angenommen ein Mitglied ist nicht in einer Gruppe, wenn es die Übersicht sieht, dann erfährt es nur Name, Kategorie, Beschreibung und Mitgliederzahl, nicht wer Mitglied ist
+- [ ] **AC-22** — Angenommen ein Mitglied ist Verwalter einer Gruppe, wenn es ein anderes Gruppenmitglied „Zum Verwalter machen" wählt, dann ist diese Person ebenfalls Verwalter; alle Verwalter dürfen Anfragen annehmen oder ablehnen und Name, Beschreibung und Kategorie ändern
+- [ ] **AC-23** — Angenommen ein Mitglied meldet eine Person im Chat, wenn es einen Grund angibt und absendet, dann wird die Meldung gespeichert, die Moderation (studentische Hilfskraft) bekommt eine Mail mit Grund, gemeldeter Person und Chat, und das Mitglied sieht „Danke, wir schauen uns das an"; die gemeldete Person erfährt nicht, wer gemeldet hat
+- [ ] **AC-24** — Angenommen ein Chat besteht, wenn Zeit vergeht, dann bleiben seine Nachrichten gespeichert, solange der Chat besteht; ein Einzelchat wird gelöscht, sobald beide Konten gelöscht sind, eine Gruppe, sobald niemand mehr in ihr ist
 
 ## Edge Cases
 - **EC-1** — Angenommen das Netzwerk fällt beim Senden aus, wenn das Mitglied sendet, dann steht „Nicht gesendet – erneut versuchen" an der Nachricht und der Text geht nicht verloren
@@ -52,7 +55,7 @@
 - **EC-5** — Angenommen ein Chat hat noch keine Nachrichten, wenn er geöffnet wird, dann erscheint ein Hinweis „Schreib die erste Nachricht"
 - **EC-6** — Angenommen die Echtzeitverbindung bricht ab, wenn sie wieder steht, dann werden verpasste Nachrichten nachgeladen
 - **EC-7** — Angenommen eine Nachricht enthält HTML oder Skripte, wenn sie angezeigt wird, dann wird sie als Text dargestellt
-- **EC-8** — Angenommen der Verwalter verlässt seine Gruppe, wenn noch andere Teilnehmer da sind, dann wird das am längsten dabei gewesene Mitglied Verwalter; verlässt die letzte Person die Gruppe, wird sie gelöscht
+- **EC-8** — Angenommen der letzte Verwalter verlässt seine Gruppe (oder löscht sein Konto), wenn noch andere Teilnehmer da sind, dann wird das am längsten dabei gewesene Mitglied Verwalter; verlässt die letzte Person die Gruppe, wird sie gelöscht _(neu gefasst 2026-11-16: mehrere Verwalter)_
 - **EC-9** — Angenommen ein Gruppenname ist schon vergeben (ohne Groß-/Kleinschreibung), wenn ein Mitglied erstellen will, dann erscheint am Feld „Diesen Namen gibt es schon" und nichts wird angelegt
 - **EC-10** — Angenommen ein Mitglied klickt „Anfragen" doppelt, wenn beide Klicks ankommen, dann entsteht nur eine Anfrage
 - **EC-11** — Angenommen eine Anfrage wurde abgelehnt, wenn das Mitglied die Gruppe wieder sieht, dann kann es erneut anfragen
@@ -62,10 +65,10 @@
 - Performance: Nachricht erscheint bei Empfängern in unter 2 Sekunden
 
 ## Open Questions
-- [ ] Wie lange werden Nachrichten aufbewahrt (Löschfrist)?
-- [ ] Maximale Gruppengröße?
-- [ ] Wer darf Gruppen löschen oder umbenennen (nur Verwalter?) und gibt es mehrere Verwalter?
-- [ ] Wer prüft Meldungen (Moderation ist hier nicht im Umfang)?
+- [x] Wie lange werden Nachrichten aufbewahrt (Löschfrist)? → Solange der Chat besteht (AC-24, 2026-11-16)
+- [ ] Maximale Gruppengröße? (vorerst keine Grenze)
+- [x] Wer darf Gruppen löschen oder umbenennen (nur Verwalter?) und gibt es mehrere Verwalter? → Mehrere Verwalter; alle Verwalter dürfen umbenennen und Anfragen bearbeiten (AC-22, 2026-11-16)
+- [x] Wer prüft Meldungen (Moderation ist hier nicht im Umfang)? → Eine (künftige) studentische Hilfskraft bekommt jede Meldung per Mail; Sperren o. Ä. entscheidet sie außerhalb der Plattform (AC-23, 2026-11-16)
 
 ## Decision Log
 
@@ -82,3 +85,6 @@
 | Kein Online-Status, keine Anruf-/Video-Buttons, keine Anhänge | Datensparsamkeit, PRD-Nicht-Ziele | 2026-11-16 |
 | Kategorie-Fläche mit Icon statt Gruppenfoto; keine „Empfehlungen" | Kein Upload, keine Bildmoderation | 2026-11-16 |
 | Wer in einer Gruppe ist, sehen nur ihre Teilnehmer (AC-21) | Gruppenzugehörigkeit (z. B. Region) verrät etwas über Personen | 2026-11-16 |
+| Mehrere Verwalter pro Gruppe (AC-22, EC-8 neu gefasst) | Vom Team gewünscht | 2026-11-16 |
+| Meldungen per Mail an eine studentische Hilfskraft, Versand über Brevo (EU) (AC-23) | Vom Team gewählt; Brevo verschickt später auch die Login-Mails | 2026-11-16 |
+| Nachrichten bleiben, solange der Chat besteht (AC-24) | Vom Team gewählt | 2026-11-16 |
