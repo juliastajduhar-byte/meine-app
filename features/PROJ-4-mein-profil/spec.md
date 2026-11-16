@@ -36,6 +36,7 @@
 - [ ] **AC-18** — Angenommen ein Mitglied bearbeitet sein Profil, wenn es „Vorschau" wählt, dann sieht es noch auf der Bearbeitungsseite groß, wie andere sein Profil mit den aktuellen, noch nicht gespeicherten Angaben und Foto sehen würden
 - [ ] **AC-19** — Angenommen ein Mitglied wählt ein Foto, wenn es hochgeladen werden soll, dann kann es vorher einen quadratischen Ausschnitt verschieben und zoomen; gespeichert wird nur dieser Ausschnitt
 - [ ] **AC-20** — Angenommen ein Mitglied tippt seine Stadt ein, wenn es mindestens zwei Buchstaben getippt hat, dann schlägt das Formular passende deutsche Städte vor; eine andere Eingabe bleibt möglich, erscheint aber nicht auf der Karte im Verzeichnis (PROJ-6 AC-12)
+- [ ] **AC-21** — Angenommen ein Mitglied legt sein Profil an oder bearbeitet es, wenn es den Schalter „Stadt zeigen" sieht, dann steht dabei, dass es mit eingeschaltetem Schalter auch auf der Landkarte im Mitgliederverzeichnis erscheint; ausgeschaltet sehen andere die Stadt nirgends, auch nicht auf der Karte
 - [ ] **AC-17** — Angenommen ein Profil mit Foto wird angezeigt (eigene Vorschau, später Verzeichnis und Chats), wenn ein Mitglied auf das Foto klickt, dann öffnet sich das Foto groß in einem Fenster, das sich per „Schließen" oder Esc wieder schließt; ohne Foto gibt es nichts zu vergrößern
 
 ## Edge Cases
@@ -71,3 +72,4 @@
 | Foto wird erst mit „Speichern" übernommen, „Abbrechen" lässt das alte (AC-12 neu gefasst) | Vom Team so gewünscht: ein Bearbeitungsvorgang, eine Entscheidung | 2026-11-16 |
 | Vorschau groß auf der Bearbeitungsseite (AC-18) und Zuschneiden vor dem Hochladen (AC-19) | Vom Team gewünscht | 2026-11-16 |
 | Stadt mit Vorschlägen aus einer Liste deutscher Städte (AC-20) | Für die Deutschlandkarte im Verzeichnis (PROJ-6) | 2026-11-16 |
+| Schalter „Stadt zeigen" mit Hinweis auf die Landkarte (AC-21) | Vom Team gewünscht: man entscheidet bewusst, ob man auf der Karte erscheint | 2026-11-16 |

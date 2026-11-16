@@ -42,7 +42,7 @@ Filter stehen in der Adresse (wie bei den Gruppen), Liste und Karte rechnen aus 
 | `src/features/mitglieder/mitglieder-verzeichnis.tsx` | Client: Filterleiste, Zustand, verbindet Liste und Karte | die folgenden |
 | `src/features/mitglieder/mitglieder-liste.tsx`, `deutschland-karte.tsx`, `mitglied-dialog.tsx` | Liste, Karte, Profil-Dialog mit „Nachricht schreiben" | `profil-avatar`, `profil-karte` (PROJ-4), `einzelchatOeffnen` (PROJ-7) |
 | `src/app/dashboard/mitglieder/page.tsx` | ersetzt den Platzhalter | `src/features/mitglieder/` |
-| `src/features/profil/profil-formular.tsx` | Stadtfeld mit Vorschlägen (`<datalist>`, PROJ-4 AC-20) | `src/lib/staedte.ts` |
+| `src/features/profil/profil-formular.tsx` | Stadtfeld mit Vorschlägen (`<datalist>`, PROJ-4 AC-20); Schalter „Stadt zeigen" mit Hinweis auf die Karte (PROJ-4 AC-21) | `src/lib/staedte.ts` |
 
 ## Footprint
 
@@ -93,4 +93,4 @@ none
 
 ## Open Questions
 
-- [ ] Sollen sich Mitglieder ganz aus dem Verzeichnis ausblenden können? (aus der Spec, weiter offen; heute steuern sie nur einzelne Felder)
+- [x] Ganz ausblenden? → Nein; der Standort-Schalter im Profil steuert, ob man auf der Karte erscheint (PROJ-4 AC-21).

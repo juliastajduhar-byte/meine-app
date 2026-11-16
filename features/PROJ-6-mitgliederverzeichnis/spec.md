@@ -45,7 +45,7 @@
 
 ## Open Questions
 - [x] Welcher Kartendienst (EU-konform, kostenlos) kommt zum Einsatz? Entscheidung in `/architecture` → keiner: eigene, feste Deutschlandkarte mit Kreisen pro Stadt (2026-11-16)
-- [ ] Sollen sich Mitglieder per Profileinstellung ganz aus dem Verzeichnis ausblenden können?
+- [x] Sollen sich Mitglieder per Profileinstellung ganz aus dem Verzeichnis ausblenden können? → Nein. Mitglieder entscheiden beim Profil, ob ihre Stadt sichtbar ist; der Schalter sagt dazu, dass man dann auch auf der Karte erscheint. Ausgeschaltet stehen sie nur in der Liste, ohne Stadt (PROJ-4 AC-21, 2026-11-16)
 
 ## Decision Log
 
@@ -58,3 +58,4 @@
 | Keine Profilfotos auf der Karte; Klick auf einen Kreis zeigt die Personen dieser Stadt in der Liste (AC-13) | Vom Team gewünscht | 2026-11-16 |
 | Nur Deutschland auf der Karte | Vom Team gewählt; übersichtlicher | 2026-11-16 |
 | Liste und Karte nebeneinander statt Umschalter (AC-1, AC-3) | Wireframe | 2026-11-16 |
+| Kein komplettes Ausblenden aus dem Verzeichnis; der Standort-Schalter im Profil entscheidet über die Karte | Vom Team entschieden | 2026-11-16 |
