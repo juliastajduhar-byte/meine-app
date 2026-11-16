@@ -17,10 +17,10 @@
 
 ## Stufe 3 — Oberfläche
 
-- [ ] T7 [P]  Chat-Liste mit Suche und neuem Chat + Tests  · files: src/features/chats/chat-liste.tsx, src/features/chats/chat-liste.test.tsx  · → AC-1, AC-13, AC-15, AC-5
-- [ ] T8 [P]  Chat-Fenster mit Eingabe, Senden-Zustand, Menü (stumm, melden, verlassen) + Tests  · files: src/features/chats/chat-fenster.tsx, src/features/chats/nachricht-eingabe.tsx, src/features/chats/melden-dialog.tsx, src/features/chats/chat-fenster.test.tsx  · → AC-2, AC-3, AC-7, AC-9, AC-11, AC-13, AC-14, AC-23, EC-1, EC-5, EC-7
-- [ ] T9 [P]  Gruppenübersicht, Karten, „Neue Gruppe erstellen" + Tests  · files: src/features/chats/gruppen-uebersicht.tsx, src/features/chats/gruppen-karte.tsx, src/features/chats/gruppe-erstellen-dialog.tsx, src/features/chats/gruppen-uebersicht.test.tsx  · → AC-16 bis AC-19, AC-21, EC-9
-- [ ] T10 [P]  Gruppe verwalten (Anfragen, Verwalter, bearbeiten) + Tests  · files: src/features/chats/gruppen-verwaltung.tsx, src/features/chats/gruppen-verwaltung.test.tsx  · → AC-20, AC-22, EC-11
+- [x] T7 [P]  Chat-Liste mit Suche und neuem Chat + Tests  · files: src/features/chats/chat-liste.tsx, src/features/chats/chat-liste.test.tsx  · → AC-1, AC-13, AC-15, AC-5
+- [x] T8 [P]  Chat-Fenster mit Eingabe, Senden-Zustand, Menü (stumm, melden, verlassen) + Tests  · files: src/features/chats/chat-fenster.tsx, src/features/chats/nachricht-eingabe.tsx, src/features/chats/melden-dialog.tsx, src/features/chats/chat-fenster.test.tsx  · → AC-2, AC-3, AC-7, AC-9, AC-11, AC-13, AC-14, AC-23, EC-1, EC-5, EC-7
+- [x] T9 [P]  Gruppenübersicht, Karten, „Neue Gruppe erstellen" + Tests  · files: src/features/chats/gruppen-uebersicht.tsx, src/features/chats/gruppen-karte.tsx, src/features/chats/gruppe-erstellen-dialog.tsx, src/features/chats/gruppen-uebersicht.test.tsx  · → AC-16 bis AC-19, AC-21, EC-9
+- [x] T10 [P]  Gruppe verwalten (Anfragen, Verwalter, bearbeiten) + Tests  · files: src/features/chats/gruppen-verwaltung.tsx, src/features/chats/gruppen-verwaltung.test.tsx  · → AC-20, AC-22, EC-11
 
 ## Stufe 4 — Seiten und Abschluss
 

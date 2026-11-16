@@ -6,7 +6,7 @@ import { mailSenden } from '@/lib/mail'
 import { angemeldeterNutzer } from '@/lib/supabase/nutzer'
 import { createClient } from '@/lib/supabase/server'
 import { anzeigeName } from './chats.rules'
-import type { Nachricht } from './chats.data'
+import { chatMitNachrichten, mitgliederSuchen, type Nachricht, type Person } from './chats.data'
 import { gruppeBearbeitenEingabe, gruppeEingabe, MELDUNGEN_CHAT, meldungEingabe, nachrichtEingabe } from './chats.schema'
 
 export type ChatZustand = {
@@ -232,4 +232,17 @@ export async function personMelden(_vorher: ChatZustand, formData: FormData): Pr
     protokolliere('meldung mailen', ursache)
   }
   return { status: 'erfolg', meldung: 'Danke, wir schauen uns das an.' }
+}
+
+/** AC-15: members by name for the chat search. */
+export async function mitgliederFinden(begriff: string): Promise<Person[]> {
+  await eingeloggt()
+  return mitgliederSuchen(begriff)
+}
+
+/** AC-2: the next 50 older messages, scrolled back in the history. */
+export async function aeltereLaden(chatId: string, vorId: number): Promise<{ nachrichten: Nachricht[]; weitereAeltere: boolean }> {
+  await eingeloggt()
+  const chat = await chatMitNachrichten(chatId, vorId)
+  return { nachrichten: chat?.nachrichten ?? [], weitereAeltere: chat?.weitereAeltere ?? false }
 }
