@@ -57,6 +57,8 @@ export type GruppeKurz = {
   sichtbarkeit: "offen" | "privat"
   mitglieder: number
   meinStatus: MeinStatus
+  /** AC-27: signed address of the group image; without one the card shows the category area. */
+  bildAdresse: string | null
 }
 
 /** AC-18: search term, tab and category combined. */

@@ -40,8 +40,8 @@
 
 ### Stufe 6 — Server
 
-- [ ] T19 [P]  Daten: `gruppenMitglieder(chatId)`, signierte Gruppenbilder in `gruppenUebersicht`, `meineChats`, `chatMitNachrichten`; `gruppenVerwaltung` nur noch Anfragen und Stammdaten; gelöschte Gruppe → kein Chat + Tests  · files: src/features/chats/chats.data.ts, src/features/chats/chats.data.test.ts  · → AC-25, AC-27, EC-12
-- [ ] T20 [P]  Aktionen: `gruppenbildSpeichern`, `gruppenbildEntfernen`, `gruppeLoeschen`, `gruppeErstellen` mit optionalem Bild, Senden in gelöschte Gruppe meldet „Diese Gruppe gibt es nicht mehr"; Schema für Ausschnitt + Tests  · files: src/features/chats/chats.actions.ts, src/features/chats/chats.actions.test.ts, src/features/chats/chats.schema.ts, src/features/chats/chats.schema.test.ts  · → AC-26, AC-27, AC-30, EC-12, EC-13, EC-14
+- [x] T19 [P]  Daten: `gruppenMitglieder(chatId)`, signierte Gruppenbilder in `gruppenUebersicht`, `meineChats`, `chatMitNachrichten`; `gruppenVerwaltung` nur noch Anfragen und Stammdaten; gelöschte Gruppe → kein Chat + Tests  · files: src/features/chats/chats.data.ts, src/features/chats/chats.data.test.ts  · → AC-25, AC-27, EC-12
+- [x] T20 [P]  Aktionen: `gruppenbildSpeichern`, `gruppenbildEntfernen`, `gruppeLoeschen`, `gruppeErstellen` mit optionalem Bild, Senden in gelöschte Gruppe meldet „Diese Gruppe gibt es nicht mehr"; Schema für Ausschnitt + Tests  · files: src/features/chats/chats.actions.ts, src/features/chats/chats.actions.test.ts, src/features/chats/chats.schema.ts, src/features/chats/chats.schema.test.ts  · → AC-26, AC-27, AC-30, EC-12, EC-13, EC-14
 
 ### Stufe 7 — Neue Bausteine
 

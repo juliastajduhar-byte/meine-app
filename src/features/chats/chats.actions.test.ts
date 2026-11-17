@@ -3,12 +3,27 @@ import {
   einzelchatOeffnen,
   gruppeBeitreten,
   gruppeErstellen,
+  gruppeLoeschen,
+  gruppenbildEntfernen,
+  gruppenbildSpeichern,
+  gruppeVerlassen,
   nachrichtSenden,
   personMelden,
   type ChatZustand,
 } from "./chats.actions"
 
-const m = vi.hoisted(() => ({ nutzer: vi.fn(), rpc: vi.fn(), mail: vi.fn(), profile: vi.fn() }))
+const m = vi.hoisted(() => ({
+  nutzer: vi.fn(),
+  rpc: vi.fn(),
+  mail: vi.fn(),
+  profile: vi.fn(),
+  einzeln: vi.fn(),
+  anzahl: vi.fn(),
+  upload: vi.fn(),
+  remove: vi.fn(),
+  aufbereiten: vi.fn(),
+}))
+const { KeinBild } = vi.hoisted(() => ({ KeinBild: class KeinBild extends Error {} }))
 
 vi.mock("server-only", () => ({}))
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }))
@@ -19,10 +34,21 @@ vi.mock("next/navigation", () => ({
 }))
 vi.mock("@/lib/supabase/nutzer", () => ({ angemeldeterNutzer: m.nutzer }))
 vi.mock("@/lib/mail", () => ({ mailSenden: m.mail }))
+vi.mock("@/lib/bild", () => ({ KeinBild, gruppenbildAufbereiten: m.aufbereiten }))
+vi.mock("@/lib/supabase/profilfoto", () => ({ GRUPPENBILD_BUCKET: "gruppenbilder" }))
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
     rpc: m.rpc,
-    from: () => ({ select: () => ({ in: m.profile }) }),
+    from: (tabelle: string) => {
+      const kette: Record<string, unknown> = {}
+      kette.select = () => kette
+      kette.in = m.profile
+      kette.eq = () => kette
+      kette.maybeSingle = () => m.einzeln(tabelle)
+      kette.then = (fertig: (w: unknown) => unknown) => Promise.resolve(m.anzahl(tabelle)).then(fertig)
+      return kette
+    },
+    storage: { from: () => ({ upload: m.upload, remove: m.remove }) },
   }),
 }))
 
@@ -41,6 +67,110 @@ beforeEach(() => {
   Object.values(m).forEach((f) => f.mockReset())
   m.nutzer.mockResolvedValue({ id: "u-1", email: "lea@web.de" })
   m.mail.mockResolvedValue("nur_protokolliert")
+  m.einzeln.mockResolvedValue({ data: { id: CHAT } })
+  m.anzahl.mockResolvedValue({ count: 3 })
+  m.upload.mockResolvedValue({ error: null })
+  m.remove.mockResolvedValue({ error: null })
+  m.aufbereiten.mockResolvedValue(Buffer.from("webp"))
+})
+
+function mitBild(werte: Record<string, string> = {}, typ = "image/jpeg") {
+  const fd = formular(werte)
+  fd.append("bild", new Blob(["bild"], { type: typ }), "foto.jpg")
+  return fd
+}
+
+/** Answers per database function, so one test can script a whole sequence. */
+function rpcAntworten(antworten: Record<string, unknown>) {
+  m.rpc.mockImplementation(async (name: string) => antworten[name] ?? { data: null, error: null })
+}
+
+describe("Gruppenbild (AC-27, AC-28, AC-30, EC-14)", () => {
+  it("lädt das aufbereitete Bild in den Ordner der Gruppe und löscht das alte", async () => {
+    rpcAntworten({ gruppenbild_setzen: { data: `${CHAT}/alt.webp`, error: null } })
+    const z = await gruppenbildSpeichern(CHAT, leer, mitBild({ x: "10", y: "0", breite: "1600", hoehe: "900" }))
+    expect(z).toEqual({ status: "erfolg", meldung: "Gruppenbild gespeichert." })
+    expect(m.aufbereiten).toHaveBeenCalledWith(expect.any(ArrayBuffer), { x: 10, y: 0, breite: 1600, hoehe: 900 })
+    const [pfad, , optionen] = m.upload.mock.calls[0]!
+    expect(pfad).toMatch(new RegExp(`^${CHAT}/[0-9a-f-]{36}\\.webp$`))
+    expect(optionen).toMatchObject({ contentType: "image/webp" })
+    expect(m.rpc).toHaveBeenCalledWith("gruppenbild_setzen", { p_chat: CHAT, p_pfad: pfad })
+    expect(m.remove).toHaveBeenCalledWith([`${CHAT}/alt.webp`])
+  })
+
+  it("lehnt falsche Dateien ab und lässt das bisherige Bild in Ruhe (EC-14)", async () => {
+    expect((await gruppenbildSpeichern(CHAT, leer, mitBild({}, "application/pdf"))).feldFehler?.bild).toMatch(/JPG, PNG oder WebP/)
+    m.aufbereiten.mockRejectedValue(new KeinBild("nein"))
+    expect((await gruppenbildSpeichern(CHAT, leer, mitBild())).feldFehler?.bild).toMatch(/JPG, PNG oder WebP/)
+    expect(m.upload).not.toHaveBeenCalled()
+    expect(m.rpc).not.toHaveBeenCalled()
+  })
+
+  it("räumt die neue Datei wieder weg, wenn Nicht-Verwalter es versuchen", async () => {
+    rpcAntworten({ gruppenbild_setzen: { data: null, error: { message: "nicht_erlaubt", code: "42501" } } })
+    const z = await gruppenbildSpeichern(CHAT, leer, mitBild())
+    expect(z).toEqual({ status: "fehler", meldung: "Das geht hier leider nicht." })
+    const [pfad] = m.upload.mock.calls[0]!
+    expect(m.remove).toHaveBeenCalledWith([pfad])
+  })
+
+  it("entfernt das Bild samt Datei", async () => {
+    rpcAntworten({ gruppenbild_setzen: { data: `${CHAT}/alt.webp`, error: null } })
+    expect((await gruppenbildEntfernen(CHAT)).status).toBe("erfolg")
+    expect(m.rpc).toHaveBeenCalledWith("gruppenbild_setzen", { p_chat: CHAT, p_pfad: null })
+    expect(m.remove).toHaveBeenCalledWith([`${CHAT}/alt.webp`])
+  })
+
+  it("erstellt eine Gruppe mit Bild und meldet, wenn nur das Bild scheitert", async () => {
+    const gruppe = { name: "MMK 2023", beschreibung: "", kategorie: "studium", sichtbarkeit: "offen" }
+    rpcAntworten({ gruppe_erstellen: { data: CHAT, error: null } })
+    await expect(gruppeErstellen(leer, mitBild(gruppe))).rejects.toThrow(`REDIRECT:/dashboard/gruppenchats/${CHAT}`)
+    expect(m.upload).toHaveBeenCalled()
+    m.upload.mockResolvedValue({ error: { message: "kaputt" } })
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    await expect(gruppeErstellen(leer, mitBild(gruppe))).rejects.toThrow("hinweis=bild-fehlgeschlagen")
+    m.rpc.mockClear()
+    expect((await gruppeErstellen(leer, mitBild(gruppe, "application/pdf"))).feldFehler?.bild).toBeDefined()
+    expect(m.rpc).not.toHaveBeenCalled()
+  })
+})
+
+describe("Gruppe löschen (AC-26, AC-30, EC-12, EC-13)", () => {
+  it("löscht erst das Bild, dann die Gruppe, und führt zur Übersicht", async () => {
+    rpcAntworten({ gruppenbild_setzen: { data: `${CHAT}/b.webp`, error: null }, gruppe_loeschen: { data: null, error: null } })
+    await expect(gruppeLoeschen(CHAT)).rejects.toThrow("REDIRECT:/dashboard/gruppenchats?hinweis=gruppe-geloescht")
+    expect(m.remove).toHaveBeenCalledWith([`${CHAT}/b.webp`])
+    expect(m.rpc.mock.calls.map((c) => c[0])).toEqual(["gruppenbild_setzen", "gruppe_loeschen"])
+  })
+
+  it("lehnt Nicht-Verwalter ab und endet still, wenn die Gruppe schon weg ist", async () => {
+    rpcAntworten({
+      gruppenbild_setzen: { data: null, error: { message: "nicht_erlaubt" } },
+      gruppe_loeschen: { data: null, error: { message: "nicht_erlaubt", code: "42501" } },
+    })
+    expect(await gruppeLoeschen(CHAT)).toEqual({ status: "fehler", meldung: "Das geht hier leider nicht." })
+    expect(m.remove).not.toHaveBeenCalled()
+    rpcAntworten({ gruppenbild_setzen: { data: null, error: { message: "nicht_erlaubt" } }, gruppe_loeschen: { data: null, error: null } })
+    await expect(gruppeLoeschen(CHAT)).rejects.toThrow("hinweis=gruppe-geloescht")
+    expect(await gruppeLoeschen("keine-id")).toMatchObject({ status: "fehler" })
+  })
+
+  it("sagt beim Senden, dass es die Gruppe nicht mehr gibt (EC-12)", async () => {
+    m.rpc.mockResolvedValue({ data: null, error: { message: "nicht_erlaubt", code: "42501" } })
+    m.einzeln.mockResolvedValue({ data: null })
+    expect(await nachrichtSenden({ chatId: CHAT, text: "Hi", clientId: CLIENT })).toEqual({ status: "fehler", meldung: "Diese Gruppe gibt es nicht mehr.", weg: true })
+  })
+
+  it("nimmt beim Verlassen als Letzte:r das Bild mit", async () => {
+    m.anzahl.mockResolvedValue({ count: 1 })
+    rpcAntworten({ gruppenbild_setzen: { data: `${CHAT}/b.webp`, error: null } })
+    await expect(gruppeVerlassen(CHAT)).rejects.toThrow("REDIRECT:/dashboard/gruppenchats")
+    expect(m.remove).toHaveBeenCalledWith([`${CHAT}/b.webp`])
+    m.remove.mockClear()
+    m.anzahl.mockResolvedValue({ count: 4 })
+    await expect(gruppeVerlassen(CHAT)).rejects.toThrow("REDIRECT:")
+    expect(m.remove).not.toHaveBeenCalled()
+  })
 })
 
 describe("nachrichtSenden", () => {

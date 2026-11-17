@@ -2,9 +2,13 @@
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
+import { z } from 'zod'
+import { gruppenbildAufbereiten, KeinBild } from '@/lib/bild'
 import { mailSenden } from '@/lib/mail'
 import { angemeldeterNutzer } from '@/lib/supabase/nutzer'
+import { GRUPPENBILD_BUCKET } from '@/lib/supabase/profilfoto'
 import { createClient } from '@/lib/supabase/server'
+import { ausschnitt, fotoDatei, MELDUNGEN_PROFIL } from '@/features/profil/profil.schema'
 import { anzeigeName } from './chats.rules'
 import { chatMitNachrichten, mitgliederSuchen, type Nachricht, type Person } from './chats.data'
 import { gruppeBearbeitenEingabe, gruppeEingabe, MELDUNGEN_CHAT, meldungEingabe, nachrichtEingabe } from './chats.schema'
@@ -18,6 +22,7 @@ export type ChatZustand = {
 const TECHNISCH = 'Da ist gerade etwas schiefgelaufen. Bitte versuch es gleich noch einmal.'
 const NICHT_ERLAUBT = 'Das geht hier leider nicht.'
 const PROFIL_FEHLT = 'Leg zuerst dein Profil an (Name, Studiengang, Jahrgang) – dann kannst du chatten.'
+export const GRUPPE_WEG = 'Diese Gruppe gibt es nicht mehr.'
 
 function protokolliere(was: string, ursache: unknown) {
   console.error(`[chats] ${was}:`, ursache instanceof Error ? ursache.message : ursache)
@@ -47,7 +52,7 @@ function feldFehler(issues: { path: PropertyKey[]; message: string }[]) {
   return fehler
 }
 
-export type SendeErgebnis = { status: 'gesendet'; nachricht: Nachricht } | { status: 'fehler'; meldung: string }
+export type SendeErgebnis = { status: 'gesendet'; nachricht: Nachricht } | { status: 'fehler'; meldung: string; weg?: true }
 
 /** AC-3, AC-9, EC-1, EC-2: the same client id never creates a second message. */
 export async function nachrichtSenden(eingabe: { chatId: string; text: string; clientId: string }): Promise<SendeErgebnis> {
@@ -61,7 +66,11 @@ export async function nachrichtSenden(eingabe: { chatId: string; text: string; c
       p_text: geprueft.data.text,
       p_client_id: geprueft.data.clientId,
     })
-    if (error) return { status: 'fehler', meldung: alsMeldung(error) }
+    if (error) {
+      // EC-12: the group was deleted while the chat was open.
+      const { data: chat } = await supabase.from('chats').select('id').eq('id', geprueft.data.chatId).maybeSingle()
+      return chat ? { status: 'fehler', meldung: alsMeldung(error) } : { status: 'fehler', meldung: GRUPPE_WEG, weg: true }
+    }
     const nachricht = (data as Nachricht[] | null)?.[0]
     if (!nachricht) throw new Error('keine Nachricht zurück')
     return { status: 'gesendet', nachricht }
@@ -93,6 +102,9 @@ export async function gruppeErstellen(_vorher: ChatZustand, formData: FormData):
     sichtbarkeit: text(formData, 'sichtbarkeit'),
   })
   if (!eingabe.success) return { status: 'fehler', meldung: 'Bitte prüf die markierten Felder.', feldFehler: feldFehler(eingabe.error.issues) }
+  // AC-27, EC-14: a wrong file stops before anything is created.
+  const mitBild = hatBild(formData)
+  if (mitBild && !fotoDatei.safeParse(formData.get('bild')).success) return { status: 'fehler', feldFehler: { bild: MELDUNGEN_PROFIL.foto } }
 
   const supabase = await createClient()
   const { data, error } = await supabase.rpc('gruppe_erstellen', {
@@ -107,7 +119,98 @@ export async function gruppeErstellen(_vorher: ChatZustand, formData: FormData):
     return { status: 'fehler', meldung: error ? alsMeldung(error) : TECHNISCH }
   }
   revalidatePath('/dashboard', 'layout')
+  if (mitBild && (await gruppenbildAblegen(data, formData)).status === 'fehler') {
+    redirect(`/dashboard/gruppenchats/${data}?hinweis=bild-fehlgeschlagen`)
+  }
   redirect(`/dashboard/gruppenchats/${data}`)
+}
+
+function hatBild(formData: FormData) {
+  const bild = formData.get('bild')
+  return bild instanceof Blob && bild.size > 0
+}
+
+async function bildLoeschen(supabase: Awaited<ReturnType<typeof createClient>>, pfad: unknown) {
+  if (typeof pfad !== 'string' || !pfad) return
+  const { error } = await supabase.storage.from(GRUPPENBILD_BUCKET).remove([pfad])
+  // AC-30: a file that could not be deleted is logged; the group no longer points at it.
+  if (error) protokolliere('altes gruppenbild löschen', error.message)
+}
+
+/**
+ * AC-27, AC-28, AC-30, EC-14: prepares and uploads the image into the group's folder (the storage rule
+ * lets only admins write there), then points the group at it and deletes the old file.
+ */
+async function gruppenbildAblegen(chatId: string, formData: FormData): Promise<ChatZustand> {
+  const datei = fotoDatei.safeParse(formData.get('bild'))
+  const bereich = ausschnitt.safeParse(
+    formData.has('x') ? { x: text(formData, 'x'), y: text(formData, 'y'), breite: text(formData, 'breite'), hoehe: text(formData, 'hoehe') } : undefined
+  )
+  if (!datei.success || !bereich.success) return { status: 'fehler', feldFehler: { bild: MELDUNGEN_PROFIL.foto } }
+
+  let bild: Buffer
+  try {
+    bild = await gruppenbildAufbereiten(await datei.data.arrayBuffer(), bereich.data)
+  } catch (ursache) {
+    if (ursache instanceof KeinBild) return { status: 'fehler', feldFehler: { bild: MELDUNGEN_PROFIL.foto } }
+    protokolliere('gruppenbild aufbereiten', ursache)
+    return { status: 'fehler', meldung: TECHNISCH }
+  }
+
+  const supabase = await createClient()
+  const pfad = `${chatId}/${crypto.randomUUID()}.webp`
+  const hochgeladen = await supabase.storage.from(GRUPPENBILD_BUCKET).upload(pfad, bild, { contentType: 'image/webp', upsert: false })
+  if (hochgeladen.error) {
+    protokolliere('gruppenbild hochladen', hochgeladen.error.message)
+    return { status: 'fehler', meldung: NICHT_ERLAUBT }
+  }
+  const { data: alt, error } = await supabase.rpc('gruppenbild_setzen', { p_chat: chatId, p_pfad: pfad })
+  if (error) {
+    await bildLoeschen(supabase, pfad)
+    return { status: 'fehler', meldung: alsMeldung(error) }
+  }
+  await bildLoeschen(supabase, alt)
+  return { status: 'erfolg' }
+}
+
+const gruppenId = z.uuid()
+
+/** AC-27, EC-14: set or replace the group image (admins). */
+export async function gruppenbildSpeichern(chatId: string, _vorher: ChatZustand, formData: FormData): Promise<ChatZustand> {
+  await eingeloggt()
+  if (!gruppenId.safeParse(chatId).success) return { status: 'fehler', meldung: NICHT_ERLAUBT }
+  const ergebnis = await gruppenbildAblegen(chatId, formData)
+  if (ergebnis.status === 'fehler') return ergebnis
+  revalidatePath('/dashboard', 'layout')
+  return { status: 'erfolg', meldung: 'Gruppenbild gespeichert.' }
+}
+
+/** AC-27, AC-30: back to the category area; the file is deleted. */
+export async function gruppenbildEntfernen(chatId: string): Promise<ChatZustand> {
+  await eingeloggt()
+  if (!gruppenId.safeParse(chatId).success) return { status: 'fehler', meldung: NICHT_ERLAUBT }
+  const supabase = await createClient()
+  const { data: alt, error } = await supabase.rpc('gruppenbild_setzen', { p_chat: chatId, p_pfad: null })
+  if (error) return { status: 'fehler', meldung: alsMeldung(error) }
+  await bildLoeschen(supabase, alt)
+  revalidatePath('/dashboard', 'layout')
+  return { status: 'erfolg', meldung: 'Gruppenbild entfernt.' }
+}
+
+/**
+ * AC-26, AC-30, EC-13: admins delete the group with all messages. The image goes first – afterwards the
+ * storage rule no longer knows anybody as admin of that folder. A group that is already gone ends quietly.
+ */
+export async function gruppeLoeschen(chatId: string): Promise<ChatZustand> {
+  await eingeloggt()
+  if (!gruppenId.safeParse(chatId).success) return { status: 'fehler', meldung: NICHT_ERLAUBT }
+  const supabase = await createClient()
+  const { data: alt, error: bildFehler } = await supabase.rpc('gruppenbild_setzen', { p_chat: chatId, p_pfad: null })
+  if (!bildFehler) await bildLoeschen(supabase, alt)
+  const { error } = await supabase.rpc('gruppe_loeschen', { p_chat: chatId })
+  if (error) return { status: 'fehler', meldung: alsMeldung(error) }
+  revalidatePath('/dashboard', 'layout')
+  redirect('/dashboard/gruppenchats?hinweis=gruppe-geloescht')
 }
 
 /** AC-19, AC-20, EC-10: open groups let you in, private ones get a request. */
@@ -166,6 +269,12 @@ export async function gruppeBearbeiten(chatId: string, _vorher: ChatZustand, for
 export async function gruppeVerlassen(chatId: string): Promise<ChatZustand> {
   await eingeloggt()
   const supabase = await createClient()
+  // AC-30: the last one out takes the image along – the group is deleted with them.
+  const { count } = await supabase.from('chat_teilnahmen').select('profil_id', { count: 'exact', head: true }).eq('chat_id', chatId).eq('status', 'dabei')
+  if (count === 1) {
+    const { data: alt, error: bildFehler } = await supabase.rpc('gruppenbild_setzen', { p_chat: chatId, p_pfad: null })
+    if (!bildFehler) await bildLoeschen(supabase, alt)
+  }
   const { error } = await supabase.rpc('gruppe_verlassen', { p_chat: chatId })
   if (error) return { status: 'fehler', meldung: alsMeldung(error) }
   revalidatePath('/dashboard', 'layout')

@@ -2,7 +2,7 @@
 // rules decide what is visible (AC-8, AC-21).
 import 'server-only'
 import { angemeldeterNutzer } from '@/lib/supabase/nutzer'
-import { fotosSignieren } from '@/lib/supabase/profilfoto'
+import { fotosSignieren, GRUPPENBILD_BUCKET } from '@/lib/supabase/profilfoto'
 import { createClient } from '@/lib/supabase/server'
 import { anzeigeName, type GruppeKurz, type MeinStatus } from './chats.rules'
 import type { Kategorie } from './chats.schema'
@@ -14,6 +14,7 @@ export type ChatEintrag = {
   art: 'einzel' | 'gruppe'
   name: string
   partnerId: string | null
+  /** Direct chat: the partner's photo; group: the group image (AC-27). */
   fotoAdresse: string | null
   letzteNachricht: string | null
   letzteNachrichtAm: string | null
@@ -26,14 +27,19 @@ export type Nachricht = { id: number; chat_id: string; absender_id: string | nul
 
 export type Person = { id: string; name: string; fotoAdresse: string | null }
 
+export type Teilnehmer = Person & { verwalter: boolean }
+
 export type ChatDetail = {
   id: string
   art: 'einzel' | 'gruppe'
   name: string
   kategorie: Kategorie | null
   beschreibung: string | null
+  /** AC-27: signed group image, null for direct chats or without one. */
+  bildAdresse: string | null
   partner: Person | null
-  teilnehmer: Person[]
+  /** AC-25: everyone in the chat, admins first, then by name. */
+  teilnehmer: Teilnehmer[]
   ichBinVerwalter: boolean
   stumm: boolean
   nachrichten: Nachricht[]
@@ -77,14 +83,18 @@ export async function meineChats(): Promise<ChatEintrag[]> {
     letzter_absender: string | null
     ungelesen: boolean
     stumm: boolean
+    bild_pfad: string | null
   }[]
-  const fotos = await fotosSignieren(zeilen.map((z) => z.foto_pfad))
+  const [fotos, bilder] = await Promise.all([
+    fotosSignieren(zeilen.map((z) => z.foto_pfad)),
+    fotosSignieren(zeilen.map((z) => z.bild_pfad), GRUPPENBILD_BUCKET),
+  ])
   return zeilen.map((z) => ({
     id: z.id,
     art: z.art,
     name: anzeigeName(z.name),
     partnerId: z.partner_id,
-    fotoAdresse: z.foto_pfad ? (fotos.get(z.foto_pfad) ?? null) : null,
+    fotoAdresse: z.art === 'gruppe' ? (z.bild_pfad ? (bilder.get(z.bild_pfad) ?? null) : null) : z.foto_pfad ? (fotos.get(z.foto_pfad) ?? null) : null,
     letzteNachricht: z.letzte_nachricht,
     letzteNachrichtAm: z.letzte_nachricht_am,
     vonMir: z.letzter_absender === nutzer.id,
@@ -100,9 +110,9 @@ export async function chatMitNachrichten(chatId: string, vorId?: number): Promis
   const supabase = await createClient()
   const { data: chat } = await supabase
     .from('chats')
-    .select('id, art, name, kategorie, beschreibung')
+    .select('id, art, name, kategorie, beschreibung, bild_pfad')
     .eq('id', chatId)
-    .maybeSingle<{ id: string; art: 'einzel' | 'gruppe'; name: string | null; kategorie: Kategorie | null; beschreibung: string | null }>()
+    .maybeSingle<{ id: string; art: 'einzel' | 'gruppe'; name: string | null; kategorie: Kategorie | null; beschreibung: string | null; bild_pfad: string | null }>()
   if (!chat) return null
 
   const { data: teilnahmen } = await supabase
@@ -125,6 +135,11 @@ export async function chatMitNachrichten(chatId: string, vorId?: number): Promis
   if (error) throw new Error(`Nachrichten nicht lesbar: ${error.message}`)
   const liste = (nachrichten ?? []) as Nachricht[]
 
+  const bilder = await fotosSignieren([chat.bild_pfad], GRUPPENBILD_BUCKET)
+  const teilnehmer = dabei
+    .map((t) => ({ ...(leute.get(t.profil_id) ?? { id: t.profil_id, name: anzeigeName(null), fotoAdresse: null }), verwalter: t.rolle === 'verwalter' }))
+    .sort((a, b) => Number(b.verwalter) - Number(a.verwalter) || a.name.localeCompare(b.name, 'de'))
+
   const partnerId = chat.art === 'einzel' ? (dabei.find((t) => t.profil_id !== nutzer.id)?.profil_id ?? null) : null
   return {
     id: chat.id,
@@ -132,8 +147,9 @@ export async function chatMitNachrichten(chatId: string, vorId?: number): Promis
     name: chat.art === 'gruppe' ? anzeigeName(chat.name) : anzeigeName(partnerId ? leute.get(partnerId)?.name : null),
     kategorie: chat.kategorie,
     beschreibung: chat.beschreibung,
+    bildAdresse: chat.bild_pfad ? (bilder.get(chat.bild_pfad) ?? null) : null,
     partner: partnerId ? (leute.get(partnerId) ?? null) : null,
-    teilnehmer: [...leute.values()],
+    teilnehmer,
     ichBinVerwalter: ich?.rolle === 'verwalter',
     stumm: ich?.stumm ?? false,
     nachrichten: liste.slice(0, SEITE).reverse(),
@@ -146,10 +162,11 @@ export async function gruppenUebersicht(): Promise<GruppeKurz[]> {
   const supabase = await createClient()
   const { data, error } = await supabase
     .from('gruppen_uebersicht')
-    .select('id, name, beschreibung, kategorie, sichtbarkeit, mitglieder, mein_status')
+    .select('id, name, beschreibung, kategorie, sichtbarkeit, mitglieder, mein_status, bild_pfad')
     .order('mitglieder', { ascending: false })
     .order('name')
   if (error) throw new Error(`Gruppen nicht lesbar: ${error.message}`)
+  const bilder = await fotosSignieren((data ?? []).map((g) => g.bild_pfad), GRUPPENBILD_BUCKET)
   return (data ?? []).map((g) => ({
     id: g.id,
     name: g.name,
@@ -158,22 +175,32 @@ export async function gruppenUebersicht(): Promise<GruppeKurz[]> {
     sichtbarkeit: g.sichtbarkeit as 'offen' | 'privat',
     mitglieder: g.mitglieder,
     meinStatus: g.mein_status as MeinStatus,
+    bildAdresse: g.bild_pfad ? (bilder.get(g.bild_pfad) ?? null) : null,
   }))
 }
 
-export type Verwaltung = { anfragen: Person[]; mitglieder: (Person & { verwalter: boolean })[] }
+/** EC-12: does the group still exist? Every member sees every group in the overview, so a group that is
+ * missing there is gone – not merely hidden. */
+export async function gruppeExistiert(chatId: string): Promise<boolean> {
+  const supabase = await createClient()
+  const { data } = await supabase.from('gruppen_uebersicht').select('id').eq('id', chatId).maybeSingle()
+  return Boolean(data)
+}
 
-/** AC-20, AC-22: requests and members of a group – the row rule shows requests to admins only. */
+export type Verwaltung = { anfragen: Person[] }
+
+/** AC-20: open requests of a group – the row rule shows them to admins only. Members: ChatDetail.teilnehmer. */
 export async function gruppenVerwaltung(chatId: string): Promise<Verwaltung> {
   const supabase = await createClient()
-  const { data } = await supabase.from('chat_teilnahmen').select('profil_id, rolle, status, beigetreten_am').eq('chat_id', chatId).order('beigetreten_am')
+  const { data } = await supabase
+    .from('chat_teilnahmen')
+    .select('profil_id, beigetreten_am')
+    .eq('chat_id', chatId)
+    .eq('status', 'angefragt')
+    .order('beigetreten_am')
   const zeilen = data ?? []
   const leute = await personen(zeilen.map((z) => z.profil_id))
-  const person = (id: string) => leute.get(id) ?? { id, name: anzeigeName(null), fotoAdresse: null }
-  return {
-    anfragen: zeilen.filter((z) => z.status === 'angefragt').map((z) => person(z.profil_id)),
-    mitglieder: zeilen.filter((z) => z.status === 'dabei').map((z) => ({ ...person(z.profil_id), verwalter: z.rolle === 'verwalter' })),
-  }
+  return { anfragen: zeilen.map((z) => leute.get(z.profil_id) ?? { id: z.profil_id, name: anzeigeName(null), fotoAdresse: null }) }
 }
 
 /** AC-15: members by name, for a new chat. Only complete profiles (the view), never oneself. */

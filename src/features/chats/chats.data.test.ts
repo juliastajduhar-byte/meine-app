@@ -1,22 +1,27 @@
-import { chatKennzahlen, chatMitNachrichten, meineChats, mitgliederSuchen } from "./chats.data"
+import { chatKennzahlen, chatMitNachrichten, gruppeExistiert, gruppenUebersicht, gruppenVerwaltung, meineChats, mitgliederSuchen } from "./chats.data"
 
 const m = vi.hoisted(() => ({
   nutzer: vi.fn(),
   rpc: vi.fn(),
   tabellen: {} as Record<string, unknown>,
   or: vi.fn(),
+  eq: vi.fn(),
   fotos: vi.fn(),
 }))
 
 vi.mock("server-only", () => ({}))
 vi.mock("@/lib/supabase/nutzer", () => ({ angemeldeterNutzer: m.nutzer }))
-vi.mock("@/lib/supabase/profilfoto", () => ({ fotosSignieren: m.fotos }))
+vi.mock("@/lib/supabase/profilfoto", () => ({ fotosSignieren: m.fotos, GRUPPENBILD_BUCKET: "gruppenbilder" }))
 
 // A chainable stand-in for the query builder: every call returns itself, awaiting it yields the table's answer.
 function abfrage(tabelle: string) {
   const antwort = () => m.tabellen[tabelle] ?? { data: [], error: null }
   const kette: Record<string, unknown> = {}
-  for (const name of ["select", "eq", "in", "order", "limit", "lt", "neq"]) kette[name] = () => kette
+  for (const name of ["select", "in", "order", "limit", "lt", "neq"]) kette[name] = () => kette
+  kette.eq = (...args: unknown[]) => {
+    m.eq(tabelle, ...args)
+    return kette
+  }
   kette.or = (...args: unknown[]) => {
     m.or(...args)
     return kette
@@ -31,7 +36,8 @@ beforeEach(() => {
   m.nutzer.mockReset().mockResolvedValue({ id: "u-1", email: "lea@web.de" })
   m.rpc.mockReset()
   m.or.mockReset()
-  m.fotos.mockReset().mockImplementation(async (pfade: (string | null)[]) => new Map(pfade.filter(Boolean).map((p) => [p, `https://signiert/${p}`])))
+  m.eq.mockReset()
+  m.fotos.mockReset().mockImplementation(async (pfade: (string | null)[], bucket = "profilfotos") => new Map(pfade.filter(Boolean).map((p) => [p, bucket === "profilfotos" ? `https://signiert/${p}` : `https://signiert/${bucket}/${p}`])))
   m.tabellen = {}
 })
 
@@ -67,6 +73,54 @@ describe("chatMitNachrichten", () => {
     expect(chat!.nachrichten).toHaveLength(50)
     expect(chat!.nachrichten[0]!.id).toBe(51)
     expect(chat!.nachrichten.at(-1)!.id).toBe(100)
+  })
+})
+
+describe("Gruppen-Erweiterung (AC-25, AC-27, EC-12)", () => {
+  it("zeigt in der Chatliste bei Gruppen das Gruppenbild aus dem eigenen Speicherbereich", async () => {
+    m.rpc.mockResolvedValue({
+      data: [{ id: "g1", art: "gruppe", name: "MMK 2023", partner_id: null, foto_pfad: null, letzte_nachricht: null, letzte_nachricht_am: null, letzter_absender: null, ungelesen: false, stumm: false, bild_pfad: "g1/b.webp" }],
+      error: null,
+    })
+    expect((await meineChats())[0]!.fotoAdresse).toBe("https://signiert/gruppenbilder/g1/b.webp")
+  })
+
+  it("liefert Gruppenbild und Teilnehmende, Verwalter zuerst, dann nach Namen", async () => {
+    m.tabellen.chats = { data: { id: "g1", art: "gruppe", name: "MMK 2023", kategorie: "studium", beschreibung: null, bild_pfad: "g1/b.webp" }, error: null }
+    m.tabellen.chat_teilnahmen = {
+      data: [
+        { profil_id: "u-1", rolle: "mitglied", status: "dabei", stumm: false },
+        { profil_id: "u-2", rolle: "mitglied", status: "dabei", stumm: false },
+        { profil_id: "u-3", rolle: "verwalter", status: "dabei", stumm: false },
+        { profil_id: "u-4", rolle: "mitglied", status: "angefragt", stumm: false },
+      ],
+    }
+    m.tabellen.profile_fuer_mitglieder = {
+      data: [
+        { id: "u-1", vorname: "Zoe", nachname: "Abel", foto_pfad: null },
+        { id: "u-2", vorname: "Anna", nachname: "Berg", foto_pfad: null },
+        { id: "u-3", vorname: "Tom", nachname: "Kurz", foto_pfad: null },
+      ],
+    }
+    m.tabellen.nachrichten = { data: [], error: null }
+    const chat = await chatMitNachrichten("g1")
+    expect(chat!.bildAdresse).toBe("https://signiert/gruppenbilder/g1/b.webp")
+    expect(chat!.teilnehmer.map((t) => [t.name, t.verwalter])).toEqual([["Tom Kurz", true], ["Anna Berg", false], ["Zoe Abel", false]])
+  })
+
+  it("signiert die Bilder der Übersicht und erkennt gelöschte Gruppen", async () => {
+    m.tabellen.gruppen_uebersicht = { data: [{ id: "g1", name: "MMK", beschreibung: null, kategorie: "studium", sichtbarkeit: "offen", mitglieder: 3, mein_status: "keiner", bild_pfad: "g1/b.webp" }], error: null }
+    expect((await gruppenUebersicht())[0]!.bildAdresse).toBe("https://signiert/gruppenbilder/g1/b.webp")
+    expect(await gruppeExistiert("g1")).toBe(true)
+    m.tabellen.gruppen_uebersicht = { data: null, error: null }
+    expect(await gruppeExistiert("weg")).toBe(false)
+  })
+
+  it("liefert in der Verwaltung nur Anfragen", async () => {
+    m.tabellen.chat_teilnahmen = { data: [{ profil_id: "u-4", beigetreten_am: "2026-11-17" }] }
+    m.tabellen.profile_fuer_mitglieder = { data: [{ id: "u-4", vorname: "Mia", nachname: "Lang", foto_pfad: null }] }
+    expect(await gruppenVerwaltung("g1")).toEqual({ anfragen: [{ id: "u-4", name: "Mia Lang", fotoAdresse: null }] })
+    expect(m.eq).toHaveBeenCalledWith("chat_teilnahmen", "status", "angefragt")
   })
 })
 
