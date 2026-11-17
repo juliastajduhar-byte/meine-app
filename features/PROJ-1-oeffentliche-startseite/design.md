@@ -145,3 +145,10 @@ none
 - **Handy:** Die Chat-Karte steht unter dem Hero-Foto statt darüber. Header-Button und Logo-Text sind unter 640 px kleiner.
 - **Zu prüfen in `/qa` (EC-1):** Das shadcn-Accordion rendert geschlossene Antworten nicht ins HTML. Ohne JavaScript sind die FAQ-Antworten daher nicht lesbar. Das war schon vor diesem Umbau so.
 | Studiengang-Kacheln (`zahlen.tsx`) entfernt, Texte in „Was dich erwartet" und „Dabei sein" gekürzt | Spec-Änderung 2026-11-13 (AC-13 gestrichen, AC-2/AC-17 neu gefasst) | – | – | 2026-11-13 |
+
+## Erweiterung 2026-11-17: Beispielseiten Impressum, Datenschutz, Kontakt (AC-21 bis AC-23)
+
+- Neuer Bereich `src/features/rechtliches/`: `rechtliches.content.ts` hält **alle Platzhalter** (Anbieter, Anschrift, E-Mail, Telefon, Hosting, Aufsichtsbehörde, Stand) und den Schalter `BEISPIELTEXT`; `rechtliche-seite.tsx` ist der gemeinsame Rahmen (öffentlicher Header und Footer, Hinweis „Beispieltext …", markierte Platzhalter); `impressum.tsx`, `datenschutz.tsx`, `kontakt.tsx` die Inhalte. Die Routen `/impressum`, `/datenschutz`, `/kontakt` zeigen sie; `/nutzungsbedingungen` bleibt Platzhalter.
+- Die Datenschutzerklärung ist aus `docs/privacy.md` abgeleitet. Ändert sich dort etwas, muss der Text hier nachgezogen werden.
+- Vor dem Livegang: echte Angaben in `rechtliches.content.ts` eintragen, `BEISPIELTEXT` auf `false`, Texte anwaltlich prüfen lassen.
+

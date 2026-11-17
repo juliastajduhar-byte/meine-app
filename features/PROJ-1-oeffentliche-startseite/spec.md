@@ -47,6 +47,9 @@
 - [ ] **AC-19** — Angenommen die Systemeinstellung ist Dunkelmodus, wenn die Seite lädt, dann erscheint sie trotzdem im hellen Design, und jeder Text erreicht gegenüber seinem Hintergrund mindestens 4,5:1 Kontrast
 
 - [ ] **AC-20** — Angenommen ein nicht angemeldeter Besucher öffnet die Startseite, wenn er sie vollständig liest, dann findet er keine Mitgliederzahlen, Namen von Mitgliedern, Nachrichten, Jobs oder Alumni-Stories – nur, was das Netzwerk bietet und wie man beitritt
+- [ ] **AC-21** — Angenommen jemand öffnet Impressum, Datenschutz oder Kontakt (Footer), wenn die Seite lädt, dann sieht er vollständig gegliederte Beispielseiten mit Platzhaltern statt echter Angaben; oben steht deutlich „Beispieltext – vor dem Livegang durch echte Angaben ersetzen und rechtlich prüfen lassen"; alle Platzhalter (Name, Anschrift, E-Mail, Hosting) stehen an einer Stelle im Code und lassen sich dort austauschen _(neu 2026-11-17)_
+- [ ] **AC-22** — Angenommen jemand liest die Beispiel-Datenschutzerklärung, wenn er sie durchgeht, dann findet er: Verantwortlicher, welche Daten wofür und auf welcher Rechtsgrundlage (Konto, Schutz vor Missbrauch, Profil, Chats inkl. Hinweis auf fehlende Ende-zu-Ende-Verschlüsselung, Gruppenbilder, Insights, Meldungen), Empfänger und Drittland-Hinweis, Speicherdauer, Cookies, Rechte und Beschwerde bei der Aufsichtsbehörde – aus `docs/privacy.md` abgeleitet _(neu 2026-11-17)_
+- [ ] **AC-23** — Angenommen jemand öffnet „Kontakt", wenn er ein Anliegen hat, dann findet er eine E-Mail-Adresse als Link und kurz, wofür sie da ist (Fragen, Probleme mit dem Konto, Inhalte melden, Datenschutz-Anfragen); es gibt kein Kontaktformular _(neu 2026-11-17)_
 ## Edge Cases
 - **EC-1** — Angenommen JavaScript ist deaktiviert, wenn die Seite geöffnet wird, dann bleiben alle Texte lesbar und die Links funktionieren (das FAQ darf offen dargestellt sein)
 - **EC-2** — Angenommen die Seite wird auf sehr breiten Bildschirmen (über 1920 px) geöffnet, wenn sie angezeigt wird, dann bleibt der Inhalt auf eine lesbare Breite begrenzt und zentriert
@@ -61,7 +64,7 @@
 - Datenschutz: Die Seite verarbeitet keine personenbezogenen Daten und setzt keine Tracking-Cookies. Es ist keine Einwilligungsabfrage nötig. Schriften werden selbst gehostet (keine Verbindung zu Google beim Seitenaufruf).
 
 ## Open Questions
-- [ ] Endgültiger Text für Impressum, Datenschutz und Kontakt-Adresse (rechtlich zu klären)
+- [ ] Endgültiger Text für Impressum, Datenschutz und Kontakt-Adresse (rechtlich zu klären) – Beispielseiten mit Platzhaltern stehen seit 2026-11-17 (AC-21 bis AC-23), echte Angaben und rechtliche Prüfung vor dem Livegang
 - [ ] Bildmaterial: Einverständnis der Personen im Hero-Video und Bildrechte schriftlich festhalten, bevor die Seite live geht. Das Video ersetzt den Foto-Platzhalter im Hero (2026-11-16); weitere Platzhalter bleiben bis zu echten Fotos
 - [x] Ab wann werden die Demo-Zahlen und Demo-Jobs durch echte Inhalte ersetzt? → Gar nicht auf dieser Seite: Einblicke gibt es nur eingeloggt (PROJ-5) (2026-11-11)
 - [x] „So geht's": Wie läuft die Registrierung? → E-Mail eingeben, Passwort erstellen, Bestätigungslink per Mail klicken, loslegen (2026-11-13). Weicht von PRD und PROJ-2 (Anmeldung ohne Passwort per Link) ab – PROJ-2 muss per `/refine PROJ-2` nachgezogen werden
@@ -102,3 +105,4 @@
 | FAQ-Kachel unter „Dabei sein" entfernt, nur die rote Kachel bleibt (AC-17 neu gefasst) | Vom Team so entschieden; das FAQ steht direkt darüber und im Footer | 2026-11-13 |
 | Kachel „Jobbörse" entfällt, „Was dich erwartet" hat drei Kacheln (AC-2 neu gefasst) | Die Jobbörse ist aus dem ganzen Produkt gestrichen (PROJ-8) | 2026-11-13 |
 | Schriftzug „digital.connect" (Oswald, schwarz, roter Punkt) statt Logo-Platzhalter, gilt für den ganzen Header (PROJ-3) | Vom Team gewünscht | 2026-11-16 |
+| Impressum, Datenschutz und Kontakt als gekennzeichnete Beispielseiten; echte Angaben werden vor dem Livegang an einer Stelle ausgetauscht; Kontakt nur per E-Mail-Link, kein Formular (AC-21 bis AC-23) | Vom Team gewünscht; ein Formular würde zusätzliche Daten und Mailversand brauchen | 2026-11-17 |
