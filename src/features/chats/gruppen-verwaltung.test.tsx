@@ -1,42 +1,45 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import { GruppenVerwaltung } from "./gruppen-verwaltung"
 
-const m = vi.hoisted(() => ({ refresh: vi.fn(), beantworten: vi.fn(), verwalter: vi.fn(), bearbeiten: vi.fn() }))
+const m = vi.hoisted(() => ({ refresh: vi.fn(), beantworten: vi.fn(), bearbeiten: vi.fn(), bildSpeichern: vi.fn(), bildEntfernen: vi.fn(), loeschen: vi.fn() }))
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: m.refresh }) }))
 vi.mock("./chats.actions", () => ({
   anfrageBeantworten: m.beantworten,
-  zumVerwalterMachen: m.verwalter,
   gruppeBearbeiten: m.bearbeiten,
+  gruppenbildSpeichern: m.bildSpeichern,
+  gruppenbildEntfernen: m.bildEntfernen,
+  gruppeLoeschen: m.loeschen,
+  einzelchatOeffnen: vi.fn(),
 }))
+vi.mock("@/features/mitglieder/mitglieder.actions", () => ({ mitgliedProfilLaden: vi.fn() }))
 
-const verwaltung = {
-  anfragen: [{ id: "u-3", name: "Lukas Brandt", fotoAdresse: null }],
-  mitglieder: [
-    { id: "u-1", name: "Lea Weber", fotoAdresse: null, verwalter: true },
-    { id: "u-2", name: "Lisa Müller", fotoAdresse: null, verwalter: false },
-  ],
-}
+const verwaltung = { anfragen: [{ id: "u-3", name: "Lukas Brandt", fotoAdresse: null }] }
+const gruppe = { name: "Freelance Talk", beschreibung: null, kategorie: "karriere" as const, bildAdresse: "https://signiert/alt.webp" }
 
 async function oeffnen() {
-  render(<GruppenVerwaltung chatId="g1" gruppe={{ name: "Freelance Talk", beschreibung: null, kategorie: "karriere" }} verwaltung={verwaltung} />)
+  render(<GruppenVerwaltung chatId="g1" gruppe={gruppe} verwaltung={verwaltung} ichId="u-1" />)
   fireEvent.click(screen.getByRole("button", { name: /Gruppe verwalten/ }))
   return within(await screen.findByRole("dialog", { name: "Gruppe verwalten" }))
 }
 
+beforeAll(() => {
+  URL.createObjectURL = vi.fn(() => "blob:neu")
+})
+
 beforeEach(() => {
   Object.values(m).forEach((f) => f.mockReset())
   m.beantworten.mockResolvedValue({ status: "erfolg" })
-  m.verwalter.mockResolvedValue({ status: "erfolg" })
 })
 
 describe("GruppenVerwaltung", () => {
   it("zeigt die Zahl offener Anfragen schon am Knopf", () => {
-    render(<GruppenVerwaltung chatId="g1" gruppe={{ name: "Freelance Talk", beschreibung: null, kategorie: "karriere" }} verwaltung={verwaltung} />)
+    render(<GruppenVerwaltung chatId="g1" gruppe={gruppe} verwaltung={verwaltung} ichId="u-1" />)
     expect(screen.getByRole("button", { name: /1 offene Anfragen/ })).toBeInTheDocument()
   })
 
-  it("nimmt Anfragen an oder lehnt sie ab (AC-20, EC-11)", async () => {
+  it("nimmt Anfragen an oder lehnt sie ab; der Name öffnet das Profil (AC-20, AC-31, EC-11)", async () => {
     const sheet = await oeffnen()
+    expect(sheet.getByRole("button", { name: "Lukas Brandt" })).toHaveAttribute("title", "Profil von Lukas Brandt")
     await act(async () => fireEvent.click(sheet.getByRole("button", { name: "Annehmen (Lukas Brandt)" })))
     await waitFor(() => expect(m.beantworten).toHaveBeenCalledWith("g1", "u-3", true))
     await act(async () => fireEvent.click(sheet.getByRole("button", { name: "Ablehnen (Lukas Brandt)" })))
@@ -44,23 +47,39 @@ describe("GruppenVerwaltung", () => {
     expect(m.refresh).toHaveBeenCalled()
   })
 
-  it("macht Mitglieder zu Verwalter:innen, aber nicht die, die es schon sind (AC-22)", async () => {
-    const sheet = await oeffnen()
-    expect(sheet.queryByRole("button", { name: "Zum Verwalter machen (Lea Weber)" })).toBeNull()
-    await act(async () => fireEvent.click(sheet.getByRole("button", { name: "Zum Verwalter machen (Lisa Müller)" })))
-    await waitFor(() => expect(m.verwalter).toHaveBeenCalledWith("g1", "u-2"))
-  })
-
   it("zeigt eine Meldung, wenn die Datenbank ablehnt", async () => {
-    m.verwalter.mockResolvedValue({ status: "fehler", meldung: "Das geht hier leider nicht." })
+    m.beantworten.mockResolvedValue({ status: "fehler", meldung: "Das geht hier leider nicht." })
     const sheet = await oeffnen()
-    await act(async () => fireEvent.click(sheet.getByRole("button", { name: "Zum Verwalter machen (Lisa Müller)" })))
-    expect(await sheet.findByRole("alert")).toHaveTextContent("Das geht hier leider nicht.")
+    await act(async () => fireEvent.click(sheet.getByRole("button", { name: "Annehmen (Lukas Brandt)" })))
+    expect(await sheet.findByText("Das geht hier leider nicht.")).toBeInTheDocument()
   })
 
-  it("lässt Name, Beschreibung und Kategorie bearbeiten (AC-22)", async () => {
+  it("speichert ein neues Gruppenbild sofort und behält bei Fehlern das alte (AC-27, EC-14)", async () => {
+    m.bildSpeichern.mockResolvedValue({ status: "fehler", feldFehler: { bild: "Bitte nimm ein Bild im Format JPG, PNG oder WebP." } })
+    const sheet = await oeffnen()
+    fireEvent.change(document.querySelector<HTMLInputElement>("#gruppenbild")!, { target: { files: [new File(["x"], "team.jpg", { type: "image/jpeg" })] } })
+    await act(async () => fireEvent.click(within(await screen.findByRole("dialog", { name: "Ausschnitt wählen" })).getByRole("button", { name: "Übernehmen" })))
+    await waitFor(() => expect(m.bildSpeichern).toHaveBeenCalled())
+    const [chatId, , daten] = m.bildSpeichern.mock.calls[0]!
+    expect(chatId).toBe("g1")
+    expect((daten as FormData).get("bild")).toBeInstanceOf(File)
+    expect(await sheet.findByText(/JPG, PNG oder WebP\./)).toBeInTheDocument()
+    expect(sheet.getByRole("img", { name: "Vorschau des Gruppenbilds" })).toHaveAttribute("src", "https://signiert/alt.webp")
+  })
+
+  it("entfernt das Gruppenbild", async () => {
+    m.bildEntfernen.mockResolvedValue({ status: "erfolg", meldung: "Gruppenbild entfernt." })
+    const sheet = await oeffnen()
+    await act(async () => fireEvent.click(sheet.getByRole("button", { name: "Bild entfernen" })))
+    expect(m.bildEntfernen).toHaveBeenCalledWith("g1")
+    expect(await sheet.findByText("Gruppenbild entfernt.")).toBeInTheDocument()
+  })
+
+  it("lässt Angaben bearbeiten und bietet das Löschen an (AC-22, AC-26)", async () => {
     const sheet = await oeffnen()
     expect(sheet.getByLabelText(/^Gruppenname/)).toHaveValue("Freelance Talk")
     expect(sheet.getByLabelText(/^Kategorie/)).toHaveValue("karriere")
+    expect(sheet.getByRole("button", { name: "Gruppe löschen" })).toBeInTheDocument()
+    expect(sheet.queryByRole("button", { name: /Zum Verwalter machen/ })).toBeNull()
   })
 })

@@ -4,7 +4,6 @@ import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ArrowLeft, MoreHorizontal, UsersRound } from "lucide-react"
-import { ProfilFotoGross } from "@/components/profil-foto-gross"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -13,23 +12,16 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { cn } from "@/lib/utils"
+import { MitgliedLink } from "@/features/mitglieder/mitglied-link"
 import { aeltereLaden, alsGelesenMarkieren, gruppeVerlassen, nachrichtSenden, stummschalten } from "./chats.actions"
 import type { ChatDetail, Nachricht } from "./chats.data"
 import { anzeigeName, datumTrenner, sortiereNachrichten, uhrzeit } from "./chats.rules"
+import { GruppenMitglieder } from "./gruppen-mitglieder"
 import { MeldenDialog } from "./melden-dialog"
 import { NachrichtEingabe } from "./nachricht-eingabe"
 import { useEchtzeit } from "./use-echtzeit"
 
 type Vorlaeufig = { clientId: string; text: string; status: "sendet" | "fehler"; meldung?: string }
-
-function initialenVon(name: string) {
-  return name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((t) => t.charAt(0))
-    .join("")
-    .toUpperCase()
-}
 
 /** Messages from the page plus those that arrived here, each once, in one order for everybody (EC-3). */
 function zusammenfuehren(...listen: Nachricht[][]): Nachricht[] {
@@ -38,7 +30,8 @@ function zusammenfuehren(...listen: Nachricht[][]): Nachricht[] {
   return sortiereNachrichten([...nachId.values()])
 }
 
-// AC-2 to AC-4, AC-7, AC-9, AC-11, AC-13, AC-14, AC-23, EC-1, EC-5, EC-6, EC-7: one conversation.
+// AC-2 to AC-4, AC-7, AC-9, AC-11, AC-13, AC-14, AC-23, AC-25, AC-27, AC-31, EC-1, EC-5 to EC-7, EC-12,
+// EC-15: one conversation. Names and photos of people open their profile.
 export function ChatFenster({
   chat,
   ichId,
@@ -56,6 +49,9 @@ export function ChatFenster({
   const [weitere, setWeitere] = React.useState(chat.weitereAeltere)
   const [vorlaeufig, setVorlaeufig] = React.useState<Vorlaeufig[]>([])
   const [meldenOffen, setMeldenOffen] = React.useState(false)
+  const [mitgliederOffen, setMitgliederOffen] = React.useState(false)
+  // EC-12: the group was deleted while this chat was open.
+  const [weg, setWeg] = React.useState(false)
   const [laedt, starten] = React.useTransition()
   const ende = React.useRef<HTMLDivElement>(null)
 
@@ -86,6 +82,12 @@ export function ChatFenster({
     setVorlaeufig((liste) => [...liste.filter((v) => v.clientId !== clientId), { clientId, text, status: "sendet" }])
     try {
       const antwort = await nachrichtSenden({ chatId: chat.id, text, clientId })
+      if (antwort.status === "fehler" && antwort.weg) {
+        // Nothing to retry: the hint below says what happened.
+        setWeg(true)
+        setVorlaeufig((liste) => liste.filter((v) => v.clientId !== clientId))
+        return
+      }
       if (antwort.status === "gesendet") {
         setHier((liste) => [...liste, antwort.nachricht])
         setVorlaeufig((liste) => liste.filter((v) => v.clientId !== clientId))
@@ -132,15 +134,24 @@ export function ChatFenster({
           <span className="sr-only">{zurueck.label}</span>
         </Link>
         {chat.art === "gruppe" ? (
-          <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-accent">
-            <UsersRound className="size-4 text-primary" />
-          </span>
+          chat.bildAdresse ? (
+            // eslint-disable-next-line @next/next/no-img-element -- signed address of the group image
+            <img src={chat.bildAdresse} alt="" className="size-10 shrink-0 rounded-full object-cover" />
+          ) : (
+            <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-accent">
+              <UsersRound className="size-4 text-primary" />
+            </span>
+          )
         ) : (
-          <ProfilFotoGross fotoAdresse={chat.partner?.fotoAdresse ?? null} initialen={initialenVon(chat.name)} name={chat.name} groesse="klein" />
+          <MitgliedLink person={{ id: chat.partner?.id ?? null, name: chat.name, fotoAdresse: chat.partner?.fotoAdresse ?? null }} ichId={ichId} anzeige="bild" className="shrink-0" />
         )}
         <div className="min-w-0 flex-1">
           <h1 id="chat-titel" className="truncate font-semibold">
-            {chat.name}
+            {chat.art === "einzel" ? (
+              <MitgliedLink person={{ id: chat.partner?.id ?? null, name: chat.name, fotoAdresse: null }} ichId={ichId} anzeige="name" className="max-w-full" />
+            ) : (
+              chat.name
+            )}
           </h1>
           {chat.art === "gruppe" && <p className="text-xs text-muted-foreground">{chat.teilnehmer.length} Mitglieder</p>}
         </div>
@@ -157,6 +168,7 @@ export function ChatFenster({
               {chat.stumm ? "Ton wieder an" : "Stummschalten"}
             </DropdownMenuItem>
             {chat.art === "einzel" && chat.partner && <DropdownMenuItem onSelect={() => setMeldenOffen(true)}>{chat.partner.name} melden</DropdownMenuItem>}
+            {chat.art === "gruppe" && <DropdownMenuItem onSelect={() => setMitgliederOffen(true)}>Mitglieder</DropdownMenuItem>}
             {chat.art === "gruppe" && <DropdownMenuItem onSelect={() => void gruppeVerlassen(chat.id)}>Gruppe verlassen</DropdownMenuItem>}
           </DropdownMenuContent>
         </DropdownMenu>
@@ -182,7 +194,18 @@ export function ChatFenster({
                   <div className={cn("flex", meins ? "justify-end" : "justify-start")}>
                     <div className={cn("max-w-[80%] rounded-2xl px-4 py-2.5", meins ? "rounded-br-sm bg-accent" : "rounded-bl-sm bg-muted")}>
                       {chat.art === "gruppe" && !meins && (
-                        <p className="mb-0.5 text-xs font-semibold">{anzeigeName(n.absender_id ? namen.get(n.absender_id) : null)}</p>
+                        <p className="mb-0.5 text-xs font-semibold">
+                          <MitgliedLink
+                            person={{
+                              // EC-15: someone no longer in the group shows as "Ehemaliges Mitglied", not clickable.
+                              id: n.absender_id && namen.has(n.absender_id) ? n.absender_id : null,
+                              name: anzeigeName(n.absender_id ? namen.get(n.absender_id) : null),
+                              fotoAdresse: null,
+                            }}
+                            ichId={ichId}
+                            anzeige="name"
+                          />
+                        </p>
                       )}
                       {/* EC-7: plain text – React escapes it, nothing is rendered as HTML. */}
                       <p className="whitespace-pre-wrap break-words text-[15px]">{n.text}</p>
@@ -217,7 +240,27 @@ export function ChatFenster({
         <div ref={ende} />
       </div>
 
-      <NachrichtEingabe onSenden={(text) => void schicken(text, crypto.randomUUID())} />
+      {weg ? (
+        <p role="alert" className="border-t border-border p-4 text-center text-sm">
+          Diese Gruppe gibt es nicht mehr.{" "}
+          <Link href="/dashboard/gruppenchats" className="font-semibold underline underline-offset-2">
+            Zur Gruppenübersicht
+          </Link>
+        </p>
+      ) : (
+        <NachrichtEingabe onSenden={(text) => void schicken(text, crypto.randomUUID())} />
+      )}
+
+      {chat.art === "gruppe" && (
+        <GruppenMitglieder
+          chatId={chat.id}
+          teilnehmer={chat.teilnehmer}
+          ichId={ichId}
+          ichBinVerwalter={chat.ichBinVerwalter}
+          offen={mitgliederOffen}
+          onOffen={setMitgliederOffen}
+        />
+      )}
 
       {chat.art === "einzel" && chat.partner && (
         <MeldenDialog offen={meldenOffen} onOffen={setMeldenOffen} chatId={chat.id} gemeldet={chat.partner} />

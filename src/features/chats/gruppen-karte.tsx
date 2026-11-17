@@ -9,7 +9,7 @@ import { gruppeBeitreten } from "./chats.actions"
 import { KATEGORIE_NAMEN, knopfFuerGruppe, mitgliederText, type GruppeKurz } from "./chats.rules"
 import type { Kategorie } from "./chats.schema"
 
-// A category area with an icon instead of an uploaded photo (no upload, no image moderation).
+// Without a group image the card shows a category area with an icon (AC-27).
 const KATEGORIE_BILD: Record<Kategorie, { icon: typeof Star; flaeche: string; farbe: string }> = {
   studium: { icon: GraduationCap, flaeche: "bg-muted", farbe: "text-foreground" },
   karriere: { icon: Briefcase, flaeche: "bg-accent", farbe: "text-primary" },
@@ -33,9 +33,15 @@ export function GruppenKarte({ gruppe, onHinweis }: { gruppe: GruppeKurz; onHinw
 
   return (
     <article aria-labelledby={`gruppe-${gruppe.id}`} className="grid overflow-hidden rounded-lg border border-border bg-background">
-      <div aria-hidden="true" className={cn("grid h-28 place-items-center", bild.flaeche)}>
-        <Icon className={cn("size-10", bild.farbe)} strokeWidth={1.5} />
-      </div>
+      {gruppe.bildAdresse ? (
+        // Decorative: the group name stands right below. Signed address, so no next/image.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={gruppe.bildAdresse} alt="" loading="lazy" className="h-28 w-full object-cover" />
+      ) : (
+        <div aria-hidden="true" className={cn("grid h-28 place-items-center", bild.flaeche)}>
+          <Icon className={cn("size-10", bild.farbe)} strokeWidth={1.5} />
+        </div>
+      )}
       <div className="grid gap-3 p-4">
         <div>
           <h2 id={`gruppe-${gruppe.id}`} className="flex items-center gap-1.5 font-semibold">

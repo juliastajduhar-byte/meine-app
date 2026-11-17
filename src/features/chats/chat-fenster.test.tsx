@@ -10,11 +10,15 @@ const m = vi.hoisted(() => ({
   verlassen: vi.fn(),
   aeltere: vi.fn(),
   melden: vi.fn(),
+  profil: vi.fn(),
   echtzeit: undefined as undefined | { beiNachricht: (n: Nachricht) => void },
 }))
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: m.refresh }) }))
 vi.mock("./use-echtzeit", () => ({ useEchtzeit: (o: { beiNachricht: (n: Nachricht) => void }) => (m.echtzeit = o) }))
+vi.mock("@/features/mitglieder/mitglieder.actions", () => ({ mitgliedProfilLaden: m.profil }))
 vi.mock("./chats.actions", () => ({
+  einzelchatOeffnen: vi.fn(),
+  zumVerwalterMachen: vi.fn(),
   nachrichtSenden: m.senden,
   alsGelesenMarkieren: m.gelesen,
   stummschalten: m.stumm,
@@ -38,8 +42,9 @@ const einzel: ChatDetail = {
   name: "Lisa Müller",
   kategorie: null,
   beschreibung: null,
+  bildAdresse: null,
   partner: { id: "u-2", name: "Lisa Müller", fotoAdresse: null },
-  teilnehmer: [{ id: "u-2", name: "Lisa Müller", fotoAdresse: null }],
+  teilnehmer: [{ id: "u-2", name: "Lisa Müller", fotoAdresse: null, verwalter: false }],
   ichBinVerwalter: false,
   stumm: false,
   nachrichten: [n(1, "u-2", "Hey Lea!"), n(2, "u-1", "Hallo Lisa"), n(3, "u-2", "<b>fett?</b>")],
@@ -137,5 +142,47 @@ describe("ChatFenster", () => {
     fireEvent.pointerDown(screen.getByRole("button", { name: "Chat-Optionen" }), { button: 0, ctrlKey: false })
     fireEvent.click(await screen.findByRole("menuitem", { name: "Gruppe verlassen" }))
     expect(m.verlassen).toHaveBeenCalledWith("c1")
+  })
+
+  it("öffnet im Einzelchat per Klick auf Name oder Bild das Profil (AC-31)", async () => {
+    m.profil.mockResolvedValue({ id: "u-2", vorname: "Lisa", nachname: "Müller", studiengang: "MMK", abschlussjahr: 2023, stadt: null, beruf: "Agentur", kurzvorstellung: null, interessen: [], linkedin: null, fotoAdresse: null })
+    zeige()
+    expect(screen.getByRole("button", { name: "Profil von Lisa Müller" })).toBeInTheDocument()
+    await act(async () => fireEvent.click(within(screen.getByRole("heading", { level: 1 })).getByRole("button", { name: "Lisa Müller" })))
+    expect(m.profil).toHaveBeenCalledWith("u-2")
+    expect(await screen.findByRole("dialog", { name: "Profil von Lisa Müller" })).toHaveTextContent("Agentur")
+  })
+
+  it("zeigt in Gruppen Gruppenbild, klickbare Absender und die Mitgliederliste (AC-25, AC-27, AC-31, EC-15)", async () => {
+    zeige({
+      ...einzel,
+      art: "gruppe",
+      name: "MMK 2023",
+      partner: null,
+      bildAdresse: "https://signiert/g.webp",
+      teilnehmer: [
+        { id: "u-3", name: "Tom Kurz", fotoAdresse: null, verwalter: true },
+        { id: "u-2", name: "Lisa Müller", fotoAdresse: null, verwalter: false },
+      ],
+      nachrichten: [n(1, "u-2", "Hallo Gruppe"), n(2, "u-9", "Ich bin raus")],
+    })
+    expect(document.querySelector('header img[src="https://signiert/g.webp"]')).not.toBeNull()
+    expect(screen.getByRole("button", { name: "Lisa Müller" })).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Ehemaliges Mitglied" })).toBeNull()
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Chat-Optionen" }), { button: 0, ctrlKey: false })
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Mitglieder" }))
+    const liste = await screen.findByRole("dialog", { name: "Mitglieder (2)" })
+    expect(within(liste).getAllByRole("listitem")[0]).toHaveTextContent("Tom Kurz")
+  })
+
+  it("sagt, wenn es die Gruppe nicht mehr gibt, und nimmt das Eingabefeld weg (EC-12)", async () => {
+    m.senden.mockResolvedValue({ status: "fehler", meldung: "Diese Gruppe gibt es nicht mehr.", weg: true })
+    zeige({ ...einzel, art: "gruppe", name: "MMK 2023", partner: null })
+    const feld = screen.getByRole("textbox")
+    fireEvent.change(feld, { target: { value: "Hallo?" } })
+    await act(async () => fireEvent.keyDown(feld, { key: "Enter" }))
+    const hinweis = await screen.findByText(/Diese Gruppe gibt es nicht mehr\./, { selector: "p[role=alert]" })
+    expect(within(hinweis).getByRole("link", { name: "Zur Gruppenübersicht" })).toHaveAttribute("href", "/dashboard/gruppenchats")
+    expect(screen.queryByRole("textbox")).toBeNull()
   })
 })

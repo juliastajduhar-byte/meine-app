@@ -53,4 +53,12 @@ describe("ChatListe", () => {
     fireEvent.click(screen.getByRole("button", { name: "Neuer Chat" }))
     expect(screen.getByRole("searchbox")).toHaveFocus()
   })
+
+  it("zeigt bei Gruppen das Gruppenbild, sonst das Gruppen-Symbol (AC-27)", () => {
+    const mitBild = chats.map((c) => (c.id === "g1" ? { ...c, fotoAdresse: "https://signiert/gruppenbilder/g1/b.webp" } : c))
+    const { container, rerender } = render(<ChatListe chats={mitBild} />)
+    expect(container.querySelector('img[src="https://signiert/gruppenbilder/g1/b.webp"]')).not.toBeNull()
+    rerender(<ChatListe chats={chats} />)
+    expect(container.querySelector('img[src*="gruppenbilder"]')).toBeNull()
+  })
 })

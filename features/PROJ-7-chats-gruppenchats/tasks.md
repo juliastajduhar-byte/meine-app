@@ -50,9 +50,9 @@
 
 ### Stufe 8 — Einbauen
 
-- [ ] T23 [P]  „Mitglieder"-Sheet (Verwalter zuerst, Plakette, „Zum Verwalter machen") und Verwaltung umbauen (Gruppenbild, Gefahrenbereich „Gruppe löschen", Anfragen mit Profil-Link) + Tests  · files: src/features/chats/gruppen-mitglieder.tsx, src/features/chats/gruppen-mitglieder.test.tsx, src/features/chats/gruppen-verwaltung.tsx, src/features/chats/gruppen-verwaltung.test.tsx  · → AC-22, AC-25, AC-26, AC-27, AC-31
-- [ ] T24 [P]  Chat-Fenster: Kopf mit Profil-Link (Einzelchat) bzw. Gruppenbild, Absender in Gruppen klickbar, Menüpunkt „Mitglieder", Zustand „Diese Gruppe gibt es nicht mehr" + Tests  · files: src/features/chats/chat-fenster.tsx, src/features/chats/chat-fenster.test.tsx  · → AC-25, AC-27, AC-31, EC-12, EC-15, EC-16
-- [ ] T25 [P]  Gruppenkarte mit Bild, „Neue Gruppe erstellen" mit Bildfeld, Übersicht mit Meldung „Gruppe gelöscht", Gruppenbild in der Chatliste + Tests  · files: src/features/chats/gruppen-karte.tsx, src/features/chats/gruppe-erstellen-dialog.tsx, src/features/chats/gruppen-uebersicht.tsx, src/features/chats/gruppen-uebersicht.test.tsx, src/features/chats/chat-liste.tsx  · → AC-26, AC-27, AC-29
+- [x] T23 [P]  „Mitglieder"-Sheet (Verwalter zuerst, Plakette, „Zum Verwalter machen") und Verwaltung umbauen (Gruppenbild, Gefahrenbereich „Gruppe löschen", Anfragen mit Profil-Link) + Tests  · files: src/features/chats/gruppen-mitglieder.tsx, src/features/chats/gruppen-mitglieder.test.tsx, src/features/chats/gruppen-verwaltung.tsx, src/features/chats/gruppen-verwaltung.test.tsx  · → AC-22, AC-25, AC-26, AC-27, AC-31
+- [x] T24 [P]  Chat-Fenster: Kopf mit Profil-Link (Einzelchat) bzw. Gruppenbild, Absender in Gruppen klickbar, Menüpunkt „Mitglieder", Zustand „Diese Gruppe gibt es nicht mehr" + Tests  · files: src/features/chats/chat-fenster.tsx, src/features/chats/chat-fenster.test.tsx  · → AC-25, AC-27, AC-31, EC-12, EC-15, EC-16
+- [x] T25 [P]  Gruppenkarte mit Bild, „Neue Gruppe erstellen" mit Bildfeld, Übersicht mit Meldung „Gruppe gelöscht", Gruppenbild in der Chatliste + Tests  · files: src/features/chats/gruppen-karte.tsx, src/features/chats/gruppe-erstellen-dialog.tsx, src/features/chats/gruppen-uebersicht.tsx, src/features/chats/gruppen-uebersicht.test.tsx, src/features/chats/chat-liste.tsx  · → AC-26, AC-27, AC-29
 
 ### Stufe 9 — Seiten und Abschluss
 

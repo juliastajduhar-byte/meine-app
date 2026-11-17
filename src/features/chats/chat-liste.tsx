@@ -116,7 +116,10 @@ export function ChatListe({ chats, aktivId }: { chats: ChatEintrag[]; aktivId?: 
                   c.id === aktivId && "bg-accent hover:bg-accent"
                 )}
               >
-                {c.art === "gruppe" ? (
+                {c.art === "gruppe" && c.fotoAdresse ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- signed address of the group image (AC-27)
+                  <img src={c.fotoAdresse} alt="" className="size-10 rounded-full object-cover" />
+                ) : c.art === "gruppe" ? (
                   <span aria-hidden="true" className="grid size-10 place-items-center rounded-full bg-accent">
                     <UsersRound className="size-4 text-primary" />
                   </span>

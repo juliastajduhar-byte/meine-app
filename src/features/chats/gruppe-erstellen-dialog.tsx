@@ -10,17 +10,29 @@ import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Textarea } from "@/components/ui/textarea"
 import { gruppeErstellen, type ChatZustand } from "./chats.actions"
+import { GruppenbildFeld, wahlAnhaengen, type GruppenbildWahl } from "./gruppenbild-feld"
 import { KATEGORIE_NAMEN } from "./chats.rules"
 import { KATEGORIEN } from "./chats.schema"
 
-// AC-16, EC-9: name, category, open or private, optional description. "Abbrechen" closes without saving.
+// AC-16, AC-27, AC-29, EC-9, EC-14: name, category, open or private, optional description and image.
+// "Abbrechen" closes without saving.
 export function GruppeErstellenDialog() {
   const [offen, setOffen] = React.useState(false)
-  const [zustand, erstellen, erstellt] = React.useActionState(gruppeErstellen, { status: "leer" } as ChatZustand)
+  const [wahl, setWahl] = React.useState<GruppenbildWahl | null>(null)
+  const [zustand, erstellen, erstellt] = React.useActionState((vorher: ChatZustand, daten: FormData) => {
+    wahlAnhaengen(daten, wahl)
+    return gruppeErstellen(vorher, daten)
+  }, { status: "leer" } as ChatZustand)
   const fehler = zustand.feldFehler ?? {}
 
   return (
-    <Dialog open={offen} onOpenChange={setOffen}>
+    <Dialog
+      open={offen}
+      onOpenChange={(neu) => {
+        setOffen(neu)
+        if (!neu) setWahl(null)
+      }}
+    >
       <DialogTrigger asChild>
         <Button type="button">
           <Plus aria-hidden="true" className="size-4" />
@@ -94,8 +106,21 @@ export function GruppeErstellenDialog() {
               </Label>
             </RadioGroup>
           </fieldset>
+          <fieldset className="grid gap-2">
+            <legend className="mb-2 text-xs font-semibold uppercase tracking-wide">
+              Gruppenbild <span className="font-normal normal-case text-muted-foreground">(freiwillig)</span>
+            </legend>
+            <GruppenbildFeld id="neues-gruppenbild" vorschau={wahl?.vorschau ?? null} onWahl={setWahl} onEntfernen={() => setWahl(null)} fehler={fehler.bild} />
+          </fieldset>
           <DialogFooter className="gap-2">
-            <Button type="button" variant="outline" onClick={() => setOffen(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setOffen(false)
+                setWahl(null)
+              }}
+            >
               Abbrechen
             </Button>
             <Button type="submit" disabled={erstellt}>

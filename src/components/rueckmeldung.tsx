@@ -15,6 +15,8 @@ export const HINWEISE: Record<string, string> = {
   "beitrag-veroeffentlicht": "Beitrag veröffentlicht.",
   "beitrag-gespeichert": "Änderungen gespeichert.",
   "beitrag-geloescht": "Beitrag gelöscht.",
+  "gruppe-geloescht": "Gruppe gelöscht.",
+  "bild-fehlgeschlagen": "Die Gruppe ist erstellt, nur das Bild hat nicht geklappt – du kannst es unter „Gruppe verwalten“ hinzufügen.",
 }
 
 export function Rueckmeldung() {

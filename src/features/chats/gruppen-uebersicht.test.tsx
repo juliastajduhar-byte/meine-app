@@ -8,10 +8,10 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: m.replace }), u
 vi.mock("./chats.actions", () => ({ gruppeBeitreten: m.beitreten, gruppeErstellen: m.erstellen }))
 
 const gruppen: GruppeKurz[] = [
-  { id: "1", name: "MMK Jahrgang 2023", beschreibung: null, kategorie: "studium", sichtbarkeit: "offen", mitglieder: 52, meinStatus: "dabei" },
-  { id: "2", name: "Freelance Talk", beschreibung: "Selbstständig", kategorie: "karriere", sichtbarkeit: "privat", mitglieder: 34, meinStatus: "keiner" },
-  { id: "3", name: "Kreativ Austausch", beschreibung: null, kategorie: "interessen", sichtbarkeit: "offen", mitglieder: 1, meinStatus: "keiner" },
-  { id: "4", name: "Alumni Events", beschreibung: null, kategorie: "regionen", sichtbarkeit: "privat", mitglieder: 63, meinStatus: "angefragt" },
+  { id: "1", name: "MMK Jahrgang 2023", beschreibung: null, kategorie: "studium", sichtbarkeit: "offen", mitglieder: 52, meinStatus: "dabei", bildAdresse: "https://signiert/gruppenbilder/1/b.webp" },
+  { id: "2", name: "Freelance Talk", beschreibung: "Selbstständig", kategorie: "karriere", sichtbarkeit: "privat", mitglieder: 34, meinStatus: "keiner", bildAdresse: null },
+  { id: "3", name: "Kreativ Austausch", beschreibung: null, kategorie: "interessen", sichtbarkeit: "offen", mitglieder: 1, meinStatus: "keiner", bildAdresse: null },
+  { id: "4", name: "Alumni Events", beschreibung: null, kategorie: "regionen", sichtbarkeit: "privat", mitglieder: 63, meinStatus: "angefragt", bildAdresse: null },
 ]
 
 function zeige(filter: Record<string, string> = {}) {
@@ -63,5 +63,29 @@ describe("GruppenUebersicht", () => {
     expect(within(dialog).getByRole("radio", { name: /Offen/ })).toBeChecked()
     fireEvent.click(within(dialog).getByRole("button", { name: "Abbrechen" }))
     expect(screen.queryByRole("dialog")).toBeNull()
+  })
+
+  it("zeigt das Gruppenbild auf der Karte, sonst die Kategorie-Fläche (AC-27)", () => {
+    zeige()
+    const mitBild = screen.getByRole("article", { name: /MMK Jahrgang 2023/ })
+    expect(mitBild.querySelector("img")).toHaveAttribute("src", "https://signiert/gruppenbilder/1/b.webp")
+    expect(screen.getByRole("article", { name: /Freelance Talk/ }).querySelector("img")).toBeNull()
+  })
+
+  it("schickt beim Erstellen das gewählte Bild mit und nennt den Hinweis zu Rechten (AC-27, AC-29)", async () => {
+    URL.createObjectURL = vi.fn(() => "blob:neu")
+    m.erstellen.mockResolvedValue({ status: "fehler", meldung: "Testabbruch" })
+    zeige()
+    fireEvent.click(screen.getByRole("button", { name: "Neue Gruppe erstellen" }))
+    const dialog = await screen.findByRole("dialog", { name: "Neue Gruppe erstellen" })
+    expect(dialog).toHaveTextContent("Personen nur mit ihrem Einverständnis")
+    const bild = new File(["x"], "team.jpg", { type: "image/jpeg" })
+    fireEvent.change(dialog.querySelector<HTMLInputElement>("#neues-gruppenbild")!, { target: { files: [bild] } })
+    fireEvent.click(within(await screen.findByRole("dialog", { name: "Ausschnitt wählen" })).getByRole("button", { name: "Übernehmen" }))
+    fireEvent.change(within(dialog).getByLabelText(/^Gruppenname/), { target: { value: "Medienprojekte" } })
+    await act(async () => fireEvent.submit(dialog.querySelector("form")!))
+    const daten = m.erstellen.mock.calls[0]![1] as FormData
+    expect((daten.get("bild") as File).name).toBe("team.jpg")
+    expect(daten.get("name")).toBe("Medienprojekte")
   })
 })
