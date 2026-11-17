@@ -45,8 +45,8 @@
 
 ### Stufe 7 — Neue Bausteine
 
-- [ ] T21 [P]  `MitgliedLink`: Name/Bild als Knopf, lädt Profil und öffnet `MitgliedDialog`; ohne ID nur Text; Ladezustand und „nicht mehr verfügbar" + Test  · files: src/features/mitglieder/mitglied-link.tsx, src/features/mitglieder/mitglied-link.test.tsx  · → AC-31, EC-15, EC-16
-- [ ] T22 [P]  `GruppenbildFeld` (Datei, Ausschnitt 16:9, Vorschau, Hinweis Rechte/Einverständnis, Vorprüfung) und `GruppeLoeschenDialog` + Tests  · files: src/features/chats/gruppenbild-feld.tsx, src/features/chats/gruppenbild-feld.test.tsx, src/features/chats/gruppe-loeschen-dialog.tsx, src/features/chats/gruppe-loeschen-dialog.test.tsx  · → AC-26, AC-27, AC-29, EC-14
+- [x] T21 [P]  `MitgliedLink`: Name/Bild als Knopf, lädt Profil und öffnet `MitgliedDialog`; ohne ID nur Text; Ladezustand und „nicht mehr verfügbar" + Test  · files: src/features/mitglieder/mitglied-link.tsx, src/features/mitglieder/mitglied-link.test.tsx  · → AC-31, EC-15, EC-16
+- [x] T22 [P]  `GruppenbildFeld` (Datei, Ausschnitt 16:9, Vorschau, Hinweis Rechte/Einverständnis, Vorprüfung) und `GruppeLoeschenDialog` + Tests  · files: src/features/chats/gruppenbild-feld.tsx, src/features/chats/gruppenbild-feld.test.tsx, src/features/chats/gruppe-loeschen-dialog.tsx, src/features/chats/gruppe-loeschen-dialog.test.tsx  · → AC-26, AC-27, AC-29, EC-14
 
 ### Stufe 8 — Einbauen
 
