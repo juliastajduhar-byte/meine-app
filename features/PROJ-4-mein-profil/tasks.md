@@ -35,5 +35,5 @@
 
 - [x] T12  Migration: `abschlussjahr` → `anfangsjahr` (minus 3), Sicht `profile_fuer_mitglieder` und `profil_vollstaendig()` neu  · files: supabase/migrations/20261117200000_jahrgang_studienbeginn.sql  · → AC-22, AC-23
 - [x] T13  Umbenennung im Code (Profil, Verzeichnis, Insights) mit Formular-Feld „Jahrgang (Studienbeginn)" + Tests  · files: src/features/profil/*, src/features/mitglieder/*, src/features/wissen/wissen.data.ts  · → AC-22
-- [ ] T14  Migration ins Test-Projekt; `npm run check`; Browser-Prüfung (durch das Team)  · files: —  · → AC-22, AC-23
+- [x] T14  Migration ins Test-Projekt; `npm run check`; Browser-Prüfung (durch das Team)  · files: —  · → AC-22, AC-23
 
