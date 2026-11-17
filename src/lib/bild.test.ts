@@ -1,6 +1,15 @@
 // @vitest-environment node
 import sharp from 'sharp'
-import { BEITRAGSBILD_BREITE, beitragsbildAufbereiten, KeinBild, PROFILBILD_GROESSE, profilbildAufbereiten } from './bild'
+import {
+  BEITRAGSBILD_BREITE,
+  beitragsbildAufbereiten,
+  GRUPPENBILD_BREITE,
+  GRUPPENBILD_HOEHE,
+  gruppenbildAufbereiten,
+  KeinBild,
+  PROFILBILD_GROESSE,
+  profilbildAufbereiten,
+} from './bild'
 
 vi.mock('server-only', () => ({}))
 
@@ -60,5 +69,26 @@ describe('beitragsbildAufbereiten', () => {
     const klein = await sharp({ create: { width: 400, height: 300, channels: 3, background: '#000' } }).png().toBuffer()
     expect((await sharp(await beitragsbildAufbereiten(klein.buffer.slice(klein.byteOffset, klein.byteOffset + klein.byteLength) as ArrayBuffer)).metadata()).width).toBe(400)
     await expect(beitragsbildAufbereiten(new TextEncoder().encode('nein').buffer as ArrayBuffer)).rejects.toBeInstanceOf(KeinBild)
+  })
+})
+
+describe('gruppenbildAufbereiten (PROJ-7 AC-27, AC-28)', () => {
+  it('macht ein 16:9-WebP mit 960 × 540 ohne GPS- und Kameradaten', async () => {
+    const ergebnis = await sharp(await gruppenbildAufbereiten(await fotoMitGps())).metadata()
+    expect(ergebnis.format).toBe('webp')
+    expect([ergebnis.width, ergebnis.height]).toEqual([GRUPPENBILD_BREITE, GRUPPENBILD_HOEHE])
+    expect(ergebnis.exif).toBeUndefined()
+  })
+
+  it('schneidet den gewählten Ausschnitt aus und lehnt Nicht-Bilder ab (EC-14)', async () => {
+    const zweiFarben = await sharp({ create: { width: 1600, height: 450, channels: 3, background: '#e2001a' } })
+      .composite([{ input: { create: { width: 800, height: 450, channels: 3, background: '#000' } }, left: 800, top: 0 }])
+      .png()
+      .toBuffer()
+    const eingabe = zweiFarben.buffer.slice(zweiFarben.byteOffset, zweiFarben.byteOffset + zweiFarben.byteLength) as ArrayBuffer
+    const { dominant } = await sharp(await gruppenbildAufbereiten(eingabe, { x: 800, y: 0, breite: 800, hoehe: 450 })).stats()
+    expect(dominant.r).toBeLessThan(40)
+    const text = new TextEncoder().encode('kein Bild').buffer as ArrayBuffer
+    await expect(gruppenbildAufbereiten(text)).rejects.toBeInstanceOf(KeinBild)
   })
 })

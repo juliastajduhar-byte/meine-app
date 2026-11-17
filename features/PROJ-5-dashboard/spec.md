@@ -65,3 +65,4 @@
 | Vorschau „Deine Chats" mit bis zu drei Chats auf dem Dashboard (AC-15) | Vom Team gewünscht | 2026-11-16 |
 | Vorschau zeigt nur ungelesene Chats als „Ungelesene Nachricht von …" (AC-15 neu gefasst) | Vom Team gewünscht | 2026-11-16 |
 | Vorschau „Neueste Beiträge" (AC-16) | Vom Team gewünscht, kommt mit PROJ-9 | 2026-11-16 |
+| Vorschau-Einträge (ungelesene Chats, neueste Beiträge) bleiben als Ganzes ein Link zum Chat bzw. Beitrag; das Profil öffnet sich dort per Klick auf den Namen (PROJ-7 AC-31, PROJ-9 AC-13) | Keine Links in Links (Barrierefreiheit) | 2026-11-17 |

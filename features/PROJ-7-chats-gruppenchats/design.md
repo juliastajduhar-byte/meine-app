@@ -16,9 +16,11 @@
 |     Suche: filtert die Liste und zeigt darunter „Mitglieder" aus profile_fuer_mitglieder (Name)
 |     leer: LeerZustand „Noch keine Chats. Finde Leute im Mitgliederverzeichnis." → /dashboard/mitglieder
 +-- ChatFenster (Client)
-      Kopf: Avatar, Name · Menü (⋯): „Stummschalten"/„Ton an", „Person melden" (nur Einzelchat),
-            bei Gruppen „Gruppe verlassen", für Verwalter „Gruppe verwalten"
-      Verlauf: eigene Nachrichten rechts (Rot zart), empfangene links (Hellgrau), Absender bei Gruppen,
+      Kopf: Avatar, Name (Einzelchat: Name und Bild öffnen das Profil, AC-31; Gruppe: Gruppenbild oder Kategorie-Icon)
+            · Menü (⋯): „Stummschalten"/„Ton an", „Person melden" (nur Einzelchat),
+            bei Gruppen „Mitglieder" und „Gruppe verlassen", für Verwalter „Gruppe verwalten"
+      Verlauf: eigene Nachrichten rechts (Rot zart), empfangene links (Hellgrau), Absender bei Gruppen
+               (Name klickbar → Profil, AC-31; „Ehemaliges Mitglied" nicht klickbar, EC-15),
                Zeit; Datums-Trenner; neueste unten; ältere beim Hochscrollen nachladen (50 je Schritt)
       leer: „Schreib die erste Nachricht"                                                   → EC-5
       Eingabe: Textfeld (Enter sendet, Shift+Enter Zeilenumbruch, Zähler ab 1800/2000) · „Senden"
@@ -28,15 +30,30 @@
 +-- Überschrift „Gruppenchats" · Suchfeld · Button „Neue Gruppe erstellen"
 +-- Reiter „Alle Gruppen" | „Meine Gruppen" · Kategorie-Chips: Alle, Studium, Karriere, Regionen, Interessen
 +-- Raster (1 / 2 / 3 Spalten): GruppenKarte
-|     Kategorie-Fläche mit Icon (Studium: Mütze, Karriere: Koffer, Regionen: Pin, Interessen: Stern)
+|     Gruppenbild (falls vorhanden, AC-27) – sonst Kategorie-Fläche mit Icon (Studium: Mütze, Karriere: Koffer, Regionen: Pin, Interessen: Stern)
 |     Name · Schloss bei privat · „34 Mitglieder" · Beschreibung (2 Zeilen)
 |     Button: „Beitreten" (offen) · „Anfragen" (privat) · „Angefragt" (deaktiviert) · „Öffnen" (Mitglied)
 |     ohne Treffer: LeerZustand mit „Filter zurücksetzen"
-+-- Dialog „Neue Gruppe erstellen": Gruppenname* · Beschreibung · Kategorie* · offen/privat · Abbrechen/Erstellen
++-- Dialog „Neue Gruppe erstellen": Gruppenname* · Beschreibung · Kategorie* · offen/privat
+|     · Gruppenbild (optional, mit Ausschnitt und Hinweis zu Rechten/Einverständnis) · Abbrechen/Erstellen   → AC-27, AC-29
 
 /dashboard/gruppenchats/[id]         der Gruppenchat (dasselbe ChatFenster, volle Breite, „Zurück zur Übersicht")
-+-- „Gruppe verwalten" (Sheet, nur Verwalter): Anfragen annehmen/ablehnen, Mitglieder mit „Zum Verwalter machen",
-    Name/Beschreibung/Kategorie ändern                                                    → AC-20, AC-22
++-- „Mitglieder" (Sheet, alle Teilnehmenden): Liste mit Bild/Initialen und Name, Verwalter zuerst mit Plakette
+|     „Verwalter"; Name/Bild öffnen das Profil (AC-31); für Verwalter je Mitglied „Zum Verwalter machen"   → AC-25, AC-22
++-- „Gruppe verwalten" (Sheet, nur Verwalter):
+      Anfragen annehmen/ablehnen (Name/Bild öffnen das Profil)                             → AC-20, AC-31
+      Gruppenbild: Vorschau · „Bild ändern" (Ausschnitt 16:9) · „Bild entfernen"            → AC-27, AC-29, AC-30, EC-14
+      Name/Beschreibung/Kategorie ändern                                                    → AC-22
+      Gefahrenbereich: „Gruppe löschen" → Rückfrage „Gruppe endgültig löschen? Alle Nachrichten
+      verschwinden für alle Mitglieder." · Abbrechen / Endgültig löschen                   → AC-26
+      danach /dashboard/gruppenchats?hinweis=gruppe-geloescht („Gruppe gelöscht")
+
+Profil-Dialog überall (AC-31): MitgliedLink (Baustein aus PROJ-6) – Bild und/oder Name als Knopf; der Klick lädt das
+Profil nach und öffnet den bekannten MitgliedDialog (nur freigegebene Felder, „Nachricht schreiben", beim eigenen
+Profil ohne Knopf, EC-16). Nicht in Einträgen, die selbst Links sind (Chatliste, Dashboard-Vorschauen).
+
+Gruppe gibt es nicht mehr (EC-12): Seite des Gruppenchats zeigt „Diese Gruppe gibt es nicht mehr" mit Link zur
+Übersicht; Senden in eine gelöschte Gruppe meldet dasselbe.
 ```
 
 Suche und Filter der Gruppen stehen in der Adresse (`?q=…&reiter=meine&kategorie=karriere`), damit „Zurück" und Neuladen den Stand behalten.
@@ -51,18 +68,30 @@ Suche und Filter der Gruppen stehen in der Adresse (`?q=…&reiter=meine&kategor
 | `src/features/chats/chats.actions.ts` | Server Actions: `nachrichtSenden`, `einzelchatOeffnen`, `gruppeErstellen`, `gruppeBeitreten`, `anfrageBeantworten`, `zumVerwalterMachen`, `gruppeBearbeiten`, `gruppeVerlassen`, `stummschalten`, `alsGelesenMarkieren`, `personMelden` – jede prüft Anmeldung, validiert, ruft die passende Datenbankfunktion | `chats.schema`, `supabase/server`, `src/lib/mail.ts` |
 | `src/features/chats/use-echtzeit.ts` | Client: abonniert neue Nachrichten eines Chats bzw. der eigenen Chats (Supabase Realtime), lädt nach einem Verbindungsabbruch das Verpasste nach | `supabase/client` |
 | `src/features/chats/*.tsx` | `chat-liste`, `chat-fenster`, `nachricht-eingabe`, `neuer-chat-suche`, `melden-dialog`, `gruppen-uebersicht`, `gruppen-karte`, `gruppe-erstellen-dialog`, `gruppen-verwaltung` | shadcn `dialog`, `sheet`, `tabs`, `dropdown-menu`, `textarea`, `input`, `radio-group`, `profil-avatar`, `seitenmuster` |
+| `src/features/chats/gruppen-mitglieder.tsx` | „Mitglieder"-Sheet für Teilnehmende (AC-25); Verwalter-Aktion „Zum Verwalter machen" zieht aus der Verwaltung hierher | `mitglieder/mitglied-link`, `profil-avatar`, shadcn `sheet`, `badge` |
+| `src/features/chats/gruppenbild-feld.tsx` | Datei wählen, Ausschnitt 16:9 (react-easy-crop), Vorschau, Hinweis zu Rechten und Einverständnis (AC-27, AC-29); clientseitige Vorprüfung Typ/Größe (EC-14) | `react-easy-crop`, `profil.schema` (erlaubte Typen, 5 MB) |
+| `src/features/chats/gruppe-loeschen-dialog.tsx` | Rückfrage und Auslösen von `gruppeLoeschen` (AC-26) | shadcn `alert-dialog` |
+| `src/features/mitglieder/mitglied-link.tsx` | Neuer Baustein: Name/Bild als Knopf, lädt per `mitgliedProfilLaden` und zeigt `MitgliedDialog`; ohne Profil-ID nur Text (EC-15) | `mitglied-dialog`, `mitglieder.actions`, `profil-avatar` |
+| `src/features/mitglieder/mitglieder.actions.ts` | Neu: `mitgliedProfilLaden(id)` – angemeldet prüfen, ID prüfen (uuid), ein Mitglied aus `profile_fuer_mitglieder` mit signiertem Foto; `null`, wenn es kein vollständiges Profil (mehr) gibt | `mitglieder.data` |
+| `src/features/mitglieder/mitglieder.data.ts` | Neu: `einMitglied(id)` neben `alleMitglieder()` | `supabase/server`, `profilfoto` |
+| `src/lib/bild.ts` | Neu: `gruppenbildAufbereiten(eingabe, ausschnitt)` – 960 × 540, WebP, ohne Metadaten (AC-28) | `sharp` |
+| `src/lib/supabase/profilfoto.ts` | Neu: Konstante `GRUPPENBILD_BUCKET`; Signieren wie gehabt | — |
 | `src/lib/mail.ts` | Nur Server: `mailSenden({ an, betreff, text })` über die Brevo-API; ohne Schlüssel wird nichts gesendet und es wird protokolliert | `server-only` |
 | `src/app/dashboard/chats/{layout,page}.tsx`, `chats/[id]/page.tsx`, `gruppenchats/page.tsx`, `gruppenchats/[id]/page.tsx` | Seiten; ersetzen die Platzhalter | `src/features/chats/` |
 | `src/components/dashboard-seitenleiste.tsx` | Zahl ungelesener Chats neben „Chats" (AC-10) | — |
 | `src/features/dashboard/dashboard.data.ts` | Kennzahlen „Aktive Chats" und „Gruppenchats" echt, „Mitglieder im Netzwerk" aus der Profil-Sicht; Demo-Kennzeichnung entfällt (PROJ-5 AC-12) | `chats.data`, `profil` |
 | `supabase/migrations/2026111…_chats.sql` | Tabellen, Funktionen, Zugriffsregeln, Realtime | — |
+| `supabase/migrations/20261117…_gruppen_erweiterung.sql` | Neu: Spalte Gruppenbild, Sicht und `meine_chats()` liefern es mit, Funktionen `gruppenbild_setzen` und `gruppe_loeschen`, Speicherbereich `gruppenbilder` mit Regeln | — |
+
+Erweiterte Schnittstellen: `chats.actions` bekommt `gruppenbildSpeichern(chatId, FormData)`, `gruppenbildEntfernen(chatId)`, `gruppeLoeschen(chatId)`; `gruppeErstellen` nimmt optional ein Bild mit. `chats.data` bekommt `gruppenMitglieder(chatId)`; `gruppenUebersicht()`, `meineChats()` und `chatMitNachrichten()` liefern die signierte Adresse des Gruppenbilds (gesammelt signiert). `gruppenVerwaltung(id)` liefert nur noch Anfragen und Stammdaten – die Mitglieder kommen aus `gruppenMitglieder`.
 
 ## Footprint
 
 - **Code und Tests:** `src/features/chats/` (≈ 16 Module mit Tests), `src/lib/mail.ts`, 5 Seiten; kleine Änderungen an Seitenleiste und Dashboard-Daten
 - **Migrationen, Tabellen, Zugriffsregeln:** 1 Migration: 4 Tabellen (`chats`, `chat_teilnahmen`, `nachrichten`, `meldungen`), 1 Sicht (`gruppen_uebersicht`), ≈ 10 Datenbankfunktionen, Zugriffsregeln, Realtime für `nachrichten`
 - **Umgebungsvariablen:** `BREVO_API_KEY` (geheim, nur Server), `MAIL_ABSENDER`, `MODERATION_EMAIL` – als Platzhalter in `.env.local.example`
-- **Pakete:** none (Brevo per `fetch`)
+- **Pakete:** none (Brevo per `fetch`; `react-easy-crop` und `sharp` sind schon da)
+- **Erweiterung 2026-11-17:** 1 weitere Migration (1 Spalte, 2 Funktionen, Sicht und `meine_chats()` erneuert, Speicherbereich `gruppenbilder` mit 3 Regeln); 3 neue Bausteine in `chats/`, 3 in `mitglieder/`; keine neuen Umgebungsvariablen
 - **Anbindung:** Seitenleisten-Punkte Chats und Gruppenchats; „Nachricht schreiben" aus PROJ-6 ruft später `einzelchatOeffnen`
 
 ## Data Model
@@ -76,6 +105,7 @@ Suche und Filter der Gruppen stehen in der Adresse (`?q=…&reiter=meine&kategor
 | name, beschreibung | nur Gruppe: Name 3–60 Zeichen, **eindeutig ohne Groß/Klein** (EC-9); Beschreibung ≤ 300 |
 | kategorie | nur Gruppe: `studium`, `karriere`, `regionen`, `interessen` |
 | sichtbarkeit | nur Gruppe: `offen` oder `privat` |
+| bild_pfad | nur Gruppe, optional: Pfad des Gruppenbilds `‹chat-id›/‹zufällige-id›.webp` im Speicherbereich `gruppenbilder`; leer = Kategorie-Fläche (AC-27) |
 | erstellt_von, erstellt_am | Ersteller (wird bei Kontolöschung leer), Zeitpunkt |
 | letzte_nachricht_am | für Sortierung und „ungelesen"; setzt die Datenbank beim Senden |
 
@@ -100,7 +130,11 @@ Suche und Filter der Gruppen stehen in der Adresse (`?q=…&reiter=meine&kategor
 
 **`meldungen`** – meldende Person, gemeldete Person, Chat, Grund (10–500), Zeitpunkt. Niemand außer dem Server liest sie (keine Zugriffsregel für Mitglieder).
 
-**Sicht `gruppen_uebersicht`** – je Gruppe: id, Name, Beschreibung, Kategorie, Sichtbarkeit, Anzahl Mitglieder (`dabei`) und der **eigene** Status (keiner/angefragt/dabei/verwalter). Keine Teilnehmerliste (AC-21).
+**Sicht `gruppen_uebersicht`** – je Gruppe: id, Name, Beschreibung, Kategorie, Sichtbarkeit, Gruppenbild-Pfad, Anzahl Mitglieder (`dabei`) und der **eigene** Status (keiner/angefragt/dabei/verwalter). Keine Teilnehmerliste (AC-21).
+
+**Speicherbereich `gruppenbilder`** (privat, nur WebP, höchstens 1 MB – der Server liefert 960 × 540 ohne Metadaten): ein Ordner je Gruppe (`‹chat-id›/`). Lesen: alle eingeloggten Mitglieder (die Karte sehen alle, AC-27), per signierter Adresse für 1 Stunde; Besucher nie (AC-28). Hochladen und Löschen: nur Verwalter der Gruppe, deren ID der Ordnername ist. Behalten: bis ein Verwalter das Bild ersetzt oder entfernt oder die Gruppe löscht (AC-30); beim Ersetzen löscht der Server die alte Datei sofort.
+
+**Mitgliederliste (AC-25)** braucht keine neue Tabelle: Teilnehmende dürfen die Teilnahmen „dabei" ihres Chats schon lesen (bestehende Zeilenregel); Namen und Fotos kommen aus `profile_fuer_mitglieder`. Wer nicht dabei ist, bekommt keine Zeile.
 
 **Aufräumen (AC-24, EC-8):** Verschwindet eine Teilnahme (Verlassen oder Kontolöschung), sorgt die Datenbank dafür, dass eine Gruppe ohne Verwalter das am längsten dabei gewesene Mitglied als Verwalter bekommt, eine Gruppe ohne Mitglieder gelöscht wird und ein Einzelchat ohne Teilnehmer gelöscht wird.
 
@@ -116,6 +150,10 @@ Suche und Filter der Gruppen stehen in der Adresse (`?q=…&reiter=meine&kategor
 - Gruppe erstellen — eingeloggte Mitglieder mit vollständigem Profil; wird Verwalter
 - Offener Gruppe beitreten — alle; private Gruppe anfragen — alle; Anfrage annehmen/ablehnen — Verwalter der Gruppe
 - Zum Verwalter machen, Gruppe bearbeiten — Verwalter der Gruppe (AC-22)
+- Mitgliederliste sehen — Teilnehmende „dabei" der Gruppe (AC-25); alle anderen bekommen nichts
+- Gruppenbild setzen, ersetzen, entfernen — Verwalter der Gruppe; JPG/PNG/WebP bis 5 MB, Server macht 960 × 540 WebP (AC-27, AC-28, EC-14)
+- Gruppe löschen — Verwalter der Gruppe; löscht Gruppe, Nachrichten, Teilnahmen, Anfragen und Bild (AC-26, AC-30)
+- Profil einer Person laden (Dialog) — eingeloggte Mitglieder, nur freigegebene Felder aus `profile_fuer_mitglieder` (AC-31)
 - Gruppe verlassen — Teilnehmer selbst; Stummschalten, als gelesen markieren — nur eigene Teilnahme
 - Person melden — Teilnehmer eines Einzelchats; Meldung lesen — niemand in der App (Mail an Moderation, AC-23)
 ```
@@ -126,12 +164,18 @@ Suche und Filter der Gruppen stehen in der Adresse (`?q=…&reiter=meine&kategor
 
 **Senden (AC-3, EC-1, EC-2):** Die Nachricht erscheint sofort (vorläufig, grau). Bestätigt der Server, wird sie normal; scheitert es, steht „Nicht gesendet – erneut versuchen" daran, der Text bleibt. Erneutes Senden nutzt dieselbe Client-ID.
 
+**Gruppenbild (AC-27 bis AC-30, EC-14):** Die Aktion prüft Anmeldung, Typ und Größe, bereitet das Bild auf (Ausschnitt, 960 × 540, WebP, Metadaten weg) und lädt es mit der Sitzung des Verwalters hoch (die Speicherregel lehnt Nicht-Verwalter ab). Dann setzt die Datenbankfunktion `gruppenbild_setzen` den neuen Pfad – sie prüft „ist Verwalter" und dass der Pfad im Ordner dieser Gruppe liegt – und gibt den alten Pfad zurück; die Aktion löscht die alte Datei. Scheitert ein Schritt, bleibt das bisherige Bild, und eine schon hochgeladene neue Datei wird wieder gelöscht. „Bild entfernen" = Pfad leeren, alte Datei löschen. Beim Erstellen einer Gruppe mit Bild: erst Gruppe anlegen (Ersteller ist Verwalter), dann das Bild wie oben; scheitert nur das Bild, gibt es die Gruppe trotzdem und die Meldung „Gruppe erstellt, das Bild hat nicht geklappt – du kannst es in der Verwaltung hinzufügen".
+
+**Gruppe löschen (AC-26, AC-30, EC-12, EC-13):** Die Aktion holt mit `gruppenbild_setzen(…, leer)` den Bildpfad (prüft dabei „ist Verwalter"), löscht die Bilddatei, solange die Speicherregel den Verwalter noch erkennt, und ruft dann `gruppe_loeschen`. Die Funktion prüft erneut „ist Verwalter" und löscht die Gruppe; Nachrichten und Teilnahmen verschwinden mit ihr (bestehende Löschkaskade). Die Aufräum-Funktion für Teilnahmen (EC-8) darf dabei nicht stolpern, wenn der Chat schon weg ist. Gibt es die Gruppe beim zweiten gleichzeitigen Aufruf nicht mehr, endet die Aktion ohne Fehler (EC-13). Danach: Übersicht mit „Gruppe gelöscht". Andere Teilnehmende mit offenem Chat sehen beim nächsten Laden oder Senden „Diese Gruppe gibt es nicht mehr" (EC-12).
+
+**Profil per Klick (AC-31):** `MitgliedLink` ruft `mitgliedProfilLaden(id)` erst beim Klick (keine Profildaten auf Vorrat im Chat), zeigt kurz „Profil wird geladen …" und dann den `MitgliedDialog`. Gibt es kein vollständiges Profil mehr: „Dieses Profil ist nicht mehr verfügbar." Tastatur: echter Knopf mit sichtbarem Fokus; Name als Beschriftung („Profil von Lisa Müller").
+
 **Melden (AC-23):** Meldung speichern → Mail an `MODERATION_EMAIL` mit Grund, Name der gemeldeten Person, Chat-Kennung und Zeitpunkt (ohne Name der meldenden Person in der Betreffzeile). Schlägt die Mail fehl, bleibt die Meldung gespeichert und wird protokolliert; das Mitglied sieht trotzdem die Bestätigung.
 
 ## Design-Umsetzung
 
 - Wie im Wireframe, in unserer Palette: Liste und Chat als weiße Kacheln mit Rahmen; aktiver Chat in der Liste Rot zart; eigene Blasen Rot zart (#FCE4E7, wie im Design-System), fremde Hellgrau; Senden-Button rot mit Pfeil.
-- Gruppenkarten: Kategorie-Fläche oben (Hellgrau, Rot zart, Schwarz, Grau je Kategorie) mit großem Icon statt Foto; „Beitreten" als rote Pille, „Öffnen" schwarz, „Angefragt" grau deaktiviert.
+- Gruppenkarten: oben das Gruppenbild (füllt die Fläche, Höhe wie bisher) oder die Kategorie-Fläche (Hellgrau, Rot zart, Schwarz, Grau je Kategorie) mit großem Icon; Alt-Text des Bildes leer (dekorativ, der Gruppenname steht direkt darunter); „Beitreten" als rote Pille, „Öffnen" schwarz, „Angefragt" grau deaktiviert.
 - Kein Online-Status, keine Anruf-, Video- oder Anhang-Symbole.
 
 ## Dependencies
@@ -158,10 +202,17 @@ Brevo wird erst vor dem Livegang eingerichtet, weil das Konto auf den Studiengan
 | Client-ID je Nachricht, eindeutig je Absender | EC-2: Doppelklick und „erneut senden" erzeugen keine Doppelten | Button sperren | — | 2026-11-16 |
 | Supabase Realtime (Postgres Changes) mit Zeilenregeln | Liefert nur, was das Mitglied lesen darf; kein eigener Server nötig | Polling alle paar Sekunden | Verbindung pro offenem Tab | 2026-11-16 |
 | Gruppenchat unter `/dashboard/gruppenchats/[id]`, gleiches ChatFenster | Seitenleiste markiert „Gruppenchats"; ein Chat-Baustein für beide | Gruppen in der Chat-Liste | Gruppen erscheinen zusätzlich in der Chat-Liste (alle eigenen Unterhaltungen) | 2026-11-16 |
-| Kategorie-Fläche mit Icon statt Gruppenfoto | Kein Upload, keine Bildmoderation (Spec) | Foto-Upload | Weniger lebendig als im Wireframe | 2026-11-16 |
+| ~~Kategorie-Fläche mit Icon statt Gruppenfoto~~ (ersetzt 2026-11-17: Gruppenbild optional, Kategorie-Fläche als Ersatz) | Kein Upload, keine Bildmoderation (Spec) | Foto-Upload | Weniger lebendig als im Wireframe | 2026-11-16 |
 | Mail über die Brevo-API per `fetch`, Schlüssel nur auf dem Server | Kein zusätzliches Paket; EU-Anbieter; später auch SMTP für Supabase-Login-Mails | Resend, Supabase Edge Function | Ein neuer Auftragsverarbeiter (AVV nötig) | 2026-11-16 |
 | Kennzahlen „Aktive Chats" und „Gruppenchats" echt; „aktiv" = Nachricht in den letzten 30 Tagen | Beantwortet die offene Frage aus PROJ-5; Demo-Kennzeichnung entfällt dort (AC-12) | weiter Demo | Neuigkeiten bleiben Demo, bis ihre Speicherung geklärt ist | 2026-11-16 |
 | Nur Mitglieder mit vollständigem Profil können chatten | Ohne Namen wüsste niemand, wer schreibt; fremde Profile gibt es nur über die Sicht (vollständige Profile) | Chat mit E-Mail-Adresse | Neue Mitglieder müssen erst ihr Profil anlegen (dorthin führt der erste Login ohnehin) | 2026-11-16 |
+| Gruppenbild in eigenem privatem Speicherbereich `gruppenbilder`, Ordner je Gruppe, Schreiben nur für Verwalter (Speicherregel mit „ist Verwalter") | Gleiches Muster wie Profilfotos und Beitragsbilder; die Datenbank setzt durch, wer schreiben darf (AC-27, AC-28) | Bild als Teil von `beitragsbilder` bzw. öffentlicher Bucket | Ein Speicherbereich mehr | 2026-11-17 |
+| Gruppenbild 16:9 (960 × 540), im Chat-Kopf rund aus der Mitte | Passt zur breiten Fläche auf der Karte; 960 px reichen für die Kartenbreite auf Retina | Quadrat wie das Profilfoto | Im runden Kopf-Avatar wird links und rechts abgeschnitten | 2026-11-17 |
+| Altes Bild wird vom Server sofort gelöscht, Pfad über eine Datenbankfunktion gesetzt, die den alten Pfad zurückgibt | AC-30 ohne Aufräum-Job; die Funktion prüft Verwalter und Ordner, damit niemand fremde Pfade einträgt | Aufräumen nach Zeitplan | Schlägt das Löschen der Datei fehl, bleibt eine verwaiste Datei (wird protokolliert) | 2026-11-17 |
+| Gruppe löschen: erst Bilddatei, dann Gruppe | Nach dem Löschen der Gruppe erkennt die Speicherregel niemanden mehr als Verwalter; ohne Dienstschlüssel geht es nur in dieser Reihenfolge | Löschen mit Dienstschlüssel (Admin-Client) | Scheitert das Löschen der Gruppe danach, fehlt nur das Bild (Kategorie-Fläche erscheint) | 2026-11-17 |
+| Gleichzeitiges Löschen (EC-13): Funktion endet still, wenn die Gruppe schon weg ist | Beide Verwalter wollten dasselbe; ein Fehler wäre verwirrend | Fehlermeldung „gibt es nicht mehr" | — | 2026-11-17 |
+| Profil per Klick lädt erst beim Klicken (`mitgliedProfilLaden`) und nutzt den bestehenden `MitgliedDialog` aus PROJ-6 über den neuen Baustein `MitgliedLink` | Ein Dialog für Verzeichnis, Insights und Chats; Chats laden keine Profildaten auf Vorrat (Datensparsamkeit); kein Import-Kreis, weil der Dialog nur `chats.actions` nutzt und die Chat-Bausteine den Dialog | Profildaten in jede Chat-Abfrage packen | Ein kurzer Ladezustand beim Öffnen | 2026-11-17 |
+| Mitgliederliste aus der bestehenden Zeilenregel statt neuer Datenbankfunktion; „Zum Verwalter machen" wandert aus der Verwaltung in die Mitgliederliste | Teilnehmende dürfen die Teilnahmen ihres Chats schon lesen; eine Liste statt zwei | eigene Funktion `gruppen_mitglieder()` | — | 2026-11-17 |
 | Keine eigene Sendebremse in dieser Fassung | Kein Anmelde-Merkmal, geschlossene Community; Text auf 2000 Zeichen begrenzt | 30 Nachrichten pro Minute | Spam durch ein Mitglied wäre nur über Meldungen greifbar | 2026-11-16 |
 
 ## Open Questions

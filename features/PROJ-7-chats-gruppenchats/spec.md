@@ -12,13 +12,16 @@
 - Als Mitglied möchte ich sicher sein, dass nur Teilnehmende meine Nachrichten lesen.
 - Als Mitglied möchte ich Gruppen zu Studium, Karriere, Regionen und Interessen finden und ihnen beitreten.
 - Als Mitglied möchte ich eine private Gruppe gründen, in die nur kommt, wen ich annehme.
+- Als Gruppenmitglied möchte ich sehen, wer alles in der Gruppe ist.
+- Als Verwalter möchte ich der Gruppe ein Bild geben und sie löschen können, wenn sie nicht mehr gebraucht wird.
+- Als Mitglied möchte ich mit einem Klick auf Name oder Bild das Profil einer Person sehen.
 
 ## Out of Scope
 - Audio- und Videoanrufe, Dateianhänge (nur Text)
 - Ende-zu-Ende-Verschlüsselung (laut PRD nicht Ziel)
 - Nachrichten bearbeiten, Reaktionen, Moderationswerkzeuge
 - Online-Status, Anruf- und Video-Buttons, Büroklammer für Anhänge (aus dem Wireframe; Datensparsamkeit bzw. PRD-Nicht-Ziele, 2026-11-16)
-- Gruppenbilder zum Hochladen und der Reiter „Empfehlungen" (aus dem Wireframe, 2026-11-16)
+- Der Reiter „Empfehlungen" (aus dem Wireframe, 2026-11-16); ~~Gruppenbilder zum Hochladen~~ (seit 2026-11-17 im Umfang, AC-27 bis AC-30)
 
 ## Acceptance Criteria
 
@@ -46,6 +49,13 @@
 - [ ] **AC-22** — Angenommen ein Mitglied ist Verwalter einer Gruppe, wenn es ein anderes Gruppenmitglied „Zum Verwalter machen" wählt, dann ist diese Person ebenfalls Verwalter; alle Verwalter dürfen Anfragen annehmen oder ablehnen und Name, Beschreibung und Kategorie ändern
 - [ ] **AC-23** — Angenommen ein Mitglied meldet eine Person im Chat, wenn es einen Grund angibt und absendet, dann wird die Meldung gespeichert, die Moderation (studentische Hilfskraft) bekommt eine Mail mit Grund, gemeldeter Person und Chat, und das Mitglied sieht „Danke, wir schauen uns das an"; die gemeldete Person erfährt nicht, wer gemeldet hat
 - [ ] **AC-24** — Angenommen ein Chat besteht, wenn Zeit vergeht, dann bleiben seine Nachrichten gespeichert, solange der Chat besteht; ein Einzelchat wird gelöscht, sobald beide Konten gelöscht sind, eine Gruppe, sobald niemand mehr in ihr ist
+- [ ] **AC-25** — Angenommen ein Mitglied ist Teilnehmer einer Gruppe, wenn es im Gruppenchat „Mitglieder" öffnet, dann sieht es alle Teilnehmenden mit Profilbild bzw. Initialen und Namen, Verwalter zuerst und als „Verwalter" gekennzeichnet; wer nicht Teilnehmer ist, bekommt die Liste nicht (serverseitig geprüft, AC-21 gilt weiter)
+- [ ] **AC-26** — Angenommen ein Mitglied ist Verwalter einer Gruppe, wenn es „Gruppe löschen" wählt, dann fragt eine Rückfrage nach, die sagt, dass alle Nachrichten für alle Mitglieder endgültig verschwinden; nach dem Bestätigen sind Gruppe, Nachrichten, Teilnahmen, Anfragen und Gruppenbild gelöscht und das Mitglied landet in der Gruppenübersicht mit der Meldung „Gruppe gelöscht"; „Abbrechen" ändert nichts; Nicht-Verwalter werden serverseitig abgelehnt
+- [ ] **AC-27** — Angenommen ein Mitglied legt eine Gruppe an oder ist ihr Verwalter, wenn es ein Gruppenbild (JPG, PNG oder WebP, höchstens 5 MB) hochlädt und den Ausschnitt wählt (wie beim Profilfoto), dann erscheint das Bild auf der Gruppenkarte, in der Chatliste und im Kopf des Gruppenchats; Verwalter können es ersetzen oder entfernen; ohne Bild bleibt die Kategorie-Fläche mit Icon
+- [ ] **AC-28** — Angenommen jemand ist nicht eingeloggt, wenn er die Adresse eines Gruppenbilds aufruft, dann bekommt er es nicht; Gruppenbilder werden beim Hochladen verkleinert und ohne versteckte Bildinformationen (z. B. GPS) gespeichert *(aus der Datenschutz-Prüfung)*
+- [ ] **AC-29** — Angenommen ein Verwalter lädt ein Gruppenbild hoch, wenn das Hochladen-Fenster offen ist, dann steht dort: nur Bilder, an denen du die Rechte hast, und Personen nur mit ihrem Einverständnis *(aus der Datenschutz-Prüfung)*
+- [ ] **AC-30** — Angenommen ein Gruppenbild wird ersetzt oder entfernt oder die Gruppe gelöscht, wenn das gespeichert ist, dann ist auch die alte Bilddatei gelöscht *(aus der Datenschutz-Prüfung, Art. 5 Abs. 1 lit. e DSGVO)*
+- [ ] **AC-31** — Angenommen ein Mitglied sieht in den Chats den Namen oder das Bild einer Person (Kopf eines Einzelchats, Absender in Gruppenchats, Mitgliederliste, Anfragen), wenn es darauf klickt oder es per Tastatur auswählt, dann öffnet sich ihr Profil als Dialog wie im Mitgliederverzeichnis (nur freigegebene Felder, „Nachricht schreiben"); wo ein ganzer Eintrag schon ein Link ist (z. B. ein Chat in der Chatliste), öffnet der Klick weiterhin den Chat – keine Links in Links
 
 ## Edge Cases
 - **EC-1** — Angenommen das Netzwerk fällt beim Senden aus, wenn das Mitglied sendet, dann steht „Nicht gesendet – erneut versuchen" an der Nachricht und der Text geht nicht verloren
@@ -59,6 +69,11 @@
 - **EC-9** — Angenommen ein Gruppenname ist schon vergeben (ohne Groß-/Kleinschreibung), wenn ein Mitglied erstellen will, dann erscheint am Feld „Diesen Namen gibt es schon" und nichts wird angelegt
 - **EC-10** — Angenommen ein Mitglied klickt „Anfragen" doppelt, wenn beide Klicks ankommen, dann entsteht nur eine Anfrage
 - **EC-11** — Angenommen eine Anfrage wurde abgelehnt, wenn das Mitglied die Gruppe wieder sieht, dann kann es erneut anfragen
+- **EC-12** — Angenommen ein Verwalter löscht eine Gruppe, wenn andere sie gerade geöffnet haben, dann sehen sie beim nächsten Laden oder Senden „Diese Gruppe gibt es nicht mehr" mit einem Weg zur Gruppenübersicht
+- **EC-13** — Angenommen zwei Verwalter löschen eine Gruppe gleichzeitig, wenn beide bestätigen, dann wird sie einmal gelöscht und beide landen ohne Fehlermeldung in der Übersicht
+- **EC-14** — Angenommen ein Gruppenbild ist zu groß oder keine Bilddatei, wenn der Verwalter es hochlädt, dann erscheint eine verständliche Meldung und das bisherige Bild bleibt
+- **EC-15** — Angenommen eine Person hat ihr Konto gelöscht („Ehemaliges Mitglied"), wenn ihr Name im Chat steht, dann ist er nicht anklickbar
+- **EC-16** — Angenommen ein Mitglied klickt auf den eigenen Namen oder das eigene Bild, wenn der Dialog öffnet, dann zeigt er das eigene Profil ohne „Nachricht schreiben"
 
 ## Technical Requirements
 - Datenschutz: Private Nachrichten nie öffentlich, nur Teilnehmende lesen sie (Row Level Security)
@@ -88,3 +103,7 @@
 | Mehrere Verwalter pro Gruppe (AC-22, EC-8 neu gefasst) | Vom Team gewünscht | 2026-11-16 |
 | Meldungen per Mail an eine studentische Hilfskraft, Versand über Brevo (EU) (AC-23) | Vom Team gewählt; Brevo verschickt später auch die Login-Mails | 2026-11-16 |
 | Nachrichten bleiben, solange der Chat besteht (AC-24) | Vom Team gewählt | 2026-11-16 |
+| Gruppenmitglieder sehen die Mitgliederliste ihrer Gruppe (AC-25); Außenstehende weiterhin nicht | Vom Team gewünscht; Gruppenzugehörigkeit bleibt privat (AC-21) | 2026-11-17 |
+| Alle Verwalter dürfen die Gruppe löschen und das Gruppenbild ändern (AC-26, AC-27); der Ersteller ist der erste Verwalter | Vom Team gewählt; sonst wäre eine Gruppe nach Austritt oder Kontolöschung des Erstellers nie mehr löschbar | 2026-11-17 |
+| Gruppenbild auf Karte, in der Chatliste und im Chat-Kopf, für alle eingeloggten Mitglieder sichtbar (AC-27); ersetzt „Kategorie-Fläche mit Icon statt Gruppenfoto" vom 2026-11-16 – ohne Bild bleibt die Kategorie-Fläche | Vom Team gewünscht | 2026-11-17 |
+| Profil per Klick auf Name oder Bild als Dialog wie im Verzeichnis (AC-31), wie schon in Insights (PROJ-9 AC-13) | Vom Team gewählt: man bleibt im Chat bzw. Beitrag | 2026-11-17 |

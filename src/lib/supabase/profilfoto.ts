@@ -6,6 +6,8 @@ import { createClient } from './server'
 export const FOTO_BUCKET = 'profilfotos'
 /** Images in posts (PROJ-9), private like the profile photos. */
 export const BEITRAGSBILD_BUCKET = 'beitragsbilder'
+/** Group images (PROJ-7 AC-27, AC-28), private like the others; one folder per group. */
+export const GRUPPENBILD_BUCKET = 'gruppenbilder'
 const GUELTIG_SEKUNDEN = 60 * 60
 
 export async function fotoSignieren(pfad: string | null, bucket: string = FOTO_BUCKET): Promise<string | null> {
