@@ -239,4 +239,4 @@ Brevo wird erst vor dem Livegang eingerichtet, weil das Konto auf den Studiengan
 - Verlässt die letzte Person eine Gruppe (die Datenbank löscht sie dann), nimmt `gruppeVerlassen` vorher das Gruppenbild mit (AC-30). Bleibt eine Gruppe durch Kontolöschungen leer, bleibt die Bilddatei liegen (nur aufräumbar mit Dienstschlüssel) – Kandidat für `/qa` bzw. ein späteres Aufräumen.
 - Hinweise nach Weiterleitung („Gruppe gelöscht", „Bild hat nicht geklappt") laufen über die bestehende Rückmeldung des App-Rahmens (`HINWEISE` in `src/components/rueckmeldung.tsx`).
 - Im Einzelchat öffnet das Bild im Kopf jetzt das Profil (AC-31) statt das Foto groß; groß wird es im Profil-Dialog.
-
+- Browser-Prüfung (T28) am 2026-11-17 vom Team selbst durchgeklickt (Gruppe mit Bild, Mitglieder, Profil per Klick, Bild ändern/entfernen, falsche Datei, Gruppe löschen) – alles wie erwartet. Die Vorschau im Agenten scheiterte am Bot-Schutz der Anmeldung.

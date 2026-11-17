@@ -58,7 +58,7 @@
 
 - [x] T26  Gruppenchat-Seite lädt Mitglieder und zeigt den Zustand „gelöscht"; Übersicht nimmt den Hinweis entgegen  · files: src/app/dashboard/gruppenchats/[id]/page.tsx, src/app/dashboard/gruppenchats/page.tsx  · → AC-25, AC-26, EC-12
 - [x] T27  Migration ins Test-Projekt übertragen; mit dem öffentlichen Schlüssel prüfen: Gruppenbilder für Besucher gesperrt, Funktionen für Besucher gesperrt  · files: —  · → AC-28
-- [ ] T28  Prüfen: `npm run check`, Browser mit zwei Mitgliedern (Mitgliederliste, Bild setzen/ersetzen/entfernen, Gruppe löschen, Profil per Klick, 360 px)  · files: —  · → AC-25 bis AC-31, EC-12 bis EC-16
+- [x] T28  Prüfen: `npm run check`, Browser mit zwei Mitgliedern (Mitgliederliste, Bild setzen/ersetzen/entfernen, Gruppe löschen, Profil per Klick, 360 px)  · files: —  · → AC-25 bis AC-31, EC-12 bis EC-16
 
 ## Parallelisierung
 
