@@ -182,6 +182,21 @@ Erweiterte Schnittstellen: `chats.actions` bekommt `gruppenbildSpeichern(chatId,
 
 Keine neuen Pakete. Brevo wird per `fetch` angesprochen.
 
+## Erweiterung 2026-11-17: Einzelchat löschen (AC-32 bis AC-34, EC-17, EC-18)
+
+**Oberfläche:** Im Chat-Menü (⋯) eines Einzelchats steht „Chat löschen". Es öffnet eine Rückfrage „Chat löschen?" mit dem Text „Der Verlauf verschwindet nur bei dir. ‹Name› behält ihn." und den Knöpfen „Abbrechen" / „Chat löschen". Danach: `/dashboard/chats?hinweis=chat-geloescht` („Chat gelöscht", über die bestehende Rückmeldung des App-Rahmens). Neuer Baustein `src/features/chats/chat-loeschen-dialog.tsx` (shadcn `alert-dialog`), Menüeintrag in `chat-fenster.tsx`.
+
+**Daten:** `chat_teilnahmen` bekommt **`geloescht_am`** (Zeitpunkt, leer = nie gelöscht). Mehr nicht – die Nachrichten bleiben für die andere Person unverändert.
+
+- **Lesen (AC-33, EC-17):** Die Zeilenregel für `nachrichten` zeigt dem Mitglied nur Nachrichten, die **nach** seinem `geloescht_am` geschrieben wurden (Hilfsfunktion „mein Löschzeitpunkt in diesem Chat", ohne Rekursion). Damit gilt das überall: Chat-Seite, „ältere laden", Echtzeit, Schnittstelle.
+- **Liste und Zähler:** `meine_chats()` lässt einen Chat weg, solange nach dem Löschen niemand geschrieben hat, und zeigt als letzte Nachricht nur eine sichtbare. `anzahl_ungelesen()` zählt ihn nicht. Schreibt jemand neu, ist er wieder da (AC-33, EC-18).
+- **Öffnen über Verzeichnis/Suche (EC-17):** `einzelchat_oeffnen` liefert weiter denselben Chat (eindeutiger Schlüssel); er erscheint leer, weil die Regel die alten Nachrichten verbirgt.
+- **Funktion `chat_loeschen(chat)`** – nur Teilnehmende „dabei", nur Einzelchats: sperrt die Chat-Zeile (dieselbe Zeile, die das Senden über den Trigger aktualisiert – so kommen Senden und Löschen nie gleichzeitig durch, EC-18), setzt `geloescht_am` und `zuletzt_gelesen_am` auf jetzt. **Haben danach alle Teilnehmenden einen Löschzeitpunkt, der nach der letzten Nachricht liegt (oder es gibt keine), löscht sie den Chat samt Nachrichten (AC-34).** Danach kann ein neuer Einzelchat zwischen den beiden entstehen.
+
+**Behalten:** Nachrichten eines Einzelchats bleiben, solange mindestens eine Person sie noch sehen kann (AC-24 unverändert); sobald keine es mehr kann, werden sie gelöscht (AC-34).
+
+**Schnittstelle:** `chats.actions` bekommt `chatLoeschen(chatId)` – prüft Anmeldung und ID, ruft `chat_loeschen`, leitet zur Chatliste mit Hinweis. Neue Migration `supabase/migrations/20261117180000_chat_loeschen.sql` (Spalte, Hilfsfunktion, erneuerte Zeilenregel für `nachrichten`, `meine_chats()`, `anzahl_ungelesen()`, `chat_loeschen`). Keine neuen Pakete, keine Umgebungsvariablen, keine Dashboard-Einstellung.
+
 ## Settings the user makes
 
 | Einstellung | Wo | Wert | Warum | Wann |
@@ -213,6 +228,9 @@ Brevo wird erst vor dem Livegang eingerichtet, weil das Konto auf den Studiengan
 | Gleichzeitiges Löschen (EC-13): Funktion endet still, wenn die Gruppe schon weg ist | Beide Verwalter wollten dasselbe; ein Fehler wäre verwirrend | Fehlermeldung „gibt es nicht mehr" | — | 2026-11-17 |
 | Profil per Klick lädt erst beim Klicken (`mitgliedProfilLaden`) und nutzt den bestehenden `MitgliedDialog` aus PROJ-6 über den neuen Baustein `MitgliedLink` | Ein Dialog für Verzeichnis, Insights und Chats; Chats laden keine Profildaten auf Vorrat (Datensparsamkeit); kein Import-Kreis, weil der Dialog nur `chats.actions` nutzt und die Chat-Bausteine den Dialog | Profildaten in jede Chat-Abfrage packen | Ein kurzer Ladezustand beim Öffnen | 2026-11-17 |
 | Mitgliederliste aus der bestehenden Zeilenregel statt neuer Datenbankfunktion; „Zum Verwalter machen" wandert aus der Verwaltung in die Mitgliederliste | Teilnehmende dürfen die Teilnahmen ihres Chats schon lesen; eine Liste statt zwei | eigene Funktion `gruppen_mitglieder()` | — | 2026-11-17 |
+| Einzelchat löschen als Löschzeitpunkt je Teilnahme statt Nachrichten zu löschen | „Nur für mich" (AC-32): die andere Person behält alles; die Zeilenregel verbirgt die alten Nachrichten überall gleich | Nachrichten kopieren/markieren je Person | Nachrichten bleiben gespeichert, bis beide gelöscht haben | 2026-11-17 |
+| Endgültiges Löschen, sobald alle Teilnehmenden gelöscht haben und seitdem niemand schrieb (AC-34) | Datensparsamkeit; kein Aufräum-Job nötig | Aufräumen nach Zeitplan | — | 2026-11-17 |
+| Senden und Löschen sperren dieselbe Chat-Zeile (EC-18) | Eine Nachricht kommt entweder vor dem Löschen (verborgen) oder danach (Chat erscheint wieder) an – nie halb | — | — | 2026-11-17 |
 | Keine eigene Sendebremse in dieser Fassung | Kein Anmelde-Merkmal, geschlossene Community; Text auf 2000 Zeichen begrenzt | 30 Nachrichten pro Minute | Spam durch ein Mitglied wäre nur über Meldungen greifbar | 2026-11-16 |
 
 ## Open Questions
@@ -240,3 +258,5 @@ Brevo wird erst vor dem Livegang eingerichtet, weil das Konto auf den Studiengan
 - Hinweise nach Weiterleitung („Gruppe gelöscht", „Bild hat nicht geklappt") laufen über die bestehende Rückmeldung des App-Rahmens (`HINWEISE` in `src/components/rueckmeldung.tsx`).
 - Im Einzelchat öffnet das Bild im Kopf jetzt das Profil (AC-31) statt das Foto groß; groß wird es im Profil-Dialog.
 - Browser-Prüfung (T28) am 2026-11-17 vom Team selbst durchgeklickt (Gruppe mit Bild, Mitglieder, Profil per Klick, Bild ändern/entfernen, falsche Datei, Gruppe löschen) – alles wie erwartet. Die Vorschau im Agenten scheiterte am Bot-Schutz der Anmeldung.
+- Chat löschen (2026-11-17): Migration `20261117180000_chat_loeschen.sql` ins Test-Projekt übertragen; `chat_loeschen` und `mein_loeschzeitpunkt` für Besucher gesperrt (42501), `nachrichten` weiter gesperrt. Ergänzung zum Design: Ein neuer Trigger vor dem Speichern einer Nachricht sperrt die Chat-Zeile und setzt den Zeitstempel erst dann (Uhrzeit des Speicherns statt Beginn der Transaktion) – nur so liegen Senden und Löschen sicher in einer Reihenfolge (EC-18). Offen: Browser-Prüfung durch das Team (T32).
+

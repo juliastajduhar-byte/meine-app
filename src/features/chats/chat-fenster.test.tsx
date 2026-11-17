@@ -11,6 +11,7 @@ const m = vi.hoisted(() => ({
   aeltere: vi.fn(),
   melden: vi.fn(),
   profil: vi.fn(),
+  chatLoeschen: vi.fn(),
   echtzeit: undefined as undefined | { beiNachricht: (n: Nachricht) => void },
 }))
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: m.refresh }) }))
@@ -18,6 +19,7 @@ vi.mock("./use-echtzeit", () => ({ useEchtzeit: (o: { beiNachricht: (n: Nachrich
 vi.mock("@/features/mitglieder/mitglieder.actions", () => ({ mitgliedProfilLaden: m.profil }))
 vi.mock("./chats.actions", () => ({
   einzelchatOeffnen: vi.fn(),
+  chatLoeschen: m.chatLoeschen,
   zumVerwalterMachen: vi.fn(),
   nachrichtSenden: m.senden,
   alsGelesenMarkieren: m.gelesen,
@@ -184,5 +186,20 @@ describe("ChatFenster", () => {
     const hinweis = await screen.findByText(/Diese Gruppe gibt es nicht mehr\./, { selector: "p[role=alert]" })
     expect(within(hinweis).getByRole("link", { name: "Zur Gruppenübersicht" })).toHaveAttribute("href", "/dashboard/gruppenchats")
     expect(screen.queryByRole("textbox")).toBeNull()
+  })
+
+  it("bietet im Einzelchat „Chat löschen“ mit Rückfrage an, in Gruppen nicht (AC-32)", async () => {
+    zeige()
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Chat-Optionen" }), { button: 0, ctrlKey: false })
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Chat löschen" }))
+    expect(await screen.findByRole("alertdialog", { name: "Chat löschen?" })).toHaveTextContent("Lisa Müller behält ihn")
+    expect(m.chatLoeschen).not.toHaveBeenCalled()
+  })
+
+  it("hat in Gruppen kein „Chat löschen“", async () => {
+    zeige({ ...einzel, art: "gruppe", name: "MMK 2023", partner: null })
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Chat-Optionen" }), { button: 0, ctrlKey: false })
+    await screen.findByRole("menuitem", { name: "Mitglieder" })
+    expect(screen.queryByRole("menuitem", { name: "Chat löschen" })).toBeNull()
   })
 })

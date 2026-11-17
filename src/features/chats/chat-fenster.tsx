@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils"
 import { MitgliedLink } from "@/features/mitglieder/mitglied-link"
 import { aeltereLaden, alsGelesenMarkieren, gruppeVerlassen, nachrichtSenden, stummschalten } from "./chats.actions"
 import type { ChatDetail, Nachricht } from "./chats.data"
+import { ChatLoeschenDialog } from "./chat-loeschen-dialog"
 import { anzeigeName, datumTrenner, sortiereNachrichten, uhrzeit } from "./chats.rules"
 import { GruppenMitglieder } from "./gruppen-mitglieder"
 import { MeldenDialog } from "./melden-dialog"
@@ -50,6 +51,7 @@ export function ChatFenster({
   const [vorlaeufig, setVorlaeufig] = React.useState<Vorlaeufig[]>([])
   const [meldenOffen, setMeldenOffen] = React.useState(false)
   const [mitgliederOffen, setMitgliederOffen] = React.useState(false)
+  const [loeschenOffen, setLoeschenOffen] = React.useState(false)
   // EC-12: the group was deleted while this chat was open.
   const [weg, setWeg] = React.useState(false)
   const [laedt, starten] = React.useTransition()
@@ -168,6 +170,7 @@ export function ChatFenster({
               {chat.stumm ? "Ton wieder an" : "Stummschalten"}
             </DropdownMenuItem>
             {chat.art === "einzel" && chat.partner && <DropdownMenuItem onSelect={() => setMeldenOffen(true)}>{chat.partner.name} melden</DropdownMenuItem>}
+            {chat.art === "einzel" && <DropdownMenuItem onSelect={() => setLoeschenOffen(true)}>Chat löschen</DropdownMenuItem>}
             {chat.art === "gruppe" && <DropdownMenuItem onSelect={() => setMitgliederOffen(true)}>Mitglieder</DropdownMenuItem>}
             {chat.art === "gruppe" && <DropdownMenuItem onSelect={() => void gruppeVerlassen(chat.id)}>Gruppe verlassen</DropdownMenuItem>}
           </DropdownMenuContent>
@@ -261,6 +264,8 @@ export function ChatFenster({
           onOffen={setMitgliederOffen}
         />
       )}
+
+      {chat.art === "einzel" && <ChatLoeschenDialog offen={loeschenOffen} onOffen={setLoeschenOffen} chatId={chat.id} partnerName={chat.name} />}
 
       {chat.art === "einzel" && chat.partner && (
         <MeldenDialog offen={meldenOffen} onOffen={setMeldenOffen} chatId={chat.id} gemeldet={chat.partner} />

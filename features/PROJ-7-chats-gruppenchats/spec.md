@@ -15,11 +15,13 @@
 - Als Gruppenmitglied möchte ich sehen, wer alles in der Gruppe ist.
 - Als Verwalter möchte ich der Gruppe ein Bild geben und sie löschen können, wenn sie nicht mehr gebraucht wird.
 - Als Mitglied möchte ich mit einem Klick auf Name oder Bild das Profil einer Person sehen.
+- Als Mitglied möchte ich einen Einzelchat aus meiner Liste löschen können, wenn ich ihn nicht mehr brauche.
 
 ## Out of Scope
 - Audio- und Videoanrufe, Dateianhänge (nur Text)
 - Ende-zu-Ende-Verschlüsselung (laut PRD nicht Ziel)
 - Nachrichten bearbeiten, Reaktionen, Moderationswerkzeuge
+- Einen Einzelchat für beide löschen oder einzelne Nachrichten löschen (2026-11-17: Löschen wirkt nur für die eigene Seite, AC-32)
 - Online-Status, Anruf- und Video-Buttons, Büroklammer für Anhänge (aus dem Wireframe; Datensparsamkeit bzw. PRD-Nicht-Ziele, 2026-11-16)
 - Der Reiter „Empfehlungen" (aus dem Wireframe, 2026-11-16); ~~Gruppenbilder zum Hochladen~~ (seit 2026-11-17 im Umfang, AC-27 bis AC-30)
 
@@ -56,6 +58,9 @@
 - [ ] **AC-29** — Angenommen ein Verwalter lädt ein Gruppenbild hoch, wenn das Hochladen-Fenster offen ist, dann steht dort: nur Bilder, an denen du die Rechte hast, und Personen nur mit ihrem Einverständnis *(aus der Datenschutz-Prüfung)*
 - [ ] **AC-30** — Angenommen ein Gruppenbild wird ersetzt oder entfernt oder die Gruppe gelöscht, wenn das gespeichert ist, dann ist auch die alte Bilddatei gelöscht *(aus der Datenschutz-Prüfung, Art. 5 Abs. 1 lit. e DSGVO)*
 - [ ] **AC-31** — Angenommen ein Mitglied sieht in den Chats den Namen oder das Bild einer Person (Kopf eines Einzelchats, Absender in Gruppenchats, Mitgliederliste, Anfragen), wenn es darauf klickt oder es per Tastatur auswählt, dann öffnet sich ihr Profil als Dialog wie im Mitgliederverzeichnis (nur freigegebene Felder, „Nachricht schreiben"); wo ein ganzer Eintrag schon ein Link ist (z. B. ein Chat in der Chatliste), öffnet der Klick weiterhin den Chat – keine Links in Links
+- [ ] **AC-32** — Angenommen ein Mitglied ist in einem Einzelchat, wenn es im Chat-Menü „Chat löschen" wählt, dann fragt eine Rückfrage nach, die sagt, dass der Verlauf nur bei ihm verschwindet und die andere Person ihn behält; nach dem Bestätigen verschwindet der Chat aus seiner Liste und es landet in der Chatliste mit der Meldung „Chat gelöscht"; „Abbrechen" ändert nichts
+- [ ] **AC-33** — Angenommen ein Mitglied hat einen Einzelchat gelöscht, wenn danach jemand in diesem Chat schreibt, dann erscheint der Chat wieder in seiner Liste, aber nur mit den Nachrichten ab dem Löschen; die älteren bleiben für ihn verborgen, auch über die Schnittstelle (serverseitig geprüft)
+- [ ] **AC-34** — Angenommen beide Personen haben einen Einzelchat gelöscht und seitdem hat niemand geschrieben, wenn die zweite Person löscht, dann werden der Chat und alle seine Nachrichten endgültig gelöscht *(Datensparsamkeit, Art. 5 Abs. 1 lit. c und e DSGVO)*
 
 ## Edge Cases
 - **EC-1** — Angenommen das Netzwerk fällt beim Senden aus, wenn das Mitglied sendet, dann steht „Nicht gesendet – erneut versuchen" an der Nachricht und der Text geht nicht verloren
@@ -74,6 +79,8 @@
 - **EC-14** — Angenommen ein Gruppenbild ist zu groß oder keine Bilddatei, wenn der Verwalter es hochlädt, dann erscheint eine verständliche Meldung und das bisherige Bild bleibt
 - **EC-15** — Angenommen eine Person hat ihr Konto gelöscht („Ehemaliges Mitglied"), wenn ihr Name im Chat steht, dann ist er nicht anklickbar
 - **EC-16** — Angenommen ein Mitglied klickt auf den eigenen Namen oder das eigene Bild, wenn der Dialog öffnet, dann zeigt er das eigene Profil ohne „Nachricht schreiben"
+- **EC-17** — Angenommen ein Mitglied hat einen Einzelchat gelöscht, wenn es der Person über das Verzeichnis oder die Suche wieder schreibt, dann öffnet sich derselbe Chat leer (ohne die alten Nachrichten); es entsteht kein zweiter
+- **EC-18** — Angenommen die andere Person schreibt genau, während das Mitglied löscht, wenn ihre Nachricht nach dem Löschen ankommt, dann erscheint der Chat mit dieser Nachricht wieder
 
 ## Technical Requirements
 - Datenschutz: Private Nachrichten nie öffentlich, nur Teilnehmende lesen sie (Row Level Security)
@@ -107,3 +114,4 @@
 | Alle Verwalter dürfen die Gruppe löschen und das Gruppenbild ändern (AC-26, AC-27); der Ersteller ist der erste Verwalter | Vom Team gewählt; sonst wäre eine Gruppe nach Austritt oder Kontolöschung des Erstellers nie mehr löschbar | 2026-11-17 |
 | Gruppenbild auf Karte, in der Chatliste und im Chat-Kopf, für alle eingeloggten Mitglieder sichtbar (AC-27); ersetzt „Kategorie-Fläche mit Icon statt Gruppenfoto" vom 2026-11-16 – ohne Bild bleibt die Kategorie-Fläche | Vom Team gewünscht | 2026-11-17 |
 | Profil per Klick auf Name oder Bild als Dialog wie im Verzeichnis (AC-31), wie schon in Insights (PROJ-9 AC-13) | Vom Team gewählt: man bleibt im Chat bzw. Beitrag | 2026-11-17 |
+| Einzelchats lassen sich löschen – nur für die eigene Seite, über das Chat-Menü mit Rückfrage (AC-32, AC-33); haben beide gelöscht, verschwindet der Chat ganz (AC-34) | Vom Team gewählt; niemand verliert ungefragt den Verlauf der anderen Person | 2026-11-17 |

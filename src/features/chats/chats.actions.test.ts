@@ -2,6 +2,7 @@ import {
   anfrageBeantworten,
   einzelchatOeffnen,
   gruppeBeitreten,
+  chatLoeschen,
   gruppeErstellen,
   gruppeLoeschen,
   gruppenbildEntfernen,
@@ -270,5 +271,26 @@ describe("personMelden", () => {
   it("verlangt einen Grund", async () => {
     expect((await personMelden(leer, formular({ chatId: CHAT, gemeldetId: LISA, grund: "doof" }))).feldFehler).toHaveProperty("grund")
     expect(m.rpc).not.toHaveBeenCalled()
+  })
+})
+
+describe("chatLoeschen (AC-32)", () => {
+  it("löscht den Einzelchat für mich und führt zur Chatliste", async () => {
+    m.rpc.mockResolvedValue({ data: null, error: null })
+    await expect(chatLoeschen(CHAT)).rejects.toThrow("REDIRECT:/dashboard/chats?hinweis=chat-geloescht")
+    expect(m.rpc).toHaveBeenCalledWith("chat_loeschen", { p_chat: CHAT })
+  })
+
+  it("meldet verständlich, wenn es nicht geht, und prüft die ID vorher", async () => {
+    m.rpc.mockResolvedValue({ data: null, error: { message: "nicht_erlaubt", code: "42501" } })
+    expect(await chatLoeschen(CHAT)).toEqual({ status: "fehler", meldung: "Das geht hier leider nicht." })
+    m.rpc.mockClear()
+    expect((await chatLoeschen("keine-id")).status).toBe("fehler")
+    expect(m.rpc).not.toHaveBeenCalled()
+  })
+
+  it("schickt Ausgeloggte zur Anmeldung", async () => {
+    m.nutzer.mockResolvedValue(null)
+    await expect(chatLoeschen(CHAT)).rejects.toThrow("REDIRECT:/anmelden")
   })
 })

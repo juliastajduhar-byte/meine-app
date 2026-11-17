@@ -265,6 +265,17 @@ export async function gruppeBearbeiten(chatId: string, _vorher: ChatZustand, for
   return { status: 'erfolg', meldung: 'Gespeichert.' }
 }
 
+/** AC-32 to AC-34: a direct chat disappears for the caller only; the database removes it once both did. */
+export async function chatLoeschen(chatId: string): Promise<ChatZustand> {
+  await eingeloggt()
+  if (!gruppenId.safeParse(chatId).success) return { status: 'fehler', meldung: NICHT_ERLAUBT }
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('chat_loeschen', { p_chat: chatId })
+  if (error) return { status: 'fehler', meldung: alsMeldung(error) }
+  revalidatePath('/dashboard', 'layout')
+  redirect('/dashboard/chats?hinweis=chat-geloescht')
+}
+
 /** AC-7: also withdraws an open request. */
 export async function gruppeVerlassen(chatId: string): Promise<ChatZustand> {
   await eingeloggt()

@@ -60,6 +60,21 @@
 - [x] T27  Migration ins Test-Projekt übertragen; mit dem öffentlichen Schlüssel prüfen: Gruppenbilder für Besucher gesperrt, Funktionen für Besucher gesperrt  · files: —  · → AC-28
 - [x] T28  Prüfen: `npm run check`, Browser mit zwei Mitgliedern (Mitgliederliste, Bild setzen/ersetzen/entfernen, Gruppe löschen, Profil per Klick, 360 px)  · files: —  · → AC-25 bis AC-31, EC-12 bis EC-16
 
+## Erweiterung 2026-11-17: Einzelchat löschen
+
+### Stufe 10 — Daten
+
+- [x] T29  Migration: `chat_teilnahmen.geloescht_am`, Hilfsfunktion „mein Löschzeitpunkt", Zeilenregel für `nachrichten` nur ab dem Löschzeitpunkt, `meine_chats()` und `anzahl_ungelesen()` lassen gelöschte Chats ohne neue Nachricht weg, Funktion `chat_loeschen` (sperrt die Chat-Zeile, löscht endgültig, wenn alle gelöscht haben)  · files: supabase/migrations/20261117180000_chat_loeschen.sql  · → AC-32, AC-33, AC-34, EC-17, EC-18
+
+### Stufe 11 — Aktion und Oberfläche
+
+- [x] T30 [P]  Aktion `chatLoeschen` + Tests; Hinweis „Chat gelöscht"  · files: src/features/chats/chats.actions.ts, src/features/chats/chats.actions.test.ts, src/components/rueckmeldung.tsx  · → AC-32
+- [x] T31 [P]  `ChatLoeschenDialog` und Menüeintrag „Chat löschen" im Einzelchat + Tests  · files: src/features/chats/chat-loeschen-dialog.tsx, src/features/chats/chat-loeschen-dialog.test.tsx, src/features/chats/chat-fenster.tsx, src/features/chats/chat-fenster.test.tsx  · → AC-32
+
+### Stufe 12 — Abschluss
+
+- [ ] T32  Migration ins Test-Projekt; als Besucher prüfen; `npm run check`; Browser-Prüfung (durch das Team)  · files: —  · → AC-32, AC-33, AC-34, EC-17, EC-18
+
 ## Parallelisierung
 
 - Stufen sind Schranken; `[P]`-Aufgaben einer Stufe teilen keine Dateien.
