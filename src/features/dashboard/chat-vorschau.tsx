@@ -46,7 +46,7 @@ export function ChatVorschau({ chats, jetzt }: { chats: ChatEintrag[]; jetzt: Da
             <h2 id="chat-vorschau-titel" className="text-lg font-semibold">
               Deine ungelesenen Chats
             </h2>
-            <p className="text-sm text-muted-foreground">{zusammenfassung(alle.length)}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{zusammenfassung(alle.length)}</p>
           </div>
           {chats.length > 0 && (
             <Link href="/dashboard/chats" className="shrink-0 text-sm font-medium underline underline-offset-4 hover:text-primary">

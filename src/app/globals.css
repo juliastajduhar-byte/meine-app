@@ -126,7 +126,9 @@
     font-weight: 300;
     text-transform: lowercase;
     letter-spacing: -0.035em;
-    line-height: 0.88;
+    /* 1, not tighter: Oswald's descenders (g, p, y) must stay inside the line box, or the next line or the
+       text below runs into them. */
+    line-height: 1;
     overflow-wrap: anywhere;
   }
   /* Small uppercase meta lines and labels. */
