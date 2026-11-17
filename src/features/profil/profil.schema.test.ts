@@ -1,10 +1,10 @@
-import { fotoDatei, profilEingabe, type ProfilFormularWerte } from "./profil.schema"
+import { fotoDatei, profilEingabe, type ProfilFormularWerte, hoechstesAnfangsjahr } from "./profil.schema"
 
 const gueltig: ProfilFormularWerte = {
   vorname: " Lea ",
   nachname: "Weber",
   studiengang: "MMK",
-  abschlussjahr: "2024",
+  anfangsjahr: "2024",
   beruf: "",
   stadt: "Mannheim",
   kurzvorstellung: "",
@@ -23,14 +23,21 @@ function fehlerAn(werte: Partial<ProfilFormularWerte>) {
 describe("profilEingabe", () => {
   it("nimmt ein gültiges Profil an und macht es speicherfertig (AC-2)", () => {
     const r = profilEingabe.parse(gueltig)
-    expect(r).toMatchObject({ vorname: "Lea", abschlussjahr: 2024, beruf: null, linkedin: null, interessen: ["UX"] })
+    expect(r).toMatchObject({ vorname: "Lea", anfangsjahr: 2024, beruf: null, linkedin: null, interessen: ["UX"] })
   })
 
   it("meldet fehlende Pflichtfelder am jeweiligen Feld (AC-3)", () => {
     expect(fehlerAn({ vorname: "  ", nachname: "" })).toEqual(["vorname", "nachname"])
     expect(fehlerAn({ studiengang: "XYZ" as never })).toEqual(["studiengang"])
-    expect(fehlerAn({ abschlussjahr: "1989" })).toEqual(["abschlussjahr"])
-    expect(fehlerAn({ abschlussjahr: "abc" })).toEqual(["abschlussjahr"])
+    expect(fehlerAn({ anfangsjahr: "1989" })).toEqual(["anfangsjahr"])
+    expect(fehlerAn({ anfangsjahr: "abc" })).toEqual(["anfangsjahr"])
+  })
+
+  it("nimmt als Jahrgang höchstens das nächste Jahr an (PROJ-4 AC-22)", () => {
+    const naechstes = new Date().getFullYear() + 1
+    expect(fehlerAn({ anfangsjahr: String(naechstes) })).toEqual([])
+    expect(fehlerAn({ anfangsjahr: String(naechstes + 1) })).toEqual(["anfangsjahr"])
+    expect(hoechstesAnfangsjahr(new Date("2026-11-17"))).toBe(2027)
   })
 
   it("erlaubt nur eine Stadt, keine Adresse (AC-6)", () => {

@@ -152,3 +152,10 @@ none – Foto-Speicher, Zugriffsregeln und Spalten kommen per Migration (`supaba
 - **Vorschau (AC-18):** Button „Vorschau" im Formular öffnet die Profilkarte in einem Dialog, gebaut aus den aktuellen Formularwerten und dem Entwurfsfoto, mit `sichtbareFelder` wie für andere.
 - **Dialoge:** Der Schließen-Knopf aller Dialoge ist größer (40 px, rund, X 20 px).
 - Neue Abhängigkeit: `react-easy-crop` (MIT, ohne weitere Abhängigkeiten).
+
+## Erweiterung 2026-11-17: Jahrgang (Studienbeginn) statt Abschlussjahr (AC-22, AC-23)
+
+- Migration `supabase/migrations/20261117200000_jahrgang_studienbeginn.sql`: Spalte `abschlussjahr` heißt `anfangsjahr` (Pflicht, Jahr 1990 bis nächstes Jahr); vorhandene Werte minus 3; Sicht `profile_fuer_mitglieder` und `profil_vollstaendig()` neu mit `anfangsjahr`. Das Spaltenrecht zum Ändern geht mit der Umbenennung mit.
+- Code: Feld heißt überall `anfangsjahr`; Formular-Feld „Jahrgang (Studienbeginn)", Beispiel „z. B. 2024", Meldung „Bitte gib das Jahr deines Studienbeginns ein (1990 bis ‹nächstes Jahr›), z. B. 2024."; Anzeigen bleiben „Jahrgang 2024" (Profil, Verzeichnis, Dialog, Filter, Insights-Autor).
+- Betroffen: `src/features/profil/` (Schema, Regeln, Formular, Karte, Aktionen, Daten), `src/features/mitglieder/` (Regeln, Daten, Liste), `src/features/wissen/wissen.data.ts` und die zugehörigen Tests.
+- Umsetzung 2026-11-17: Migration im Test-Projekt; vorhandene Jahrgänge um 3 zurückgerechnet. Sicht `profile_fuer_mitglieder` für Besucher weiter gesperrt (42501). Offen: Browser-Prüfung durch das Team (T14).

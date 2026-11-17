@@ -9,7 +9,7 @@ export type Mitglied = {
   vorname: string
   nachname: string
   studiengang: "MMK" | "MPG"
-  abschlussjahr: number
+  anfangsjahr: number
   /** Only when the member released it – the view leaves it empty otherwise (AC-8). */
   stadt: string | null
   beruf: string | null
@@ -43,7 +43,7 @@ export function mitgliederFiltern(alle: Mitglied[], filter: VerzeichnisFilter, o
     (m) =>
       (!begriff || name(m).includes(begriff)) &&
       (filter.studiengang === "alle" || m.studiengang === filter.studiengang) &&
-      (!filter.jahrgang || String(m.abschlussjahr) === filter.jahrgang) &&
+      (!filter.jahrgang || String(m.anfangsjahr) === filter.jahrgang) &&
       (!stadt || (erkenneStadt(m.stadt)?.name ?? m.stadt) === stadt) &&
       (!region || regionVon(m.stadt)?.name === region)
   )
@@ -86,7 +86,7 @@ export function filterOptionen(alle: Mitglied[]): { staedte: string[]; jahrgaeng
   for (const m of alle) {
     const stadt = erkenneStadt(m.stadt)?.name ?? m.stadt?.trim()
     if (stadt) staedte.add(stadt)
-    jahrgaenge.add(m.abschlussjahr)
+    jahrgaenge.add(m.anfangsjahr)
   }
   return {
     staedte: [...staedte].sort((a, b) => a.localeCompare(b, "de")),

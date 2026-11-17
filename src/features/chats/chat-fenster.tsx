@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils"
 import { MitgliedLink } from "@/features/mitglieder/mitglied-link"
 import { aeltereLaden, alsGelesenMarkieren, gruppeVerlassen, nachrichtSenden, stummschalten } from "./chats.actions"
 import type { ChatDetail, Nachricht } from "./chats.data"
+import { KURZHINWEIS } from "./chat-hinweis"
 import { ChatLoeschenDialog } from "./chat-loeschen-dialog"
 import { anzeigeName, datumTrenner, sortiereNachrichten, uhrzeit } from "./chats.rules"
 import { GruppenMitglieder } from "./gruppen-mitglieder"
@@ -251,7 +252,7 @@ export function ChatFenster({
           </Link>
         </p>
       ) : (
-        <NachrichtEingabe onSenden={(text) => void schicken(text, crypto.randomUUID())} />
+        <NachrichtEingabe vermerk={KURZHINWEIS} onSenden={(text) => void schicken(text, crypto.randomUUID())} />
       )}
 
       {chat.art === "gruppe" && (

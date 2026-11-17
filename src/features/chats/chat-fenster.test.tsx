@@ -147,7 +147,7 @@ describe("ChatFenster", () => {
   })
 
   it("öffnet im Einzelchat per Klick auf Name oder Bild das Profil (AC-31)", async () => {
-    m.profil.mockResolvedValue({ id: "u-2", vorname: "Lisa", nachname: "Müller", studiengang: "MMK", abschlussjahr: 2023, stadt: null, beruf: "Agentur", kurzvorstellung: null, interessen: [], linkedin: null, fotoAdresse: null })
+    m.profil.mockResolvedValue({ id: "u-2", vorname: "Lisa", nachname: "Müller", studiengang: "MMK", anfangsjahr: 2023, stadt: null, beruf: "Agentur", kurzvorstellung: null, interessen: [], linkedin: null, fotoAdresse: null })
     zeige()
     expect(screen.getByRole("button", { name: "Profil von Lisa Müller" })).toBeInTheDocument()
     await act(async () => fireEvent.click(within(screen.getByRole("heading", { level: 1 })).getByRole("button", { name: "Lisa Müller" })))
@@ -201,5 +201,11 @@ describe("ChatFenster", () => {
     fireEvent.pointerDown(screen.getByRole("button", { name: "Chat-Optionen" }), { button: 0, ctrlKey: false })
     await screen.findByRole("menuitem", { name: "Mitglieder" })
     expect(screen.queryByRole("menuitem", { name: "Chat löschen" })).toBeNull()
+  })
+
+  it("zeigt über dem Eingabefeld dauerhaft den Hinweis zu sensiblen Daten (AC-38)", () => {
+    zeige()
+    expect(screen.getByText("Nicht Ende-zu-Ende verschlüsselt – teil hier keine sensiblen Daten.")).toBeInTheDocument()
+    expect(screen.getByRole("textbox")).toHaveAccessibleDescription(/Nicht Ende-zu-Ende verschlüsselt/)
   })
 })

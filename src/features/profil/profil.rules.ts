@@ -7,7 +7,7 @@ export type Profil = {
   vorname: string | null
   nachname: string | null
   studiengang: Studiengang | null
-  abschlussjahr: number | null
+  anfangsjahr: number | null
   beruf: string | null
   stadt: string | null
   kurzvorstellung: string | null
@@ -22,8 +22,8 @@ export type Profil = {
 export const MAX_INTERESSEN = 10
 
 /** Required fields from AC-2; the dashboard's profile hint (PROJ-5 AC-6) uses the same rule. */
-export function istVollstaendig(p: Pick<Profil, "vorname" | "nachname" | "studiengang" | "abschlussjahr">): boolean {
-  return Boolean(p.vorname && p.nachname && p.studiengang && p.abschlussjahr)
+export function istVollstaendig(p: Pick<Profil, "vorname" | "nachname" | "studiengang" | "anfangsjahr">): boolean {
+  return Boolean(p.vorname && p.nachname && p.studiengang && p.anfangsjahr)
 }
 
 export type SichtbaresProfil = Omit<Profil, "stadtSichtbar" | "berufSichtbar" | "linkedinSichtbar">

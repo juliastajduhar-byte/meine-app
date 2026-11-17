@@ -4,7 +4,7 @@ const profil: Profil = {
   vorname: "Lea",
   nachname: "Weber",
   studiengang: "MMK",
-  abschlussjahr: 2024,
+  anfangsjahr: 2024,
   beruf: "Social Media Managerin",
   stadt: "Mannheim",
   kurzvorstellung: "Hallo!",
@@ -17,11 +17,11 @@ const profil: Profil = {
 }
 
 describe("istVollstaendig", () => {
-  it("verlangt Vorname, Nachname, Studiengang und Abschlussjahr (AC-2)", () => {
+  it("verlangt Vorname, Nachname, Studiengang und Anfangsjahr (AC-2)", () => {
     expect(istVollstaendig(profil)).toBe(true)
     expect(istVollstaendig({ ...profil, nachname: null })).toBe(false)
     expect(istVollstaendig({ ...profil, studiengang: null })).toBe(false)
-    expect(istVollstaendig({ ...profil, abschlussjahr: null })).toBe(false)
+    expect(istVollstaendig({ ...profil, anfangsjahr: null })).toBe(false)
   })
 })
 

@@ -55,7 +55,7 @@ const gueltig = {
   vorname: "Lea",
   nachname: "Weber",
   studiengang: "MMK",
-  abschlussjahr: "2024",
+  anfangsjahr: "2024",
   stadt: "Mannheim",
   interessen: ["UX", " ux "],
   berufSichtbar: "on",
@@ -80,9 +80,9 @@ describe("profilSpeichern", () => {
   })
 
   it("speichert nichts und meldet Fehler am Feld, wenn Pflichtfelder fehlen (AC-3)", async () => {
-    const z = await profilSpeichern(leer, formular({ ...gueltig, vorname: "", abschlussjahr: "20" }))
+    const z = await profilSpeichern(leer, formular({ ...gueltig, vorname: "", anfangsjahr: "20" }))
     expect(z.status).toBe("fehler")
-    expect(Object.keys(z.feldFehler ?? {})).toEqual(["vorname", "abschlussjahr"])
+    expect(Object.keys(z.feldFehler ?? {})).toEqual(["vorname", "anfangsjahr"])
     expect(m.update).not.toHaveBeenCalled()
   })
 
@@ -92,7 +92,7 @@ describe("profilSpeichern", () => {
     expect(m.update).toHaveBeenCalledWith(
       expect.objectContaining({
         vorname: "Lea",
-        abschlussjahr: 2024,
+        anfangsjahr: 2024,
         interessen: ["UX"],
         stadt_sichtbar: false,
         beruf_sichtbar: true,

@@ -52,7 +52,7 @@ async function mitAutoren(zeilen: Zeile[], alleBilder = false): Promise<Beitrag[
   const { data } = ids.length
     ? await supabase
         .from('profile_fuer_mitglieder')
-        .select('id, vorname, nachname, studiengang, abschlussjahr, stadt, beruf, kurzvorstellung, interessen, linkedin, foto_pfad')
+        .select('id, vorname, nachname, studiengang, anfangsjahr, stadt, beruf, kurzvorstellung, interessen, linkedin, foto_pfad')
         .in('id', ids)
     : { data: [] }
   const profile = (data ?? []) as ProfilZeile[]

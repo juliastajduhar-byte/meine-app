@@ -6,7 +6,7 @@ const profil: Profil = {
   vorname: "Lea",
   nachname: "Weber",
   studiengang: "MMK",
-  abschlussjahr: 2024,
+  anfangsjahr: 2024,
   beruf: "Social Media Managerin",
   stadt: "Mannheim",
   kurzvorstellung: "<script>alert(1)</script> Hallo!",

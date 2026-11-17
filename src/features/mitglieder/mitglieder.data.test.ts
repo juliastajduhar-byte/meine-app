@@ -27,7 +27,7 @@ describe("alleMitglieder", () => {
   it("liest nur aus der Sicht für Mitglieder und signiert die Fotos (AC-1, AC-8)", async () => {
     m.nutzer.mockResolvedValue({ id: "u-1", email: "lea@web.de" })
     m.antwort = {
-      data: [{ id: "u-2", vorname: "Lisa", nachname: "Müller", studiengang: "MMK", abschlussjahr: 2023, stadt: null, beruf: null, kurzvorstellung: null, interessen: null, linkedin: null, foto_pfad: "u-2/a.webp" }],
+      data: [{ id: "u-2", vorname: "Lisa", nachname: "Müller", studiengang: "MMK", anfangsjahr: 2023, stadt: null, beruf: null, kurzvorstellung: null, interessen: null, linkedin: null, foto_pfad: "u-2/a.webp" }],
       error: null,
     }
     const { mitglieder, ichId } = await alleMitglieder()
@@ -50,7 +50,7 @@ describe("einMitglied (PROJ-7 AC-31)", () => {
   it("liest genau ein Mitglied aus der Sicht und signiert das Foto", async () => {
     m.nutzer.mockResolvedValue({ id: "u-1", email: "lea@web.de" })
     m.von.mockReset()
-    m.einzeln = { data: { id: "u-2", vorname: "Lisa", nachname: "Müller", studiengang: "MMK", abschlussjahr: 2023, stadt: null, beruf: null, kurzvorstellung: null, interessen: ["Film"], linkedin: null, foto_pfad: "u-2/a.webp" }, error: null }
+    m.einzeln = { data: { id: "u-2", vorname: "Lisa", nachname: "Müller", studiengang: "MMK", anfangsjahr: 2023, stadt: null, beruf: null, kurzvorstellung: null, interessen: ["Film"], linkedin: null, foto_pfad: "u-2/a.webp" }, error: null }
     const mitglied = await einMitglied("u-2")
     expect(m.von).toHaveBeenCalledWith("profile_fuer_mitglieder")
     expect(m.eq).toHaveBeenCalledWith("id", "u-2")

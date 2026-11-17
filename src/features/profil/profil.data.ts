@@ -9,13 +9,13 @@ import type { ProfilDaten } from './profil.schema'
 export { FOTO_BUCKET } from '@/lib/supabase/profilfoto'
 
 const SPALTEN =
-  'vorname, nachname, studiengang, abschlussjahr, beruf, stadt, kurzvorstellung, interessen, linkedin, foto_pfad, stadt_sichtbar, beruf_sichtbar, linkedin_sichtbar'
+  'vorname, nachname, studiengang, anfangsjahr, beruf, stadt, kurzvorstellung, interessen, linkedin, foto_pfad, stadt_sichtbar, beruf_sichtbar, linkedin_sichtbar'
 
 type Zeile = {
   vorname: string | null
   nachname: string | null
   studiengang: 'MMK' | 'MPG' | null
-  abschlussjahr: number | null
+  anfangsjahr: number | null
   beruf: string | null
   stadt: string | null
   kurzvorstellung: string | null
@@ -32,7 +32,7 @@ export function ausZeile(z: Zeile): Profil {
     vorname: z.vorname,
     nachname: z.nachname,
     studiengang: z.studiengang,
-    abschlussjahr: z.abschlussjahr,
+    anfangsjahr: z.anfangsjahr,
     beruf: z.beruf,
     stadt: z.stadt,
     kurzvorstellung: z.kurzvorstellung,
@@ -51,7 +51,7 @@ export function zuZeile(d: ProfilDaten) {
     vorname: d.vorname,
     nachname: d.nachname,
     studiengang: d.studiengang,
-    abschlussjahr: d.abschlussjahr,
+    anfangsjahr: d.anfangsjahr,
     beruf: d.beruf,
     stadt: d.stadt,
     kurzvorstellung: d.kurzvorstellung,

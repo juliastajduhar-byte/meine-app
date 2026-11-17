@@ -2,6 +2,7 @@ import {
   anfrageBeantworten,
   einzelchatOeffnen,
   gruppeBeitreten,
+  chatHinweisBestaetigen,
   chatLoeschen,
   gruppeErstellen,
   gruppeLoeschen,
@@ -292,5 +293,24 @@ describe("chatLoeschen (AC-32)", () => {
   it("schickt Ausgeloggte zur Anmeldung", async () => {
     m.nutzer.mockResolvedValue(null)
     await expect(chatLoeschen(CHAT)).rejects.toThrow("REDIRECT:/anmelden")
+  })
+})
+
+describe("Chat-Hinweis (AC-36, AC-37, EC-19, EC-20)", () => {
+  it("speichert die Bestätigung über die Datenbankfunktion", async () => {
+    m.rpc.mockResolvedValue({ data: null, error: null })
+    expect(await chatHinweisBestaetigen()).toEqual({ status: "erfolg" })
+    expect(m.rpc).toHaveBeenCalledWith("chat_hinweis_bestaetigen")
+  })
+
+  it("meldet, wenn das Speichern scheitert", async () => {
+    m.rpc.mockResolvedValue({ data: null, error: { message: "kaputt" } })
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    expect(await chatHinweisBestaetigen()).toEqual({ status: "fehler", meldung: "Das hat nicht geklappt. Bitte versuch es noch einmal." })
+  })
+
+  it("schickt „Nachricht schreiben“ ohne Bestätigung erst zum Hinweis, mit der Person im Gepäck", async () => {
+    m.rpc.mockResolvedValue({ data: null, error: { message: "chat_hinweis_fehlt", code: "42501" } })
+    await expect(einzelchatOeffnen(LISA)).rejects.toThrow(`REDIRECT:/dashboard/chats?mit=${LISA}`)
   })
 })

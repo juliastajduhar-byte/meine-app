@@ -10,7 +10,7 @@ const LISA = {
   vorname: "Lisa",
   nachname: "Müller",
   studiengang: "MMK" as const,
-  abschlussjahr: 2023,
+  anfangsjahr: 2023,
   stadt: null,
   beruf: "Agentur",
   kurzvorstellung: null,

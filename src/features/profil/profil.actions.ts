@@ -60,7 +60,7 @@ export async function profilSpeichern(_vorher: ProfilZustand, formData: FormData
     vorname: text(formData, 'vorname'),
     nachname: text(formData, 'nachname'),
     studiengang: text(formData, 'studiengang'),
-    abschlussjahr: text(formData, 'abschlussjahr'),
+    anfangsjahr: text(formData, 'anfangsjahr'),
     beruf: text(formData, 'beruf'),
     stadt: text(formData, 'stadt'),
     kurzvorstellung: text(formData, 'kurzvorstellung'),

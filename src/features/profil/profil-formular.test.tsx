@@ -19,7 +19,7 @@ const profil: Profil = {
   vorname: "Lea",
   nachname: "Weber",
   studiengang: "MMK",
-  abschlussjahr: 2024,
+  anfangsjahr: 2024,
   beruf: null,
   stadt: null,
   kurzvorstellung: null,
@@ -36,9 +36,11 @@ beforeEach(() => Object.values(m).forEach((f) => f.mockReset()))
 describe("ProfilFormular", () => {
   it("markiert die Pflichtfelder und hat Beispieltexte (AC-2)", () => {
     render(<ProfilFormular profil={null} fotoAdresse={null} initialen="L" />)
-    for (const name of ["Vorname", "Nachname", "Abschlussjahr"]) {
+    for (const name of ["Vorname", "Nachname", "Jahrgang \\(Studienbeginn\\)"]) {
       expect(screen.getByLabelText(new RegExp(`^${name}`))).toHaveAttribute("aria-required", "true")
     }
+    // PROJ-4 AC-22: the year studies began.
+    expect(screen.getByLabelText(/^Jahrgang \(Studienbeginn\)/)).toHaveAttribute("placeholder", "z. B. 2024")
     expect(screen.getByRole("radiogroup")).toHaveAttribute("aria-required", "true")
     expect(screen.getByLabelText(/^Vorname/)).toHaveAttribute("placeholder", "z. B. Lea")
   })

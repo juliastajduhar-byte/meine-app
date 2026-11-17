@@ -16,6 +16,7 @@
 - Als Verwalter möchte ich der Gruppe ein Bild geben und sie löschen können, wenn sie nicht mehr gebraucht wird.
 - Als Mitglied möchte ich mit einem Klick auf Name oder Bild das Profil einer Person sehen.
 - Als Mitglied möchte ich einen Einzelchat aus meiner Liste löschen können, wenn ich ihn nicht mehr brauche.
+- Als Mitglied möchte ich vor dem ersten Chat wissen, dass Nachrichten nicht Ende-zu-Ende verschlüsselt sind und was ich dort besser nicht teile.
 
 ## Out of Scope
 - Audio- und Videoanrufe, Dateianhänge (nur Text)
@@ -61,6 +62,10 @@
 - [ ] **AC-32** — Angenommen ein Mitglied ist in einem Einzelchat, wenn es im Chat-Menü „Chat löschen" wählt, dann fragt eine Rückfrage nach, die sagt, dass der Verlauf nur bei ihm verschwindet und die andere Person ihn behält; nach dem Bestätigen verschwindet der Chat aus seiner Liste und es landet in der Chatliste mit der Meldung „Chat gelöscht"; „Abbrechen" ändert nichts
 - [ ] **AC-33** — Angenommen ein Mitglied hat einen Einzelchat gelöscht, wenn danach jemand in diesem Chat schreibt, dann erscheint der Chat wieder in seiner Liste, aber nur mit den Nachrichten ab dem Löschen; die älteren bleiben für ihn verborgen, auch über die Schnittstelle (serverseitig geprüft)
 - [ ] **AC-34** — Angenommen beide Personen haben einen Einzelchat gelöscht und seitdem hat niemand geschrieben, wenn die zweite Person löscht, dann werden der Chat und alle seine Nachrichten endgültig gelöscht *(Datensparsamkeit, Art. 5 Abs. 1 lit. c und e DSGVO)*
+- [ ] **AC-35** — Angenommen ein Mitglied hat den Chat-Hinweis noch nicht bestätigt, wenn es „Chats" oder „Gruppenchats" (oder einen einzelnen Chat) öffnet, dann sieht es statt Liste, Nachrichten und Gruppen nur einen Hinweis: Nachrichten sind auf dem Weg und auf dem Server geschützt, aber nicht Ende-zu-Ende verschlüsselt; keine sensiblen Daten wie Bankverbindungen, Passwörter, Ausweis- oder Gesundheitsdaten teilen; Link zur Datenschutzerklärung; Knopf „Verstanden, weiter" *(aus der Datenschutz-Prüfung, Art. 13 DSGVO)*
+- [ ] **AC-36** — Angenommen das Mitglied klickt „Verstanden, weiter", wenn die Bestätigung gespeichert ist, dann öffnet sich die Chat-Funktion und der Hinweis erscheint für dieses Konto nicht mehr; der Zeitpunkt wird am Profil gespeichert und verschwindet mit dem Konto
+- [ ] **AC-37** — Angenommen ein Mitglied hat den Hinweis nicht bestätigt, wenn es über die Schnittstelle Chats lesen, Nachrichten senden, einen Chat öffnen oder einer Gruppe beitreten will, dann wird das serverseitig abgelehnt
+- [ ] **AC-38** — Angenommen der Hinweis ist bestätigt, wenn ein Mitglied in einem Chat schreibt, dann steht über dem Eingabefeld dauerhaft ein kurzer Hinweis „Nicht Ende-zu-Ende verschlüsselt – teil hier keine sensiblen Daten."
 
 ## Edge Cases
 - **EC-1** — Angenommen das Netzwerk fällt beim Senden aus, wenn das Mitglied sendet, dann steht „Nicht gesendet – erneut versuchen" an der Nachricht und der Text geht nicht verloren
@@ -81,6 +86,8 @@
 - **EC-16** — Angenommen ein Mitglied klickt auf den eigenen Namen oder das eigene Bild, wenn der Dialog öffnet, dann zeigt er das eigene Profil ohne „Nachricht schreiben"
 - **EC-17** — Angenommen ein Mitglied hat einen Einzelchat gelöscht, wenn es der Person über das Verzeichnis oder die Suche wieder schreibt, dann öffnet sich derselbe Chat leer (ohne die alten Nachrichten); es entsteht kein zweiter
 - **EC-18** — Angenommen die andere Person schreibt genau, während das Mitglied löscht, wenn ihre Nachricht nach dem Löschen ankommt, dann erscheint der Chat mit dieser Nachricht wieder
+- **EC-19** — Angenommen das Speichern der Bestätigung scheitert, wenn das Mitglied „Verstanden, weiter" klickt, dann bleibt der Hinweis stehen und es erscheint „Das hat nicht geklappt. Bitte versuch es noch einmal."
+- **EC-20** — Angenommen das Mitglied kommt über „Nachricht schreiben" (Verzeichnis, Profil-Dialog) zum ersten Mal in die Chats, wenn es den Hinweis noch nicht bestätigt hat, dann sieht es zuerst den Hinweis und nach dem Bestätigen den gewünschten Chat
 
 ## Technical Requirements
 - Datenschutz: Private Nachrichten nie öffentlich, nur Teilnehmende lesen sie (Row Level Security)
@@ -115,3 +122,4 @@
 | Gruppenbild auf Karte, in der Chatliste und im Chat-Kopf, für alle eingeloggten Mitglieder sichtbar (AC-27); ersetzt „Kategorie-Fläche mit Icon statt Gruppenfoto" vom 2026-11-16 – ohne Bild bleibt die Kategorie-Fläche | Vom Team gewünscht | 2026-11-17 |
 | Profil per Klick auf Name oder Bild als Dialog wie im Verzeichnis (AC-31), wie schon in Insights (PROJ-9 AC-13) | Vom Team gewählt: man bleibt im Chat bzw. Beitrag | 2026-11-17 |
 | Einzelchats lassen sich löschen – nur für die eigene Seite, über das Chat-Menü mit Rückfrage (AC-32, AC-33); haben beide gelöscht, verschwindet der Chat ganz (AC-34) | Vom Team gewählt; niemand verliert ungefragt den Verlauf der anderen Person | 2026-11-17 |
+| Vor dem ersten Chat einmal pro Konto ein Hinweis zur fehlenden Ende-zu-Ende-Verschlüsselung und zu sensiblen Daten, ohne Bestätigung keine Chat-Funktion (AC-35 bis AC-38) | Vom Team gewünscht; Transparenz (Art. 13 DSGVO) und Schutz vor dem Teilen sensibler Daten | 2026-11-17 |

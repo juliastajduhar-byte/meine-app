@@ -1,4 +1,4 @@
-import { chatKennzahlen, chatMitNachrichten, gruppeExistiert, gruppenUebersicht, gruppenVerwaltung, meineChats, mitgliederSuchen } from "./chats.data"
+import { chatHinweisBestaetigt, chatKennzahlen, chatMitNachrichten, gruppeExistiert, gruppenUebersicht, gruppenVerwaltung, meineChats, mitgliederSuchen } from "./chats.data"
 
 const m = vi.hoisted(() => ({
   nutzer: vi.fn(),
@@ -147,5 +147,17 @@ describe("chatKennzahlen", () => {
     })
     m.tabellen.profile_fuer_mitglieder = { count: 248 }
     expect(await chatKennzahlen()).toEqual({ aktiveChats: 1, gruppenchats: 2, mitglieder: 248 })
+  })
+})
+
+describe("chatHinweisBestaetigt (AC-35, AC-36)", () => {
+  it("liest den Zeitpunkt aus dem eigenen Profil", async () => {
+    m.tabellen.profiles = { data: { chat_hinweis_bestaetigt_am: "2026-11-17T10:00:00Z" }, error: null }
+    expect(await chatHinweisBestaetigt()).toBe(true)
+    expect(m.eq).toHaveBeenCalledWith("profiles", "id", "u-1")
+    m.tabellen.profiles = { data: { chat_hinweis_bestaetigt_am: null }, error: null }
+    expect(await chatHinweisBestaetigt()).toBe(false)
+    m.nutzer.mockResolvedValue(null)
+    expect(await chatHinweisBestaetigt()).toBe(false)
   })
 })

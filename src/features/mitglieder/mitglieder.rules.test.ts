@@ -7,7 +7,7 @@ function mitglied(id: string, werte: Partial<Mitglied>): Mitglied {
     vorname: "Vor",
     nachname: id,
     studiengang: "MMK",
-    abschlussjahr: 2023,
+    anfangsjahr: 2023,
     stadt: null,
     beruf: null,
     kurzvorstellung: null,
@@ -19,9 +19,9 @@ function mitglied(id: string, werte: Partial<Mitglied>): Mitglied {
 }
 
 const alle = [
-  mitglied("a", { vorname: "Lisa", nachname: "Müller", stadt: "Mannheim", abschlussjahr: 2023 }),
-  mitglied("b", { vorname: "Jonas", nachname: "Weber", stadt: "mannheim", studiengang: "MPG", abschlussjahr: 2022 }),
-  mitglied("c", { vorname: "Sophie", nachname: "Reinhardt", stadt: "Muenchen", studiengang: "MPG", abschlussjahr: 2024 }),
+  mitglied("a", { vorname: "Lisa", nachname: "Müller", stadt: "Mannheim", anfangsjahr: 2023 }),
+  mitglied("b", { vorname: "Jonas", nachname: "Weber", stadt: "mannheim", studiengang: "MPG", anfangsjahr: 2022 }),
+  mitglied("c", { vorname: "Sophie", nachname: "Reinhardt", stadt: "Muenchen", studiengang: "MPG", anfangsjahr: 2024 }),
   mitglied("d", { vorname: "Max", nachname: "Fischer", stadt: "Hintertupfingen" }),
   mitglied("e", { vorname: "Anna", nachname: "Schmidt", stadt: null }),
 ]

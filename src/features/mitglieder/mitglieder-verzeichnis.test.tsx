@@ -8,12 +8,12 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: m.replace, refr
 vi.mock("@/features/chats/chats.actions", () => ({ einzelchatOeffnen: vi.fn() }))
 
 function mitglied(id: string, werte: Partial<Mitglied>): Mitglied {
-  return { id, vorname: "Vor", nachname: id, studiengang: "MMK", abschlussjahr: 2023, stadt: null, beruf: null, kurzvorstellung: null, interessen: [], linkedin: null, fotoAdresse: null, ...werte }
+  return { id, vorname: "Vor", nachname: id, studiengang: "MMK", anfangsjahr: 2023, stadt: null, beruf: null, kurzvorstellung: null, interessen: [], linkedin: null, fotoAdresse: null, ...werte }
 }
 
 const alle = [
   mitglied("a", { vorname: "Lisa", nachname: "Müller", stadt: "Mannheim" }),
-  mitglied("b", { vorname: "Jonas", nachname: "Weber", stadt: "Mannheim", studiengang: "MPG", abschlussjahr: 2022 }),
+  mitglied("b", { vorname: "Jonas", nachname: "Weber", stadt: "Mannheim", studiengang: "MPG", anfangsjahr: 2022 }),
   mitglied("c", { vorname: "Sophie", nachname: "Reinhardt", stadt: "Berlin" }),
   mitglied("e", { vorname: "Max", nachname: "Fischer", stadt: "Heidelberg" }),
   mitglied("d", { vorname: "Anna", nachname: "Schmidt" }),

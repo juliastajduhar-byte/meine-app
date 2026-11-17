@@ -75,6 +75,13 @@
 
 - [x] T32  Migration ins Test-Projekt; als Besucher prüfen; `npm run check`; Browser-Prüfung (durch das Team)  · files: —  · → AC-32, AC-33, AC-34, EC-17, EC-18
 
+## Erweiterung 2026-11-17: Datenschutz-Hinweis vor den Chats
+
+- [x] T33  Migration: `profiles.chat_hinweis_bestaetigt_am`, `chat_hinweis_bestaetigen()`, Prüfung in `angemeldet()`, `ist_dabei()`, Gruppen-Sicht, `meine_chats()`, `anzahl_ungelesen()`  · files: supabase/migrations/20261117210000_chat_hinweis.sql  · → AC-36, AC-37
+- [x] T34  Daten `chatHinweisBestaetigt`, Aktion `chatHinweisBestaetigen`, `einzelchatOeffnen` leitet ohne Bestätigung zum Hinweis + Tests  · files: src/features/chats/chats.data.ts, src/features/chats/chats.data.test.ts, src/features/chats/chats.actions.ts, src/features/chats/chats.actions.test.ts  · → AC-36, AC-37, EC-19, EC-20
+- [x] T35  Baustein `ChatHinweis`, Sperre in den Layouts von Chats und Gruppenchats, dauerhafter Hinweis über dem Eingabefeld + Tests  · files: src/features/chats/chat-hinweis.tsx, src/features/chats/chat-hinweis.test.tsx, src/app/dashboard/chats/layout.tsx, src/app/dashboard/gruppenchats/layout.tsx, src/features/chats/chat-fenster.tsx  · → AC-35, AC-36, AC-38, EC-19, EC-20
+- [ ] T36  Migration ins Test-Projekt; als Besucher prüfen; `npm run check`; Browser-Prüfung (durch das Team)  · files: —  · → AC-35 bis AC-38
+
 ## Parallelisierung
 
 - Stufen sind Schranken; `[P]`-Aufgaben einer Stufe teilen keine Dateien.

@@ -197,6 +197,21 @@ Keine neuen Pakete. Brevo wird per `fetch` angesprochen.
 
 **Schnittstelle:** `chats.actions` bekommt `chatLoeschen(chatId)` – prüft Anmeldung und ID, ruft `chat_loeschen`, leitet zur Chatliste mit Hinweis. Neue Migration `supabase/migrations/20261117180000_chat_loeschen.sql` (Spalte, Hilfsfunktion, erneuerte Zeilenregel für `nachrichten`, `meine_chats()`, `anzahl_ungelesen()`, `chat_loeschen`). Keine neuen Pakete, keine Umgebungsvariablen, keine Dashboard-Einstellung.
 
+## Erweiterung 2026-11-17: Datenschutz-Hinweis vor den Chats (AC-35 bis AC-38, EC-19, EC-20)
+
+**Daten:** `profiles` bekommt **`chat_hinweis_bestaetigt_am`** (Zeitpunkt, leer = noch nicht bestätigt). Gesetzt nur über die Funktion `chat_hinweis_bestaetigen()` (eigene Zeile, setzt jetzt; Mitglieder haben kein direktes Schreibrecht auf die Spalte). Gelöscht mit dem Konto (hängt am Profil).
+
+**Serverseitig gesperrt (AC-37):** Eine Hilfsfunktion „Hinweis bestätigt?" kommt an die zentralen Stellen, die alle Chat-Wege schon nutzen:
+- `angemeldet()` – von jeder Chat-Funktion (Einzelchat öffnen, Gruppe erstellen/beitreten, senden, löschen …) zuerst gerufen – lehnt ohne Bestätigung mit dem Schlüssel `chat_hinweis_fehlt` ab.
+- `ist_dabei()` – die Zeilenregeln für Chats, Teilnahmen und Nachrichten (und damit Realtime) – liefert ohne Bestätigung „nein".
+- Gruppen-Sicht, `meine_chats()`, `anzahl_ungelesen()` – liefern ohne Bestätigung nichts.
+
+**Oberfläche:** Neuer Baustein `src/features/chats/chat-hinweis.tsx`: Überschrift „Bevor du chattest", drei kurze Punkte (geschützt auf dem Weg und auf dem Server, aber nicht Ende-zu-Ende verschlüsselt; keine Bankverbindungen, Passwörter, Ausweis- oder Gesundheitsdaten; Link zur Datenschutzerklärung), Knopf „Verstanden, weiter" → Aktion `chatHinweisBestaetigen()`, danach Seite neu laden; bei Fehler Meldung (EC-19). Die Layouts von `/dashboard/chats` und `/dashboard/gruppenchats` (und damit alle Unterseiten) zeigen ohne Bestätigung nur diesen Baustein. Über dem Eingabefeld jedes Chats steht dauerhaft „Nicht Ende-zu-Ende verschlüsselt – teil hier keine sensiblen Daten." (AC-38).
+
+**„Nachricht schreiben" ohne Bestätigung (EC-20):** `einzelchatOeffnen` erkennt `chat_hinweis_fehlt` und leitet zu `/dashboard/chats?mit=‹profil-id›`; der Hinweis öffnet nach dem Bestätigen direkt diesen Chat.
+
+**Schnittstelle:** `chats.data` → `chatHinweisBestaetigt()`; `chats.actions` → `chatHinweisBestaetigen()`. Migration `supabase/migrations/20261117210000_chat_hinweis.sql`.
+
 ## Settings the user makes
 
 | Einstellung | Wo | Wert | Warum | Wann |
@@ -231,6 +246,7 @@ Brevo wird erst vor dem Livegang eingerichtet, weil das Konto auf den Studiengan
 | Einzelchat löschen als Löschzeitpunkt je Teilnahme statt Nachrichten zu löschen | „Nur für mich" (AC-32): die andere Person behält alles; die Zeilenregel verbirgt die alten Nachrichten überall gleich | Nachrichten kopieren/markieren je Person | Nachrichten bleiben gespeichert, bis beide gelöscht haben | 2026-11-17 |
 | Endgültiges Löschen, sobald alle Teilnehmenden gelöscht haben und seitdem niemand schrieb (AC-34) | Datensparsamkeit; kein Aufräum-Job nötig | Aufräumen nach Zeitplan | — | 2026-11-17 |
 | Senden und Löschen sperren dieselbe Chat-Zeile (EC-18) | Eine Nachricht kommt entweder vor dem Löschen (verborgen) oder danach (Chat erscheint wieder) an – nie halb | — | — | 2026-11-17 |
+| Chat-Hinweis über `angemeldet()` und `ist_dabei()` durchgesetzt | Diese zwei Funktionen stehen schon an jedem Chat-Weg (Funktionen, Zeilenregeln, Realtime) – eine Stelle statt vieler | jede Funktion einzeln prüfen | Wer bestätigt hat, merkt nichts; vorher ist alles zu | 2026-11-17 |
 | Keine eigene Sendebremse in dieser Fassung | Kein Anmelde-Merkmal, geschlossene Community; Text auf 2000 Zeichen begrenzt | 30 Nachrichten pro Minute | Spam durch ein Mitglied wäre nur über Meldungen greifbar | 2026-11-16 |
 
 ## Open Questions
@@ -259,4 +275,4 @@ Brevo wird erst vor dem Livegang eingerichtet, weil das Konto auf den Studiengan
 - Im Einzelchat öffnet das Bild im Kopf jetzt das Profil (AC-31) statt das Foto groß; groß wird es im Profil-Dialog.
 - Browser-Prüfung (T28) am 2026-11-17 vom Team selbst durchgeklickt (Gruppe mit Bild, Mitglieder, Profil per Klick, Bild ändern/entfernen, falsche Datei, Gruppe löschen) – alles wie erwartet. Die Vorschau im Agenten scheiterte am Bot-Schutz der Anmeldung.
 - Chat löschen (2026-11-17): Migration `20261117180000_chat_loeschen.sql` ins Test-Projekt übertragen; `chat_loeschen` und `mein_loeschzeitpunkt` für Besucher gesperrt (42501), `nachrichten` weiter gesperrt. Ergänzung zum Design: Ein neuer Trigger vor dem Speichern einer Nachricht sperrt die Chat-Zeile und setzt den Zeitstempel erst dann (Uhrzeit des Speicherns statt Beginn der Transaktion) – nur so liegen Senden und Löschen sicher in einer Reihenfolge (EC-18). Browser-Prüfung (T32) am 2026-11-17 vom Team durchgeklickt – alles wie erwartet, Senden funktioniert weiter.
-
+- Chat-Hinweis (2026-11-17): Migration `20261117210000_chat_hinweis.sql` im Test-Projekt; `chat_hinweis_bestaetigen` und `chat_hinweis_ok` für Besucher gesperrt. Der dauerhafte Hinweis steht im Eingabefeld-Bereich und ist dem Textfeld als Beschreibung zugeordnet (Screenreader). Bisherige Konten (auch Testkonten) müssen den Hinweis einmal bestätigen, bevor sie ihre Chats wieder sehen. Offen: Browser-Prüfung durch das Team (T36).

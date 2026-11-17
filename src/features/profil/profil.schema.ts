@@ -8,7 +8,7 @@ export const MELDUNGEN_PROFIL = {
   vorname: "Bitte gib deinen Vornamen ein.",
   nachname: "Bitte gib deinen Nachnamen ein.",
   studiengang: "Bitte wähl deinen Studiengang.",
-  abschlussjahr: "Bitte gib ein Jahr zwischen 1990 und {max} ein, z. B. 2024.",
+  anfangsjahr: "Bitte gib das Jahr deines Studienbeginns ein (1990 bis {max}), z. B. 2024.",
   stadt: "Bitte nur die Stadt angeben, ohne Straße oder Hausnummer.",
   linkedin: "Bitte gib einen LinkedIn-Link ein, der mit https://www.linkedin.com/ beginnt.",
   interesse: "Ein Schlagwort braucht 2 bis 30 Zeichen.",
@@ -25,21 +25,22 @@ function freiwillig(max: number, meldung?: string) {
     .transform(LEER_ZU_NULL)
 }
 
-export function hoechstesAbschlussjahr(heute = new Date()) {
-  return heute.getFullYear() + 5
+/** AC-22: the year studies began – at most next year (people who start soon). */
+export function hoechstesAnfangsjahr(heute = new Date()) {
+  return heute.getFullYear() + 1
 }
 
 export const profilEingabe = z.object({
   vorname: z.string().trim().min(1, { error: MELDUNGEN_PROFIL.vorname }).max(50, { error: "Bitte höchstens 50 Zeichen." }),
   nachname: z.string().trim().min(1, { error: MELDUNGEN_PROFIL.nachname }).max(50, { error: "Bitte höchstens 50 Zeichen." }),
   studiengang: z.enum(["MMK", "MPG"], { error: MELDUNGEN_PROFIL.studiengang }),
-  abschlussjahr: z
+  anfangsjahr: z
     .string()
     .trim()
-    .regex(/^\d{4}$/, { error: MELDUNGEN_PROFIL.abschlussjahr.replace("{max}", String(hoechstesAbschlussjahr())) })
+    .regex(/^\d{4}$/, { error: MELDUNGEN_PROFIL.anfangsjahr.replace("{max}", String(hoechstesAnfangsjahr())) })
     .transform(Number)
-    .refine((jahr) => jahr >= 1990 && jahr <= hoechstesAbschlussjahr(), {
-      error: MELDUNGEN_PROFIL.abschlussjahr.replace("{max}", String(hoechstesAbschlussjahr())),
+    .refine((jahr) => jahr >= 1990 && jahr <= hoechstesAnfangsjahr(), {
+      error: MELDUNGEN_PROFIL.anfangsjahr.replace("{max}", String(hoechstesAnfangsjahr())),
     }),
   beruf: freiwillig(100),
   // City level only (AC-6): no digits, so no street numbers or postcodes.

@@ -11,7 +11,7 @@ function mitglied(i: number, werte: Partial<Mitglied> = {}): Mitglied {
     vorname: `Vor${i}`,
     nachname: `Nach${i}`,
     studiengang: "MMK",
-    abschlussjahr: 2023,
+    anfangsjahr: 2023,
     stadt: null,
     beruf: null,
     kurzvorstellung: null,

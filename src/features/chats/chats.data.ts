@@ -226,6 +226,15 @@ export async function mitgliederSuchen(begriff: string): Promise<Person[]> {
   }))
 }
 
+/** AC-35, AC-36: has the member confirmed the chat notice? Read from the own profile row. */
+export async function chatHinweisBestaetigt(): Promise<boolean> {
+  const nutzer = await angemeldeterNutzer()
+  if (!nutzer) return false
+  const supabase = await createClient()
+  const { data } = await supabase.from('profiles').select('chat_hinweis_bestaetigt_am').eq('id', nutzer.id).maybeSingle<{ chat_hinweis_bestaetigt_am: string | null }>()
+  return Boolean(data?.chat_hinweis_bestaetigt_am)
+}
+
 /** AC-10: number of chats with unread messages (muted ones left out). */
 export async function zaehleUngelesen(): Promise<number> {
   const supabase = await createClient()

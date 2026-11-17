@@ -40,7 +40,7 @@ export function MitgliederListe({ mitglieder, ichId }: { mitglieder: Mitglied[];
                   )}
                 </span>
                 <span className="block truncate text-xs text-muted-foreground">
-                  {m.studiengang} · Jahrgang {m.abschlussjahr}
+                  {m.studiengang} · Jahrgang {m.anfangsjahr}
                 </span>
                 {m.stadt && (
                   <span className="flex items-center gap-1 truncate text-xs text-muted-foreground">

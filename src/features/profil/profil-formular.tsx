@@ -41,7 +41,7 @@ function startwerte(p: Profil | null): ProfilFormularWerte {
     vorname: p?.vorname ?? "",
     nachname: p?.nachname ?? "",
     studiengang: (p?.studiengang ?? "") as ProfilFormularWerte["studiengang"],
-    abschlussjahr: p?.abschlussjahr ? String(p.abschlussjahr) : "",
+    anfangsjahr: p?.anfangsjahr ? String(p.anfangsjahr) : "",
     beruf: p?.beruf ?? "",
     stadt: p?.stadt ?? "",
     kurzvorstellung: p?.kurzvorstellung ?? "",
@@ -56,12 +56,12 @@ function startwerte(p: Profil | null): ProfilFormularWerte {
 /** AC-18: the unsaved form as a profile, for the preview. Loose on purpose – nothing is stored from it. */
 function alsProfil(w: ProfilFormularWerte, fotoPfad: string | null): Profil {
   const leerZuNull = (t: string | undefined) => (t?.trim() ? t.trim() : null)
-  const jahr = Number(w.abschlussjahr)
+  const jahr = Number(w.anfangsjahr)
   return {
     vorname: leerZuNull(w.vorname),
     nachname: leerZuNull(w.nachname),
     studiengang: w.studiengang === "MMK" || w.studiengang === "MPG" ? w.studiengang : null,
-    abschlussjahr: Number.isInteger(jahr) && jahr > 0 ? jahr : null,
+    anfangsjahr: Number.isInteger(jahr) && jahr > 0 ? jahr : null,
     beruf: leerZuNull(w.beruf),
     stadt: leerZuNull(w.stadt),
     kurzvorstellung: leerZuNull(w.kurzvorstellung),
@@ -76,7 +76,7 @@ function alsProfil(w: ProfilFormularWerte, fotoPfad: string | null): Profil {
 
 function alsFormData(w: ProfilFormularWerte) {
   const daten = new FormData()
-  for (const name of ["vorname", "nachname", "studiengang", "abschlussjahr", "beruf", "stadt", "kurzvorstellung", "linkedin"] as const) {
+  for (const name of ["vorname", "nachname", "studiengang", "anfangsjahr", "beruf", "stadt", "kurzvorstellung", "linkedin"] as const) {
     daten.append(name, String(w[name] ?? ""))
   }
   for (const i of w.interessen) daten.append("interessen", i)
@@ -140,7 +140,7 @@ export function ProfilFormular({
   }
 
   function textfeld(
-    name: "vorname" | "nachname" | "abschlussjahr" | "beruf" | "stadt" | "linkedin",
+    name: "vorname" | "nachname" | "anfangsjahr" | "beruf" | "stadt" | "linkedin",
     label: string,
     beispiel: string,
     extra: { pflicht?: boolean; hinweis?: string; autoComplete?: string; inputMode?: "numeric" | "url"; vorschlaege?: string } = {}
@@ -237,7 +237,7 @@ export function ProfilFormular({
           )}
         </fieldset>
 
-        {textfeld("abschlussjahr", "Abschlussjahr", "z. B. 2024", {
+        {textfeld("anfangsjahr", "Jahrgang (Studienbeginn)", "z. B. 2024", {
           pflicht: true,
           inputMode: "numeric",
           hinweis: "Noch im Studium? Dann dein voraussichtliches Jahr.",

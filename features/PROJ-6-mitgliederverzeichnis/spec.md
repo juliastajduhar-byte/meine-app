@@ -60,3 +60,4 @@
 | Liste und Karte nebeneinander statt Umschalter (AC-1, AC-3) | Wireframe | 2026-11-16 |
 | Kein komplettes Ausblenden aus dem Verzeichnis; der Standort-Schalter im Profil entscheidet über die Karte | Vom Team entschieden | 2026-11-16 |
 | Städte im Umkreis von 25 km zu einem Ballungsraum zusammengefasst (AC-5, AC-13) | Nahe Städte (Mannheim/Heidelberg) überdeckten sich sonst auf der Karte; das Team wollte Ballungsräume sehen | 2026-11-16 |
+| Der Filter „Jahrgang" meint das Jahr des Studienbeginns (PROJ-4 AC-22) | Umstellung im Profil, 2026-11-17 | 2026-11-17 |

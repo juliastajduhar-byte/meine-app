@@ -85,6 +85,8 @@ export async function einzelchatOeffnen(profilId: string): Promise<ChatZustand> 
   await eingeloggt()
   const supabase = await createClient()
   const { data, error } = await supabase.rpc('einzelchat_oeffnen', { p_mit: profilId })
+  // EC-20: first the chat notice, then straight on to this chat.
+  if (error?.message?.includes('chat_hinweis_fehlt')) redirect(`/dashboard/chats?mit=${encodeURIComponent(profilId)}`)
   if (error || typeof data !== 'string') {
     if (error) protokolliere('einzelchat', error.message)
     return { status: 'fehler', meldung: error ? alsMeldung(error) : TECHNISCH }
@@ -263,6 +265,19 @@ export async function gruppeBearbeiten(chatId: string, _vorher: ChatZustand, for
   if (error) return { status: 'fehler', meldung: alsMeldung(error) }
   revalidatePath(`/dashboard/gruppenchats/${chatId}`)
   return { status: 'erfolg', meldung: 'Gespeichert.' }
+}
+
+/** AC-36, EC-19: the member has read the chat notice – once per account. */
+export async function chatHinweisBestaetigen(): Promise<ChatZustand> {
+  await eingeloggt()
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('chat_hinweis_bestaetigen')
+  if (error) {
+    protokolliere('chat-hinweis', error.message)
+    return { status: 'fehler', meldung: 'Das hat nicht geklappt. Bitte versuch es noch einmal.' }
+  }
+  revalidatePath('/dashboard', 'layout')
+  return { status: 'erfolg' }
 }
 
 /** AC-32 to AC-34: a direct chat disappears for the caller only; the database removes it once both did. */

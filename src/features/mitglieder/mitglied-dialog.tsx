@@ -36,7 +36,7 @@ export function MitgliedDialog({ mitglied, ichId, onSchliessen }: { mitglied: Mi
                 vorname: mitglied.vorname,
                 nachname: mitglied.nachname,
                 studiengang: mitglied.studiengang,
-                abschlussjahr: mitglied.abschlussjahr,
+                anfangsjahr: mitglied.anfangsjahr,
                 beruf: mitglied.beruf,
                 stadt: mitglied.stadt,
                 kurzvorstellung: mitglied.kurzvorstellung,
