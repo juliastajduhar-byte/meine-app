@@ -73,7 +73,7 @@
 
 ### Stufe 12 — Abschluss
 
-- [ ] T32  Migration ins Test-Projekt; als Besucher prüfen; `npm run check`; Browser-Prüfung (durch das Team)  · files: —  · → AC-32, AC-33, AC-34, EC-17, EC-18
+- [x] T32  Migration ins Test-Projekt; als Besucher prüfen; `npm run check`; Browser-Prüfung (durch das Team)  · files: —  · → AC-32, AC-33, AC-34, EC-17, EC-18
 
 ## Parallelisierung
 
