@@ -5,7 +5,6 @@ export const hero = {
   // Full sentence for screen readers and search engines; the visible h1 is the display word below.
   titel: "digital.connect – das Netzwerk für Alumni und Studis der Digitalen Medien an der DHBW Mannheim",
   anzeige: "digital.connect",
-  meta: ["DHBW Mannheim", "Digitale Medien", "MMK · MPG"],
   text: "Im Studium zusammen gewachsen – und danach nicht aus den Augen verloren. Das Netzwerk für Studis und Alumni aus MMK und MPG.",
   videoBeschreibung: "Schwarz-Weiß-Video: Studierende arbeiten gemeinsam an Laptops",
 } as const

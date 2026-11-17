@@ -92,6 +92,7 @@
 | Kacheln unter dem Hero zeigen echte Eckdaten des Studiengangs (B.A., 6 Semester, 210 ECTS, dual, MMK/MPG) mit Quelle DHBW Mannheim | Kein Demo-Inhalt mehr nötig; Infos sind öffentlich und erklären, für wen das Netzwerk ist | 2026-11-11 |
 | Button „Umschauen" und schwebende Chat-/Job-Karten im Hero entfallen | Kein Einblick ins Netzwerk; Foto bleibt | 2026-11-11 |
 | Hero zeigt das Video „digital.connect" statt des S/W-Foto-Platzhalters, an derselben Stelle (AC-18 neu gefasst) | Vom Team geliefert; ohne Tonspur, 1280×720, 30 statt 60 Bilder pro Sekunde, 1 Mbit/s, rund 9 MB: das ist die volle Schärfe für die größte Anzeige im Hero (rund 600 px breit, doppelt auf Retina-Bildschirmen), mehr wäre nicht sichtbar. Startet direkt beim Laden | 2026-11-16 |
+| Meta-Zeile „DHBW Mannheim · Digitale Medien · MMK · MPG“ über der Überschrift entfällt, samt Trennlinie | Vom Team so entschieden; der Hero beginnt direkt mit „digital.connect“ | 2026-11-17 |
 | Logo vorerst neutraler Platzhalter statt Bildmarke im DHBW-Stil | Es gibt noch kein Logo | 2026-11-11 |
 | Studiengang-Kacheln entfernt (AC-13 gestrichen) | Vom Team so entschieden; die Seite bleibt knapp | 2026-11-13 |
 | „Was dich erwartet" nur mit Titeln, ohne Beschreibungen und ohne Fußzeile (AC-2 neu gefasst) | Weniger Text, klarere Kacheln (Usability-Heuristik 8) | 2026-11-13 |

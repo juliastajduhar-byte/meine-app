@@ -18,10 +18,10 @@ describe("Hero", () => {
     expect(h1[0]).toHaveTextContent("digital.connect")
   })
 
-  it("nennt den Studiengang Digitale Medien in der Meta-Zeile", () => {
+  it("hat keine Meta-Zeile über der Überschrift", () => {
     render(<Hero />)
-    expect(screen.getByText("Digitale Medien")).toBeInTheDocument()
-    expect(screen.queryByText("Medien & Kommunikation")).toBeNull()
+    expect(screen.queryByText("Digitale Medien")).toBeNull()
+    expect(screen.queryByText("MMK · MPG")).toBeNull()
   })
 
   it("hat nur den Button Profil anlegen, der zur Registrierung führt", () => {

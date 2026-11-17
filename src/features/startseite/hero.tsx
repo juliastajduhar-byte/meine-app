@@ -7,14 +7,6 @@ import { hero } from "./startseite.content"
 export function Hero() {
   return (
     <section aria-labelledby="hero-titel" className="mx-auto max-w-[1240px] px-4 pt-6 md:pt-10">
-      <p className="meta flex justify-between gap-4 border-b border-foreground pb-3">
-        {hero.meta.map((m, i) => (
-          <span key={m} className={i === 1 ? "hidden md:inline" : undefined}>
-            {m}
-          </span>
-        ))}
-      </p>
-
       <h1 id="hero-titel" className="pb-4 pt-8 md:pt-10">
         <span className="sr-only">{hero.titel}</span>
         <span aria-hidden="true" className="display flex flex-wrap items-baseline gap-x-[0.12em] text-[clamp(52px,13vw,200px)]">
