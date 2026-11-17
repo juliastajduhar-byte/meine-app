@@ -50,9 +50,9 @@ describe("Verlauf", () => {
 
 describe("Gruppen", () => {
   const gruppen: GruppeKurz[] = [
-    { id: "1", name: "MMK Jahrgang 2023", beschreibung: null, kategorie: "studium", sichtbarkeit: "offen", mitglieder: 52, meinStatus: "dabei" },
-    { id: "2", name: "Freelance Talk", beschreibung: "Selbstständig in den Medien", kategorie: "karriere", sichtbarkeit: "privat", mitglieder: 34, meinStatus: "keiner" },
-    { id: "3", name: "Rhein-Neckar", beschreibung: null, kategorie: "regionen", sichtbarkeit: "offen", mitglieder: 1, meinStatus: "verwalter" },
+    { id: "1", name: "MMK Jahrgang 2023", beschreibung: null, kategorie: "studium", sichtbarkeit: "offen", mitglieder: 52, meinStatus: "dabei", bildAdresse: null },
+    { id: "2", name: "Freelance Talk", beschreibung: "Selbstständig in den Medien", kategorie: "karriere", sichtbarkeit: "privat", mitglieder: 34, meinStatus: "keiner", bildAdresse: null },
+    { id: "3", name: "Rhein-Neckar", beschreibung: null, kategorie: "regionen", sichtbarkeit: "offen", mitglieder: 1, meinStatus: "verwalter", bildAdresse: null },
   ]
   const filter = (werte: Record<string, string>) => gruppenFilter.parse(werte)
 

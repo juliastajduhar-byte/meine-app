@@ -229,3 +229,14 @@ Brevo wird erst vor dem Livegang eingerichtet, weil das Konto auf den Studiengan
 - Die Ungelesen-Zahl steht neben „Chats" in der Seitenleiste; das Dashboard-Layout lädt sie, das Chat-Fenster aktualisiert sie nach dem Lesen.
 - Die Kennzahlen auf dem Dashboard sind jetzt echt (PROJ-5 AC-12 erfüllt für die Zahlen); nur die Neuigkeiten bleiben Demo.
 - Meldungs-Mail: bis Brevo eingerichtet ist (T15, go-live), steht nur der Betreff im Server-Log.
+
+## Umsetzungsnotizen (/build, 2026-11-17: Gruppen-Erweiterung)
+
+- Migration `20261117120000_gruppen_erweiterung.sql` am 2026-11-17 ins Test-Projekt übertragen. Mit dem öffentlichen Schlüssel geprüft: `gruppenbild_setzen`, `gruppe_loeschen`, `ist_verwalter_ordner` und `meine_chats` für Besucher gesperrt (42501), Gruppen-Sicht und `chats` gesperrt, Hochladen in `gruppenbilder` abgelehnt, Liste des Speicherbereichs für Besucher leer. Nicht automatisch geprüft: zwei eingeloggte Mitglieder gegeneinander (Nicht-Verwalter lädt Bild hoch oder löscht, Mitgliederliste einer fremden Gruppe) – das gehört in `/qa`.
+- Abweichung: Die Mitgliederliste kommt nicht aus einer eigenen `gruppenMitglieder()`, sondern aus `ChatDetail.teilnehmer` (jetzt mit Verwalter-Kennzeichen, Verwalter zuerst) – die Seite lädt die Teilnahmen ohnehin. Gleiches Ergebnis, eine Abfrage weniger.
+- Abweichung: Kein eigenes Schema für den Ausschnitt in `chats.schema` – die Aktionen nutzen `fotoDatei` und `ausschnitt` aus `profil.schema`.
+- Bildaufbereitung: Profilfoto und Gruppenbild teilen sich in `src/lib/bild.ts` die Schritte Formatprüfung, Aufrichten und Ausschnitt.
+- Verlässt die letzte Person eine Gruppe (die Datenbank löscht sie dann), nimmt `gruppeVerlassen` vorher das Gruppenbild mit (AC-30). Bleibt eine Gruppe durch Kontolöschungen leer, bleibt die Bilddatei liegen (nur aufräumbar mit Dienstschlüssel) – Kandidat für `/qa` bzw. ein späteres Aufräumen.
+- Hinweise nach Weiterleitung („Gruppe gelöscht", „Bild hat nicht geklappt") laufen über die bestehende Rückmeldung des App-Rahmens (`HINWEISE` in `src/components/rueckmeldung.tsx`).
+- Im Einzelchat öffnet das Bild im Kopf jetzt das Profil (AC-31) statt das Foto groß; groß wird es im Profil-Dialog.
+

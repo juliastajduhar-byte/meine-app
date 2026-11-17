@@ -10,7 +10,7 @@
 |---------|-------------------|-----------------------|
 | Konto | Anmeldedaten einer Person (E-Mail, Passwort nur als Hash, Bestätigungsstatus), verwaltet von der Anmeldung selbst, nicht von uns gespeichert | nur die Person selbst |
 | Profil | Das Profil einer Person: Zeitpunkt der Zustimmung zu den Nutzungsbedingungen, dazu Vorname, Nachname, Studiengang (MMK/MPG), Abschlussjahr, Beruf/Firma, Kurzvorstellung, Interessen (freie Schlagworte), LinkedIn, optional Stadt, optional Profilfoto, und je Feld, ob Stadt, Beruf/Firma und LinkedIn für Mitglieder sichtbar sind | Besitzer ändert; andere eingeloggte Mitglieder sehen nur freigegebene Felder (über eine eigene Sicht); Besucher sehen nichts, auch keine Fotos |
-| Chat | Eine Unterhaltung, einzeln oder als Gruppe; eine Gruppe hat Name, Beschreibung, Kategorie (Studium, Karriere, Regionen, Interessen) und Sichtbarkeit (offen/privat) | Einzelchat: nur Teilnehmer. Gruppe: Name, Kategorie, Beschreibung und Mitgliederzahl sehen alle Mitglieder, Nachrichten und Teilnehmerliste nur Teilnehmer |
+| Chat | Eine Unterhaltung, einzeln oder als Gruppe; eine Gruppe hat Name, Beschreibung, Kategorie (Studium, Karriere, Regionen, Interessen), Sichtbarkeit (offen/privat) und optional ein Gruppenbild | Einzelchat: nur Teilnehmer. Gruppe: Name, Kategorie, Beschreibung, Gruppenbild und Mitgliederzahl sehen alle eingeloggten Mitglieder, Nachrichten und Teilnehmerliste nur Teilnehmer; Verwalter ändern und löschen sie |
 | Chat-Teilnahme | Wer in welchem Chat ist, mit Rolle (Verwalter oder Mitglied) und Status (dabei oder angefragt) | Teilnehmer des Chats; eine Anfrage sehen die anfragende Person und der Verwalter |
 | Nachricht | Eine Text-Nachricht in einem Chat | nur Teilnehmer des Chats |
 | Meldung | Hinweis eines Mitglieds auf belästigendes Verhalten: meldende und gemeldete Person, Chat, Grund, Zeitpunkt | niemand in der App; die Moderation bekommt sie per Mail (PROJ-7) |
@@ -22,7 +22,7 @@
 - Eine Person hat genau ein Konto und genau ein Profil; das Profil entsteht automatisch beim ersten Anlegen des Kontos und verschwindet mit dem Konto, samt Profilfoto.
 - Ein Profil nimmt an vielen Chats teil, und ein Chat hat viele Teilnehmer (über die Chat-Teilnahme).
 - Ein Chat hat viele Nachrichten; jede Nachricht gehört zu genau einem Chat und hat genau einen Absender (ein Profil, nach Kontolöschung „Ehemaliges Mitglied").
-- Zwei Mitglieder haben höchstens einen gemeinsamen Einzelchat. Eine Gruppe hat einen oder mehrere Verwalter.
+- Zwei Mitglieder haben höchstens einen gemeinsamen Einzelchat. Eine Gruppe hat einen oder mehrere Verwalter; löscht ein Verwalter die Gruppe, verschwinden ihre Nachrichten, Teilnahmen und das Gruppenbild mit ihr.
 - Eine Meldung verweist auf die meldende und die gemeldete Person und den Chat.
 - Ein Profil schreibt viele Wissensbeiträge; jeder Beitrag gehört zu genau einem Profil und wird mit dem Konto gelöscht.
 

@@ -22,7 +22,7 @@ export type ChatZustand = {
 const TECHNISCH = 'Da ist gerade etwas schiefgelaufen. Bitte versuch es gleich noch einmal.'
 const NICHT_ERLAUBT = 'Das geht hier leider nicht.'
 const PROFIL_FEHLT = 'Leg zuerst dein Profil an (Name, Studiengang, Jahrgang) – dann kannst du chatten.'
-export const GRUPPE_WEG = 'Diese Gruppe gibt es nicht mehr.'
+const GRUPPE_WEG = 'Diese Gruppe gibt es nicht mehr.'
 
 function protokolliere(was: string, ursache: unknown) {
   console.error(`[chats] ${was}:`, ursache instanceof Error ? ursache.message : ursache)
