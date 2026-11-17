@@ -1,0 +1,325 @@
+# QA-Testergebnisse – PROJ-2 Benutzerkonto & Login
+
+**Getestet:** 2026-11-17
+**App-URL:** http://localhost:3000 (`probe.kind: http`, laufender Dev-Server); Backend: Supabase-Testprojekt `xqaspevwojyqahjkuxty`
+**Tester:** QA Engineer (KI). Zwei unabhängige `qa-engineer`-Läufe (Akzeptanz; Sicherheit + Regression), zusammengeführt von der /qa-Session.
+**Scope:** `full` (erster QA-Lauf)
+
+> Legende: `[x]` in diesem Lauf geprüft (mit Beleg) · `[ ] BUG` als fehlerhaft belegt · `[!] NICHT VERIFIZIERT` in diesem Lauf nicht prüfbar (mit Grund)
+>
+> **Rahmen:** Es gibt keine Testkonten, und Turnstile erkennt den Agenten als Bot. Deshalb konnte kein Konto angelegt, kein Captcha gelöst und keine Mail empfangen werden.
+> - Geprüft wurde ausgeloggt per HTTP gegen die App, direkt gegen die Supabase-Auth-API mit dem öffentlichen Schlüssel, im Code und mit den Unit-Tests.
+> - Der Browser-Durchlauf T22 (Registrieren → Mail → Bestätigen → Login → Passwort vergessen) bleibt **Aufgabe fürs Team**.
+> - Die Proben haben Zähler in `anmelde_zaehler` für `*@example.invalid` und Test-IPs aus 198.51.100.x / 203.0.113.x angelegt. Sie verfallen nach 15 bzw. 60 Minuten.
+
+## Acceptance Criteria
+
+#### AC-1: Registrierung mit Bestätigungsmail
+- [x] Antwort immer „Schau in dein Postfach …“ (`src/features/konto/konto.actions.ts:118-119`, Test `konto.actions.test.ts:67`). „Confirm email“ ist im Testprojekt an: `GET /auth/v1/settings` → `mailer_autoconfirm:false`.
+- [!] NICHT VERIFIZIERT: Mail-Eingang. Braucht ein echtes Konto und ein gelöstes Captcha (T22, Team).
+
+#### AC-2: Klick auf den Link aktiviert das Konto und legt das Profil an
+- [x] Code: Bestätigung per POST mit `verifyOtp` und `token_hash` (`konto.actions.ts:216-236`). Das Profil legt ein Trigger an (`supabase/migrations/20261113171000_profiles_zustimmung_vermerken.sql:15-20`, `on conflict do nothing`). Das SSR von `/auth/bestaetigen?token_hash=abc` zeigt den POST-Button. Test `bestaetigen-seite.test.tsx:12`.
+- [!] NICHT VERIFIZIERT: echter Link (T22).
+
+#### AC-3: E-Mail-Prüfung
+- [x] Serverseitig: `email=keine-mail` liefert „Bitte gib eine gültige E-Mail-Adresse ein.“ (Action ohne JS abgeschickt; `konto.schema.ts:6,12-16`). Clientseitig: Test `registrierungs-formular.test.tsx:34`.
+- [ ] BUG-11 (Low): Die Prüfung greift erst nach dem Verlassen des Felds, nicht schon beim Tippen.
+
+#### AC-4: Abgelaufener oder benutzter Link
+- [x] Laufzeit, Bestätigungslink: Absenden mit `tokenHash=abc` zeigt „Dieser Link ist abgelaufen oder wurde schon benutzt …“ und „Neuen Link senden“. Supabase `/auth/v1/verify` liefert 403 `otp_expired`.
+- [x] Laufzeit, Passwort-Link: Das Formular zeigt den Zustand `linkUngueltig` mit „Neuen Link anfordern“ (`neues-passwort-formular.tsx:28-41`).
+- [ ] BUG-13 (Low): Die Meldung kommt erst nach dem Absenden. Die Spec sagt „wenn er geöffnet wird“, design.md:242 sagt „beim Absenden“.
+
+#### AC-5: Abmelden
+- [x] Code: `src/lib/supabase/abmelden.ts:8-11` ruft `signOut()` auf, das Formular schickt per POST (`konto-einstellungen.tsx:34`). Test `konto-einstellungen.test.tsx:14`.
+- [!] NICHT VERIFIZIERT: Ablauf eingeloggt.
+
+#### AC-6: Geschützte Seiten leiten zum Login und danach zurück
+- [x] Laufzeit: `/dashboard`, `/konto`, `/profil`, `/profil/bearbeiten`, `/netzwerk`, `/insights` und `/chats?x=1` liefern 307 auf `/anmelden?weiter=<pfad>`. Das Hidden-Feld enthält `/chats?x=1`.
+- [x] Gefälschte JWT-Cookies (`alg:none`) und Müll-Cookies führen ebenfalls zu 307 (`src/lib/supabase/session.ts:24`, `getClaims`).
+- [x] Code: Die Rückkehr nach dem Login läuft über `sichererRueckkehrPfad`, nur interne Pfade (`konto.rules.ts:39-45`, `konto.actions.ts:148,173`; Test `konto.actions.test.ts:127`).
+
+#### AC-7: Jede Person sieht und ändert nur ihre eigenen Daten
+- [x] anon-Proben: `GET profiles` liefert `[]`. PATCH, POST und DELETE auf `profiles` liefern 42501. `profile_fuer_mitglieder`, `anmelde_zaehler` und die RPCs `anmelde_zaehler_lesen`/`_erhoehen`/`profil_vollstaendig` liefern 42501.
+- [x] Policies: `20261113150000_profiles.sql:17-31`, Spalten-Grants in `20261116120000_profil_felder.sql:46-49`.
+- [!] NICHT VERIFIZIERT: eingeloggt die Zeile einer anderen Person lesen oder ändern. Nur mit zwei Konten möglich, Aufgabe fürs Team.
+
+#### AC-8: Sperre nach 5 Fehlversuchen bzw. 5 Link-Anfragen je E-Mail in 15 Minuten
+- [x] Link-Anfragen, Laufzeit: Für eine Adresse liefern Anfrage 1–5 den Bot-Schutz-Fehler, ab der 6. kommt „Zu viele Versuche. Versuch es in 15 Minuten erneut.“ (`konto.rules.ts:18-21`, `konto.actions.ts:72-80`).
+- [x] Fehlversuche seriell: im App-Pfad vorhanden (`konto.actions.ts:152,165`, `src/lib/rate-limit.ts:28-35`). Test `konto.actions.test.ts:140` („sperrt nach 5 Fehlversuchen“) ist grün.
+- [ ] BUG-1 (High): Die Sperre gilt nicht auf dem direkten Supabase-Login.
+- [ ] BUG-2 (High): Die `[user]`-Aufgabe T6 ist offen.
+- [ ] BUG-5 (Medium): Parallele Versuche umgehen die Sperre.
+- [ ] BUG-4 (Medium): Fremde Adressen lassen sich ohne Captcha sperren.
+- [!] NICHT VERIFIZIERT: die Sperre nach 5 echten Fehlversuchen zur Laufzeit. Ein Fehlversuch zählt erst mit gültigem Captcha.
+
+#### AC-9: Höchstens 20 Anfragen je IP und Stunde
+- [x] Laufzeit: Mit fester IP werden Anfrage 1–20 bearbeitet, die 21. liefert „Von deinem Netzwerk kamen gerade sehr viele Anfragen …“ (`rate-limit.ts:24`).
+- [ ] BUG-3 (Medium): Die IP kommt aus einem Header, den der Client selbst setzen kann. Ein anderer `X-Forwarded-For`-Wert hebt die Grenze sofort auf.
+
+#### AC-10: Keine Aussage darüber, ob ein Konto existiert
+- [x] Anmelden: Alle Fehler außer „nicht bestätigt“, „zu viele“ und Bot-Schutz ergeben die Sammelmeldung „E-Mail oder Passwort stimmt nicht.“ (`konto.rules.ts:64-84`, Test `konto.rules.test.ts:37`). Vor dem Captcha bekam jede Adresse dieselbe Antwort.
+- [x] Registrieren mit vorhandener Adresse liefert dieselbe Bestätigung (`konto.actions.ts:118-119`, Test `konto.rules.test.ts:52`).
+- [ ] BUG-6 (Medium): Supabases Mail-Grenze bekommt eine eigene Meldung und verrät so vorhandene Konten.
+- [!] NICHT VERIFIZIERT: Antwortzeiten für bekannte und unbekannte Adressen. Nur mit echtem Konto und Captcha messbar.
+
+#### AC-11: CAPTCHA bei Registrierung, Login und Passwort vergessen
+- [x] Laufzeit, Supabase direkt ohne Token: `/auth/v1/token?grant_type=password`, `/signup`, `/otp`, `/recover` und `/resend` liefern 400 `captcha_failed`.
+- [x] Laufzeit, App: Ohne Token kommt „Bitte warte kurz, bis der Bot-Schutz bestätigt ist.“, mit gefälschtem Token „Der Bot-Schutz hat nicht geklappt …“.
+- [x] Das Widget `cf-turnstile` steht im HTML von `/anmelden`, `/registrieren` und `/passwort-vergessen`.
+- [x] Massen-Registrierung ohne gelöstes Captcha ist auf keinem Weg möglich.
+
+#### AC-12: Formulare senden per POST, keine Zugangsdaten in der URL
+- [x] SSR-HTML: `<form … method="post">` auf `/anmelden`, `/registrieren`, `/passwort-vergessen` und `/auth/passwort-neu`. `method="POST"` auf `/auth/bestaetigen`, `bestaetigung-erneut-senden.tsx:18` und `konto-einstellungen.tsx:34,66`.
+- [x] Die Absende-Buttons sind im SSR `disabled`, bis Turnstile bereit ist. In URLs stehen nur `weiter`, `token_hash` und `type`.
+- [x] Schutz gegen CSRF: Eine Server Action mit fremdem `Origin` liefert 500 „Invalid Server Actions request“.
+
+#### AC-13: Konto löschen
+- [x] Code: Die Fotos und Beitragsbilder werden gelöscht, dann `auth.admin.deleteUser` (`konto.data.ts:17-32`). Das Profil hängt per Cascade am Konto (`profiles.sql:5`). Dialog mit Bestätigung in `konto-einstellungen.tsx:48-75`, Test `konto-einstellungen.test.tsx:20`.
+- [x] Zugriffsschutz: Ohne Nutzer folgt `redirect('/anmelden')` (`konto.actions.ts:268-270`), gelöscht wird immer nur die eigene ID.
+- [ ] BUG-8 (Medium): Ab der 101. Datei bleiben Bilder liegen.
+- [!] NICHT VERIFIZIERT: Löschen eingeloggt zur Laufzeit.
+
+#### AC-14: Datendownload
+- [x] Gestrichen laut Spec (2026-11-16). Test `konto-einstellungen.test.tsx:9` bestätigt, dass es keinen Download gibt. `/konto/export` leitet ausgeloggt zum Login, eine Route gibt es nicht (Build-Liste).
+
+#### AC-15: Zustimmung zu Nutzungsbedingungen und Datenschutz
+- [x] SSR `/registrieren`: Links auf `/nutzungsbedingungen` und `/datenschutz` (beide 200), Checkbox vorhanden. Registrieren ohne Haken liefert serverseitig „Bitte akzeptiere die Nutzungsbedingungen.“ (`konto.schema.ts:34`).
+- [ ] BUG-10 (Low): Auf Datenbankebene wird die Zustimmung nicht erzwungen.
+
+#### AC-16: Passwort mindestens 8 Zeichen
+- [x] Server: 7 Zeichen liefern „Dein Passwort braucht mindestens 8 Zeichen.“, 73 Zeichen „… höchstens 72 Zeichen“, auch bei `neuesPasswortSetzen`. Tests `registrierungs-formular.test.tsx:34`, `passwort-formulare.test.tsx:42`.
+- [!] NICHT VERIFIZIERT: die Mindestlänge in Supabase selbst (T9). Nicht über die öffentliche API abfragbar. Prüfen unter Supabase → Authentication → Sign In / Providers → Email → Minimum password length.
+
+#### AC-17: Unbestätigtes Konto beim Login
+- [x] Code: `email_not_confirmed` wird zum Hinweis „bestätigen“ mit „Bestätigungslink erneut senden“ (`konto.rules.ts:73-74`, `anmelde-formular.tsx:45,92-94`). Tests `anmelde-formular.test.tsx:56`, `konto.actions.test.ts:146`.
+- [!] NICHT VERIFIZIERT: Laufzeit, braucht ein unbestätigtes Konto.
+
+#### AC-18: Passwort vergessen
+- [x] Code: `verifyOtp(recovery)`, dann `updateUser`, dann `signOut({scope:'others'})` (`konto.actions.ts:238-266`). Test `konto.actions.test.ts:201`. Ein ungültiger Link liefert serverseitig „Dieser Link ist abgelaufen …“ (Laufzeit).
+- [ ] BUG-7 (Medium): Ein abgelehntes neues Passwort verbraucht den Link.
+- [!] NICHT VERIFIZIERT: Mail, neues Passwort, und dass das alte Passwort danach nicht mehr gilt (T22).
+
+#### AC-19: Passwortfelder, Passwort-Manager, Anzeigen-Schalter
+- [x] SSR: `type="password"` mit `autoComplete="current-password"` bzw. `"new-password"`. Umschalter mit `aria-pressed` (`passwort-feld.tsx:24-33`, Test `passwort-feld.test.tsx:5`).
+- [!] NICHT VERIFIZIERT: ob ein Passwort-Manager speichert und ausfüllt. Braucht einen Browser.
+
+## Edge Cases
+
+#### EC-1: Mehrere Bestätigungslinks, nur der neueste gilt
+- [!] NICHT VERIFIZIERT: Dafür braucht es zwei echte Mails. Laut design.md:258 liegt die Garantie bei Supabase Auth, im Projektcode ist nichts zu zitieren.
+- [ ] BUG-6: Das Begleitversprechen „dieselbe Bestätigung bei erneuter Anforderung binnen 60 s“ ist im Code gebrochen.
+
+#### EC-2: Bestätigung auf einem anderen Gerät
+- [x] Code: `token_hash` + `verifyOtp` (`konto.actions.ts:226`) braucht keinen PKCE-Verifier vom Registrierungsgerät.
+- [!] NICHT VERIFIZIERT: Laufzeit.
+
+#### EC-3: Server oder Netz nicht erreichbar
+- [x] Serverseitig: Supabase-5xx, ein ausgefallener Zähler oder geworfene Fehler ergeben „Da ist gerade etwas schiefgelaufen …“ (`konto.actions.ts:109-116,194-196`, `rate-limit.ts:22`; Test `konto.actions.test.ts:120`).
+- [ ] BUG-9 (Medium): Bei Netzausfall im Browser stürzt die Seite ohne Fehlergrenze ab.
+
+#### EC-4: Doppelt abschicken
+- [x] Garantie: Der Button ist während des Sendens gesperrt (`registrierungs-formular.tsx:125`, `turnstile-feld.tsx:21-28`). Die E-Mail ist in Supabase Auth eindeutig, der Profil-PK ist die Konto-ID mit `on conflict do nothing`.
+
+#### EC-5: Was mit den Daten bei Kontolöschung passiert
+- [x] Schema: Nachrichten bleiben anonymisiert (`nachrichten.absender_id … on delete set null`, `20261116150000_chats.sql:51`). Beiträge werden gelöscht (`wissensbeitraege.autor_id … on delete cascade`, `20261116190000_wissensbeitraege.sql:6`). Teilnahmen werden per Cascade gelöscht. Bei Meldungen wird der Personenbezug auf null gesetzt (`chats.sql:37,62-63`).
+
+#### EC-6: Sitzung läuft ab
+- [x] Navigation: 307 mit `weiter` (Laufzeit). Der Proxy erneuert die Sitzung (`session.ts:24`).
+- [ ] BUG-9: Eine Server Action ohne Sitzung bekommt eine rohe 307, danach antwortet das Ziel mit 409 „Server Action unavailable“. Ohne Fehlergrenze gehen die Eingaben verloren.
+
+#### EC-7: Schon registrierte Adresse
+- [x] `email_exists` und `user_already_exists` werden als Erfolg behandelt (`konto.rules.ts`). Tests `konto.rules.test.ts:52`, `konto.actions.test.ts:77`. Siehe aber BUG-6.
+
+## Sicherheits-Audit
+
+- [x] Authentifizierung: Ohne Login gibt es keinen Zugriff. Alle geschützten Routen liefern 307, auch mit gefälschtem JWT oder Müll-Cookie. Pfadvarianten liefern 404.
+- [x] Autorisierung für Besucher (anon): RLS lehnt Lesen und Schreiben auf `profiles`, `anmelde_zaehler` und die RPCs ab (siehe AC-7).
+- [!] NICHT VERIFIZIERT: Autorisierung zwischen zwei eingeloggten Nutzern. Aufgabe fürs Team.
+- [x] Eingabevalidierung: `<script>…@example.invalid`, `x' OR 1=1--@…` und `' OR '1'='1` werden serverseitig von Zod abgelehnt (`konto.schema.ts:12-16`). `dangerouslySetInnerHTML` kommt in `src` nicht vor. Datenzugriffe laufen parametrisiert über PostgREST.
+- [!] Rate Limiting auf normalen Endpunkten (`neuesPasswortSetzen`, `adresseBestaetigen`, `abmelden`, `kontoLoeschenAktion`): NICHT VERIFIZIERT, nicht implementiert (optional für MVP). Die token_hash-Prüfung begrenzt Supabase pro IP.
+- [ ] Brute Force: BUG-1 (High), BUG-3, BUG-4, BUG-5 (Medium). Erreicht wurden 23 Versuche über die App: 1–20 lehnte das Captcha ab, ab 21 die IP-Grenze. Ohne gelöstes Captcha ging es auf keinem Weg weiter. Supabases eigenes Limit pro IP ist die Untergrenze, keine Antwort im Sinne von `security.md`.
+- [ ] Konto-Enumeration: BUG-6 (Medium). Die Login-Meldung selbst ist einheitlich.
+- [x] Massen-Registrierung: blockiert durch das Captcha im App-Pfad und direkt (AC-11).
+- [x] Zugangsdaten nie in der URL: Alle Auth-Formulare senden per POST (AC-12).
+- [x] Keine Secrets im Client-Bundle: `grep -rlE "service_role|sb_secret_|SUPABASE_SERVICE_ROLE_KEY|BREVO|xkeysib-|sk_live|PRIVATE KEY" .next/static` findet nur den Library-Code und die Präfix-Prüfung `startsWith("sb_secret_")`. Kein JWT, nur `sb_publishable_` und der öffentliche Turnstile-Site-Key. Git-Historie: 0 Treffer. `npm audit --omit=dev`: 0 Schwachstellen.
+- [x] Sensible Daten in Antworten: Action-Antworten enthalten nur `status`, `meldung`, `feldFehler` und die eingegebene E-Mail, keine Stacktraces.
+- [!] Security-Header (X-Frame-Options, nosniff, Referrer-Policy, HSTS): NICHT VERIFIZIERT, go-live. Lokal ist keiner gesetzt (`next.config.ts` ohne `headers()`). Ohne Header lassen sich die Login-Seite und der Dialog „Konto löschen“ einbetten (Clickjacking). `/deploy` muss sie setzen und gegen die Live-URL prüfen.
+
+## Regression
+
+- [x] Test-Suite (einmal vor dem Fan-out): `npm test` → 76 Dateien, 416 Tests bestanden, EXIT 0. In `src` gibt es kein `.skip`, `.only` oder `.todo`. Produktions-Build: EXIT 0.
+- [x] Es gibt keine Features mit Status „Deployed“.
+- [x] Mitbenutzte Abläufe ausgeloggt geprüft:
+  - PROJ-1: Startseite mit Links zu Registrieren und Anmelden, Rechtsseiten 200.
+  - Proxy-Schutz aller Bereiche von PROJ-3 bis PROJ-9.
+  - `/wissen` → 308.
+- [!] Keine E2E-Suite vorhanden. Übersprungen, kein Browser installiert.
+
+## Unit-Tests aus diesem QA-Lauf
+
+- Keine neuen. Die isolierte Logik ist schon abgedeckt: `konto.rules.test.ts`, `konto.schema`- und Formular-Tests, `src/lib/rate-limit.test.ts` und `konto.actions.test.ts`. Die gefundenen Bugs liegen in der Reihenfolge der Aufrufe und an der Grenze zum Anbieter, nicht in ungetesteter reiner Logik.
+
+## E2E-Tests
+- Status: **nicht gelaufen** (`/e2e-tests` für kritische Abläufe)
+
+## In diesem Lauf nicht verifiziert
+
+- [!] **T22, Browser-Durchlauf** Registrieren → Mail → Bestätigen → Login → Abmelden → Passwort vergessen: betrifft AC-1 (Mail), AC-2, AC-5, AC-17, AC-18, EC-1, EC-2. Keine Testkonten, Turnstile blockt den Agenten. **Aufgabe fürs Team.**
+- [!] Sperre nach 5 echten Fehlversuchen (AC-8): Zum Testen ein Testkonto 6× mit falschem Passwort anmelden. Beim 6. Versuch muss „Zu viele Versuche…“ erscheinen.
+- [!] Antwortzeiten bekannte gegen unbekannte Adresse (AC-10). Hinweis: `konto.actions.ts:190` wartet auf `resetPasswordForEmail`, design.md:201 sagt etwas anderes. Bitte messen.
+- [!] Autorisierung zwischen zwei eingeloggten Nutzern (AC-7), Abmelden (AC-5) und Konto löschen (AC-13) zur Laufzeit.
+- [!] Supabase-Einstellungen, die die öffentliche API nicht zeigt: Passwort-Mindestlänge 8 (T9), Mailgrenze (T6, siehe BUG-2).
+- [!] **T23, T24 `[user go-live]`** (eigener SMTP, Live-Adressen, Turnstile-Hostname): NOT VERIFIED, go-live, wird bei `/deploy` gemacht und geprüft. Im Test bestätigt sind Captcha-Pflicht und `mailer_autoconfirm:false`. Nur im Test gilt: Der eingebaute Mailversand lehnt Nicht-Team-Adressen mit `email_address_not_authorized` ab, was einen Enumerationsunterschied ergibt. Mit eigenem SMTP fällt das weg.
+- [!] Ob der spätere Host `X-Forwarded-For` überschreibt (BUG-3): Das Deploy-Ziel ist noch offen.
+- [!] Security-Header: Aufgabe von `/deploy`.
+- [!] Passwort-Manager (AC-19), Cross-Browser, Responsive bei 375 / 768 / 1440 px, Fokus: kein Browser.
+
+## Gefundene Bugs
+
+#### BUG-1: Sperre je Konto gilt nicht auf dem direkten Supabase-Login
+- **Severity:** High
+- **Status:** Open
+- **Class:** Eigener Missbrauchsschutz nur im App-Pfad, während der Auth-Endpunkt des Anbieters mit dem öffentlichen Schlüssel erreichbar bleibt.
+- **Sweep:** `grep -rnE "auth\.(signInWithPassword|signUp|resetPasswordForEmail|resend)\(" src | grep -v test` → 4 Treffer (`konto.actions.ts:100,155,204,211`). Alle Abläufe sind auch direkt beim Anbieter aufrufbar. `anmelde_zaehler` wird nur in `konto.actions.ts:150-165` angefasst.
+- **Schritte:**
+  1. Den öffentlichen Schlüssel aus dem Client-Bundle nehmen.
+  2. `POST https://xqaspevwojyqahjkuxty.supabase.co/auth/v1/token?grant_type=password` mit E-Mail, Passwort und einem gelösten Turnstile-Token, beliebig oft.
+  3. Erwartet (AC-8, `security.md`): Nach 5 Fehlversuchen je Konto ist 15 Minuten Schluss.
+  4. Tatsächlich: Auf diesem Weg prüfen nur das Captcha und Supabases eigenes Limit je IP. Der App-Zähler bleibt unberührt. Mit Captcha-Lösediensten und verteilten IPs ist Raten je Konto unbegrenzt.
+- **Hinweis:** Laufzeit bis zum Captcha belegt (`captcha_failed` ist die einzige Ablehnung). Weiter ging es ohne gelöstes Token nicht. Die Behebung braucht eine Architekturentscheidung, z. B. einen Auth-Hook beim Anbieter oder eine Sperre auf Datenbank-Ebene. Das ist eine Sache für `/build` bzw. `/refine`.
+
+#### BUG-2: `[user]`-Aufgabe T6 (Mailgrenzen in Supabase) ist offen
+- **Severity:** High (Regel: offene `[user]`-Aufgabe auf einem Credential-Pfad)
+- **Status:** Open
+- **Class:** Offene Dashboard-Einstellung auf dem Anmelde- und Passwort-Pfad
+- **Sweep:** `grep -n "^- \[ \] T[0-9]* \[user\] " features/PROJ-2-benutzerkonto-login/tasks.md` → 1 Treffer (T6)
+- **Schritte:**
+  1. Supabase (Dev-Projekt) → Authentication → Rate Limits → „Rate limit for sending emails“ ablesen. Es sollen mindestens 5 je 15 Minuten sein.
+  2. T6 in `tasks.md` abhaken.
+- **Hinweis:** T6 ist kein Schutz gegen Raten. Die Aufgabe stellt sicher, dass Supabases Mailquote nicht vor der eigenen Grenze greift, sonst sieht ein echter Nutzer „in einer Stunde“ statt „15 Minuten“. Mit dem eingebauten Mailversand ist die Quote evtl. nicht einstellbar. Dann bitte so vermerken, das schließt den Bug.
+
+#### BUG-3: IP-Grenze per `X-Forwarded-For` umgehbar
+- **Severity:** Medium. Wird zu High, falls der gewählte Host den Header nicht überschreibt; Vercel überschreibt ihn, Hostinger ist ungeprüft.
+- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet)
+- **Class:** Client-IP aus einem Header gelesen, den der Client selbst setzen kann
+- **Sweep:** `grep -rn "x-forwarded-for" src | grep -v test` → 1 Treffer (`konto.actions.ts:65`)
+- **Schritte:**
+  1. 21 Anfragen mit `X-Forwarded-For: 198.51.100.41` schicken. Die 21. ist gesperrt.
+  2. Dieselbe Anfrage mit `198.51.100.42` geht sofort wieder durch.
+  3. Umgekehrt lässt sich jede fremde IP gezielt sperren (siehe BUG-4).
+
+#### BUG-4: Zähler zählen vor der Captcha-Prüfung
+- **Severity:** Medium
+- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet)
+- **Class:** Missbrauchszähler vor der Bot- bzw. Echtheitsprüfung erhöht
+- **Sweep:** `grep -n "await grenzeUeberschritten" src/features/konto/konto.actions.ts` → 3 Treffer (Zeilen 96, 150, 188)
+- **Schritte:**
+  1. 5× „Passwort vergessen“ für eine fremde Adresse mit `cf-turnstile-response=fake-token` absenden.
+  2. Erwartet: Ohne gelöstes Captcha zählt nichts.
+  3. Tatsächlich: Ab der 6. Anfrage sind „Passwort vergessen“, „Registrieren“ und „erneut senden“ für diese Adresse 15 Minuten gesperrt, und das lässt sich wiederholen.
+  4. 20 Anfragen ohne Captcha sperren eine geteilte IP (z. B. das Campus-WLAN) eine Stunde lang.
+
+#### BUG-5: Fehlversuch-Sperre ist nicht atomar (prüfen, dann zählen)
+- **Severity:** Medium
+- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet)
+- **Class:** Check-then-act statt atomarem Reservieren des Versuchs
+- **Sweep:** `grep -rn "istGesperrt(" src | grep -v test` → 1 Aufrufstelle (`konto.actions.ts:152`)
+- **Schritte:**
+  1. Parallel mehrere Anmeldeversuche mit gültigem Captcha abschicken.
+  2. Alle passieren `istGesperrt`, bevor `zaehle` (Zeile 165) läuft. Mehr als 5 Versuche je Fenster sind möglich.
+  3. design.md:263 („kein Versuch geht am Zähler vorbei“) gilt fürs Zählen, nicht fürs Sperren.
+  4. Nicht provoziert, aus dem Code belegt.
+
+#### BUG-6: Konto-Enumeration über Supabases Mail-Grenze
+- **Severity:** Medium (Regel: Meldung verrät, ob ein Konto existiert)
+- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet)
+- **Class:** Konto-abhängiger Fehlercode des Auth-Anbieters wird an der Oberfläche unterschieden
+- **Sweep:** `grep -n over_email_send_rate_limit src/features/konto/konto.rules.ts` → 2 Treffer. Betroffen ist Zeile 93 (`linkFehler`); Zeile 76 ist der Login und unkritisch.
+- **Schritte (Team, mit Captcha):**
+  1. „Passwort vergessen“ für eine Team-Adresse zweimal binnen 60 s abschicken. Die zweite Meldung ist „Gerade wurden zu viele Mails verschickt …“.
+  2. Dasselbe für eine unbekannte Adresse ergibt zweimal „Wenn es ein Konto …“.
+  3. Erwartet (AC-10, design.md:258): dieselbe Bestätigung. Der Test `konto.rules.test.ts:59` schreibt das Fehlverhalten fest.
+- **Hinweis:** Aus dem Code und dem bekannten Verhalten von Supabase Auth abgeleitet, zur Laufzeit nicht provoziert.
+
+#### BUG-7: Abgelehntes neues Passwort verbraucht den Reset-Link
+- **Severity:** Medium
+- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet)
+- **Class:** Einmal-Token wird eingelöst, bevor die davon abhängige Operation sicher gelingt
+- **Sweep:** `grep -n verifyOtp src/features/konto/konto.actions.ts` → 2 Treffer, betroffen ist Zeile 250
+- **Schritte:**
+  1. Den Passwort-Link öffnen und das bisherige Passwort eingeben. Ergebnis: „Bitte wähl ein anderes Passwort als bisher.“
+  2. Ein neues Passwort eingeben. Ergebnis: „Link abgelaufen oder schon benutzt“.
+  3. Nebenbei ist die Person über die Recovery-Sitzung eingeloggt, ohne ein neues Passwort gesetzt zu haben.
+
+#### BUG-8: Kontolöschung lässt ab der 101. Datei Bilder liegen
+- **Severity:** Medium (personenbezogene Bilder bleiben nach der Löschung, DSGVO)
+- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet)
+- **Class:** Storage-`list` ohne Paginierung
+- **Sweep:** `grep -rn "\.list(" src | grep -v test` → 3 Treffer (`konto.data.ts:22`, `profil.actions.ts:51`, `wissen.actions.ts:39`)
+- **Schritte:**
+  1. Ein Konto hat mehr als 100 Beitragsbilder unter `<id>/` (bis zu 10 je Beitrag).
+  2. Konto löschen.
+  3. `list(nutzerId)` liefert ohne `limit` nur 100 Einträge (Standard von storage-js). Der Rest bleibt im Bucket.
+
+#### BUG-9: Keine Fehlergrenze. Server-Action-Fehler (offline, abgelaufene Sitzung) lassen die Seite abstürzen
+- **Severity:** Medium
+- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet)
+- **Class:** Unbehandelte Ablehnung von Server Actions und fehlende Fehlergrenze. Gleiche Klasse wie PROJ-3 BUG-1/BUG-3.
+- **Sweep:** `find src/app -name error.tsx -o -name global-error.tsx` → 0; `grep -rl useActionState src | grep -v .test.` → 12 Dateien
+- **Schritte:**
+  1. Eine Seite mit Formular öffnen und das Netzwerk trennen. Alternativ die Sitzung auf einem anderen Gerät beenden.
+  2. Absenden.
+  3. Erwartet (EC-3, EC-6): Hinweis, die Eingaben bleiben erhalten.
+  4. Tatsächlich laut Code und curl (307, dann 409 `x-nextjs-action-not-found`): die Standard-Fehlerseite von Next, die Eingaben sind weg. Im Browser nicht beobachtet.
+
+#### BUG-10: Zustimmung zu den Nutzungsbedingungen nur im App-Code erzwungen
+- **Severity:** Low
+- **Status:** Deferred
+- **Class:** Pflichtzustimmung ohne zweite, unabhängige Prüfung auf Datenbank-Ebene
+- **Sweep:** none
+- **Schritte:** Registrierung direkt über `/auth/v1/signup` mit gelöstem Captcha ergibt ein Konto mit `terms_accepted_at = null`. Bewusst so in design.md:293 und als offene Frage dokumentiert. `security.md` verlangt aber zwei unabhängige Prüfungen.
+
+#### BUG-11: E-Mail- und Passwortprüfung erst nach dem Verlassen des Felds
+- **Severity:** Low
+- **Status:** Deferred
+- **Class:** Validierungsmodus `onTouched` statt Prüfung beim Tippen (Heuristik 5)
+- **Sweep:** `grep -rn 'mode: "onTouched"' src | grep -v .test.` → 5 Treffer (4 in PROJ-2, 1 in PROJ-4 `profil-formular.tsx`)
+- **Schritte:** In `/registrieren` ins leere E-Mail-Feld tippen. Erst beim Verlassen des Felds erscheint die Meldung.
+
+#### BUG-12: Unbekannte 4xx-Fehler des Anbieters gelten als Erfolg
+- **Severity:** Low (aus dem Code, nicht provoziert)
+- **Status:** Deferred
+- **Class:** Sammelfall „alles andere = Erfolg“ verschluckt echte Eingabefehler
+- **Sweep:** `sed -n 86,102p src/features/konto/konto.rules.ts` → 1 Funktion (`linkFehler`)
+- **Schritte:**
+  1. Registrieren mit einem Passwort aus 72 Zeichen mit Umlauten, also mehr als 72 Bytes.
+  2. Supabase lehnt ab (`validation_failed`).
+  3. Die Person sieht trotzdem „Schau in dein Postfach“, und es kommt keine Mail.
+
+#### BUG-13: Meldung zum ungültigen Link erst nach dem Absenden
+- **Severity:** Low (Abweichung zwischen Spec und design.md)
+- **Status:** Deferred
+- **Class:** Spec und Design widersprechen sich im Zeitpunkt der Meldung
+- **Sweep:** none
+- **Schritte:** `/auth/passwort-neu?token_hash=abc` öffnen. Das Formular erscheint normal, „abgelaufen“ erst nach dem Absenden. Die Spec sagt „wenn er geöffnet wird“. Klären per `/refine PROJ-2`.
+
+## Weitere Hinweise (kein Bug)
+- `design.md` nennt noch `/konto`, `/konto/export` und den Datendownload (AC-14 gestrichen). Der Kommentar in `konto.actions.ts:103` zum Profil-Trigger ist veraltet.
+- Der Proxy prüft das Token lokal (`getClaims`). Nach `signOut({scope:'others'})` gelten andere Geräte bis zum Ablauf des Access-Tokens als eingeloggt. Das ist ein bewusster Trade-off laut PROJ-3 design.md.
+
+## Zusammenfassung
+- **Acceptance Criteria:** 19 AC (AC-14 gestrichen) und 7 EC.
+  - Fehlerhaft: AC-8 (High), AC-9, AC-10, AC-13, AC-18, EC-3, EC-6 (Medium) sowie Low-Abweichungen bei AC-3, AC-4 und AC-15.
+  - Bestanden (Laufzeit bzw. Code): AC-1 bis AC-7, AC-11, AC-12, AC-16, AC-17, AC-19, EC-2, EC-4, EC-5 und EC-7. Davon sind die eingeloggten bzw. mailabhängigen Teile NICHT VERIFIZIERT (T22).
+- **Bugs:** 13 insgesamt (0 Critical, 2 High, 7 Medium, 4 Low). Open: 2, Deferred: 11. Für die Medium-Bugs schlägt die QA Open vor, die Entscheidung liegt beim Team.
+- **Sicherheit:** 8 von 13 Prüfungen verifiziert, 2 als Bug (Brute Force, Enumeration), 3 NICHT VERIFIZIERT (Autorisierung zwischen zwei Nutzern, Rate Limiting auf normalen Endpunkten, Security-Header → `/deploy`).
+- **Production Ready:** **NEIN.** Es gibt 2 High-Bugs (BUG-1, BUG-2).
+- **Empfehlung:**
+  1. BUG-2 ist schnell geschlossen: Einstellung ablesen und T6 abhaken.
+  2. BUG-1 braucht eine Entscheidung, wie die Sperre je Konto auch am direkten Supabase-Zugang greift (`/refine PROJ-2` oder `/build PROJ-2`).
+  3. Danach `/qa PROJ-2` als Re-Verifikation.
+  4. Unabhängig davon den Browser-Durchlauf T22 durch das Team machen lassen.
+
+> „Production Ready“ bezieht sich nur auf gefundene Bugs. Die NICHT VERIFIZIERT-Punkte oben bleiben offen.

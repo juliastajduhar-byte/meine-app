@@ -1,0 +1,505 @@
+# QA-Testergebnisse – PROJ-7 Chats & Gruppenchats
+
+**Getestet:** 2026-11-17
+**App-URL:** http://localhost:3000 (`probe.kind: http`, laufender Dev-Server); Backend: Supabase-Testprojekt `xqaspevwojyqahjkuxty`
+**Tester:** QA Engineer (KI): drei unabhängige `qa-engineer`-Läufe (Akzeptanz AC-1–24/EC-1–10; Akzeptanz AC-25–38/EC-11–20; Sicherheit + Regression), zusammengeführt von der /qa-Session
+**Scope:** `full` (erster QA-Lauf)
+
+> Legende: `[x]` in diesem Lauf geprüft (mit Beleg) · `[ ] BUG` als fehlerhaft belegt · `[!] NICHT VERIFIZIERT` in diesem Lauf nicht prüfbar (mit Grund)
+>
+> **Rahmen:**
+> - Chats liegen hinter dem Login. Es gibt keine Testkonten, und Turnstile blockt den Agenten. Belegt ist alles über Code, RLS-Policies und SECURITY-DEFINER-Funktionen in `supabase/migrations/`, Unit-Tests und Proben als Besucher mit dem öffentlichen Schlüssel.
+> - **Jede Prüfung mit zwei eingeloggten Konten und alle eingeloggten Laufzeit-Abläufe sind NICHT VERIFIZIERT. Das ist Aufgabe fürs Team.**
+> - Der Brevo-Mailversand (T15, `[user go-live]`) ist im Test NICHT VERIFIZIERT. Die Meldungs-Mail wird nur mit Betreff im Server-Log protokolliert. Das ist kein Bug.
+> - AC-6 ist laut Spec gestrichen und durch AC-16 ersetzt.
+
+## Acceptance Criteria
+
+#### AC-1: Chatliste mit Name, letzter Nachricht, Zeit, ungelesen
+- [x] `meine_chats()` (`supabase/migrations/20261117210000_chat_hinweis.sql:74-119`), Anzeige in `src/features/chats/chat-liste.tsx:129-139`. Test `chat-liste.test.tsx:18`.
+
+#### AC-2: Verlauf chronologisch, Absender und Zeit
+- [x] `chats.data.ts:126-155`, `chats.rules.ts:33-35`, `chat-fenster.tsx:200-219`. Tests `chats.data.test.ts:66`, `chat-fenster.test.tsx:66`.
+- [ ] BUG-8 (Low): Wer eine Gruppe nur verlassen hat, erscheint als „Ehemaliges Mitglied“.
+
+#### AC-3: Enter sendet, Nachricht erscheint sofort
+- [x] `nachricht-eingabe.tsx:52-56`, vorläufige Anzeige `chat-fenster.tsx:84-96`. Test `chat-fenster.test.tsx:82`.
+
+#### AC-4: Echtzeit
+- [x] Es wird nur `postgres_changes` INSERT auf `nachrichten` abonniert (`use-echtzeit.ts:31-37`). In der Publication steht nur `nachrichten` (`20261116150000_chats.sql:474`). Die Zeilenregel (`20261117180000_chat_loeschen.sql:17-22`, `ist_dabei` mit Hinweis-Prüfung) gilt damit auch für Realtime. Broadcast und Presence werden nicht ausgewertet. Test `use-echtzeit.test.ts:34`.
+- [!] NICHT VERIFIZIERT: Zustellung unter 2 s, Realtime-Zustellung an Nicht-Teilnehmer (zweites Konto nötig).
+
+#### AC-5: Einzelchat aus Verzeichnis oder Suche, kein Duplikat
+- [x] `einzelchat_oeffnen` mit eindeutigem `einzel_schluessel` und `on conflict do nothing` (`chats.sql:10,218-240`). Test `chats.actions.test.ts:207`.
+
+#### AC-7: Gruppe verlassen
+- [x] `gruppe_verlassen` (`chats.sql:332-342`) löscht die Teilnahme, danach Weiterleitung (`chats.actions.ts:304-307`).
+- [ ] BUG-9 (Low): Fehler beim Verlassen oder Stummschalten werden nicht angezeigt.
+
+#### AC-8: Nur Teilnehmende lesen den Chat
+- [x] Besucher: `chats`, `chat_teilnahmen`, `nachrichten`, `meldungen` und `gruppen_uebersicht` liefern 401/42501. Alle 24 Chat-RPCs liefern 401. Alle Seiten liefern 307. Die Server Action `nachrichtSenden` ohne Sitzung liefert 307.
+- [x] Code: Policies `chats.sql:112-122`, `chat_loeschen.sql:17-22`. `ist_dabei` verlangt `status='dabei'`, `auth.uid()` und den Hinweis (`chat_hinweis.sql:45-52`). Auf die Tabellen gibt es keine Schreibrechte, nur `grant select`. Die Seite liefert Nicht-Teilnehmern `notFound()`.
+- [ ] BUG-2 (Medium): Andere Teilnehmer können per REST Lesestand, Stumm-Status und Löschzeitpunkt lesen.
+- [!] NICHT VERIFIZIERT: zwei eingeloggte Konten gegeneinander.
+
+#### AC-9: Nachrichtenlänge 1–2000, keine leeren Nachrichten
+- [x] Client (`nachricht-eingabe.tsx:17-21`) und Server per Zod (`chats.schema.ts:24`, `chats.actions.ts:60-61`). Tests `chats.schema.test.ts:6`, `chat-fenster.test.tsx:96`, `chats.actions.test.ts:184`.
+- [ ] BUG-10 (Low): Die DB-Prüfung mit `btrim()` lässt Nachrichten nur aus Zeilenumbrüchen oder Tabs durch.
+
+#### AC-10: Ungelesen-Zahl, stumme Chats ausgenommen
+- [x] `anzahl_ungelesen()` (`chat_hinweis.sql:121-131`), Anzeige in Seitenleiste und Dashboard. Test `chats.rules.test.ts:26`.
+
+#### AC-11: Stummschalten und Person melden
+- [x] Stummschalten gibt es in allen Chats (`chat-fenster.tsx:170`).
+- [ ] BUG-3 (Medium): „Person melden“ gibt es nur im Einzelchat.
+
+#### AC-12: Gelöschtes Konto erscheint als „Ehemaliges Mitglied“
+- [x] `deleteUser` → Kaskade → `nachrichten.absender_id on delete set null` (`chats.sql:51`) → `chats.rules.ts:15-17`. Test `chats.rules.test.ts:15`.
+
+#### AC-13: Zwei Spalten (Liste und Chat)
+- [x] `chats-rahmen.tsx:12-16`, `chat-liste.tsx:72-148`, `chat-fenster.tsx:128-256`. Test `chat-liste.test.tsx:18`.
+- [ ] BUG-11 (Low): „Neuer Chat“, „Senden“ und „Zurück“ sind Icon-Knöpfe ohne sichtbare Beschriftung (Heuristik 6).
+- [!] NICHT VERIFIZIERT: Darstellung.
+
+#### AC-14: Mobil entweder Liste oder Chat, mit Zurück
+- [x] `chats-rahmen.tsx:10-16`, `chat-fenster.tsx:133`.
+- [!] NICHT VERIFIZIERT: Darstellung bei 375 px.
+
+#### AC-15: Suche nach Chats und Mitgliedern
+- [x] Bestehende Unterhaltungen werden gefunden (`chat-liste.tsx:60`). Gegen `.or()`-Injection werden Sonderzeichen entfernt (`chats.data.ts:210`, mit `node` gegengeprüft).
+- [ ] BUG-4 (Medium): Die Suche nach vollem Namen („Lisa Müller“) findet niemanden.
+
+#### AC-16: Gruppe erstellen
+- [x] Pflichtfelder, Längen und Kategorien (`chats.schema.ts:29-34`, `gruppe-erstellen-dialog.tsx:47-108`). Wer erstellt, wird Verwalter (`chats.sql:256`). Tests `gruppen-uebersicht.test.tsx:57`, `chats.actions.test.ts:218`.
+- [ ] BUG-5 (Medium): Nach einem Fehler vom Server sind alle Formularfelder leer.
+
+#### AC-17: Gruppenübersicht mit Reitern, Kategorien und Karten
+- [x] `gruppen-uebersicht.tsx:39-124`, `gruppen-karte.tsx:35-75`, `chats.rules.ts:78-82`. Tests `gruppen-uebersicht.test.tsx:24`, `chats.rules.test.ts:71`.
+
+#### AC-18: Suche und Filter in der Gruppenübersicht
+- [x] `gruppenFiltern` (`chats.rules.ts:65-73`), Zustand in der Adresse, „Filter zurücksetzen“. Tests `chats.rules.test.ts:59`, `gruppen-uebersicht.test.tsx:36,43`.
+
+#### AC-19: Offener Gruppe beitreten
+- [x] `gruppe_beitreten` setzt „dabei“ (`chats.sql:277-279`). Test `chats.actions.test.ts:234`.
+
+#### AC-20: Private Gruppe, Anfrage, Annahme nur durch Verwalter
+- [x] `anfrage_beantworten` prüft `ist_verwalter` und ändert nur `status='angefragt'` (`chats.sql:286-301`). Angefragte sind nicht „dabei“ und sehen weder Chat noch Nachrichten. Tests `chats.actions.test.ts:241`, `gruppen-uebersicht.test.tsx:49`.
+- [!] NICHT VERIFIZIERT: zwei Konten.
+
+#### AC-21: Außenstehende sehen nur Name, Kategorie, Beschreibung, Mitgliederzahl
+- [x] Die Sicht `gruppen_uebersicht` (`chat_hinweis.sql:54-72`) enthält keine Teilnehmerliste. `chat_teilnahmen` zeigt Außenstehenden nur die eigene Zeile.
+- [ ] BUG-12 (Low): Die Sicht gibt zusätzlich `letzte_nachricht_am` privater Gruppen heraus.
+
+#### AC-22: Verwalter verwalten
+- [x] `zum_verwalter_machen`, `gruppe_bearbeiten`, `gruppenbild_setzen` und `gruppe_loeschen` prüfen `ist_verwalter` (`chats.sql:304-329`, `20261117120000_gruppen_erweiterung.sql:85,108`). Man kann sich nicht selbst befördern.
+- [ ] Siehe BUG-5 (Formular „Gruppe bearbeiten“ wird nach einem Fehler zurückgesetzt).
+
+#### AC-23: Person melden, Mail an die Moderation
+- [x] `person_melden` speichert (`chats.sql:382-398`) und bestätigt mit „Danke, wir schauen uns das an.“. `meldungen` hat weder Policy noch Grant (anon 401), die gemeldete Person erfährt nichts. Versand über die Brevo-JSON-API mit festem Betreff, der Grund steht nur als `textContent`, es gibt keine Mail-Injection. `MODERATION_EMAIL` und `BREVO_API_KEY` stehen nicht im Bundle. Tests `chats.actions.test.ts:249,264`.
+- [ ] BUG-17 (Low): Die RPC nimmt auch angefragte Personen an.
+- [!] NICHT VERIFIZIERT, go-live: Mailzustellung über Brevo (T15). Im Test wird nur protokolliert.
+
+#### AC-24: Keine Löschfristen, leere Chats verschwinden
+- [x] Trigger `teilnahme_aufraeumen` (`chats.sql:172-201`), greift auch bei Kontolöschung.
+- [ ] BUG-1 (Medium): Bei gleichzeitigen Austritten fehlt die Garantie (siehe EC-8).
+
+#### AC-25: Mitgliederliste der Gruppe nur für Teilnehmende
+- [x] Policy `chats.sql:116-122`. Verwalter stehen oben (`chats.data.ts:139-141`), `gruppen-mitglieder.tsx:52-56`. Test `gruppen-mitglieder.test.tsx:26`. anon: 401.
+- [!] NICHT VERIFIZIERT: zwei Konten.
+
+#### AC-26: Gruppe löschen (nur Verwalter, mit Rückfrage)
+- [x] Rückfrage in `gruppe-loeschen-dialog.tsx:42-49`. Server: `gruppe_loeschen` prüft `ist_verwalter` (`gruppen_erweiterung.sql:108-110`). Kaskade auf Nachrichten und Teilnahmen. Das Bild wird gelöscht (`chats.actions.ts:210-211`). Tests `chats.actions.test.ts:141,148`, `gruppe-loeschen-dialog.test.tsx:10,21`.
+- [ ] BUG-20 (Low): Mit der ID eines Einzelchats oder einer unbekannten ID meldet die App „Gruppe gelöscht“, obwohl nichts gelöscht wurde.
+
+#### AC-27: Gruppenbild (optional, 16:9, nur Verwalter)
+- [x] Anzeige in `gruppen-karte.tsx:36-42`, `chat-liste.tsx:119-121`, `chat-fenster.tsx:140-142`. Ausschnitt 16:9. Server prüft `fotoDatei` und das Format am Inhalt (`src/lib/bild.ts:39-46`). Der Pfad ist an Gruppe und Rolle gebunden (`gruppen_erweiterung.sql:88,146-154`). Tests `chats.actions.test.ts:91,119,126`, `gruppenbild-feld.test.tsx:26,36`.
+- [ ] BUG-19 (Low): Ein Direkt-Upload in den Storage umgeht die Bildaufbereitung.
+
+#### AC-28: Gruppenbilder nur für Eingeloggte, ohne Metadaten
+- [x] anon: Upload liefert 403, Public-URL „Bucket not found“, Liste `[]`. Die SELECT-Policy gilt nur `to authenticated`. Die Metadaten-Pipeline wurde mit einem JPEG mit EXIF- und XMP-GPS nachgestellt: Ergebnis `webp 960 540 exif false xmp false icc false`. Test `bild.test.ts:75-81`.
+- [x] Signierte Adressen gelten 1 h und funktionieren in dieser Zeit ohne Login. Das ist eine bewusste Design-Entscheidung, die Profilfotos arbeiten genauso.
+- [!] Hinweis: Der Bucket ist für Eingeloggte bucketweit lesbar, siehe PROJ-4 BUG-1 (gleiche Klasse).
+
+#### AC-29: Rechte-Hinweis am Bildfeld
+- [x] `gruppenbild-feld.tsx:24-25,85-87`, mit `aria-describedby`. Test `gruppenbild-feld.test.tsx:10`.
+
+#### AC-30: Altes Bild wird beim Ersetzen, Entfernen und Löschen gelöscht
+- [x] Ersetzen, Entfernen, Gruppe löschen und letzter Austritt (`chats.actions.ts:169-174,195-197,210-211,299-303`). Tests `chats.actions.test.ts:91,119,141,166`.
+- [ ] BUG-6 (Medium, bekannter Rest): Wird eine Gruppe durch Kontolöschungen leer, bleibt das Bild liegen.
+
+#### AC-31: Profil per Klick auf den Namen
+- [x] `MitgliedLink` ist ein echter `<button>` und lädt erst beim Klick über `profile_fuer_mitglieder` (`mitglied-link.tsx:60-72`, `mitglieder.actions.ts:8-12`). Eingesetzt im Chat-Kopf, bei Gruppen-Absendern, in der Mitgliederliste und bei Anfragen. Test `mitglied-link.test.tsx:25,36`.
+- [ ] Siehe BUG-8 (Absender, der die Gruppe verlassen hat, ist nicht anklickbar).
+
+#### AC-32: Einzelchat löschen (nur für mich)
+- [x] Nur im Einzelchat, mit Rückfrage (`chat-loeschen-dialog.tsx:45-47`). `chat_loeschen` gilt nur für Einzelchats und Teilnehmende (`chat_loeschen.sql:50`). Tests `chat-loeschen-dialog.test.tsx:10,20`, `chats.actions.test.ts:279,285`.
+- [ ] BUG-21 (Low): Ist das Konto des Partners gelöscht, ist der Wortlaut der Rückfrage falsch.
+
+#### AC-33: Gelöschter Verlauf bleibt verborgen, bis eine neue Nachricht kommt
+- [x] Zeilenregel mit `mein_loeschzeitpunkt` (`chat_loeschen.sql:17-22`), gilt für Seite, „Ältere laden“, Realtime und REST. Rückkehr in die Liste: `chat_hinweis.sql:116`.
+- [ ] BUG-16 (Low): Über eine bekannte `client_id` lässt sich eine eigene, verborgene Nachricht wieder abrufen.
+
+#### AC-34: Haben beide gelöscht, wird der Chat entfernt
+- [x] `chat_loeschen.sql:53,58-63` (Zeilensperre `for update`).
+
+#### AC-35: Datenschutz-Hinweis vor dem ersten Chat
+- [x] Beide Layouts zeigen ohne Bestätigung nur `<ChatHinweis/>` (`src/app/dashboard/chats/layout.tsx:8`, `gruppenchats/layout.tsx:6`). Der Text enthält „nicht Ende-zu-Ende verschlüsselt“, die Liste sensibler Daten, den Link `/datenschutz` (200) und „Verstanden, weiter“. Test `chat-hinweis.test.tsx:16`.
+
+#### AC-36: Bestätigung wird einmalig gespeichert
+- [x] `chat_hinweis_bestaetigen()` mit `coalesce` (`chat_hinweis.sql:17-27`). Auf die Spalte gibt es keinen Column-Grant, anon-PATCH liefert 401. Tests `chat-hinweis.test.tsx:24`, `chats.actions.test.ts:300`.
+
+#### AC-37: Hinweis serverseitig erzwungen
+- [x] `angemeldet()` wirft `chat_hinweis_fehlt` (`chat_hinweis.sql:31-43`). Davon abhängig sind jede Chat-RPC, `ist_dabei`, die Sicht, `meine_chats` und `anzahl_ungelesen`.
+- [ ] BUG-15 (Low): `ist_verwalter` und `ist_verwalter_ordner` prüfen den Hinweis nicht.
+
+#### AC-38: Kurzhinweis über dem Eingabefeld
+- [x] `chat-hinweis.tsx:12` mit dem Wortlaut der Spec, `nachricht-eingabe.tsx:34-37,48` mit `aria-describedby`.
+
+## Edge Cases
+
+#### EC-1: Senden scheitert, „erneut versuchen“
+- [x] `chat-fenster.tsx:100-103,232-237`, gleiche Client-ID beim neuen Versuch. Test `chat-fenster.test.tsx:103`.
+- [ ] BUG-7 (Medium): Das Eingabeformular hat kein `method="post"`. Siehe auch die app-weite Klasse „Transportfehler“ (PROJ-4 BUG-3).
+
+#### EC-2: Doppelklick sendet nicht doppelt
+- [x] `client_id` ist je Absender eindeutig (`chats.sql:56`, `on conflict` in `:376`). Die Eingabe leert sich nach dem Senden.
+- [ ] BUG-13 (Low): Der zweite Klick zeigt fälschlich „Schreib erst etwas …“. Die `client_id` wird pro Absenden neu erzeugt, anders als in design.md beschrieben.
+
+#### EC-3: Gleichzeitige Nachrichten in fester Reihenfolge
+- [x] Garantie: Ein BEFORE-Trigger sperrt die Chat-Zeile und setzt `clock_timestamp()` (`chat_loeschen.sql:26-38`). Sortiert wird nach `erstellt_am`, dann `id`. Test `chats.rules.test.ts:38`.
+
+#### EC-4: Zwei öffnen gleichzeitig denselben Einzelchat
+- [x] Garantie: `einzel_schluessel text unique` mit `on conflict do nothing` (`chats.sql:10,231-234`).
+
+#### EC-5: Leerer Chat
+- [x] „Schreib die erste Nachricht.“ (`chat-fenster.tsx:189-190`). Test `chat-fenster.test.tsx:77`.
+
+#### EC-6: Verbindung weg und wieder da
+- [x] `router.refresh()` nach erneutem SUBSCRIBED (`use-echtzeit.ts:38-46`). Test `use-echtzeit.test.ts:46`.
+- [ ] BUG-14 (Low): Wurden mehr als 50 Nachrichten verpasst, bleibt eine Lücke im Verlauf.
+
+#### EC-7: HTML und Skript in Nachrichten
+- [x] React escapt (`chat-fenster.tsx:215,228`). In Chats, Mitgliedern und Komponenten gibt es 0× `dangerouslySetInnerHTML`. Die Mail wird als `textContent` gebaut. Tests `chat-fenster.test.tsx:66`, `chats.schema.test.ts:12`.
+
+#### EC-8: Letzter Verwalter verlässt die Gruppe
+- [x] Nacheinander funktioniert es: Nachfolge nach `beigetreten_am`, eine leere Gruppe wird gelöscht (`chats.sql:172-201`).
+- [ ] BUG-1 (Medium): Ohne Sperre gibt es einen Wettlauf, wenn mehrere gleichzeitig austreten.
+
+#### EC-9: Gruppenname schon vergeben
+- [x] Eindeutiger Index `lower(btrim(name))` (`chats.sql:33`), 23505 führt zur Meldung am Feld. Test `chats.actions.test.ts:228`.
+- [ ] Siehe BUG-5 (Formular wird geleert).
+
+#### EC-10: Doppelter Beitritt
+- [x] Primärschlüssel `(chat_id, profil_id)` mit `on conflict do nothing` (`chats.sql:43,279`).
+
+#### EC-11: Abgelehnte Anfrage, erneut anfragen möglich
+- [x] Die Anfrage-Zeile wird gelöscht (`chats.sql:298`), der Status geht zurück auf „keiner“.
+
+#### EC-12: Gruppe gelöscht, während man drin ist
+- [x] Beim Laden „Diese Gruppe gibt es nicht mehr“ (`gruppenchats/[id]/page.tsx:21-33`), beim Senden `weg: true` (`chats.actions.ts:69-73`). Test `chats.actions.test.ts:160`.
+- [ ] BUG-22 (Low): Im Einzelchat erscheint der Gruppen-Wortlaut.
+
+#### EC-13: Zwei Verwalter löschen gleichzeitig
+- [x] `gruppe_loeschen` endet still, wenn die Gruppe fehlt. Das zweite DELETE wartet auf die Zeilensperre (`gruppen_erweiterung.sql:105-107`). Test `chats.actions.test.ts:148`.
+
+#### EC-14: Bild-Upload scheitert, altes Bild bleibt
+- [x] Typ und Größe werden in Client und Server geprüft, dazu das Format am Inhalt. Das alte Bild wird erst nach Erfolg angefasst (`chats.actions.ts:164-174`). Tests `chats.actions.test.ts:103,111`, `gruppenbild-feld.test.tsx:17`.
+- [ ] BUG-18 (Low): Ohne Netz bleibt die neue Vorschau ohne Meldung stehen. Das gehört zur Klasse „Transitions ohne Fehlerpfad“.
+
+#### EC-15: Absender mit gelöschtem Konto ist nicht anklickbar
+- [x] `chat-fenster.tsx:205`, `mitglied-link.tsx:46`. Test `mitglied-link.test.tsx:49`.
+
+#### EC-16: Eigenes Profil ohne „Nachricht schreiben“
+- [x] `mitglied-dialog.tsx:50`. Test `mitglied-link.test.tsx:41`.
+
+#### EC-17: Gelöschten Chat neu öffnen
+- [x] Gleicher Chat über `einzel_schluessel`, die alten Nachrichten bleiben verborgen (`chats.sql:229-234`, `chat_loeschen.sql:17-22`).
+
+#### EC-18: Nachricht genau beim Löschen
+- [x] Garantie: Senden und `chat_loeschen` nehmen dieselbe Zeilensperre und vergeben den Zeitpunkt danach (`chat_loeschen.sql:26-38,53-54`).
+
+#### EC-19: Bestätigen des Hinweises scheitert
+- [x] DB-Fehler ergibt „Das hat nicht geklappt …“, der Hinweis bleibt stehen (`chats.actions.ts:275-278`, `chat-hinweis.tsx:26,50`). Test `chat-hinweis.test.tsx:40`.
+- [ ] Ohne Netz erscheint die Fehlerseite statt der Meldung. Das gehört zur Klasse „Transportfehler“ (PROJ-4 BUG-3) und zu BUG-18.
+
+#### EC-20: Nach dem Bestätigen öffnet sich der gewünschte Chat
+- [x] `?mit=` wird weitergereicht (`chats.actions.ts:89`, `chat-hinweis.tsx:18,28`). Tests `chats.actions.test.ts:312`, `chat-hinweis.test.tsx:32`.
+- [ ] BUG-9 (Low): Ein Fehler von `einzelchatOeffnen(mit)` wird verschluckt.
+- [ ] BUG-23 (Low): Ein präparierter `?mit=`-Link legt einen Einzelchat mit einem beliebigen Mitglied an.
+
+## Sicherheits-Audit
+
+- [x] Authentifizierung: Alle Seiten und die Server Action liefern ohne Sitzung 307. Alle Tabellen, Sichten und 24 RPCs liefern für anon 401. Trigger-Funktionen sind nicht aufrufbar.
+- [x] Autorisierung im Code: RLS auf `chats`, `nachrichten` und `chat_teilnahmen`. Alle Verwalter-RPCs prüfen `ist_verwalter`. Auf die Tabellen gibt es keine Schreibrechte. Alle SECURITY-DEFINER-Funktionen haben `search_path = ''` (siehe PROJ-5).
+- [ ] BUG-2 (Medium): `chat_teilnahmen` gibt persönliche Zustandsspalten anderer Teilnehmer frei.
+- [ ] BUG-12 und BUG-15 (Low): weitere Lücken in Sicht bzw. Hinweis-Sperre.
+- [!] NICHT VERIFIZIERT: alles mit zwei eingeloggten Konten (fremden Chat lesen, als Angefragte:r Nachrichten lesen, als Nicht-Verwalter:in Bild hochladen oder Gruppe löschen). Aufgabe fürs Team.
+- [x] Realtime: Nur `postgres_changes` mit RLS. Öffentliche Topics ohne Broadcast-Auswertung, fremde Broadcasts haben keine Wirkung.
+- [x] Eingabe und XSS: Zod für Nachrichten und Gruppen, React-Escaping, `.or()`-Suche bereinigt, keine Mail-Injection.
+- [ ] BUG-18 (Low): 9 Server Actions prüfen ihre IDs nicht mit Zod (Verstoß gegen `security.md`, nicht ausnutzbar).
+- [!] Rate Limiting: NICHT VERIFIZIERT, nicht implementiert (optional für MVP; design.md „keine eigene Sendebremse“). Hinweis: Jede Meldung löst eine Mail aus, ein Mitglied könnte das Moderationspostfach fluten.
+- [!] Brute Force: nicht anwendbar, PROJ-7 prüft keine Zugangsdaten. T15 ist `[user go-live]` ohne Credential-Pfad.
+- [x] Zugangsdaten in der URL: Die Dialoge nutzen `action={…}` (POST über React).
+- [ ] BUG-7 (Medium): Die Nachrichteneingabe hat kein `method="post"`.
+- [x] Keine Secrets im Client-Bundle: nur der Publishable Key, Git-Historie sauber.
+- [!] Security-Header: NICHT VERIFIZIERT, Aufgabe von `/deploy`.
+
+## Regression
+
+- [x] Test-Suite (einmal vor dem Fan-out): 76 Dateien, 416 Tests bestanden, EXIT 0. Es gibt kein `.skip`, `.only` oder `.todo`, und `vitest.config.mts` ist seit dem Setup unverändert. Build EXIT 0.
+- [x] Es gibt keine Features mit Status „Deployed“. Öffentliche Seiten liefern 200, geschützte Seiten 307. Die Umbenennung in PROJ-4 ist in den Chat-Funktionen nachgezogen.
+- [!] NICHT VERIFIZIERT: eingeloggte Abläufe von PROJ-4, 5, 6 und 9 mit Chat-Bezug.
+
+## Unit-Tests aus diesem QA-Lauf
+- Keine neuen Tests im Repo. Die Regeln (`chats.rules`, `chats.schema`, Actions, Komponenten) sind schon breit abgedeckt. Die gefundenen Bugs liegen vor allem in SQL (Sperren, Grants), in UI-Abläufen und in fehlenden Pfaden. Die passenden Tests gehören zu den Fixes in `/build`.
+
+## E2E-Tests
+- Status: **nicht gelaufen** (`/e2e-tests` für kritische Abläufe)
+
+## In diesem Lauf nicht verifiziert
+
+- [!] **Eingeloggte Laufzeit** aller AC und EC, insbesondere zwei Konten gegeneinander (AC-8, AC-20, AC-21, AC-25, AC-26, AC-33), Realtime unter 2 s (AC-4) und das Repro zu BUG-15. **Aufgabe fürs Team.**
+- [!] **Mailzustellung** an die Moderation (AC-23): go-live, T15 Brevo. Im Test wird nur protokolliert.
+- [!] Darstellung, Responsive bei 375/768/1440 px, Tastaturfokus, Dialoge und Bildausschnitt: kein Browser.
+- [!] Echte Wettläufe (EC-3, EC-4, EC-8, EC-10, EC-13, EC-18): nicht provoziert. Die Garantien sind im Code belegt bzw. fehlen (EC-8).
+- [!] Rate Limiting (optional), Security-Header (`/deploy`).
+
+## Gefundene Bugs
+
+#### BUG-1: Wettlauf beim Verlassen: Gruppe ohne Verwalter oder leere Gruppe bleibt bestehen
+- **Severity:** Medium
+- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet)
+- **Class:** Prüfen, dann handeln in Trigger bzw. Funktion ohne Sperre auf der Elternzeile
+- **Sweep:** `grep -nE "if not exists \(select|and not exists \(select" supabase/migrations/*.sql` → 5 Treffer. Betroffen sind 2: `chats.sql:183`, `:186` (`teilnahme_aufraeumen`). Zum Vergleich: `chat_loeschen.sql:53` sperrt korrekt.
+- **Schritte:**
+  1. Eine Gruppe hat genau zwei Verwalter und mindestens ein Mitglied.
+  2. Beide Verwalter rufen gleichzeitig `rpc/gruppe_verlassen` auf.
+  3. Erwartet (EC-8, design.md „sorgt die Datenbank dafür“): Ein Mitglied rückt als Verwalter nach.
+  4. Tatsächlich laut Code: Unter READ COMMITTED sieht jeder Trigger den anderen noch, und die Gruppe bleibt ohne Verwalter. Treten die letzten beiden gleichzeitig aus, oder werden beide Konten eines Einzelchats gleichzeitig gelöscht, bleibt der Chat mit 0 Teilnehmern samt Nachrichten stehen. Das verletzt AC-24.
+
+#### BUG-2: `chat_teilnahmen` gibt Lesestand, Stumm-Status und Löschzeitpunkt anderer Teilnehmer frei
+- **Severity:** Medium (Datensparsamkeit; heimliche Lesebestätigung und Aktivitätsprofil; ein Belästiger erfährt, dass er stummgeschaltet wurde)
+- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet)
+- **Class:** Tabellenweiter SELECT-Grant plus Teilnehmer-Policy gibt persönliche Zustandsspalten anderer Mitglieder frei (statt Spalten-Grant oder Sicht)
+- **Sweep:** `grep -n "grant select on public\." supabase/migrations/*.sql` → 2 Treffer. Betroffen ist `chats.sql:109`. `wissensbeitraege.sql:24` ist geprüft und unkritisch.
+- **Schritte (nur eingeloggt):**
+  1. Mitglied X ruft mit eigenem JWT `GET /rest/v1/chat_teilnahmen?chat_id=eq.<gemeinsamer Chat>&select=profil_id,zuletzt_gelesen_am,stumm,geloescht_am` auf.
+  2. Laut Policy (`chats.sql:116-122`) und Grant kommt auch die Zeile von Y zurück.
+  3. Die App braucht diese Spalten fremder Zeilen nicht (`chats.data.ts:120,197`).
+
+#### BUG-3: „Person melden“ nur im Einzelchat
+- **Severity:** Medium
+- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet)
+- **Class:** Schutzfunktion aus der Spec im Design enger gefasst als im Vertrag
+- **Sweep:** none (eine Stelle, `chat-fenster.tsx:173`: `chat.art === "einzel" && …`)
+- **Schritte:**
+  1. Einen Gruppenchat öffnen und das Menü ⋯ aufklappen.
+  2. Es gibt keinen Eintrag „… melden“.
+  3. AC-11 schränkt Melden nicht auf Einzelchats ein, und `person_melden` nimmt jeden Chat an.
+
+#### BUG-4: Mitgliedersuche mit vollem Namen findet niemanden
+- **Severity:** Medium
+- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet)
+- **Class:** Namenssuche je Spalte statt über den ganzen Namen. Gleiche Klasse wie PROJ-6 BUG-1.
+- **Sweep:** `grep -rn 'vorname.ilike' src --include='*.ts' --include='*.tsx' | grep -v test` → 1 Treffer (`chats.data.ts:216`)
+- **Schritte:**
+  1. In `/dashboard/chats` „Vorname Nachname“ eines Mitglieds ohne bestehenden Chat eingeben.
+  2. Ergebnis: „Niemand gefunden. Prüf die Schreibweise.“
+  3. „D'Angelo“ wird ebenfalls nicht gefunden, weil der Apostroph entfernt wird.
+  4. Der Test `chats.data.test.ts:128` deckt nur ein Wort ab.
+
+#### BUG-5: Formulare werden nach einem Fehler vom Server geleert
+- **Severity:** Medium
+- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet)
+- **Class:** Unkontrolliertes Formular mit `action={}` (React 19 setzt nach jeder Action zurück), das nach einem Fehler nicht wiederhergestellt wird
+- **Sweep:** `grep -rn "<form" src/features --include='*.tsx' | grep -v '\.test\.' | grep "action={" | grep -v 'method="POST"'` → 4 Treffer, davon 3 betroffen:
+  - `gruppe-erstellen-dialog.tsx`
+  - `gruppen-verwaltung.tsx:134`
+  - `melden-dialog.tsx:43`
+- **Schritte:**
+  1. Eine Gruppe mit einem schon vergebenen Namen erstellen (EC-9).
+  2. Der Fehler erscheint am Feld, aber Name, Beschreibung, Kategorie und Sichtbarkeit sind leer.
+  3. Gleiches gilt für einen zu kurzen Namen (im Client fehlt `minLength`) und für einen Meldegrund unter 10 Zeichen.
+
+#### BUG-6: Gruppenbild bleibt liegen, wenn die Gruppe durch Kontolöschungen leer wird (bekannter Rest)
+- **Severity:** Medium (Speicherbegrenzung, Art. 5 Abs. 1 lit. e DSGVO; durch die bucketweite Lese-Policy weiter für alle Mitglieder lesbar)
+- **Status:** Deferred (vom Team als bekannter Rest dokumentiert)
+- **Class:** Storage-Aufräumen bei Kontolöschung deckt nicht alle Buckets ab
+- **Sweep:** `grep -n "for (const bucket of" src/features/konto/konto.data.ts` → 1 Treffer, ohne `gruppenbilder`
+- **Schritte:**
+  1. Das letzte Mitglied einer Gruppe löscht sein Konto.
+  2. Der Trigger löscht die Gruppe (`chats.sql:183-184`).
+  3. `kontoLoeschen` räumt nur `profilfotos` und `beitragsbilder` auf, die Datei in `gruppenbilder/<gruppe>/` bleibt liegen.
+- **Hinweis:** `kontoLoeschen` hat schon den Admin-Client (`konto.data.ts:18`). Das Aufräumen ginge genau dort.
+
+#### BUG-7: Nachrichteneingabe ohne `method="post"`
+- **Severity:** Medium (vor der Hydration landet der Nachrichtentext in der URL)
+- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet)
+- **Class:** Formular mit `onSubmit` ohne `method="post"` als Rückfallebene. Gleiche Klasse wie PROJ-4 BUG-4.
+- **Sweep:** Formulare mit `onSubmit` ohne `method`/`action` → 2 Treffer (`profil-formular.tsx:191`, `nachricht-eingabe.tsx:27`)
+- **Schritte:** Absenden, bevor JavaScript geladen ist. Ergebnis: natives GET mit dem Nachrichtentext in der Adresse.
+
+#### BUG-8: Absender, die die Gruppe verlassen haben, heißen „Ehemaliges Mitglied“
+- **Severity:** Low
+- **Status:** Deferred
+- **Class:** Absendername aus der Teilnehmerliste statt aus der Profil-Sicht. Der Platzhalter für gelöschte Konten wird zweckentfremdet.
+- **Sweep:** `grep -n "namen.has\|namen.get" src/features/chats/*.tsx` → 2 Treffer (`chat-fenster.tsx:205,206`)
+- **Schritte:**
+  1. B schreibt in eine Gruppe und verlässt sie.
+  2. A sieht Bs Nachricht unter „Ehemaliges Mitglied“, ohne Link.
+  3. Laut `docs/data-model.md` bedeutet das eine Kontolöschung, und AC-31 verlangt anklickbare Namen.
+
+#### BUG-9: Rückgaben von Server Actions werden verworfen
+- **Severity:** Low
+- **Status:** Deferred
+- **Class:** Rückgabe einer Server Action wird nicht ausgewertet
+- **Sweep:** `grep -n "void gruppeVerlassen\|void stummschalten" src/features/chats/chat-fenster.tsx` → 2 Treffer; `grep -n "await einzelchatOeffnen(mit)" src/features/chats/chat-hinweis.tsx` → 1 Treffer
+- **Schritte:**
+  1. Gruppe verlassen oder stummschalten schlägt fehl: keine Meldung (`chat-fenster.tsx:170,176`).
+  2. Nach dem Bestätigen des Hinweises scheitert `einzelchatOeffnen(mit)`: Man landet ohne Meldung in der Chatliste (`chat-hinweis.tsx:28`).
+
+#### BUG-10: DB-Prüfung lässt Nachrichten nur aus Leerraum zu
+- **Severity:** Low
+- **Status:** Deferred
+- **Class:** Prüfung in der Datenbank mit `btrim()`, das nur Leerzeichen entfernt, keine Zeilenumbrüche oder Tabs
+- **Sweep:** `grep -n "char_length(btrim" supabase/migrations/*.sql` → 5 Treffer (Nachricht, Gruppenname, Meldegrund, zwei Felder der Wissensbeiträge)
+- **Schritte:**
+  1. Als Mitglied `POST /rest/v1/rpc/nachricht_senden` mit `p_text` = `"\n\t\n"` aufrufen.
+  2. Die Nachricht wird gespeichert und erscheint als leere Blase.
+  3. Nicht ausgeführt (kein Konto).
+
+#### BUG-11: Icon-Knöpfe ohne sichtbare Beschriftung
+- **Severity:** Low
+- **Status:** Deferred
+- **Class:** Icon-Knopf ohne sichtbare Beschriftung (Heuristik 6)
+- **Sweep:** `grep -n 'size="icon"' src/features/chats/*.tsx | grep -v test` → 3 Treffer, dazu der Zurück-Link in `chat-fenster.tsx:129`
+- **Schritte:** „Neuer Chat“, „Senden“ und „Zurück“ haben nur `sr-only`-Text.
+
+#### BUG-12: `gruppen_uebersicht` verrät die letzte Aktivität privater Gruppen
+- **Severity:** Low
+- **Status:** Deferred
+- **Class:** Sicht gibt mehr Spalten heraus als der Vertrag erlaubt
+- **Sweep:** `grep -n "letzte_nachricht_am,$" supabase/migrations/*.sql` → 3 Fassungen der Sicht. Gültig ist `chat_hinweis.sql:63`.
+- **Schritte:** Per REST `gruppen_uebersicht?select=name,letzte_nachricht_am` aufrufen. Die App liest die Spalte nicht, AC-21 erlaubt sie nicht.
+
+#### BUG-13: Doppelklick auf Senden zeigt eine falsche Fehlermeldung
+- **Severity:** Low
+- **Status:** Deferred
+- **Class:** Schutz gegen Doppelklick über Client-Zustand statt über eine stabile Client-ID
+- **Sweep:** `grep -n "crypto.randomUUID()" src/features/chats/*.tsx` → 1 Treffer (`chat-fenster.tsx:255`)
+- **Schritte:** Schnell zweimal senden. Nach erfolgreichem Senden steht „Schreib erst etwas, bevor du sendest.“ (`nachricht-eingabe.tsx:19`).
+
+#### BUG-14: Lücke im Verlauf nach Wiederverbindung
+- **Severity:** Low
+- **Status:** Deferred
+- **Class:** Nachladen nach Wiederverbindung nur bis zur Seitengröße
+- **Sweep:** `grep -n "nachWiederverbinden" src/features/chats/*.tsx | grep -v test` → 1 Treffer (die Chatliste fehlt)
+- **Schritte:**
+  1. Mehr als 50 Nachrichten verpassen.
+  2. `router.refresh()` lädt nur die neuesten 50.
+  3. „Ältere laden“ schließt die Lücke nicht, weil `weitere` aus den Props per `useState` übernommen wird (`chat-fenster.tsx:51`).
+- **Verwandt:** Beim Blättern wird mit `id < vorId` gesucht, aber nach `erstellt_am` sortiert (`chats.data.ts:130-133`). An der Seitengrenze kann dadurch eine Nachricht fehlen.
+
+#### BUG-15: Hinweis-Sperre fehlt in `ist_verwalter` und `ist_verwalter_ordner`
+- **Severity:** Low
+- **Status:** Deferred
+- **Class:** Hinweis-Pflicht nicht in allen SECURITY-DEFINER-Prüfern, die eine Zeilen- oder Storage-Regel tragen
+- **Sweep:** `grep -n "ist_verwalter(chat_id)\|ist_verwalter_ordner((storage" supabase/migrations/*.sql` → 3 Treffer (`chats.sql:121`, `gruppen_erweiterung.sql:149,154`)
+- **Schritte (Team, eingeloggt):**
+  1. Ein Verwalter mit leerem `chat_hinweis_bestaetigt_am` (Bestandskonto) ruft `GET /rest/v1/chat_teilnahmen?select=*&chat_id=eq.<gruppe>` auf.
+  2. Erwartet: `[]`.
+  3. Laut Code: alle Teilnahmen und Anfragen. Zusätzlich kann er direkt im Storage hochladen und löschen.
+  4. Ohne Bestätigung ist außerdem die eigene Teilnahme per REST lesbar, und `gruppe_verlassen` ist gesperrt.
+
+#### BUG-16: Verborgene eigene Nachricht über eine bekannte `client_id` wieder abrufbar
+- **Severity:** Low (nur eigene Nachrichten)
+- **Status:** Deferred
+- **Class:** Rückgabe einer SECURITY-DEFINER-Funktion umgeht die Zeilenregel
+- **Sweep:** `grep -n "return query select \* from public.nachrichten" supabase/migrations/*.sql` → 1 Treffer (`chats.sql:377`)
+- **Schritte:** Nach dem Löschen des Chats `nachricht_senden` mit einer alten `client_id` aufrufen. Die alte eigene Nachricht kommt zurück, ohne RLS-Prüfung.
+
+#### BUG-17: `person_melden` nimmt auch angefragte Personen an
+- **Severity:** Low
+- **Status:** Deferred
+- **Class:** RPC prüft schwächer als im Design beschrieben
+- **Sweep:** `grep -n "from public.chat_teilnahmen where chat_id = p_chat and profil_id = p_gemeldet" supabase/migrations/*.sql` → 1 Treffer
+- **Schritte:** Eine Person mit Status `angefragt` lässt sich melden (`chats.sql:389-390`). Laut design.md sollten nur Personen mit Status „dabei“ meldbar sein.
+
+#### BUG-18: Server Actions ohne Zod-Prüfung, Transitions ohne Fehlerpfad
+- **Severity:** Low (nicht ausnutzbar: Die DB castet uuid und `.eq` kodiert. Verstoß gegen `security.md` Input Validation; Nutzer sehen bei Fehlern die Technikmeldung oder die Fehlerseite.)
+- **Status:** Deferred
+- **Class:** Server-Action-Argumente ohne Schema an der Grenze; async Transitions ohne try/catch
+- **Sweep:**
+  - `awk '/^export async function/{if(n!="")print n" "(ok?"ok":"OHNE");n=$4;ok=0}/safeParse/{ok=1}END{print n" "(ok?"ok":"OHNE")}' src/features/chats/chats.actions.ts | grep OHNE` → 9 echte Treffer
+  - `grep -n "starten(async" src/features/chats/*.tsx src/features/mitglieder/*.tsx` → 11 Treffer ohne try/catch
+- **Schritte:**
+  1. `mitgliederFinden` mit einem Nicht-String aufrufen. Ergebnis: 500.
+  2. Ohne Netz ein Gruppenbild ersetzen. Die neue Vorschau bleibt ohne Meldung stehen (`gruppen-verwaltung.tsx:52-53`).
+
+#### BUG-19: Direkt-Upload in `gruppenbilder` umgeht die Bildaufbereitung
+- **Severity:** Low
+- **Status:** Deferred
+- **Class:** Bildaufbereitung nur in der App, der Bucket akzeptiert Direkt-Uploads. Gleiche Klasse wie PROJ-4 BUG-10.
+- **Sweep:** `grep -c "on storage.objects for insert" supabase/migrations/*.sql | grep -v ":0"` → 3 Buckets
+- **Schritte:**
+  1. Ein Verwalter lädt mit eigener Sitzung eine beliebige Datei bis 1 MB als `image/webp` nach `gruppenbilder/<gruppe>/<uuid>.webp` hoch.
+  2. Er setzt sie per `rpc/gruppenbild_setzen` als Gruppenbild.
+  3. Das Bild hat kein 960×540-Format, und EXIF bleibt erhalten.
+
+#### BUG-20: Falsche Erfolgsmeldung beim Löschen einer Nicht-Gruppe
+- **Severity:** Low
+- **Status:** Deferred
+- **Class:** Still endende Funktion wird als Erfolg gemeldet
+- **Sweep:** `grep -n "return;$" supabase/migrations/20261117120000_gruppen_erweiterung.sql` → 1 Treffer
+- **Schritte:** `gruppeLoeschen('<einzelchat-id>')` aufrufen. Die Weiterleitung kommt mit `?hinweis=gruppe-geloescht`, obwohl nichts gelöscht wurde.
+
+#### BUG-21: Rückfrage beim Chat-Löschen falsch, wenn das Konto des Partners gelöscht ist
+- **Severity:** Low
+- **Status:** Deferred
+- **Class:** Rückfrage-Text ohne Fall für einen gelöschten Partner
+- **Sweep:** `grep -n "behält ihn" src/features/chats/*.tsx` → 1 Treffer
+- **Schritte:**
+  1. Einen Chat mit einem gelöschten Konto löschen.
+  2. Die Rückfrage sagt „Ehemaliges Mitglied behält ihn.“
+  3. Tatsächlich wird der Chat ganz gelöscht (`chat_loeschen.sql:58-63`).
+- **Verwandt:** Im Einzelchat mit einem gelöschten Konto bleibt das Eingabefeld aktiv, man schreibt ins Leere.
+
+#### BUG-22: Gruppen-Wortlaut im Einzelchat
+- **Severity:** Low
+- **Status:** Deferred
+- **Class:** Die Meldung „Chat ist weg“ unterscheidet nicht zwischen Einzelchat und Gruppe
+- **Sweep:** `grep -n "GRUPPE_WEG" src/features/chats/chats.actions.ts` → 2 Treffer
+- **Schritte:**
+  1. A öffnet einen gelöschten Einzelchat neu.
+  2. B löscht ihn, bevor A schreibt.
+  3. A sieht „Diese Gruppe gibt es nicht mehr.“ mit dem Link „Zur Gruppenübersicht“.
+
+#### BUG-23: Präparierter `?mit=`-Link legt einen Einzelchat an
+- **Severity:** Low
+- **Status:** Deferred
+- **Class:** Seiteneffekt aus einem URL-Parameter nach einer Bestätigung
+- **Sweep:** `grep -n "searchParams.get(\"mit\")\|mit=" src/features/chats/chat-hinweis.tsx` → betroffene Stelle `chat-hinweis.tsx:18-28`
+- **Schritte:**
+  1. Jemand ohne bestätigten Hinweis folgt dem Link `/dashboard/chats?mit=<profil-id von X>` und klickt „Verstanden, weiter“.
+  2. `einzelchat_oeffnen` legt sofort beide Teilnahmen an.
+  3. X sieht einen leeren Chat in seiner Liste.
+
+## Zusammenfassung
+- **Acceptance Criteria:** 37 aktive AC (AC-6 gestrichen) und 20 EC.
+  - Mit Medium-Bug: AC-8 (BUG-2), AC-11, AC-15, AC-16, AC-24/EC-8, AC-30, EC-1 (BUG-7).
+  - Mit Low-Bug: AC-2, AC-7, AC-9, AC-13, AC-21, AC-23, AC-26, AC-27, AC-32, AC-33, AC-37, EC-2, EC-6, EC-12, EC-14, EC-20.
+  - Im Code, in den Policies und in den Tests bestanden: alle übrigen.
+  - Zur Laufzeit wurde nur der Zugriff als Besucher geprüft. Alles Eingeloggte ist NICHT VERIFIZIERT.
+- **Bugs:** 23 insgesamt (0 Critical, 0 High, 7 Medium, 16 Low). Open: 0, Deferred: 23. Bei den Medium-Bugs schlägt die QA Open vor, die Entscheidung liegt beim Team.
+- **Sicherheit:** 7 von 11 Prüfungen verifiziert. Bugs: BUG-2, BUG-7 (Medium), BUG-12, BUG-15, BUG-18 (Low). NICHT VERIFIZIERT: zwei Konten gegeneinander, Rate Limiting, Security-Header. Brute Force ist nicht anwendbar.
+- **Production Ready:** JA. Es gibt keine Critical- oder High-Bugs. Wichtige Einschränkung: Kein eingeloggter Chat-Ablauf wurde zur Laufzeit geprüft, und schon gar nicht zwei Konten gegeneinander. Die Absicherung ist nur über RLS und Funktionen im Code belegt.
+- **Empfehlung:** Vor dem Deploy mit zwei Testkonten im Browser prüfen:
+  1. Fremden Chat aufrufen.
+  2. Private Gruppe anfragen und annehmen.
+  3. Gruppenbild, Gruppe löschen und Chat löschen.
+  4. Den Chat-Hinweis.
+  5. Die Echtzeit-Zustellung.
+
+  BUG-1 bis BUG-7 am besten gesammelt mit `/build PROJ-7 deferred` beheben. Die Mail an die Moderation wird bei `/deploy` verifiziert (T15).
+
+> „Production Ready: JA“ heißt nur, dass keine Critical- oder High-Bugs gefunden wurden. Die NICHT VERIFIZIERT-Punkte bleiben offen.
