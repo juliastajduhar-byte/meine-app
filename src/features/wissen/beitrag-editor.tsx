@@ -303,7 +303,10 @@ export function BildDialog({
                   setZoom(1)
                   setBereich(null)
                   setOriginalSeiten(null)
-                  setDatei(e.target.files?.[0] ?? null)
+                  const neu = e.target.files?.[0] ?? null
+                  // EC-6: say right away why there is no preview, not only on "Einfügen".
+                  setFehler(neu && !istErlaubt(neu) ? MELDUNGEN_PROFIL.foto : null)
+                  setDatei(neu)
                 }}
                 className="h-auto rounded-lg py-2"
               />

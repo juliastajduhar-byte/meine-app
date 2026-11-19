@@ -1,3 +1,4 @@
+import * as React from "react"
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import { BeitragFormular } from "./beitrag-formular"
 
@@ -84,6 +85,21 @@ describe("BeitragFormular", () => {
     expect(daten.has("x")).toBe(false)
   })
 
+  it("zeigt das gewählte Bild im Zuschnitt, auch wenn React Effekte doppelt ausführt (AC-18)", async () => {
+    render(
+      <React.StrictMode>
+        <BeitragFormular />
+      </React.StrictMode>
+    )
+    await editorBereit()
+    fireEvent.click(screen.getByRole("button", { name: "Bild einfügen" }))
+    const dialog = await screen.findByRole("dialog", { name: "Bild einfügen" })
+    fireEvent.change(within(dialog).getByLabelText("Bild"), { target: { files: [new File(["x"], "team.jpg", { type: "image/jpeg" })] } })
+    const bild = await waitFor(() => dialog.querySelector('img[src="blob:auswahl"]'))
+    expect(bild).not.toBeNull()
+    expect(URL.revokeObjectURL).not.toHaveBeenCalledWith("blob:auswahl")
+  })
+
   it("lädt beim Abbrechen nach dem Zuschneiden nichts hoch (EC-8)", async () => {
     m.hochladen.mockReset()
     render(<BeitragFormular />)
@@ -104,6 +120,8 @@ describe("BeitragFormular", () => {
     fireEvent.click(screen.getByRole("button", { name: "Bild einfügen" }))
     const dialog = await screen.findByRole("dialog", { name: "Bild einfügen" })
     fireEvent.change(within(dialog).getByLabelText("Bild"), { target: { files: [new File(["x"], "cv.pdf", { type: "application/pdf" })] } })
+    expect(within(dialog).getByRole("alert")).toHaveTextContent("JPG, PNG oder WebP")
+    expect(within(dialog).queryByRole("group", { name: "Format" })).toBeNull()
     fireEvent.change(within(dialog).getByLabelText(/^Bildbeschreibung/), { target: { value: "Lebenslauf" } })
     fireEvent.click(within(dialog).getByRole("button", { name: "Einfügen" }))
     expect(within(dialog).getByRole("alert")).toHaveTextContent("JPG, PNG oder WebP")
