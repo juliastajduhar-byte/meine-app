@@ -1,188 +1,264 @@
 # QA-Testergebnisse – PROJ-9 Insights
 
-**Getestet:** 2026-11-17
+**Getestet:** 2026-11-19 (Re-Verifikation; erster Lauf 2026-11-17)
 **App-URL:** http://localhost:3000 (`probe.kind: http`, laufender Dev-Server); Backend: Supabase-Testprojekt `xqaspevwojyqahjkuxty`
-**Tester:** QA Engineer (KI). Zwei unabhängige `qa-engineer`-Läufe (Akzeptanz; Sicherheit + Regression), zusammengeführt von der /qa-Session.
-**Scope:** `full` (erster QA-Lauf)
+**Tester:** QA Engineer (KI). Drei unabhängige `qa-engineer`-Läufe (Akzeptanz, Sicherheit, Regression), zusammengeführt von der /qa-Session.
+**Scope:** Re-Verifikation plus neue Kriterien aus `/refine`. Der Diff berührt eine Migration und mehr als drei Produktionsdateien, deshalb lief die volle Auffächerung.
+- Bezug: `git log -1 --format=%H -- features/PROJ-9-wissen-insights/qa-report.md` → `0d59534`; `git diff --stat 0d59534..HEAD` → 17 Dateien.
+- Geänderte Produktionsdateien: `src/app/globals.css`, `src/lib/bild.ts`, `src/features/wissen/{beitrag-editor.tsx, dokument-anzeige.tsx, wissen.actions.ts, wissen.data.ts, wissen.dokument.rules.ts}`, `supabase/migrations/20261119100000_wissen_inhalt_absichern.sql`.
+- Commits: `746aec2` (Fix BUG-1/BUG-2), `14d2196` + `9540fc6` (AC-18/EC-8), `343be39` (AC-19), `f90a36d` (AC-20).
+- Geprüft: BUG-1 und BUG-2 samt Sweeps, AC-18 bis AC-20 und EC-8 neu, alle AC/EC, deren Dateien im Diff liegen. Was der Diff nicht berührt, ist übernommen und als „unverändert seit 2026-11-17, in diesem Lauf nicht erneut geprüft“ markiert.
 
-> Legende: `[x]` in diesem Lauf geprüft (mit Beleg) · `[ ] BUG` als fehlerhaft belegt · `[!] NICHT VERIFIZIERT` in diesem Lauf nicht prüfbar (mit Grund)
+> Legende: `[x]` in diesem Lauf geprüft (mit Beleg) · `[ ] BUG` als fehlerhaft belegt · `[!] NICHT VERIFIZIERT` in diesem Lauf nicht prüfbar (mit Grund) · „unverändert“ = Ergebnis vom 2026-11-17 übernommen, nicht neu abgehakt
 >
-> **Rahmen:** Insights liegt hinter dem Login. Es gibt keine Testkonten, und Turnstile blockt den Agenten. Belegt ist deshalb über Code, Migrationen und Unit-Tests, über Gegenproben mit den echten Modulen im Scratchpad und über Proben als Besucher. Das Laufzeitverhalten eingeloggt ist **NICHT VERIFIZIERT**; dazu gehört der offene Team-Check T16.
->
-> **Zum Stand von T8:** Die Migrationen sind im Testprojekt eingespielt.
-> - `GET /rest/v1/wissensbeitraege?select=id,…,inhalt,client_id,bearbeitet_am` liefert 42501 (Tabelle und Spalten existieren). Zum Vergleich: Eine nicht existierende Spalte liefert 42703, eine nicht existierende Tabelle 404 PGRST205.
-> - Der Bucket `beitragsbilder` existiert: Ein Text-Upload liefert 415, ein WebP-Upload 403 (RLS). Ein erfundener Bucket liefert „Bucket not found“.
-> - T8 ist in `tasks.md` trotzdem nicht abgehakt (siehe BUG-9). Die Themen-Regel der dritten Migration lässt sich mit anon nicht prüfen.
+> **Rahmen:**
+> - Insights liegt hinter dem Login. Es gibt keine Testkonten, und Turnstile blockt den Agenten.
+> - Belegt ist deshalb über Code, Unit-Tests, Gegenproben mit den echten Modulen (Vitest-Einzeldateien bzw. Node-Skripte im Scratchpad, danach aus dem Repo entfernt) und Proben als Besucher.
+> - Eingeloggtes Laufzeitverhalten ist **NICHT VERIFIZIERT**.
+> - Die Browser-Checks T19, T21 und T23 hat laut `tasks.md` das Team abgehakt. Das ist eine Angabe des Teams, kein Beleg aus diesem Lauf.
+> - Die Migration `20261119100000` ist im verknüpften Projekt eingespielt (`npx supabase migration list --linked` → local = remote = `20261119100000`). `add constraint … check` ohne `not valid` lief durch, also verletzt keine vorhandene Zeile die neue Formregel.
 
 ## Acceptance Criteria
 
 #### AC-1: Liste mit Titel, Kurztext, Autor:in, Thema, Datum
-- [x] `src/features/wissen/beitrags-liste.tsx:112-129`, `wissen.data.ts:81-87`. Test `wissen-ansichten.test.tsx:43`.
-- [!] NICHT VERIFIZIERT: eingeloggte Darstellung.
+- [x] Der Lesepfad läuft jetzt über `geprueft` → `dokumentBereinigen` (`wissen.data.ts:38-42,58-59`). Test `wissen.data.test.ts:43ff` (Suite grün).
+- [!] NICHT VERIFIZIERT: Darstellung eingeloggt.
+- [ ] BUG-1 (High, Rest): Ein tief verschachteltes `inhalt` lässt die Liste weiter abstürzen.
 
 #### AC-2: Filter nach Thema und Suche
-- [x] Thema und Suche werden kombiniert (`wissen.rules.ts:135-142`). Der Filter steht in der Adresse, es gibt einen Leer-Hinweis mit „Filter zurücksetzen“ (`beitrags-liste.tsx:34-41,88-100`). Tests `wissen-ansichten.test.tsx:53`, `wissen.rules.test.ts:48`.
-- [x] Laufzeit: `/insights?thema=praxis&q=test` leitet mit erhaltenem Filter in `weiter` um. Gefiltert wird nur im Browser, es gibt also keinen DB-Filter-String und keine Injection-Fläche. `q` ist auf 60 Zeichen begrenzt, `thema` ist ein Enum (`wissen.schema.ts:28-31`).
+- [x] Such- und Kurztext kommen jetzt aus dem geprüften Dokument (`wissen.data.ts:41`). Test „nimmt Such- und Kurztext aus dem angezeigten Dokument“ in `wissen.data.test.ts`. Die Filterlogik ist unverändert.
 
 #### AC-3: Vollständiger Beitrag mit Autor:in und Datum
-- [x] `beitrag-ansicht.tsx:50-78`. Test `wissen-ansichten.test.tsx:91`.
-- [ ] BUG-6 (Low): Eine ID, die keine UUID ist, führt eingeloggt zu einer Fehlerseite statt 404.
+- [x] `DokumentAnzeige` im Textfluss, verschachtelte Blöcke rekursiv (`dokument-anzeige.tsx:29-66,71`). Test `dokument-anzeige.test.tsx:6ff`.
+- [ ] BUG-6 (Low, Deferred) unverändert: Sweep `grep -rn "\.eq('id', id)" src/features | grep -v test | wc -l` → 4.
 
 #### AC-4: Beitrag veröffentlichen mit Bestätigung
-- [x] Anlegen und Neuladen (`wissen.actions.ts:95-108,115`). Test `wissen.actions.test.ts:136`.
-- [ ] BUG-7 (Low): Die Bestätigung erscheint auf der Beitragsseite statt „in der Liste“. design.md:33 hat das so gewählt, ohne `/refine`.
+- Unverändert seit 2026-11-17, in diesem Lauf nicht erneut geprüft. Der Diff berührt nur `wissen.actions.ts:87` (Update ohne `bearbeitet_am`). BUG-7 (Low, Deferred) besteht weiter.
 
 #### AC-5: Pflichtfelder serverseitig geprüft
-- [x] Zod (`wissen.schema.ts:17-24`), Fehler am Feld (`wissen.actions.ts:71-76`, `beitrag-formular.tsx:69-128`), DB-Prüfung (`20261116190000_wissensbeitraege.sql:7,10`). Tests `wissen.actions.test.ts:130`, `beitrag-formular.test.tsx:76`.
+- Unverändert seit 2026-11-17. Die Validierung `wissen.actions.ts:66-77` ist im Diff nicht berührt.
 
 #### AC-6: Bearbeiten und Löschen mit Rückfrage
-- [x] `wissen.actions.ts:83-93,121-137`, „· bearbeitet“ (`beitrag-ansicht.tsx:74`), AlertDialog (`:89-109`). Tests `wissen-ansichten.test.tsx:106`, `wissen.actions.test.ts:156,174`.
-- [ ] BUG-10 (Low): Ein Fehler beim Löschen liegt hinter dem offenen Dialog.
+- [x] `bearbeitet_am` setzt jetzt der Trigger `20261119100000_wissen_inhalt_absichern.sql:18-31` (before update, `now()`). Die Action sendet das Feld nicht mehr (`wissen.actions.ts:87-88`). Die Migration ist laut `migration list` eingespielt.
+- [!] NICHT VERIFIZIERT: ob der Trigger zur Laufzeit feuert (mit anon nicht beobachtbar). Hinweis: Kein Test prüft die Markierung „· bearbeitet“ nach der Umstellung.
+- BUG-10 (Low, Deferred) unverändert.
 
 #### AC-7: Nur Autor:innen ändern und löschen
-- [x] Die Actions filtern zusätzlich `.eq('autor_id', nutzer.id)` (`wissen.actions.ts:87-88,126`). RLS bei UPDATE und DELETE nur mit `autor_id = auth.uid()` (`wissensbeitraege.sql:37-46`). `autor_id` ist nicht im Update-Grant. Die Bearbeiten-Route leitet Fremde um (`src/app/insights/[id]/bearbeiten/page.tsx:19`).
-- [x] Proben als anon: PATCH und DELETE liefern 401/42501.
-- [ ] BUG-1 (High): Die eigene Zeile ist direkt per REST beschreibbar. Damit lässt sich die Positivliste umgehen, und `/insights` fällt für alle aus.
-- [!] NICHT VERIFIZIERT: ein zweites Konto, das einen fremden Beitrag ändert.
+- [x] RLS und Grants unverändert. Die Actions filtern weiter `.eq('autor_id', nutzer.id)` (`wissen.actions.ts:89-90,128`).
+- [x] anon-REST: GET, PATCH (`inhalt`, `bearbeitet_am`), POST und DELETE → 401/42501.
+- [!] NICHT VERIFIZIERT: ein zweites Konto gegen einen fremden Beitrag.
+- [ ] BUG-1 (High, Rest): Die eigene Zeile ist weiter direkt beschreibbar. Der Lesepfad fängt das inzwischen meist ab, aber nicht vollständig.
 
 #### AC-8: Nur eingeloggt erreichbar
-- [x] `/insights`, `/insights/neu`, `/insights/<uuid>`, `/insights/<uuid>/bearbeiten`, `/insights/kein-uuid`, `/insights/abc.png` liefern 307 zum Login. Die Seite fängt Pfade ab, die der Proxy-Matcher auslässt (`insights/[id]/page.tsx:15`).
-- [x] `/wissen…` leitet mit 308 weiter (`next.config.ts:7-8`).
-- [x] REST als anon: SELECT, INSERT, PATCH und DELETE liefern 401/42501. Ein Action-POST auf `/insights/neu` ohne Sitzung liefert 307.
+- [x] `curl -s -o /dev/null -w "%{http_code} %{redirect_url}"`:
+  - `/insights`, `/insights/neu`, `/insights/<uuid>`, `/insights/<uuid>/bearbeiten`, `/insights/abc` → 307 nach `/anmelden?weiter=…`
+  - `/wissen`, `/wissen/neu`, `/wissen/123` → 308 nach `/insights…`
+- [x] Ein Action-POST `beitragsbildHochladen` auf `/insights/neu` ohne Sitzung → 307 zum Login. Die Action prüft zuerst die Anmeldung (`wissen.actions.ts:148-149`).
 
 #### AC-9: Beiträge werden mit dem Konto gelöscht
-- [x] Kaskade `profiles` → `wissensbeitraege` (`20261113150000_profiles.sql:5`, `wissensbeitraege.sql:6`). Der Bildordner wird geleert (`konto.data.ts:20-28`). Ab 100 Dateien gilt die Einschränkung aus PROJ-2 BUG-8.
+- [x] Code: Kaskade unverändert (`20261116190000_wissensbeitraege.sql:6`). Der neue Trigger feuert nur `before update` und stört die Kaskade nicht. `konto.data.ts` ist nicht im Diff.
 - [!] NICHT VERIFIZIERT: Laufzeit.
 
-#### AC-10: Feste Themen
-- [x] `wissen.schema.ts:5`, `wissen.rules.ts:5-11`, `beitrag-formular.tsx:98-102`, DB-Regel `…230000_insights_themen.sql:14-15`. Test `beitrag-formular.test.tsx:19`.
-- [!] NICHT VERIFIZIERT: ob die DB-Regel im Testprojekt aktiv ist. Mit anon nicht beobachtbar.
-
-#### AC-11: Schreiben nur mit vollständigem Profil
-- [x] Hinweis mit Link (`src/app/insights/neu/page.tsx:23-29`). Die Insert-Policy verlangt `profil_vollstaendig(auth.uid())` (`wissensbeitraege.sql:32-36`), die Action übersetzt 42501 verständlich (`wissen.actions.ts:99`). Test `wissen.actions.test.ts:151`.
+#### AC-10, AC-11, AC-13
+- Unverändert seit 2026-11-17, in diesem Lauf nicht erneut geprüft. Der Diff berührt Themen, `insights/neu/page.tsx` und `beitrag-ansicht.tsx` nicht.
 
 #### AC-12: Formatierung (Überschrift, fett, Listen, Link)
-- [x] Tiptap ist auf die Formate der Spec beschränkt, Links nur http/https (`beitrag-editor.tsx:43-57`). Der Server prüft gegen eine Positivliste (`wissen.dokument.rules.ts:90-108`). Die Anzeige baut React-Elemente, 0× `dangerouslySetInnerHTML`/`innerHTML`. Links haben `rel="noopener noreferrer nofollow"`. Tests `beitrag-formular.test.tsx:26`, `wissen-ansichten.test.tsx:31,67`, `wissen.dokument.rules.test.ts:6-48`.
-- [x] Gegenprobe der Positivliste: `javascript:` und ` JaVaScRiPt:` werden verworfen, fremde Bildpfade und `../` ebenfalls, `script`-Knoten auch.
-- [ ] BUG-2 (High): Eingerückte Listen und Bilder in Listen gehen beim Speichern still verloren.
-- [ ] BUG-8 (Low): `formatEinfuegen` wird nur noch in Tests benutzt. Der Test gibt AC-12 eine falsche Abdeckung.
-- [!] NICHT VERIFIZIERT: Formatierung beim Tippen und Tastenkürzel. Kein Browser, laut design.md:172 in jsdom nicht testbar.
+- [x] BUG-2 behoben: Verschachtelte Listen, Bilder und Überschriften im Listenpunkt bleiben erhalten. Belege:
+  - Gegenprobe mit dem echten Editor-Schema: Listenpunkt mit Unterliste und Bild → Text `"Danach\n\nOber\nUnter"`, `bilderIn` = 2.
+  - Tests `wissen.dokument.rules.test.ts:75ff`.
+- [x] Ab 5 Ebenen wird bewusst flach gemacht (Entscheidung in design.md). Gegenprobe mit 7 Ebenen und Bild: Text vollständig, Bild bleibt.
+- [ ] BUG-13 (Medium): Die Startnummer nummerierter Listen geht beim Speichern verloren (gleiche Klasse wie BUG-2).
+- [ ] BUG-14 (Low): Mail-, Telefon- und relative Links verschwinden still (gleiche Klasse wie BUG-2).
+- BUG-8 (Low, Deferred) unverändert.
+- [!] NICHT VERIFIZIERT: Formatierung beim Tippen, Tastenkürzel (kein Browser).
 
-#### AC-13: Klick auf Autor:in öffnet das Profil
-- [x] `beitrag-ansicht.tsx:56-69,113`, Daten nur aus `profile_fuer_mitglieder`. Test `wissen-ansichten.test.tsx:99`.
-
-#### AC-14: Bilder im Text (Pflicht-Bildbeschreibung, höchstens 10, bis 5 MB)
-- [x] Dialog mit Pflicht-Beschreibung, Prüfung von Typ und Größe in Client und Server, höchstens 10 Bilder (`beitrag-editor.tsx:184,220-245`, `wissen.actions.ts:73,142-167`). Das Format wird am Inhalt geprüft: SVG mit `onload` und HTML werden abgelehnt (Gegenprobe). Der Pfad wird serverseitig `${nutzer.id}/${uuid}.webp` gebildet. Tests `beitrag-formular.test.tsx:46`, `wissen.actions.test.ts:84,99-121`.
-- [ ] BUG-4 (Medium): Sehr hohe Bilder unter 5 MB scheitern mit einer irreführenden Meldung.
-- [ ] BUG-12 (Low): Die Pflicht-Bildbeschreibung wird nur im Browser erzwungen.
-- [!] NICHT VERIFIZIERT: Einfügen an der Cursorstelle.
+#### AC-14: Bilder im Text
+- [x] Einfügen und Zählen der Bilder arbeiten rekursiv (`beitrag-editor.tsx:54-56,255-258`).
+- [ ] BUG-15 (Medium): „Bild einfügen“ ersetzt ein markiertes Bild, statt ein neues dazuzustellen. Das alte Bild wird beim Speichern aus dem Speicher gelöscht.
+- BUG-4 (Medium, Deferred) weiter reproduzierbar. BUG-12 (Low, Deferred) unverändert: Sweep `grep -n 'alt || "Bild"' src/features/wissen/wissen.dokument.rules.ts` → 1 Treffer (`:120`).
+- [!] NICHT VERIFIZIERT: Einfügen an der Cursorstelle im Browser.
 
 #### AC-15: Erstes Bild als Titelbild in Liste und Dashboard
-- [x] `wissen.data.ts:39,75`, `beitrags-liste.tsx:108-111`, `dashboard/beitrags-vorschau.tsx:33-35`. Test `wissen-ansichten.test.tsx:84`. Hinweis: Für die Dashboard-Kachel mit Bild gibt es keinen Test.
+- [x] `bilderIn` rekursiv in Lesereihenfolge (`wissen.dokument.rules.ts:151-158`). Titelbild aus dem bereinigten Dokument (`wissen.data.ts:49,86`). Test `wissen.data.test.ts:43ff`.
 
 #### AC-16: Bilder nur für Mitglieder, verkleinert, ohne Metadaten
-- [x] anon: Liste `[]`, Public-URL 400, Sign/Authenticated „Object not found“, Upload 403. Die Lese-Policy gilt nur `to authenticated` (`20261116210000_beitragsbilder.sql:16-19`).
-- [x] Gegenprobe: JPEG 3000×2000 mit EXIF/GPS wird zu WebP 1600×1067 mit `exif/icc/xmp: false` (`bild.ts:64-70`). Test `bild.test.ts:58`.
-- [ ] BUG-5 (Low): Signierte Adressen gelten 1 h auch ohne Login. Die AC sagt „bekommt er nicht“, design.md:148 nennt es einen Kompromiss. Das muss das Team entscheiden.
-- [!] Der Bucket ist für Eingeloggte bucketweit lesbar, siehe PROJ-4 BUG-1 (gleiche Klasse).
+- [x] Storage als anon:
+  - `list/beitragsbilder` → `[]`
+  - Public-URL → 400
+  - `sign`/`authenticated` → „Object not found“
+  - Upload → 403 RLS
+- [x] Gegenprobe Aufbereitung: JPEG 3000×2000 mit EXIF/GPS → WebP 1600×1067 mit `exif/xmp/icc: false`; mit Zuschnitt → WebP 900×900, ebenfalls ohne Metadaten (`bild.ts:46-68`).
+- BUG-5 (Low, Deferred) unverändert.
 
 #### AC-17: Rechte-Hinweis im Bild-Dialog
-- [x] `beitrag-editor.tsx:242`. Test `beitrag-formular.test.tsx:52`; er prüft nur den Teil zum Einverständnis.
+- Unverändert seit 2026-11-17. Der Text steht jetzt in `beitrag-editor.tsx:356`.
+
+#### AC-18: Zuschneiden vor dem Einfügen (neu)
+- [x] Formate: genau Original, 16:9, 4:3 und 1:1 als `<button>` mit `aria-pressed`, „Original“ vorgewählt (`beitrag-editor.tsx:264-269,385-398`). Test `beitrag-formular.test.tsx:70`.
+- [x] Ohne Änderung wird das ganze Bild eingefügt: Ohne `veraendert` (`:304`) werden keine x/y gesendet (`:336-341`). Test `:70` prüft `daten.has("x") === false`.
+- [x] Server:
+  - `ausschnitt` muss ganzzahlig 0…20000 sein, Breite/Höhe ≥ 1 (`profil.schema.ts:71-74`).
+  - Abgelehnt mit Meldung: `-1`, `NaN`, `Infinity`, `1e9`, `1.5`, `20001`, `breite=0`, nur `x` (Gegenproben beider Lanes).
+  - Ein Ausschnitt außerhalb des Bildes wird geklemmt (`bild.ts:51-55`).
+  - Gespeichert wird nur der Ausschnitt (`wissen.actions.ts:165-166`).
+- [x] Gegenprobe mit echtem sharp: 16:9 aus 1200×800 → 1200×675. EXIF-Orientierung 6 wird erst aufgerichtet, dann geschnitten (1:1 → 800×800). Tests `bild.test.ts:74`, `wissen.actions.test.ts:123`.
+- [!] NICHT VERIFIZIERT: Zuschneiden per Ziehen und Zoom im Browser. Kein Test belegt, dass ein geänderter Ausschnitt gesendet wird, weil react-easy-crop in jsdom kein Bild lädt. Belegt ist das nur im Code (`onCropComplete` bei Zoom- und Formatwechsel).
+
+#### AC-19: Bildgröße Klein, Mittel, Groß (neu)
+- [x] Positivliste: nur `klein`/`mittel`, alles andere = Groß. Ältere Bilder ohne Merkmal sind Groß. Neue Bilder werden ohne `groesse` eingefügt (`wissen.dokument.rules.ts:116`, `beitrag-editor.tsx:257`). Tests `wissen.dokument.rules.test.ts:127`, `dokument-anzeige.test.tsx:34`.
+- [x] Editor (Gegenprobe in jsdom): Die Gruppe „Bildgröße“ erscheint nur bei markiertem Bild. Echte `<button type="button">` mit korrektem `aria-pressed`. „Klein“ setzt `data-groesse="klein"`. **Im Repo gibt es dafür keinen Test.**
+- [x] CSS: Die Regeln `.beitrag-bild[data-groesse=…]` ab 40rem (⅓ bzw. 50 %) sind im ausgelieferten CSS, darunter textbreit (`globals.css:143-165`). Das Scoping ist sauber, die Klassen kommen nur in Wissen-Dateien vor.
+- [ ] BUG-16 (Low): Für dasselbe Bild gelten in Editor und Anzeige verschiedene Größenregeln (`max-h-[420px] w-auto` gegenüber `max-h-[560px] w-full`).
+- [ ] BUG-17 (Low): Die Markierung des ausgewählten Bildes im Editor ist unsichtbar (ungültige CSS-Farbe).
+- [!] NICHT VERIFIZIERT: Darstellung bei 375/768/1440 px, Bild per Tastatur markieren (kein Browser). T21 laut Team erledigt.
+
+#### AC-20: Bildposition Links, Mitte, Rechts mit Umfließen (neu)
+- [x] Positivliste: Eine Position bleibt nur zusammen mit einer Größe, sonst Mitte (`wissen.dokument.rules.ts:117`). Test `wissen.dokument.rules.test.ts:141`.
+- [x] CSS: `float` nur bei `[data-groesse][data-position]` und ab 40rem, darunter kein Umfließen. Die Floats sind in Anzeige und Editor von `flow-root` umschlossen (`dokument-anzeige.tsx:71`, `beitrag-editor.tsx:95`).
+- [x] Editor (Gegenprobe in jsdom):
+  - Bei „Groß“ fehlt die Gruppe „Bildposition“.
+  - Bei „Klein“ ist „Mitte“ voreingestellt (`aria-pressed=true`).
+  - „Links“ setzt `data-position="links"`, und „Groß“ setzt die Position zurück.
+- [x] Keine Injektion über `groesse`/`position`: `"klein\" onerror=…"` und `"links; background:url(x)"` werden verworfen. Die Werte erscheinen nur als `data-*`.
+- [!] NICHT VERIFIZIERT: Umfließen und Handy-Darstellung im Browser, Bedienung per Tastatur. T23 laut Team erledigt.
 
 ## Edge Cases
 
-#### EC-1: Doppeltes Absenden legt keinen zweiten Beitrag an
-- [x] Garantie: `unique (autor_id, client_id)` (`wissensbeitraege.sql:15`), `upsert … ignoreDuplicates` (`wissen.actions.ts:97,101-106`), stabile Client-ID (`beitrag-formular.tsx:48`). Tests `wissen.actions.test.ts:136,145`, `beitrag-formular.test.tsx:86`.
+#### EC-1: Doppeltes Absenden
+- Unverändert seit 2026-11-17. Der Upsert mit `ignoreDuplicates` ist unverändert, und der neue Trigger läuft nur bei UPDATE (Migration `:30-31`).
 
 #### EC-2: Kein ausführbarer Code im Beitrag
-- [x] Über die Server Action: Positivliste, Links nur http/https, Bilder nur aus dem eigenen Ordner. Der Markdown-Altpfad wird escapt (`<script>`, `<img onerror>`, `javascript:` bleiben Text). Tests `wissen.dokument.rules.test.ts:25`, `wissen.rules.test.ts:29`.
-- [ ] BUG-1 (High): Am Server-Action-Pfad vorbei lässt sich ungeprüftes JSON speichern. Ausführbares XSS wurde nicht erreicht, weil React 19 `javascript:` blockt; `data:`-Links werden aber ungeprüft gerendert.
+- [x] Lesepfad: `data:`, `javascript:`, `file:` und `vbscript:`-Links werden verworfen (`wissen.dokument.rules.ts:40-48`). Ebenso fremde Knoten (`script`, `html`, `codeBlock`), fremde Attribute, `src` aus der DB, fremde Bildpfade und `../`. 0× `dangerouslySetInnerHTML`.
+- [x] Kaputte Formen werfen nicht mehr. Getestet: `null`, String, Zahl, Array, `content` als String oder Objekt, Bild ohne `attrs`, `marks` mit falschem Typ, `__proto__`. Ebenso der alte BUG-1-Repro `{"type":"image"}`.
+- [ ] BUG-1 (High, Rest): Tiefe Verschachtelung bringt `dokumentBereinigen` zum Stack-Überlauf.
 
 #### EC-3: Noch keine Beiträge
-- [x] `beitrags-liste.tsx:77-87`. Test `wissen-ansichten.test.tsx:60`.
+- Unverändert seit 2026-11-17.
 
 #### EC-4: Text zu lang
-- [x] Zod `max(10000)` mit Meldung, DB-Regel, Zähler ab 9 000 (`wissen.schema.ts:14,21`, `wissensbeitraege.sql:10`, `beitrag-formular.tsx:130-132`). Test `wissen.actions.test.ts:130`.
+- [x] Über die App: Die Länge kommt aus `alsText` des geprüften Dokuments (`wissen.actions.ts:69`), Unterpunkte zählen mit (`wissen.dokument.rules.ts:140-149`).
+- [ ] BUG-1 (Rest): Per Direktschreiben ist das Limit umgehbar, der Lesepfad prüft es nicht.
+- [ ] BUG-18 (Low): Die neue DB-Grenze von 200 kB hat keine Meldung in der App.
 
-#### EC-5: Netzwerkfehler beim Speichern, Text bleibt erhalten
-- [x] Ein Fehler zwischen Server und DB wird abgefangen (`wissen.actions.ts:111-113`, Test `wissen.actions.test.ts:164`).
-- [ ] BUG-3 (Medium): Ein Transportfehler zwischen Browser und Server ersetzt das Formular samt Editor-Inhalt durch die Fehlerseite.
+#### EC-5: Netzwerkfehler beim Speichern
+- Unverändert seit 2026-11-17. BUG-3 (Medium, Deferred) besteht weiter.
 
 #### EC-6: Bild zu groß oder falscher Typ
-- [x] `beitrag-editor.tsx:222,244-245`, `wissen.actions.ts:145-151`. Tests `beitrag-formular.test.tsx:64`, `wissen.actions.test.ts:106`, `bild.test.ts:68`.
-- [ ] Siehe BUG-4: Die Ausgabe der Aufbereitung kann trotz einer Datei unter 5 MB zu groß werden.
+- [x] Sofortmeldung bei der Dateiwahl, ohne Formatwahl (`beitrag-editor.tsx:376-377`, Commit `9540fc6`). Test `beitrag-formular.test.tsx:117`.
+- [x] Format-Manipulation abgelehnt (`bild.ts:34-43`): SVG mit `onload` als PNG, GIF als PNG, TIFF als JPEG, AVIF als WebP.
+- [ ] BUG-4 (Medium, Deferred) weiter reproduzierbar, siehe unten.
 
 #### EC-7: Verworfene Bilder werden aufgeräumt
-- [x] Beim Speichern, Löschen und „Abbrechen“ (`wissen.actions.ts:37-45,110,129`, `beitrag-formular.tsx:54-58`) und bei der Kontolöschung. Tests `wissen.actions.test.ts:91`, `beitrag-formular.test.tsx:98`.
-- [ ] BUG-11 (Low): Wer die Seite ohne „Abbrechen“ verlässt, hinterlässt die Bilder.
+- [x] Das Aufräumen liest gespeicherte Dokumente geprüft (`wissen.actions.ts:42-43`). Bilder in Listen zählen als genutzt. Eigene Pfade passen zu `istEigenesBild` (`wissen.actions.ts:165`).
+- BUG-11 (Low, Deferred) unverändert. Siehe auch BUG-15: Ein ersetztes Bild wird gelöscht.
+
+#### EC-8: Abbrechen nach dem Zuschneiden (neu)
+- [x] Hochgeladen wird nur in `hochladen()` (`beitrag-editor.tsx:329-349`). Schließen, Escape und „Abbrechen“ laufen über `schliessen(false)` mit Zurücksetzen (`:317-321`). Test `beitrag-formular.test.tsx:103`: „1:1“ gewählt, abgebrochen, `hochladen` nicht aufgerufen.
+- [!] NICHT VERIFIZIERT: im Browser. T19 laut Team erledigt.
 
 ## Sicherheits-Audit
 
-- [x] Authentifizierung: siehe AC-8. Jede Action beginnt mit `angemeldeterNutzer()` (`wissen.actions.ts:61,122,143,172`).
-- [x] Autorisierung, Datenschicht: RLS bei INSERT, UPDATE und DELETE, `autor_id` ist nicht umhängbar. anon wird überall abgelehnt.
-- [ ] BUG-1 (High): Die Column-Grants auf `inhalt`, `text` und `bearbeitet_am` erlauben ungeprüfte Direktschreibzugriffe. Der Lesepfad vertraut dem gespeicherten JSON.
-- [!] NICHT VERIFIZIERT: zwei Konten gegeneinander. Aufgabe fürs Team.
-- [x] Eingabe und XSS über die App: Positivliste, React-Escaping, `rel` an allen externen Links (Sweep: 0 Links ohne `rel`).
-- [x] Upload: Größe, Typ am Inhalt, eigener Ordner, Bucket nur WebP bis 2 MB.
-- [!] Rate Limiting: NICHT VERIFIZIERT, nicht implementiert (optional für MVP). Hinweis: `beitragsbildHochladen` prüft die Grenze von 10 Bildern nicht, Uploads werden unbegrenzt angenommen.
-- [!] Brute Force: nicht anwendbar, PROJ-9 prüft keine Zugangsdaten.
-- [x] Zugangsdaten in der URL: Das Formular sendet per React-Form-Action (POST).
-- [x] Keine Secrets im Client-Bundle.
-- [!] Speicher- und CPU-Last durch eine Dekompressionsbombe (sehr großes PNG unter 5 MB): nicht geprüft. `bild.ts` setzt kein eigenes `limitInputPixels`, es gilt der sharp-Standard.
-- [!] Security-Header: NICHT VERIFIZIERT, Aufgabe von `/deploy`.
+- [x] **Authentifizierung:** siehe AC-8. `src/proxy.ts` und `src/lib/supabase` sind nicht im Diff.
+- [x] **Autorisierung, Datenschicht:** RLS und Grants unverändert. anon wird bei allen Methoden abgelehnt.
+- [ ] **BUG-1 (High, Rest):** Die Grants auf `inhalt`, `text` und `bearbeitet_am` bestehen weiter (Sweep → 4 Treffer). Der Fix setzt auf den Lesepfad und eine DB-Formregel. Beide begrenzen weder die Tiefe noch Textlänge und Bildzahl.
+- [!] NICHT VERIFIZIERT: zwei Konten gegeneinander, PATCH mit eigenem Token (kein Testkonto). Ob die Formregel zur Laufzeit greift, ist mit anon nicht beobachtbar, weil der Grant-Fehler zuerst kommt.
+- [x] **Eingabe und XSS:** siehe EC-2 und AC-20. `bearbeitet_am` ist nicht mehr fälschbar (Trigger, Code).
+- [x] **Upload und Zuschnitt:** siehe AC-18 und EC-6.
+- [x] **Dekompressionsbombe:** Gemessen über die echte Action. PNG 16000×16000 (31 KB): 0,9 s, +193 MB RSS. Über 268 MP lehnt sharp per Standardwert ab. Gleichzeitige Uploads wurden nicht geprüft.
+- [!] **Rate Limiting:** NICHT VERIFIZIERT, nicht implementiert (optional für MVP). `beitragsbildHochladen` hat weiter keine Obergrenze.
+- [!] **Brute Force:** nicht anwendbar, PROJ-9 prüft keine Zugangsdaten.
+- [x] **Zugangsdaten in der URL:** Der Bild-Dialog sendet per FormData an die Server Action, das Hauptformular per React-Form-Action (POST).
+- [x] **Secrets im Client-Bundle:** Der ausgelieferte Chunk enthält nur den publishable-Schlüssel. In den Chunks von `/anmelden`: 0 Treffer für `sb_secret_`, `service_role`, `TURNSTILE_SECRET`, `sk_live` und `sk_test`.
+- [!] **Security-Header:** NICHT VERIFIZIERT, Aufgabe von `/deploy`.
 
 ## Regression
 
-- [x] Test-Suite (einmal vor dem Fan-out): 76 Dateien, 416 Tests bestanden, EXIT 0. Build EXIT 0.
-- [x] Es gibt keine Features mit Status „Deployed“. `/wissen…` liefert 308. Öffentliche Seiten 200, geschützte 307. Die gemeinsame Bildaufbereitung mit PROJ-4 lehnt SVG und HTML ab. Die Dashboard-Kachel (PROJ-5) ist durch eine Fehlergrenze isoliert.
-- [!] NICHT VERIFIZIERT: eingeloggte Abläufe von PROJ-4, 5, 6 und 7 mit Insights-Bezug.
+- [x] **Test-Suite** (einmal vor der Auffächerung, `npm test`): 79 Dateien, 439 Tests bestanden, EXIT 0.
+- [x] **`npm run build`:** EXIT 0, TypeScript fehlerfrei, 23/23 Seiten. **`npm run lint`:** EXIT 0.
+- [x] **Deployed-Features:** keine (`grep -c "| Deployed |" features/INDEX.md` → 0).
+- [x] **Routen:** Öffentliche Seiten (`/`, `/anmelden`, `/registrieren`, `/passwort-vergessen`, `/datenschutz`, `/impressum`, `/kontakt`, `/nutzungsbedingungen`) liefern 200. Alle geschützten Seiten liefern 307 zum Login. `/wissen…` liefert 308.
+- [x] **`src/lib/bild.ts`:** `profilbildAufbereiten` (PROJ-4) und `gruppenbildAufbereiten` (PROJ-7) sind byte-gleich mit `0d59534`. Ihre Aufrufer sind nicht im Diff. Die Tests sind in der grünen Suite.
+- [x] **`globals.css`:** Alle neuen Selektoren hängen an `.beitrag-bild`/`.beitrag-editor`. Auf `/` gibt es 0 Treffer.
+- [x] **Dashboard-Kachel (PROJ-5 AC-16):** `neuesteBeitraege` läuft über denselben geprüften Pfad (`wissen.data.ts:110-116`). Tests in der grünen Suite. Achtung: Der Rest von BUG-1 trifft auch diesen Pfad, die Fehlergrenze der Kachel fängt das ab.
+- [x] **Migration:** Sie ist die jüngste und kommt nach der Spalte `inhalt`. Im verknüpften Projekt ist sie angewendet. Ältere Bilder ohne `groesse`/`position` und Markdown-Beiträge (`inhalt null`) bleiben gültig.
+- [!] **Migration-Round-Trip lokal** (`supabase db reset`): NICHT VERIFIZIERT. Es gibt keinen lokalen Stack, die Strategie ist `two-projects`.
+- [!] **E2E-Suite:** Es gibt keine (`tests/` fehlt).
+- [!] NICHT VERIFIZIERT: eingeloggte Abläufe von PROJ-4, 5 und 7 mit Bezug zu `bild.ts` und zur Kachel.
 
 ## Unit-Tests aus diesem QA-Lauf
-- Keine neuen Tests im Repo. BUG-1, BUG-2 und BUG-4 sind mit Wegwerf-Gegenproben im Scratchpad belegt (`p9/probe.mts`, `p9/hoch.mjs`, `sec/probe.test.tsx`, `sec/bild.test.ts`). Sie zeigen die Fehler, gehören aber als Regressionstests zum Fix in `/build`. Die übrige Logik ist schon breit getestet.
+- Keine neuen Tests im Repo: Der Auftrag schloss Code-Änderungen aus.
+- Die Gegenproben liegen nur im Scratchpad der Session, unter `acc/`, `sec/` und `reg/`. Dazu gehören `zzacc-ersetzen.test.tsx` (BUG-15), `zzacc-schema.test.tsx` (BUG-13, BUG-14), `tiefe.mts` und `tiefe.mjs` (BUG-1-Rest).
+- Sie zeigen die Fehler und gehören als Regressionstests zum Fix in `/build`.
+- Lücken, die beim Fix mit Tests geschlossen werden sollten:
+  - Editor-Knöpfe für Größe und Position
+  - Markierung „· bearbeitet“ nach der Trigger-Umstellung
+  - Senden eines geänderten Ausschnitts
 
 ## E2E-Tests
 - Status: **nicht gelaufen** (`/e2e-tests` für kritische Abläufe)
 
 ## In diesem Lauf nicht verifiziert
 
-- [!] **T16, Browser-Check eingeloggt**: AC-1, 3, 4, 6, 7 (zweites Konto), 9, 11 bis 15 sowie EC-1, 5, 6 und 7 zur Laufzeit. **Aufgabe fürs Team.**
-- [!] Formatierung beim Tippen und Bild an der Cursorstelle (AC-12, AC-14): kein Browser.
-- [!] DB-Themenregel im Testprojekt (AC-10), echter Bildpfad als Besucher (AC-16): mit anon nicht beobachtbar.
-- [!] Repro von BUG-1 per PATCH mit eigenem Token: ohne Konto nicht ausgeführt. Der Absturz ist per Gegenprobe belegt, die Schreibbarkeit per Grant und Policy.
-- [!] Darstellung bei 375, 768 und 1440 px, Cross-Browser: kein Browser.
-- [!] Rate Limiting (optional), Dekompressionsbombe, Security-Header (`/deploy`).
+- [!] **Alles Eingeloggte zur Laufzeit:** AC-1, 3, 4, 6, 7 (zweites Konto), 9, 11–15 und 18–20 sowie EC-1 und EC-5–8. Grund: kein Testkonto, kein Login.
+- [!] **Browser:**
+  - Darstellung bei 375, 768 und 1440 px, Umfließen, Cross-Browser
+  - Zuschneiden per Ziehen und Zoom
+  - Bild per Tastatur markieren
+  - Formatierung beim Tippen
+  - Sichtbarkeit der Bildmarkierung (BUG-17)
+  - Die Team-Checks T19, T21 und T23 sind übernommen, nicht geprüft.
+- [!] **Zur Laufzeit nicht beobachtbar:** Trigger `bearbeitet_am` und Formregel im Testprojekt (mit anon nicht beobachtbar), ob PostgREST etwa 1 900 Ebenen Verschachtelung annimmt (BUG-1-Rest, ohne Konto).
+- [!] **Ein Probenwiderspruch:** Eine Probe der Sicherheits-Lane fand ein Bild mit Orientierung 6 ohne Zuschnitt unrotiert. Im Code wird immer aufgerichtet (`bild.ts:48`), und die Akzeptanz-Lane fand es korrekt gedreht. Vermutlich hat die Probe die Orientierung falsch gesetzt, nicht weiter verfolgt.
+- [!] **Weitere offene Punkte:** lokaler Migration-Round-Trip, Rate Limiting (optional), gleichzeitige Bomben-Uploads, Security-Header (`/deploy`).
 
 ## Gefundene Bugs
 
-#### BUG-1: Beitragsinhalt am Server vorbei beschreibbar, kaputtes JSON legt `/insights` für alle lahm
-- **Severity:** High (ein Mitglied kann die Insights-Liste für alle Mitglieder ausfallen lassen; die Positivliste aus EC-2 lässt sich umgehen)
-- **Status:** Open
+#### BUG-1: Beitragsinhalt am Server vorbei beschreibbar, präpariertes JSON legt `/insights` für alle lahm
+- **Severity:** High (ein Mitglied kann die Insights-Liste und die Beitragsseiten für alle Mitglieder ausfallen lassen)
+- **Status:** Open (Re-Verifikation 2026-11-19: teilweise behoben, Rest offen)
 - **Class:** Validierung nur in der Server Action, obwohl dieselbe Spalte per Column-Grant direkt über die Datenschnittstelle beschreibbar ist und der Lesepfad der gespeicherten Struktur vertraut
-- **Sweep:** `grep -rnE "grant (insert|update)[^;]*to authenticated" supabase/migrations` → 4 Treffer, alle `wissensbeitraege` (u. a. `20261116210000_beitragsbilder.sql:5-6` für `inhalt`, `wissensbeitraege.sql:25-26` für `text`/`bearbeitet_am`). `grep -rnE "\bjsonb\b" supabase/migrations` → 1 Treffer (`inhalt`, ohne CHECK).
-- **Schritte:**
-  1. Als Mitglied mit vollständigem Profil einen eigenen Beitrag X anlegen und das Access-Token aus der Sitzung nehmen (der Browser-Client hält es, `src/lib/supabase/client.ts:7`).
-  2. `curl -X PATCH "https://xqaspevwojyqahjkuxty.supabase.co/rest/v1/wissensbeitraege?id=eq.X" -H "apikey: <publishable>" -H "Authorization: Bearer <token>" -H "Content-Type: application/json" --data '{"inhalt":{"type":"doc","content":[{"type":"image"}]}}'` ausführen.
-  3. Als anderes Mitglied `/insights` öffnen.
-  4. Erwartet: Die Liste lädt, der kaputte Beitrag wird ignoriert oder bereinigt.
-  5. Tatsächlich, belegt per Gegenprobe mit den echten Modulen: `bilderIn` wirft „Cannot read properties of undefined (reading 'pfad')“. Damit wirft `alleBeitraege()`, und weil es kein `error.tsx` gibt, fällt `/insights` aus, ebenso `/insights/<id>`. Die Dashboard-Kachel fängt die Fehlergrenze ab.
-  6. Weitere Folgen: `data:`-Links werden ungeprüft gerendert, `text` (Suche) und `inhalt` (Anzeige) laufen auseinander, und `bearbeitet_am` lässt sich fälschen.
-- **Hinweis:** Laufzeit-PATCH ohne Konto nicht ausgeführt. Mögliche Abhilfe: Grants auf `inhalt`/`text`/`bearbeitet_am` entziehen und nur über eine RPC oder die Server Action mit Service-Rolle schreiben, plus den Lesepfad robust machen (`dokumentBereinigen` beim Lesen).
+- **Sweep:**
+  - `grep -rnE "grant (insert|update)[^;]*to authenticated" supabase/migrations` → 4 Treffer, alle `wissensbeitraege`, unverändert.
+  - `grep -rn "dokumentBereinigen(" src | grep -v test` → 3 Aufrufer, alle Leser von `inhalt` sind abgedeckt.
+  - Neu für den Rest: `grep -nE "bloecke\(p\.content|punkte\(b\.content" src/features/wissen/wissen.dokument.rules.ts` → 2 Treffer (`:94`, `:112`). Das ist die Rekursion ohne Tiefenschranke vor dem Abstieg.
+  - `grep -n "MAX_BILDER\|MAX_TEXT" src/features/wissen/wissen.data.ts` → 0 Treffer, die Inhaltsgrenzen fehlen im Lesepfad.
+- **Behoben:**
+  - Der alte Absturz (`{"type":"image"}` ohne `attrs`) und alle getesteten kaputten Formen werfen nicht mehr.
+  - `data:`-Links werden verworfen.
+  - Suche und Anzeige laufen nicht mehr auseinander.
+  - `bearbeitet_am` setzt der Trigger.
+- **Rest 1, Absturz durch Tiefe (blockiert):**
+  - `punkte()` ruft `bloecke()` auf, bevor `MAX_TIEFE` greift (`wissen.dokument.rules.ts:94-96`).
+  - Die DB-Formregel begrenzt nur die Bytes (≤ 200 000, Migration `:12-13`), nicht die Tiefe.
+  - Gegenprobe in frischen Node-Prozessen (beide Lanes unabhängig): Ab etwa 1 900 Ebenen `bulletList > listItem` (rund 137–140 kB, also unter dem DB-Limit) wirft `dokumentBereinigen` `RangeError: Maximum call stack size exceeded`.
+  - `geprueft()` fängt das nicht ab, deshalb wirft `alleBeitraege()`. Ohne `error.tsx` fällt `/insights` aus, ebenso `/insights/<id>` und die Bearbeiten-Seite. Das gilt sicher nach einem Neustart bzw. Kaltstart, bei aufgewärmtem Prozess liegt die Schwelle höher.
+- **Rest 2, Grenzen umgehbar (für sich allein Low):** Per Direktschreiben lassen sich die Grenzen von EC-4 (10 000 Zeichen) und von 10 Bildern umgehen. Gegenprobe: 190 000 Zeichen werden angezeigt und durchsucht. 1 500 Bildknoten erscheinen 1 500-mal.
+- **Schritte (Rest 1):**
+  1. Als Mitglied mit vollständigem Profil einen eigenen Beitrag X anlegen und das Access-Token aus der Sitzung nehmen.
+  2. `PATCH /rest/v1/wissensbeitraege?id=eq.X` mit `apikey: <publishable>`, `Authorization: Bearer <token>` und einem `inhalt` aus etwa 1 900 verschachtelten `bulletList`→`listItem`-Ebenen senden.
+  3. Nach einem Server-Neustart als anderes Mitglied `/insights` öffnen.
+  4. Erwartet: Die Liste lädt, der Beitrag wird gekürzt oder ignoriert.
+  5. Tatsächlich, belegt per Gegenprobe mit dem echten Modul: Stack-Überlauf, die Seite fällt aus.
+- **Hinweis:** Der PATCH zur Laufzeit wurde ohne Konto nicht ausgeführt. Mögliche Abhilfe:
+  - Tiefe vor dem Abstieg begrenzen bzw. iterativ arbeiten.
+  - `geprueft` mit try/catch absichern (kaputter Beitrag → leeres Dokument).
+  - Text- und Bildgrenzen auch beim Lesen kappen.
+  - Alternativ die Grants entziehen und nur über die Action schreiben.
 
 #### BUG-2: Eingerückte Listen und Bilder in Listen gehen beim Speichern still verloren
-- **Severity:** High (stiller Verlust von Nutzerinhalt; das Bild wird zusätzlich aus dem Speicher gelöscht)
-- **Status:** Open
+- **Severity:** High
+- **Status:** Closed (Re-Verifikation 2026-11-19, Commit `746aec2`)
 - **Class:** Server-Positivliste strenger als das Editor-Schema; im Editor erlaubte Inhalte werden ohne Meldung verworfen
-- **Sweep:** `grep -n 'filter((k) => k.type === "paragraph")' src/features/wissen/wissen.dokument.rules.ts` → 1 Treffer (Zeile 83, der Kommentar in Zeile 82 behauptet „flattened“, der Code verwirft); `grep -rln "useEditor(" src | grep -v test` → 1 Editor
-- **Schritte:**
-  1. „Beitrag schreiben“ öffnen, eine Aufzählung anlegen, Enter, dann Tab drücken und „Unterpunkt mit wichtigem Inhalt“ tippen. Alternativ den Cursor in einen Listenpunkt setzen und „Bild einfügen“ wählen.
-  2. Veröffentlichen.
-  3. Erwartet: Der Beitrag erscheint wie geschrieben.
-  4. Tatsächlich, belegt per Gegenprobe: Gespeichert wird nur „Oberpunkt“, der Unterpunkt fehlt. Bei einem Bild ist `bilderIn: []`, und `bilderAufraeumen` löscht das Bild aus dem Bucket (`wissen.actions.ts:42-44`).
-- **Ursache:** Tiptap 3.32.2 erlaubt im Listenpunkt `paragraph block*`, und Tab führt `sinkListItem` aus.
+- **Sweep:**
+  - `grep -n 'filter((k) => k.type === "paragraph")' src/features/wissen/wissen.dokument.rules.ts` → 0 Treffer.
+  - `grep -rln "useEditor(" src | grep -v test` → 1 Editor.
+  - Klassen-Sweep über das echte Editor-Schema: alle 9 Knotentypen behandelt. Verschachtelte Listen, Bilder und Überschriften im Listenpunkt bleiben erhalten (Gegenprobe).
+- **Ausnahme:** Ab 5 Ebenen wird flach gemacht, ohne Textverlust (design.md, Entscheidung 2026-11-19).
+- **Weitere Fälle derselben Klasse, getrennt erfasst:** Sie betreffen Attribute, nicht Inhalt. Der Text bleibt erhalten, deshalb geringere Severity: BUG-13 (`orderedList.start`), BUG-14 (Link-Protokolle), BUG-12 (fremde Bilder, schon bekannt).
 
 #### BUG-3: Netzwerkfehler beim Veröffentlichen löscht den getippten Beitrag
-- **Severity:** Medium (gleiche app-weite Klasse wie PROJ-2 BUG-9 und PROJ-4 BUG-3; hier bis zu 10 000 Zeichen betroffen)
-- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet)
+- **Severity:** Medium (gleiche app-weite Klasse wie PROJ-2 BUG-9 und PROJ-4 BUG-3)
+- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet). Unverändert seit 2026-11-17.
 - **Class:** Transportfehler von Server Actions nicht abgefangen, keine Fehlergrenze
 - **Sweep:** `grep -rln "useActionState" src | grep -v test | wc -l` → 12 Dateien; `find src/app -name error.tsx` → 0
 - **Schritte:**
@@ -190,94 +266,163 @@
   2. Das Netz trennen.
   3. „Veröffentlichen“ klicken.
   4. Erwartet (EC-5): eine Meldung, der Text bleibt.
-  5. Tatsächlich laut Code: Die Fehlergrenze greift, und der Editor-Inhalt ist weg. Im Browser nicht beobachtet.
+  5. Tatsächlich laut Code: Die Fehlergrenze greift, der Editor-Inhalt ist weg.
 
 #### BUG-4: Sehr hohe Bilder unter 5 MB scheitern mit „Da ist gerade etwas schiefgelaufen“
 - **Severity:** Medium
-- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet)
+- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet). Re-Verifikation 2026-11-19: Die Datei liegt im Diff, der Fehler ist weiter reproduzierbar.
 - **Class:** Die Ausgabe der Bildaufbereitung ist nicht durch das Storage-Limit begrenzt (die Höhe ist offen, es gibt keine Größenschleife)
-- **Sweep:** `grep -n "resize(" src/lib/bild.ts` → 3 Treffer, nur `:68` ohne Höhenbegrenzung
+- **Sweep:** `grep -n "resize(" src/lib/bild.ts` → 3 Treffer, nur `:66` ohne Höhenbegrenzung
 - **Schritte:**
-  1. Ein langes Bildschirmfoto hochladen. Die Gegenprobe nutzt ein JPEG mit 1600×9000 px und 3,15 MB.
-  2. Es wird zu 2,60 MB WebP, also über dem Bucket-Limit von 2 MB (`20261116210000_beitragsbilder.sql:11`).
-  3. Der Upload scheitert, die Person sieht die allgemeine Fehlermeldung. Jeder neue Versuch scheitert genauso.
+  1. JPEG 1600×9000 px, 4,46 MB hochladen.
+  2. Ohne Zuschnitt oder mit „Original“ entsteht ein WebP von 7,91 MB, über dem Bucket-Limit von 2 MB.
+  3. Es erscheint die allgemeine Fehlermeldung. Mit 1:1 (1,41 MB) klappt es.
 
 #### BUG-5: Signierte Bildadressen 1 h ohne Login abrufbar
-- **Severity:** Low (Spec und Design widersprechen sich; gilt genauso für Profil- und Gruppenbilder)
-- **Status:** Deferred (Entscheidung fürs Team: hinnehmen und AC-16 per `/refine` anpassen oder Gültigkeit verkürzen)
+- **Severity:** Low
+- **Status:** Deferred (Entscheidung fürs Team: hinnehmen und AC-16 per `/refine` anpassen oder Gültigkeit verkürzen). Unverändert seit 2026-11-17.
 - **Class:** Signierte, zeitlich begrenzte URLs privater Buckets als Zugangskontrolle gegenüber Nicht-Mitgliedern
-- **Sweep:** `grep -rn "createSignedUrl" src | grep -v test` → 2 Treffer, eine Stelle für alle Buckets (`src/lib/supabase/profilfoto.ts:11`)
-- **Schritte:** Als Mitglied die `<img src>`-Adresse eines Beitragsbilds kopieren und in einem privaten Fenster ohne Login öffnen. Das Bild lädt bis zu 1 h lang.
+- **Sweep:** `grep -rn "createSignedUrl" src | grep -v test` → 2 Treffer (`src/lib/supabase/profilfoto.ts:11`)
+- **Schritte:** Die `<img src>`-Adresse eines Beitragsbilds in einem privaten Fenster ohne Login öffnen. Das Bild lädt bis zu 1 h lang.
 
 #### BUG-6: Ungültige Beitrags-ID führt zur Fehlerseite statt 404
 - **Severity:** Low
-- **Status:** Deferred
-- **Class:** Dynamische Routen-Parameter ohne Formatprüfung vor der DB-Abfrage, ein Lesefehler wird als Absturz behandelt
-- **Sweep:** `grep -rn "\.eq('id', id)" src/features | grep -v test` → 4 Treffer; Routen ohne UUID-Prüfung → 4 (`insights/[id]`, `insights/[id]/bearbeiten`, `dashboard/chats/[id]`, `dashboard/gruppenchats/[id]`)
-- **Schritte:** Eingeloggt `/insights/abc` öffnen. PostgREST liefert 22P02, `wissen.data.ts:93-94` wirft, und ohne `error.tsx` erscheint die Fehlerseite. Die Chats behandeln den Fall mit `null`.
+- **Status:** Deferred. Unverändert.
+- **Class:** Dynamische Routen-Parameter ohne Formatprüfung vor der DB-Abfrage
+- **Sweep:** `grep -rn "\.eq('id', id)" src/features | grep -v test` → 4 Treffer
+- **Schritte:** Eingeloggt `/insights/abc` öffnen. PostgREST liefert 22P02, `wissen.data.ts` wirft, und es erscheint die Fehlerseite.
 
 #### BUG-7: Bestätigung „Beitrag veröffentlicht.“ erscheint auf der Beitragsseite statt in der Liste
 - **Severity:** Low (Spec-Drift)
-- **Status:** Deferred
+- **Status:** Deferred. Unverändert.
 - **Class:** Spec-Formulierung und gewählter Ablauf weichen ab, ohne `/refine`
 - **Sweep:** none
-- **Schritte:** Veröffentlichen führt nach `/insights/<id>?hinweis=beitrag-veroeffentlicht` (`wissen.actions.ts:108`). AC-4 sagt „in der Liste“.
+- **Schritte:** Veröffentlichen führt nach `/insights/<id>?hinweis=beitrag-veroeffentlicht`. AC-4 sagt „in der Liste“.
 
 #### BUG-8: `formatEinfuegen` ist toter Code mit Test und gibt AC-12 eine falsche Abdeckung
 - **Severity:** Low
-- **Status:** Deferred
-- **Class:** Toter Code mit Test hält eine AC-Zuordnung am Leben (gleiche Klasse wie PROJ-4 BUG-7)
-- **Sweep:** `grep -rn "formatEinfuegen" src | grep -v "\.test\."` → 1 Treffer (nur die Definition, `wissen.rules.ts:150-182`)
-- **Schritte:** Der Test „formatEinfuegen – Werkzeugleiste (AC-12)“ in `wissen.rules.test.ts:56-73` prüft eine Werkzeugleiste, die es seit Tiptap nicht mehr gibt. Die echte Werkzeugleiste ist nur in `beitrag-formular.test.tsx:26` ohne Formatwechsel getestet.
+- **Status:** Deferred. Unverändert.
+- **Class:** Toter Code mit Test hält eine AC-Zuordnung am Leben
+- **Sweep:** `grep -rn "formatEinfuegen" src | grep -v "\.test\."` → 1 Treffer (nur die Definition)
+- **Schritte:** Der Test „formatEinfuegen – Werkzeugleiste (AC-12)“ prüft eine Werkzeugleiste, die es seit Tiptap nicht mehr gibt.
 
-#### BUG-9: Doku-Stand weicht vom Code ab (T8, T6, design.md, Spec)
+#### BUG-9: Doku-Stand weicht vom Code ab (T8, T16, T6, design.md, Spec)
 - **Severity:** Low (Doku)
 - **Status:** Deferred
 - **Class:** Feature-Doku nach `/refine` bzw. Umbenennung nicht nachgezogen
-- **Sweep:** `grep -c -E "/wissen|alumni-story|Vorschau" features/PROJ-9-wissen-insights/design.md` → 22 Treffer; `grep -n "src/app/wissen" features/PROJ-9-wissen-insights/tasks.md` → 1 Treffer
+- **Sweep:** `grep -n "^- \[ \]" features/PROJ-9-wissen-insights/tasks.md` → 2 Treffer (T8, T16); `grep -n "src/app/wissen" features/PROJ-9-wissen-insights/tasks.md` → 1 Treffer
 - **Abweichungen:**
-  1. T8 (Migration) ist nicht abgehakt, obwohl sie nachweislich im Testprojekt eingespielt ist (Belege oben im Rahmen).
-  2. T6 nennt `src/app/wissen/…`.
-  3. design.md beschreibt noch `/wissen`, die sechs alten Themen und den Reiter „Vorschau“.
-  4. Die Spec-Open-Question 3 (`spec.md:51`) nennt noch „Werkzeugleiste und Vorschau“.
+  1. T8 ist nicht abgehakt, obwohl die Migrationen nachweislich eingespielt sind.
+  2. T16 (Browser-Check eingeloggt) ist offen.
+  3. T6 nennt `src/app/wissen/…`.
+  4. Spec-Open-Question 3 nennt noch „Werkzeugleiste und Vorschau“.
 
 #### BUG-10: Fehler beim Löschen liegt hinter dem offenen Dialog
 - **Severity:** Low
-- **Status:** Deferred
+- **Status:** Deferred. Unverändert.
 - **Class:** Fehlermeldung außerhalb des aktiven Dialogs
 - **Sweep:** none
-- **Schritte:** `beitragLoeschen` lehnt ab. Die Meldung wird im Seiten-Footer gesetzt (`beitrag-ansicht.tsx:40,82`), der AlertDialog bleibt offen und verdeckt sie.
+- **Schritte:** `beitragLoeschen` lehnt ab. Die Meldung steht im Seiten-Footer, der AlertDialog verdeckt sie.
 
 #### BUG-11: Hochgeladene Bilder bleiben liegen, wenn man ohne „Abbrechen“ geht
 - **Severity:** Low
-- **Status:** Deferred
+- **Status:** Deferred. Unverändert.
 - **Class:** Aufräumen hängt an einem UI-Pfad statt an einer Frist
 - **Sweep:** none
-- **Schritte:** Ein Bild einfügen, dann den Tab schließen. Die Datei bleibt im Bucket, bis dieselbe Person wieder speichert, löscht oder abbricht.
+- **Schritte:** Ein Bild einfügen, dann den Tab schließen. Die Datei bleibt im Bucket.
 
 #### BUG-12: Pflicht-Bildbeschreibung nur im Browser, eingefügte fremde Bilder verschwinden still
 - **Severity:** Low
-- **Status:** Deferred
-- **Class:** Pflichtfeld nur clientseitig erzwungen; der Editor nimmt Inhalte an, die der Server verwirft (gleiche Klasse wie BUG-2)
-- **Sweep:** `grep -n 'alt || "Bild"' src/features/wissen/wissen.dokument.rules.ts` → 1 Treffer
+- **Status:** Deferred. Unverändert.
+- **Class:** Pflichtfeld nur clientseitig erzwungen; der Editor nimmt Inhalte an, die der Server verwirft
+- **Sweep:** `grep -n 'alt || "Bild"' src/features/wissen/wissen.dokument.rules.ts` → 1 Treffer (`:120`)
 - **Schritte:**
-  1. Ohne Beschreibung setzt der Server still `alt: "Bild"` (`wissen.dokument.rules.ts:103-104`).
-  2. Ein aus einer Webseite kopiertes `<img src="https://…">` wird im Editor angezeigt und dabei von fremden Servern geladen. Beim Speichern wird es ohne Hinweis verworfen (Gegenprobe: `{"content":[]}`).
+  1. Ohne Beschreibung setzt der Server still `alt: "Bild"`.
+  2. Ein kopiertes `<img src="https://…">` wird im Editor angezeigt und beim Speichern ohne Hinweis verworfen.
+
+#### BUG-13: Startnummer nummerierter Listen geht beim Speichern verloren (neu)
+- **Severity:** Medium (sichtbar falsche Nummerierung, z. B. bei Anleitungen; der Text bleibt)
+- **Status:** Deferred (Vorschlag der QA: Open, weil `/build` wegen BUG-1 ohnehin läuft; das Team entscheidet)
+- **Class:** Server-Positivliste strenger als das Editor-Schema (wie BUG-2); ein Knoten-Attribut mit sichtbarer Wirkung wird verworfen
+- **Sweep:** `grep -nE "start" src/features/wissen/wissen.dokument.rules.ts src/features/wissen/dokument-anzeige.tsx` → 0 Treffer, gegenüber dem Editor-Schema `orderedList attrs = start, type`
+- **Schritte:**
+  1. In einer neuen Zeile `3. Dritter Schritt` tippen. Die Input-Regel erzeugt `orderedList` mit `start = 3`, belegt per Gegenprobe.
+  2. Veröffentlichen.
+  3. Die Anzeige beginnt bei 1. Eine durch einen Absatz unterbrochene Liste wird so zu „1. … / 1. …“.
+
+#### BUG-14: Mail-, Telefon- und relative Links verschwinden still (neu)
+- **Severity:** Low
+- **Status:** Deferred
+- **Class:** wie BUG-13
+- **Sweep:** `grep -n "isAllowedUri\|validate" src/features/wissen/beitrag-editor.tsx | wc -l` → 0. Der Editor erlaubt die Tiptap-Standardprotokolle, der Server nur http(s) (`wissen.dokument.rules.ts:44`).
+- **Schritte:**
+  1. `Schreib an kontakt@dhbw.de ` tippen. Autolink macht sofort `mailto:` daraus, im Editor unterstrichen.
+  2. Veröffentlichen. Der Link fehlt, der Text bleibt.
+  3. Im Link-Dialog wird `kontakt@dhbw.de` zu `https://kontakt@dhbw.de/` (`beitrag-editor.tsx:121`).
+
+#### BUG-15: „Bild einfügen“ ersetzt ein markiertes Bild (neu)
+- **Severity:** Medium (Inhalt geht verloren, das alte Bild wird beim Speichern aus dem Speicher gelöscht; Ausweg Strg+Z vor dem Speichern)
+- **Status:** Deferred (Vorschlag der QA: Open, weil `/build` wegen BUG-1 ohnehin läuft; das Team entscheidet)
+- **Class:** Einfügen auf eine Knoten-Auswahl ersetzt den Knoten statt an der Cursorstelle einzufügen. Neu ausgelöst durch AC-19/20: Für die Größenwahl bleibt ein Bild absichtlich markiert (`beitrag-editor.tsx:180`).
+- **Sweep:** `grep -n "insertContent(" src/features/wissen/beitrag-editor.tsx` → 2 Treffer. `:124` ist geschützt, `:257` nicht.
+- **Schritte:**
+  1. Ein Bild im Text anklicken und „Mittel“ wählen.
+  2. „Bild einfügen“ wählen, Datei und Beschreibung angeben, „Einfügen“.
+  3. Gegenprobe: vorher `[paragraph, image …6666, paragraph]`, nachher `[paragraph, image …6667, paragraph]`. Das alte Bild ist weg.
+  4. Beim Speichern löscht `bilderAufraeumen` die Datei (`wissen.actions.ts:37-45`).
+
+#### BUG-16: Bildgröße in Editor und veröffentlichtem Beitrag nicht deckungsgleich (neu)
+- **Severity:** Low (abgeleitet aus CSS und Klassen, nicht im Browser beobachtet)
+- **Status:** Deferred
+- **Class:** Zwei getrennte Größenregeln für dasselbe Bild trotz „dieselbe Regel“ (design.md)
+- **Sweep:** `grep -n "max-h-\[" src/features/wissen/beitrag-editor.tsx src/features/wissen/dokument-anzeige.tsx` → 2 Treffer mit verschiedenen Werten (`beitrag-editor.tsx:39` `max-h-[420px] w-auto`, `dokument-anzeige.tsx:50` `max-h-[560px] w-full`)
+- **Schritte:**
+  1. Ein hochformatiges Bild in „Groß“ einfügen.
+  2. Im Editor ist es höchstens 420 px hoch und schmaler als der Text, auch auf dem Handy.
+  3. In der Anzeige ist die Fläche textbreit und höchstens 560 px hoch. Das widerspricht AC-19 („im Editor und im veröffentlichten Beitrag in dieser Größe“, „Handy: so breit wie der Text“).
+
+#### BUG-17: Markierung des ausgewählten Bildes im Editor unsichtbar (neu)
+- **Severity:** Low (Systemstatus, Usability-Heuristik 1; betrifft die Bedienung von AC-19/20)
+- **Status:** Deferred
+- **Class:** shadcn-HSL-Tripel-Variable direkt als Farbwert verwendet, ohne `hsl()`
+- **Sweep:** `grep -rnE "var\(--(foreground|background|border|ring|primary|muted|accent|card|popover|secondary|destructive|input)[a-z-]*\)" src | grep -v "hsl(var("` → 1 echter Treffer (`src/app/globals.css:167`)
+- **Schritte:**
+  1. Ein Bild im Editor anklicken.
+  2. `outline: 2px solid var(--foreground)` wird zu `2px solid 210 5% 8%` (`globals.css:74`). Das ist ungültig, also gibt es keinen Rahmen.
+  3. Richtig wäre `hsl(var(--foreground))`. Im Browser nicht beobachtet.
+
+#### BUG-18: DB-Größengrenze für Beiträge ohne Meldung in der App (neu)
+- **Severity:** Low
+- **Status:** Deferred
+- **Class:** DB-Grenze ohne gleichlautende Prüfung im App-Schema
+- **Sweep:** `grep -n "octet_length" supabase/migrations/*.sql` → 1 Treffer; `grep -rn "200000\|200_000" src` → 0 Treffer
+- **Schritte:**
+  1. Einen gültigen Beitrag mit sehr vielen langen Links oder leeren Absätzen über 200 kB JSON speichern.
+  2. Der DB-Check schlägt fehl.
+  3. Das Mitglied sieht die allgemeine Meldung statt eines Hinweises am Feld wie bei EC-4. Nicht ausgeführt (kein Konto).
 
 ## Zusammenfassung
-- **Acceptance Criteria:** 17 AC und 7 EC.
-  - Mit High-Bug: AC-7/EC-2 (BUG-1), AC-12 (BUG-2).
-  - Mit Medium-Bug: EC-5, AC-14.
-  - Mit Low-Bug: AC-3, AC-4, AC-6, AC-16, EC-7.
-  - Im Code und in den Tests bestanden: alle übrigen.
-  - Zur Laufzeit wurde nur der Zugriff als Besucher geprüft. Alles Eingeloggte ist NICHT VERIFIZIERT (T16).
-- **Bugs:** 12 insgesamt (0 Critical, 2 High, 2 Medium, 8 Low). Open: 2, Deferred: 10. Bei den Medium-Bugs schlägt die QA Open vor, die Entscheidung liegt beim Team.
-- **Sicherheit:** 7 von 12 Prüfungen verifiziert, 1 Bug (BUG-1, High). NICHT VERIFIZIERT: zwei Konten gegeneinander, Rate Limiting, Dekompressionsbombe, Security-Header. Brute Force ist nicht anwendbar.
-- **Production Ready:** **NEIN.** Es gibt 2 High-Bugs (BUG-1, BUG-2).
-- **Empfehlung:** `/build PROJ-9`, um BUG-1 und BUG-2 zu beheben:
-  - BUG-1: Direktschreiben sperren und den Lesepfad robust machen.
-  - BUG-2: Die Positivliste an das Editor-Schema angleichen oder Verschachtelung im Editor abschalten.
+- **Acceptance Criteria:** 20 AC und 8 EC.
+  - Neu geprüft: AC-18, AC-19, AC-20 und EC-8. Im Code, in den Tests und in den Gegenproben bestanden, die Darstellung im Browser ist nicht verifiziert. Neue Bugs: BUG-15 (Medium), BUG-16 und BUG-17 (Low).
+  - Mit High-Bug: AC-1, AC-7, EC-2 und EC-4 (Rest von BUG-1).
+  - Mit Medium-Bug: AC-12 (BUG-13), AC-14 (BUG-15, BUG-4), EC-5 (BUG-3), EC-6 (BUG-4).
+  - Übernommen und unverändert: AC-4, 5, 10, 11, 13, 17, EC-1, 3, 5.
+  - Zur Laufzeit wurde nur der Zugriff als Besucher geprüft, alles Eingeloggte ist NICHT VERIFIZIERT.
+- **Re-Verifikation:**
+  - **BUG-2 geschlossen.**
+  - **BUG-1 bleibt Open:** Der gemeldete Fall ist behoben, aber es gibt noch einen Absturz durch tiefe Verschachtelung unter dem DB-Limit.
+- **Bugs:** 18 insgesamt (0 Critical, 2 High, 4 Medium, 12 Low).
+  - Closed: 1 (BUG-2).
+  - Open: 1 (BUG-1).
+  - Deferred: 16.
+  - Bei BUG-3, BUG-4, BUG-13 und BUG-15 (Medium) schlägt die QA Open vor, die Entscheidung liegt beim Team.
+- **Sicherheit:** 12 Prüfungen. 7 verifiziert, 1 Bug (BUG-1, High, Rest), 4 NICHT VERIFIZIERT: zwei Konten gegeneinander, Rate Limiting, Security-Header, Brute Force (nicht anwendbar).
+- **Production Ready:** **NEIN.** BUG-1 (High) ist nicht vollständig geschlossen.
+- **Empfehlung:** `/build PROJ-9`, um den Rest von BUG-1 nach Klasse zu beheben:
+  - Tiefe vor dem Abstieg begrenzen.
+  - `geprueft` absichern.
+  - Grenzen auch beim Lesen kappen.
 
-  Danach `/qa PROJ-9` als Re-Verifikation, außerdem T16 im Browser durch das Team und T8 in `tasks.md` abhaken.
+  Am besten gleich BUG-13 und BUG-15 mitnehmen. Danach `/qa PROJ-9` als Re-Verifikation, außerdem T16 im Browser durch das Team.
 
 > „Production Ready“ bezieht sich nur auf gefundene Bugs. Die NICHT VERIFIZIERT-Punkte oben bleiben offen.
