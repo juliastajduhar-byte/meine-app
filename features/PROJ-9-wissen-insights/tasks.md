@@ -42,4 +42,4 @@
 
 ### Ebene 6 — Bildgröße im Text (2026-11-19)
 - [x] T20  Positivliste übernimmt `groesse`; Anzeige und Editor mit Größen-Knöpfen; gemeinsame CSS-Regel + Tests  · files: src/features/wissen/wissen.dokument.rules.ts (+test), src/features/wissen/dokument-anzeige.tsx (+test), src/features/wissen/beitrag-editor.tsx, src/app/globals.css  · → AC-19
-- [ ] T21  Browser-Prüfung: Größe wählen (Maus und Tastatur), veröffentlichen, auf dem Handy ansehen  · files: —  · → AC-19
+- [x] T21  Browser-Prüfung: Größe wählen (Maus und Tastatur), veröffentlichen, auf dem Handy ansehen  · files: —  · → AC-19
