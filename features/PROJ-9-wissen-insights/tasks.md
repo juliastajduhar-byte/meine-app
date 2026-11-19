@@ -38,4 +38,4 @@
 ### Ebene 5 — Zuschneiden beim Einfügen (2026-11-19)
 - [x] T17 [P]  `beitragsbildAufbereiten` mit optionalem Ausschnitt; `beitragsbildHochladen` liest und prüft ihn + Tests  · files: src/lib/bild.ts (+test), src/features/wissen/wissen.actions.ts (+test)  · → AC-18
 - [x] T18 [P]  Bild-Dialog: Zuschnitt mit Formatwahl (Original, 16:9, 4:3, 1:1), Ausschnitt nur bei Änderung mitsenden, Abbrechen lädt nichts hoch + Tests  · files: src/features/wissen/beitrag-editor.tsx, src/features/wissen/beitrag-formular.test.tsx  · → AC-18, EC-8
-- [ ] T19  Browser-Prüfung: Bild in jedem Format zuschneiden, unverändert einfügen, abbrechen  · files: —  · → AC-18, EC-8
+- [x] T19  Browser-Prüfung: Bild in jedem Format zuschneiden, unverändert einfügen, abbrechen  · files: —  · → AC-18, EC-8
