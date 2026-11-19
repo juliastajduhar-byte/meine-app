@@ -81,3 +81,44 @@ describe("beitragEingabe", () => {
     expect(beitragEingabe.safeParse({ titel: "Mein Weg", thema: "karriere", text: "x".repeat(10000), clientId: ID }).success).toBe(true)
   })
 })
+
+// PROJ-9 BUG-19: the Markdown selection is read in one pass – no input of the allowed length (10 000
+// characters) may make it backtrack over the rest of the text again and again.
+describe("zerlege und kurztext in linearer Zeit (BUG-19)", () => {
+  const angriffe = {
+    "viele [ ohne ]": ("http://a.de ").repeat(200) + "[".repeat(7600),
+    "viele ](http:// ohne )": "[a](http://x".repeat(830),
+    "viele ** ohne Ende": "**a".repeat(3300),
+    "viele Adressen": "http://a.de/x ".repeat(700),
+    "nur Leerraum und Umbrüche": " \n".repeat(5000),
+    "viele Listenzeichen": "\n - ".repeat(2500),
+  }
+
+  it.each(Object.entries(angriffe))("%s: unter 200 ms", (_, text) => {
+    expect(text.length).toBeLessThanOrEqual(10000)
+    const start = performance.now()
+    zerlege(text)
+    kurztext(text)
+    expect(performance.now() - start).toBeLessThan(200)
+  })
+
+  it("erkennt Links, Adressen und Fett genau wie vorher, auch in Grenzfällen", () => {
+    // Output of the previous regular-expression parser for the same text.
+    expect(zerlege("[[x](https://a.de) **f*e** ***g** http://b.de, [kaputt](ftp://c) **")).toEqual([
+      {
+        art: "absatz",
+        teile: [
+          { art: "link", text: "[x", href: "https://a.de/" },
+          { art: "text", text: " **f*e" },
+          { art: "fett", teile: [{ art: "text", text: " " }] },
+          { art: "text", text: "*g" },
+          {
+            art: "fett",
+            teile: [{ art: "text", text: " " }, { art: "link", text: "http://b.de", href: "http://b.de/" }, { art: "text", text: ", [kaputt](ftp://c) " }],
+          },
+        ],
+      },
+    ])
+    expect(kurztext("Siehe [Seite](https://dhbw.de) und **fett**")).toBe("Siehe Seite und fett")
+  })
+})

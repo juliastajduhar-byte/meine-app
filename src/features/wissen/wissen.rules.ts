@@ -19,10 +19,6 @@ export type Block =
   | { art: "absatz"; teile: Inline[] }
   | { art: "liste"; geordnet: boolean; punkte: Inline[][] }
 
-const LINK = /\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/
-const ADRESSE = /https?:\/\/[^\s<>()]+/
-const FETT = /\*\*([^*\n]+?)\*\*/
-
 /** Only http(s) addresses become links – no javascript:, data: or the like. */
 function sichereAdresse(href: string): string | null {
   try {
@@ -33,38 +29,92 @@ function sichereAdresse(href: string): string | null {
   }
 }
 
+/**
+ * For every position, the first index at or after it whose character `endet` – or the text's length.
+ * One backward pass, so each lookup below is constant time.
+ */
+function naechste(text: string, endet: (zeichen: string) => boolean): Int32Array {
+  const ergebnis = new Int32Array(text.length + 1)
+  ergebnis[text.length] = text.length
+  for (let i = text.length - 1; i >= 0; i--) ergebnis[i] = endet(text[i]!) ? i : ergebnis[i + 1]!
+  return ergebnis
+}
+
+function schema(text: string, i: number): number {
+  if (text.startsWith("https://", i)) return 8
+  if (text.startsWith("http://", i)) return 7
+  return 0
+}
+
+/**
+ * "[Text](https://…)", bare addresses and "**fett**", read in one pass from left to right (BUG-19: the
+ * earlier regular expressions scanned the rest of the text again from every "[" – a prepared text of
+ * 10 000 characters blocked the server for seconds). At each position the same shapes are tried in the
+ * same order as before: link, address, bold.
+ */
 function inline(text: string, mitFett = true): Inline[] {
+  const labelEnde = naechste(text, (z) => z === "]" || z === "\n")
+  const linkZielEnde = naechste(text, (z) => z === ")" || /\s/.test(z))
+  const adresseEnde = naechste(text, (z) => /[\s<>()]/.test(z))
+  const fettEnde = naechste(text, (z) => z === "*" || z === "\n")
+
   const teile: Inline[] = []
-  let rest = text
-  while (rest) {
-    const treffer = [
-      { art: "link" as const, m: LINK.exec(rest) },
-      { art: "adresse" as const, m: ADRESSE.exec(rest) },
-      ...(mitFett ? [{ art: "fett" as const, m: FETT.exec(rest) }] : []),
-    ]
-      .filter((t) => t.m)
-      .sort((a, b) => a.m!.index - b.m!.index)[0]
-    if (!treffer) {
-      teile.push({ art: "text", text: rest })
-      break
-    }
-    const m = treffer.m!
-    let ganz = m[0]
-    if (m.index > 0) teile.push({ art: "text", text: rest.slice(0, m.index) })
-    if (treffer.art === "fett") {
-      teile.push({ art: "fett", teile: inline(m[1]!, false) })
-    } else if (treffer.art === "link") {
-      const href = sichereAdresse(m[2]!)
-      teile.push(href ? { art: "link", text: m[1]!, href } : { art: "text", text: ganz })
-    } else {
-      // A sentence's full stop or comma after an address is not part of it.
-      ganz = ganz.replace(/[.,;:!?]+$/, "")
-      const href = sichereAdresse(ganz)
-      teile.push(href ? { art: "link", text: ganz, href } : { art: "text", text: ganz })
-    }
-    rest = rest.slice(m.index + ganz.length)
+  let offen = 0
+  const textBis = (i: number) => {
+    if (i > offen) teile.push({ art: "text", text: text.slice(offen, i) })
   }
+
+  let i = 0
+  while (i < text.length) {
+    const zeichen = text[i]
+    if (zeichen === "[") {
+      // [Text](https://…): text without "]" or a line break, address without blanks or ")".
+      const zu = labelEnde[i + 1]!
+      const ziel = zu + 2
+      const laenge = text[zu] === "]" && text[zu + 1] === "(" ? schema(text, ziel) : 0
+      if (zu > i + 1 && laenge) {
+        const ende = linkZielEnde[ziel]!
+        if (ende > ziel + laenge && text[ende] === ")") {
+          textBis(i)
+          const ganz = text.slice(i, ende + 1)
+          const href = sichereAdresse(text.slice(ziel, ende))
+          teile.push(href ? { art: "link", text: text.slice(i + 1, zu), href } : { art: "text", text: ganz })
+          i = offen = ende + 1
+          continue
+        }
+      }
+    }
+    const laenge = zeichen === "h" ? schema(text, i) : 0
+    if (laenge) {
+      const ende = adresseEnde[i]!
+      if (ende > i + laenge) {
+        // A sentence's full stop or comma after an address is not part of it.
+        const ganz = text.slice(i, ende).replace(/[.,;:!?]+$/, "")
+        textBis(i)
+        const href = sichereAdresse(ganz)
+        teile.push(href ? { art: "link", text: ganz, href } : { art: "text", text: ganz })
+        i = offen = i + ganz.length
+        continue
+      }
+    }
+    if (mitFett && zeichen === "*" && text[i + 1] === "*") {
+      const zu = fettEnde[i + 2]!
+      if (zu > i + 2 && text.startsWith("**", zu)) {
+        textBis(i)
+        teile.push({ art: "fett", teile: inline(text.slice(i + 2, zu), false) })
+        i = offen = zu + 2
+        continue
+      }
+    }
+    i++
+  }
+  textBis(text.length)
   return teile
+}
+
+/** The text of the parts, without link targets and bold marks. */
+function nurText(teile: Inline[]): string {
+  return teile.map((t) => (t.art === "fett" ? nurText(t.teile) : t.text)).join("")
 }
 
 /** AC-12: "## Überschrift", "**fett**", "- Punkt", "1. Punkt", "[Text](https://…)", blank line = new paragraph. */
@@ -113,8 +163,8 @@ export function zerlege(text: string): Block[] {
 
 /** AC-1: the start of the text without formatting marks, cut after about 180 characters. */
 export function kurztext(text: string, laenge = 180): string {
-  const rein = text
-    .replace(new RegExp(LINK.source, "g"), "$1")
+  // Links become their text through the same one-pass reading as the full post (BUG-19).
+  const rein = nurText(inline(text, false))
     .replace(/^#{1,3}\s+/gm, "")
     .replace(/^\s*([-*]|\d+[.)])\s+/gm, "")
     .replace(/\*\*/g, "")
