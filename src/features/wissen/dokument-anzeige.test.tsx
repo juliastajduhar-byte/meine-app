@@ -35,10 +35,31 @@ describe("DokumentAnzeige: Bildgröße (AC-19)", () => {
   it("gibt die gewählte Größe an das Bild weiter, ohne Wahl ist es groß", () => {
     const bild = (groesse?: "klein" | "mittel") => ({ type: "image" as const, attrs: { pfad: "u-1/x.webp", alt: groesse ?? "gross", src: "https://signiert/x", ...(groesse ? { groesse } : {}) } })
     render(<DokumentAnzeige dokument={{ type: "doc", content: [bild("klein"), bild("mittel"), bild()] }} />)
-    expect(screen.getByRole("img", { name: "klein" })).toHaveAttribute("data-groesse", "klein")
-    expect(screen.getByRole("img", { name: "mittel" })).toHaveAttribute("data-groesse", "mittel")
-    expect(screen.getByRole("img", { name: "gross" })).not.toHaveAttribute("data-groesse")
-    expect(screen.getByRole("img", { name: "klein" })).toHaveClass("beitrag-bild")
+    const rahmen = (name: string) => screen.getByRole("img", { name }).closest("figure")
+    expect(rahmen("klein")).toHaveAttribute("data-groesse", "klein")
+    expect(rahmen("mittel")).toHaveAttribute("data-groesse", "mittel")
+    expect(rahmen("gross")).not.toHaveAttribute("data-groesse")
+    expect(rahmen("klein")).toHaveClass("beitrag-bild")
+  })
+})
+
+describe("DokumentAnzeige: Bildposition (AC-20)", () => {
+  it("gibt die Position weiter und lässt Text im Fluss daneben laufen", () => {
+    const { container } = render(
+      <DokumentAnzeige
+        dokument={{
+          type: "doc",
+          content: [
+            { type: "image", attrs: { pfad: "u-1/x.webp", alt: "links", src: "https://signiert/x", groesse: "klein", position: "links" } },
+            { type: "paragraph", content: [{ type: "text", text: "Text daneben" }] },
+          ],
+        }}
+      />
+    )
+    expect(screen.getByRole("img", { name: "links" }).closest("figure")).toHaveAttribute("data-position", "links")
+    // Floats only work in normal flow, not in a grid.
+    expect(container.firstElementChild).not.toHaveClass("grid")
+    expect(container.firstElementChild).toHaveClass("flow-root")
   })
 })
 

@@ -197,3 +197,13 @@ none
 | Decision | Rationale | Alternative considered | Trade-off | Date |
 | --- | --- | --- | --- | --- |
 | Größe als Merkmal am Bildknoten, eine gemeinsame CSS-Regel für Editor und Anzeige | Was man im Editor sieht, steht so im Beitrag; Positivliste prüft einen festen Wert | Pixelbreite speichern (frei ziehen) | Nur drei Größen | 2026-11-19 |
+
+## Änderung (2026-11-19): Bildposition mit Umfließen (AC-20)
+
+- **Daten:** Das Bild bekommt ein optionales Merkmal `position`, entweder „links“ oder „rechts“; fehlt es, steht das Bild in der Mitte. Die Positivliste übernimmt die Position nur bei kleinen und mittleren Bildern, bei großen fällt sie weg.
+- **Editor:** Wenn ein kleines oder mittleres Bild markiert ist, erscheint neben „Bildgröße“ die Gruppe „Bildposition“ mit den Knöpfen „Links“, „Mitte“ und „Rechts“. Wer auf „Groß“ wechselt, setzt die Position zurück.
+- **Anzeige:** Ab 640 px Breite steht ein Bild bei „Links“ oder „Rechts“ am jeweiligen Rand, und der folgende Text fließt daneben. Unter 640 px gibt es kein Umfließen. Damit das geht, steht der Beitragstext in einem normalen Textfluss mit Abständen statt in einem Raster; der Beitrag schließt das umflossene Bild unten ein. Listen neben einem Bild rücken als Ganzes ein, damit die Aufzählungspunkte nicht auf dem Bild liegen.
+
+| Decision | Rationale | Alternative considered | Trade-off | Date |
+| --- | --- | --- | --- | --- |
+| Umfließen per CSS-Float über dieselbe `.beitrag-bild`-Regel; Beitragsanzeige im Textfluss statt im Raster | Float wirkt nur im normalen Textfluss; Editor und Anzeige bleiben gleich | Bild und Text nebeneinander im Raster | Abstände zwischen Absätzen kommen jetzt aus dem Textfluss | 2026-11-19 |

@@ -19,8 +19,10 @@ export type Punkt = { type: "listItem"; content: Block[] }
 export type Liste = { type: "bulletList" | "orderedList"; content: Punkt[] }
 /** AC-19: missing means "Groß" (full text width) – older posts have no size. */
 export type BildGroesse = "klein" | "mittel"
+/** AC-20: missing means centred; only small and medium images have a position, large ones span the text. */
+export type BildPosition = "links" | "rechts"
 /** `pfad` is the file in the private bucket; `src` is only filled for display (signed address). */
-export type Bild = { type: "image"; attrs: { pfad: string; alt: string; groesse?: BildGroesse; src?: string } }
+export type Bild = { type: "image"; attrs: { pfad: string; alt: string; groesse?: BildGroesse; position?: BildPosition; src?: string } }
 export type Block = Absatz | Ueberschrift | Liste | Bild
 export type Dokument = { type: "doc"; content: Block[] }
 
@@ -112,7 +114,11 @@ function bloecke(roh: unknown, nutzerId: string, tiefe: number): Block[] {
     } else if (b.type === "image" && istEigenesBild(nutzerId, b.attrs?.pfad)) {
       const alt = typeof b.attrs?.alt === "string" ? b.attrs.alt.trim().slice(0, MAX_BILDBESCHREIBUNG) : ""
       const groesse = b.attrs?.groesse === "klein" || b.attrs?.groesse === "mittel" ? b.attrs.groesse : undefined
-      ergebnis.push({ type: "image", attrs: { pfad: b.attrs!.pfad as string, alt: alt || "Bild", ...(groesse ? { groesse } : {}) } })
+      const position = groesse && (b.attrs?.position === "links" || b.attrs?.position === "rechts") ? b.attrs.position : undefined
+      ergebnis.push({
+        type: "image",
+        attrs: { pfad: b.attrs!.pfad as string, alt: alt || "Bild", ...(groesse ? { groesse } : {}), ...(position ? { position } : {}) },
+      })
     }
   }
   return ergebnis

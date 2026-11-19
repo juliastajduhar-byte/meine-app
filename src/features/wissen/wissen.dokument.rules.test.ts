@@ -137,3 +137,15 @@ describe("Bildgröße (AC-19)", () => {
     expect(dok.content[2]).toEqual({ type: "image", attrs: { pfad: BILD, alt: "a" } })
   })
 })
+
+describe("Bildposition (AC-20)", () => {
+  it("übernimmt „links“ und „rechts“ nur bei kleinen und mittleren Bildern", () => {
+    const bild = (groesse: unknown, position: unknown) => ({ type: "image", attrs: { pfad: BILD, alt: "a", groesse, position } })
+    const dok = dokumentBereinigen(
+      { type: "doc", content: [bild("klein", "links"), bild("mittel", "rechts"), bild("klein", "oben"), bild(null, "links"), bild("mittel", null)] },
+      ICH
+    )
+    expect(dok.content.map((b) => (b as { attrs: { position?: string } }).attrs.position)).toEqual(["links", "rechts", undefined, undefined, undefined])
+    expect(dok.content[3]).toEqual({ type: "image", attrs: { pfad: BILD, alt: "a" } })
+  })
+})

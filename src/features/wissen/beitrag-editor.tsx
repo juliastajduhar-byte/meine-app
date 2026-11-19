@@ -29,6 +29,11 @@ const BeitragsBild = Image.extend({
         parseHTML: (el) => el.getAttribute("data-groesse"),
         renderHTML: (attrs) => (attrs.groesse ? { "data-groesse": attrs.groesse } : {}),
       },
+      position: {
+        default: null,
+        parseHTML: (el) => el.getAttribute("data-position"),
+        renderHTML: (attrs) => (attrs.position ? { "data-position": attrs.position } : {}),
+      },
     }
   },
 }).configure({ inline: false, allowBase64: false, HTMLAttributes: { class: "beitrag-bild my-2 max-h-[420px] w-auto max-w-full rounded-lg object-contain" } })
@@ -37,6 +42,12 @@ const GROESSEN = [
   { name: "Klein", wert: "klein" },
   { name: "Mittel", wert: "mittel" },
   { name: "Groß", wert: null },
+] as const
+
+const POSITIONEN = [
+  { name: "Links", wert: "links" },
+  { name: "Mitte", wert: null },
+  { name: "Rechts", wert: "rechts" },
 ] as const
 
 // Counts images in lists too – the same count the server checks (BUG-2).
@@ -81,7 +92,7 @@ export function BeitragEditor({
         ...(beschriebenVon ? { "aria-describedby": beschriebenVon } : {}),
         ...(ungueltig ? { "aria-invalid": "true" } : {}),
         class:
-          "beitrag-editor min-h-[320px] rounded-lg bg-muted px-5 py-4 text-[17px] leading-relaxed outline-none focus-visible:bg-background focus-visible:ring-[1.5px] focus-visible:ring-foreground [&_h2]:mt-3 [&_h2]:text-xl [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-2 [&_ul]:list-disc [&_ul]:pl-6 [&_a]:underline",
+          "beitrag-editor flow-root min-h-[320px] rounded-lg bg-muted px-5 py-4 text-[17px] leading-relaxed outline-none focus-visible:bg-background focus-visible:ring-[1.5px] focus-visible:ring-foreground [&_h2]:mt-3 [&_h2]:text-xl [&_h2]:font-semibold [&_ol]:flow-root [&_ol]:list-decimal [&_ol]:pl-6 [&_ul]:flow-root [&_p]:my-2 [&_ul]:list-disc [&_ul]:pl-6 [&_a]:underline",
       },
     },
     onUpdate: ({ editor: e }) => onChange(e.getJSON(), e.getText()),
@@ -97,6 +108,7 @@ export function BeitragEditor({
       link: e?.isActive("link") ?? false,
       bild: e?.isActive("image") ?? false,
       groesse: (e?.getAttributes("image").groesse as string | null | undefined) ?? null,
+      position: (e?.getAttributes("image").position as string | null | undefined) ?? null,
     }),
   })
 
@@ -166,9 +178,29 @@ export function BeitragEditor({
                 aria-pressed={aktiv.groesse === g.wert}
                 className={cn("h-9 rounded-lg px-3", aktiv.groesse === g.wert && "border-foreground bg-foreground text-background hover:bg-foreground/90")}
                 // The image stays selected, so several sizes can be tried one after the other.
-                onClick={() => editor?.chain().focus().updateAttributes("image", { groesse: g.wert }).run()}
+                // "Groß" spans the text, so it has no position (AC-20).
+                onClick={() => editor?.chain().focus().updateAttributes("image", g.wert ? { groesse: g.wert } : { groesse: null, position: null }).run()}
               >
                 {g.name}
+              </Button>
+            ))}
+          </div>
+        )}
+        {aktiv?.bild && aktiv.groesse && (
+          <div role="group" aria-label="Bildposition" className="flex flex-wrap items-center gap-1 border-l pl-2">
+            <span className="text-sm text-muted-foreground" aria-hidden="true">
+              Position:
+            </span>
+            {POSITIONEN.map((p) => (
+              <Button
+                key={p.name}
+                type="button"
+                variant="outline"
+                aria-pressed={aktiv.position === p.wert}
+                className={cn("h-9 rounded-lg px-3", aktiv.position === p.wert && "border-foreground bg-foreground text-background hover:bg-foreground/90")}
+                onClick={() => editor?.chain().focus().updateAttributes("image", { position: p.wert }).run()}
+              >
+                {p.name}
               </Button>
             ))}
           </div>

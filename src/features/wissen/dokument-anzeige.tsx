@@ -44,15 +44,10 @@ function BlockAnzeige({ b }: { b: Block }) {
   if (b.type === "image") {
     // Signed, short-lived address from a private bucket – next/image would cache it beyond its lifetime.
     return b.attrs.src ? (
-      <figure className="my-2">
+      // AC-19, AC-20: size and position through the shared .beitrag-bild rule.
+      <figure className="beitrag-bild" data-groesse={b.attrs.groesse} data-position={b.attrs.position}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={b.attrs.src}
-          alt={b.attrs.alt}
-          data-groesse={b.attrs.groesse}
-          loading="lazy"
-          className="beitrag-bild max-h-[560px] w-full rounded-lg bg-muted object-contain"
-        />
+        <img src={b.attrs.src} alt={b.attrs.alt} loading="lazy" className="max-h-[560px] w-full rounded-lg bg-muted object-contain" />
       </figure>
     ) : null
   }
@@ -72,7 +67,8 @@ function BlockAnzeige({ b }: { b: Block }) {
 
 export function DokumentAnzeige({ dokument }: { dokument: Dokument }) {
   return (
-    <div className="grid gap-4 text-[17px] leading-relaxed">
+    // Normal flow (not a grid), so text can run next to an image placed left or right (AC-20).
+    <div className="flow-root space-y-4 text-[17px] leading-relaxed">
       {dokument.content.map((b, i) => (
         <BlockAnzeige key={i} b={b} />
       ))}

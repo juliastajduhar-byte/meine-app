@@ -43,3 +43,7 @@
 ### Ebene 6 — Bildgröße im Text (2026-11-19)
 - [x] T20  Positivliste übernimmt `groesse`; Anzeige und Editor mit Größen-Knöpfen; gemeinsame CSS-Regel + Tests  · files: src/features/wissen/wissen.dokument.rules.ts (+test), src/features/wissen/dokument-anzeige.tsx (+test), src/features/wissen/beitrag-editor.tsx, src/app/globals.css  · → AC-19
 - [x] T21  Browser-Prüfung: Größe wählen (Maus und Tastatur), veröffentlichen, auf dem Handy ansehen  · files: —  · → AC-19
+
+### Ebene 7 — Bildposition (2026-11-19)
+- [x] T22  Positivliste übernimmt `position`; Anzeige im Textfluss; Editor mit Positions-Knöpfen; CSS fürs Umfließen + Tests  · files: src/features/wissen/wissen.dokument.rules.ts (+test), src/features/wissen/dokument-anzeige.tsx (+test), src/features/wissen/beitrag-editor.tsx, src/app/globals.css  · → AC-20
+- [ ] T23  Browser-Prüfung: links und rechts mit Text daneben, Mitte, Handy  · files: —  · → AC-20

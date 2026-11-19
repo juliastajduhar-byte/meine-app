@@ -153,6 +153,15 @@
   .beitrag-bild[data-groesse="mittel"] {
     width: 50%;
   }
+  /* AC-20: small and medium images to the left or right, the following text runs next to them. */
+  .beitrag-bild[data-groesse][data-position="links"] {
+    float: left;
+    margin: 0.25rem 1.5rem 1rem 0;
+  }
+  .beitrag-bild[data-groesse][data-position="rechts"] {
+    float: right;
+    margin: 0.25rem 0 1rem 1.5rem;
+  }
 }
 .beitrag-editor img.ProseMirror-selectednode {
   outline: 2px solid var(--foreground);
