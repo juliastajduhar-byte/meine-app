@@ -123,3 +123,17 @@ describe("Verschachtelte Listen und Bilder in Listen (BUG-2)", () => {
     expect(JSON.stringify(neu)).toContain(`https://signiert/${BILD}`)
   })
 })
+
+describe("Bildgröße (AC-19)", () => {
+  it("übernimmt nur „klein“ und „mittel“, alles andere ist „Groß“ (ohne Merkmal)", () => {
+    const dok = dokumentBereinigen(
+      {
+        type: "doc",
+        content: ["klein", "mittel", "gross", "riesig", null].map((groesse) => ({ type: "image", attrs: { pfad: BILD, alt: "a", groesse } })),
+      },
+      ICH
+    )
+    expect(dok.content.map((b) => (b as { attrs: { groesse?: string } }).attrs.groesse)).toEqual(["klein", "mittel", undefined, undefined, undefined])
+    expect(dok.content[2]).toEqual({ type: "image", attrs: { pfad: BILD, alt: "a" } })
+  })
+})

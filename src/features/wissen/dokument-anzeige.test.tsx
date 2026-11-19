@@ -30,3 +30,15 @@ describe("DokumentAnzeige mit verschachtelten Listen", () => {
     expect(within(ober!).getByRole("img", { name: "Bild im Punkt" })).toHaveAttribute("src", "https://signiert/x")
   })
 })
+
+describe("DokumentAnzeige: Bildgröße (AC-19)", () => {
+  it("gibt die gewählte Größe an das Bild weiter, ohne Wahl ist es groß", () => {
+    const bild = (groesse?: "klein" | "mittel") => ({ type: "image" as const, attrs: { pfad: "u-1/x.webp", alt: groesse ?? "gross", src: "https://signiert/x", ...(groesse ? { groesse } : {}) } })
+    render(<DokumentAnzeige dokument={{ type: "doc", content: [bild("klein"), bild("mittel"), bild()] }} />)
+    expect(screen.getByRole("img", { name: "klein" })).toHaveAttribute("data-groesse", "klein")
+    expect(screen.getByRole("img", { name: "mittel" })).toHaveAttribute("data-groesse", "mittel")
+    expect(screen.getByRole("img", { name: "gross" })).not.toHaveAttribute("data-groesse")
+    expect(screen.getByRole("img", { name: "klein" })).toHaveClass("beitrag-bild")
+  })
+})
+

@@ -18,11 +18,26 @@ import { beitragsbildHochladen } from "./wissen.actions"
 import { MAX_BILDBESCHREIBUNG, MAX_BILDER, sichererLink } from "./wissen.dokument.rules"
 
 // The image node keeps the file path next to the (signed, short-lived) display address.
+// AC-19: `groesse` ("klein" | "mittel", none = "Groß") is shown through the shared .beitrag-bild rule.
 const BeitragsBild = Image.extend({
   addAttributes() {
-    return { ...this.parent?.(), pfad: { default: null } }
+    return {
+      ...this.parent?.(),
+      pfad: { default: null },
+      groesse: {
+        default: null,
+        parseHTML: (el) => el.getAttribute("data-groesse"),
+        renderHTML: (attrs) => (attrs.groesse ? { "data-groesse": attrs.groesse } : {}),
+      },
+    }
   },
-}).configure({ inline: false, allowBase64: false, HTMLAttributes: { class: "my-2 max-h-[420px] w-auto rounded-lg" } })
+}).configure({ inline: false, allowBase64: false, HTMLAttributes: { class: "beitrag-bild my-2 max-h-[420px] w-auto max-w-full rounded-lg object-contain" } })
+
+const GROESSEN = [
+  { name: "Klein", wert: "klein" },
+  { name: "Mittel", wert: "mittel" },
+  { name: "Groß", wert: null },
+] as const
 
 // Counts images in lists too – the same count the server checks (BUG-2).
 function anzahlBilder(dok: JSONContent | undefined): number {
@@ -80,6 +95,8 @@ export function BeitragEditor({
       liste: e?.isActive("bulletList") ?? false,
       nummern: e?.isActive("orderedList") ?? false,
       link: e?.isActive("link") ?? false,
+      bild: e?.isActive("image") ?? false,
+      groesse: (e?.getAttributes("image").groesse as string | null | undefined) ?? null,
     }),
   })
 
@@ -136,6 +153,26 @@ export function BeitragEditor({
           <ImagePlus aria-hidden="true" className="size-4" />
           Bild einfügen
         </Button>
+        {aktiv?.bild && (
+          <div role="group" aria-label="Bildgröße" className="flex flex-wrap items-center gap-1 border-l pl-2">
+            <span className="text-sm text-muted-foreground" aria-hidden="true">
+              Bildgröße:
+            </span>
+            {GROESSEN.map((g) => (
+              <Button
+                key={g.name}
+                type="button"
+                variant="outline"
+                aria-pressed={aktiv.groesse === g.wert}
+                className={cn("h-9 rounded-lg px-3", aktiv.groesse === g.wert && "border-foreground bg-foreground text-background hover:bg-foreground/90")}
+                // The image stays selected, so several sizes can be tried one after the other.
+                onClick={() => editor?.chain().focus().updateAttributes("image", { groesse: g.wert }).run()}
+              >
+                {g.name}
+              </Button>
+            ))}
+          </div>
+        )}
       </div>
 
       <EditorContent editor={editor} />

@@ -139,3 +139,22 @@
     text-transform: uppercase;
   }
 }
+
+/* PROJ-9 AC-19: image size in a post, the same in the editor and on the post page. Outside the layers on
+   purpose, so it wins over the width utilities. Below 640 px every image is as wide as the text. */
+.beitrag-bild {
+  display: block;
+  margin-inline: auto;
+}
+@media (width >= 40rem) {
+  .beitrag-bild[data-groesse="klein"] {
+    width: calc(100% / 3);
+  }
+  .beitrag-bild[data-groesse="mittel"] {
+    width: 50%;
+  }
+}
+.beitrag-editor img.ProseMirror-selectednode {
+  outline: 2px solid var(--foreground);
+  outline-offset: 3px;
+}

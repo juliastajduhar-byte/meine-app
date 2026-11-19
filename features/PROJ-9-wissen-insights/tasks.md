@@ -39,3 +39,7 @@
 - [x] T17 [P]  `beitragsbildAufbereiten` mit optionalem Ausschnitt; `beitragsbildHochladen` liest und prüft ihn + Tests  · files: src/lib/bild.ts (+test), src/features/wissen/wissen.actions.ts (+test)  · → AC-18
 - [x] T18 [P]  Bild-Dialog: Zuschnitt mit Formatwahl (Original, 16:9, 4:3, 1:1), Ausschnitt nur bei Änderung mitsenden, Abbrechen lädt nichts hoch + Tests  · files: src/features/wissen/beitrag-editor.tsx, src/features/wissen/beitrag-formular.test.tsx  · → AC-18, EC-8
 - [x] T19  Browser-Prüfung: Bild in jedem Format zuschneiden, unverändert einfügen, abbrechen  · files: —  · → AC-18, EC-8
+
+### Ebene 6 — Bildgröße im Text (2026-11-19)
+- [x] T20  Positivliste übernimmt `groesse`; Anzeige und Editor mit Größen-Knöpfen; gemeinsame CSS-Regel + Tests  · files: src/features/wissen/wissen.dokument.rules.ts (+test), src/features/wissen/dokument-anzeige.tsx (+test), src/features/wissen/beitrag-editor.tsx, src/app/globals.css  · → AC-19
+- [ ] T21  Browser-Prüfung: Größe wählen (Maus und Tastatur), veröffentlichen, auf dem Handy ansehen  · files: —  · → AC-19

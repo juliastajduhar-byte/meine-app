@@ -46,7 +46,13 @@ function BlockAnzeige({ b }: { b: Block }) {
     return b.attrs.src ? (
       <figure className="my-2">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={b.attrs.src} alt={b.attrs.alt} loading="lazy" className="max-h-[560px] w-full rounded-lg bg-muted object-contain" />
+        <img
+          src={b.attrs.src}
+          alt={b.attrs.alt}
+          data-groesse={b.attrs.groesse}
+          loading="lazy"
+          className="beitrag-bild max-h-[560px] w-full rounded-lg bg-muted object-contain"
+        />
       </figure>
     ) : null
   }

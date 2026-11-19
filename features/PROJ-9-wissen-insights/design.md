@@ -187,3 +187,13 @@ none
 | Decision | Rationale | Alternative considered | Trade-off | Date |
 | --- | --- | --- | --- | --- |
 | Ausschnitt auf dem Server anwenden (Koordinaten senden) | Wie Profilfoto und Gruppenbild; ein Prüf- und Aufbereitungsweg; EXIF-Drehung wird vor dem Schnitt berücksichtigt | Im Browser per Canvas zuschneiden | Die ganze Datei (bis 5 MB) geht weiter über die Leitung | 2026-11-19 |
+
+## Änderung (2026-11-19): Bildgröße im Text (AC-19)
+
+- **Daten:** Das Bild im Dokument bekommt ein optionales Merkmal `groesse`, entweder „klein“ oder „mittel“. Fehlt es, ist das Bild „Groß“. So bleiben ältere Beiträge unverändert. Die Positivliste übernimmt nur diese beiden Werte, alles andere wird zu „Groß“. Es gibt keine Änderung an Datenbank oder Zugriffsregeln.
+- **Editor:** Ein Klick auf das Bild markiert es; per Tastatur kommt man mit den Pfeiltasten auf das Bild. Ist ein Bild markiert, erscheint in der Werkzeugleiste die Gruppe „Bildgröße“ mit den Knöpfen „Klein“, „Mittel“ und „Groß“. Der gewählte Knopf ist als gedrückt markiert, und das markierte Bild hat einen sichtbaren Rahmen.
+- **Anzeige:** Editor und Beitragsseite nutzen dieselbe Regel (`.beitrag-bild` in `globals.css`). Ab 640 px Breite ist „Klein“ ein Drittel und „Mittel“ die Hälfte der Textbreite, das Bild steht zentriert. Darunter sind alle Bilder so breit wie der Text.
+
+| Decision | Rationale | Alternative considered | Trade-off | Date |
+| --- | --- | --- | --- | --- |
+| Größe als Merkmal am Bildknoten, eine gemeinsame CSS-Regel für Editor und Anzeige | Was man im Editor sieht, steht so im Beitrag; Positivliste prüft einen festen Wert | Pixelbreite speichern (frei ziehen) | Nur drei Größen | 2026-11-19 |

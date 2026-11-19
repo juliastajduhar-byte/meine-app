@@ -37,6 +37,7 @@
 - [ ] **AC-16** — Angenommen jemand ist nicht eingeloggt, wenn er die Adresse eines Beitragsbilds aufruft, dann bekommt er es nicht; Bilder werden beim Hochladen verkleinert und ohne versteckte Bildinformationen (z. B. GPS) gespeichert *(aus der Datenschutz-Prüfung)*
 - [ ] **AC-17** — Angenommen ein Mitglied fügt ein Bild ein, wenn das Hochladen-Fenster offen ist, dann steht dort: nur Bilder, an denen du die Rechte hast, und Personen nur mit ihrem Einverständnis *(aus der Datenschutz-Prüfung)*
 - [ ] **AC-18** — Angenommen ein Mitglied hat im Fenster „Bild einfügen“ ein Bild gewählt, wenn es das Bild vor dem Einfügen zuschneidet, dann wählt es einen Ausschnitt im Format Original, 16:9, 4:3 oder 1:1, und eingefügt und gespeichert wird nur dieser Ausschnitt; ändert es nichts, wird das ganze Bild eingefügt
+- [ ] **AC-19** — Angenommen ein Mitglied hat ein Bild im Text, wenn es das Bild anklickt und „Klein“, „Mittel“ oder „Groß“ wählt (ein Drittel, die Hälfte oder die volle Textbreite, zentriert), dann erscheint das Bild im Editor und im veröffentlichten Beitrag in dieser Größe; neue und ältere Bilder sind „Groß“; auf schmalen Bildschirmen (Handy) sind alle Bilder so breit wie der Text; die Größenwahl geht auch per Tastatur
 
 ## Edge Cases
 - **EC-1** — Angenommen ein Mitglied speichert doppelt, wenn beide Anfragen ankommen, dann entsteht nur ein Beitrag
@@ -68,4 +69,5 @@
 | Formatierung direkt im Textfeld sichtbar statt Vorschau (AC-12 neu gefasst) | Vom Team gewünscht (Usability) | 2026-11-16 |
 | Bildbeschreibung ist Pflicht (AC-14) | Barrierefreiheit (BFSG/WCAG: Alt-Texte) | 2026-11-16 |
 | Bilder beim Einfügen freiwillig zuschneiden, Format wählbar: Original, 16:9, 4:3, 1:1 (AC-18) | Vom Team gewünscht; passt für Fotos, Screenshots und Grafiken; nur der Ausschnitt wird gespeichert (Datensparsamkeit) | 2026-11-19 |
+| Bildgröße im Text: drei feste Größen statt frei ziehen; auf dem Handy immer volle Breite (AC-19) | Vom Team gewählt; einheitliches Bild, per Tastatur und auf dem Handy bedienbar; kleine Bilder wären auf dem Handy kaum erkennbar | 2026-11-19 |
 | Bereich heißt nur noch „Insights“ (Adresse `/insights`, alte Adressen leiten weiter); fünf Themen: Hochschule, Praxis, Karriere, Tipps, Sonstiges (AC-10 neu gefasst; vorhandene Beiträge umsortiert) | Vom Team gewünscht | 2026-11-16 |

@@ -17,8 +17,10 @@ export type Ueberschrift = { type: "heading"; attrs: { level: 2 }; content?: Inl
 /** Starts with a paragraph, like the editor's list item. */
 export type Punkt = { type: "listItem"; content: Block[] }
 export type Liste = { type: "bulletList" | "orderedList"; content: Punkt[] }
+/** AC-19: missing means "Groß" (full text width) – older posts have no size. */
+export type BildGroesse = "klein" | "mittel"
 /** `pfad` is the file in the private bucket; `src` is only filled for display (signed address). */
-export type Bild = { type: "image"; attrs: { pfad: string; alt: string; src?: string } }
+export type Bild = { type: "image"; attrs: { pfad: string; alt: string; groesse?: BildGroesse; src?: string } }
 export type Block = Absatz | Ueberschrift | Liste | Bild
 export type Dokument = { type: "doc"; content: Block[] }
 
@@ -109,7 +111,8 @@ function bloecke(roh: unknown, nutzerId: string, tiefe: number): Block[] {
       if (content.length) ergebnis.push({ type: b.type, content })
     } else if (b.type === "image" && istEigenesBild(nutzerId, b.attrs?.pfad)) {
       const alt = typeof b.attrs?.alt === "string" ? b.attrs.alt.trim().slice(0, MAX_BILDBESCHREIBUNG) : ""
-      ergebnis.push({ type: "image", attrs: { pfad: b.attrs!.pfad as string, alt: alt || "Bild" } })
+      const groesse = b.attrs?.groesse === "klein" || b.attrs?.groesse === "mittel" ? b.attrs.groesse : undefined
+      ergebnis.push({ type: "image", attrs: { pfad: b.attrs!.pfad as string, alt: alt || "Bild", ...(groesse ? { groesse } : {}) } })
     }
   }
   return ergebnis
