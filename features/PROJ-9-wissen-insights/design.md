@@ -159,6 +159,7 @@ none
 | `src/features/wissen/wissen.actions.ts` | + `beitragsbildHochladen`, `beitragsbildVerwerfen`; `beitragSpeichern` nimmt `inhalt` (JSON) entgegen, räumt Bilder auf |
 | `src/lib/bild.ts` | + `beitragsbildAufbereiten` |
 | `supabase/migrations/…_beitragsbilder.sql` | Spalte `inhalt jsonb`, Bucket `beitragsbilder` mit Zugriffsregeln |
+| `supabase/migrations/…_wissen_inhalt_absichern.sql` | Formregel für `inhalt`, Trigger für `bearbeitet_am` (QA BUG-1) |
 
 ### Technical Decisions (Ergänzung)
 | Decision | Rationale | Alternative considered | Trade-off | Date |
@@ -167,6 +168,8 @@ none
 | Dokument als JSON + reiner Text, Positivliste auf dem Server | Kein HTML in der Datenbank, nichts Unerlaubtes kommt durch, Suche bleibt einfach | HTML speichern und säubern | Zwei Spalten | 2026-11-16 |
 | Bilder in eigenem privaten Bucket, signierte Adressen | Wie Profilfotos: nur Mitglieder sehen sie | öffentlicher Bucket | Adressen laufen ab, werden je Seitenaufruf erzeugt | 2026-11-16 |
 | Bildbeschreibung als Pflichtfeld | Barrierefreiheit (BFSG) | optional | Ein Feld mehr beim Hochladen | 2026-11-16 |
+| Positivliste läuft auch beim Lesen; Such- und Kurztext kommen aus dem geprüften Dokument (QA BUG-1) | Die Spalten sind über die eigene Sitzung direkt beschreibbar. Wer an der App vorbei kaputtes JSON speichert, legt so nicht mehr `/insights` für alle lahm, und `data:`-Links oder fremde Bilder kommen nicht in die Anzeige. Die Datenbank nimmt nur noch ein Dokument (`type: doc`, `content` als Liste, höchstens 200 KB) an und setzt `bearbeitet_am` selbst per Trigger. | Schreibrechte entziehen und nur über die Service-Rolle schreiben | Prüfung bei jedem Lesen (klein, rein im Speicher); die Textspalte ist für Dokument-Beiträge nur noch für die Längenregel da. Zugriffsregeln bleiben unverändert. | 2026-11-19 |
+| Positivliste nimmt alles an, was der Editor erzeugt: Listenpunkte mit Unterlisten, Bildern und Zwischenüberschriften (QA BUG-2) | Tiptap erlaubt im Listenpunkt `paragraph block*`. Vorher gingen Unterpunkte und Bilder in Listen beim Speichern still verloren, das Bild wurde zusätzlich gelöscht. Ab 5 Ebenen wird flach gemacht, der Text bleibt. | Tab im Editor sperren, keine Bilder in Listen | Anzeige und Bildzähler im Editor arbeiten jetzt rekursiv | 2026-11-19 |
 
 ### Umsetzungsnotizen (/build, 2026-11-16, Editor und Bilder)
 - Im echten Browser geprüft (eigene Testseite, danach gelöscht): Zwischenüberschrift und Fett erscheinen direkt im Text, die Knöpfe zeigen den aktiven Zustand. In jsdom (Vitest) lassen sich Formatierungen nicht umschalten, weil es dort keine echte Auswahl gibt; die Tests prüfen Werkzeugleiste, Bild-Dialog, Dokument und Server.

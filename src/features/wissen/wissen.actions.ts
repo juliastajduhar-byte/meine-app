@@ -39,7 +39,8 @@ async function bilderAufraeumen(supabase: SupabaseServer, nutzerId: string) {
     supabase.storage.from(BEITRAGSBILD_BUCKET).list(nutzerId),
     supabase.from('wissensbeitraege').select('inhalt').eq('autor_id', nutzerId),
   ])
-  const genutzt = new Set((beitraege ?? []).flatMap((b) => bilderIn(b.inhalt as Dokument | null)))
+  // Read like any stored document: checked, never trusted (BUG-1).
+  const genutzt = new Set((beitraege ?? []).flatMap((b) => bilderIn(dokumentBereinigen(b.inhalt, nutzerId))))
   const weg = (dateien ?? []).map((d) => `${nutzerId}/${d.name}`).filter((pfad) => !genutzt.has(pfad))
   if (weg.length) await supabase.storage.from(BEITRAGSBILD_BUCKET).remove(weg)
 }
@@ -83,7 +84,8 @@ export async function beitragSpeichern(id: string | null, _vorher: WissenZustand
     if (id) {
       const { data, error } = await supabase
         .from('wissensbeitraege')
-        .update({ titel, thema, text: inhalt, ...mitDokument, bearbeitet_am: new Date().toISOString() })
+        // bearbeitet_am is set by the database (BUG-1), so nobody can backdate an edit.
+        .update({ titel, thema, text: inhalt, ...mitDokument })
         .eq('id', id)
         .eq('autor_id', nutzer.id)
         .select('id')

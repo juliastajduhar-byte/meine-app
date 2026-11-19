@@ -1,0 +1,84 @@
+import { alleBeitraege, beitrag } from "./wissen.data"
+
+const BILD = "u-2/0b3c7a8e-1111-4222-8333-944455556666.webp"
+const m = vi.hoisted(() => ({ zeilen: [] as unknown[] }))
+
+vi.mock("server-only", () => ({}))
+vi.mock("@/lib/supabase/nutzer", () => ({ angemeldeterNutzer: async () => ({ id: "u-1", email: "lea@web.de" }) }))
+vi.mock("@/lib/supabase/profilfoto", () => ({
+  BEITRAGSBILD_BUCKET: "beitragsbilder",
+  fotosSignieren: async (pfade: (string | null)[]) => new Map(pfade.filter(Boolean).map((p) => [p, `https://signiert/${p}`])),
+}))
+vi.mock("@/lib/supabase/server", () => ({
+  createClient: async () => ({
+    from: (tabelle: string) => {
+      const antwort = tabelle === "wissensbeitraege" ? { data: m.zeilen, error: null } : { data: [], error: null }
+      const kette = {
+        select: () => kette,
+        order: () => kette,
+        limit: () => kette,
+        in: () => kette,
+        eq: () => kette,
+        maybeSingle: async () => ({ data: m.zeilen[0] ?? null, error: null }),
+        then: (fertig: (w: unknown) => unknown) => Promise.resolve(antwort).then(fertig),
+      }
+      return kette
+    },
+  }),
+}))
+
+const zeile = (inhalt: unknown, text = "Alter Suchtext, der nicht mehr stimmt") => ({
+  id: "b-1",
+  autor_id: "u-2",
+  titel: "Mein Weg",
+  thema: "karriere",
+  text,
+  inhalt,
+  erstellt_am: "2026-11-18T10:00:00Z",
+  bearbeitet_am: null,
+})
+
+// PROJ-9 BUG-1 (QA): the post columns can be written past the app, so the read path checks every stored
+// document against the positive list again instead of trusting its shape.
+describe("Lesepfad prüft gespeicherte Dokumente (BUG-1)", () => {
+  it("fällt bei kaputtem Inhalt nicht aus und zeigt nur, was die Positivliste erlaubt", async () => {
+    m.zeilen = [
+      zeile({
+        type: "doc",
+        content: [
+          { type: "image" },
+          { type: "image", attrs: { pfad: "u-9/0b3c7a8e-1111-4222-8333-944455556666.webp", alt: "fremd" } },
+          { type: "paragraph", content: [{ type: "text", text: "Hallo", marks: [{ type: "link", attrs: { href: "data:text/html,boom" } }] }] },
+          { type: "image", attrs: { pfad: BILD, alt: "eigenes" } },
+        ],
+      }),
+      zeile("kein Dokument"),
+    ]
+    const beitraege = await alleBeitraege()
+    expect(beitraege).toHaveLength(2)
+    expect(beitraege[0]!.inhalt).toEqual({
+      type: "doc",
+      content: [{ type: "paragraph", content: [{ type: "text", text: "Hallo" }] }, { type: "image", attrs: { pfad: BILD, alt: "eigenes" } }],
+    })
+    expect(beitraege[0]!.titelbild).toBe(`https://signiert/${BILD}`)
+    expect(beitraege[1]!.inhalt).toEqual({ type: "doc", content: [] })
+  })
+
+  it("nimmt Such- und Kurztext aus dem angezeigten Dokument, nicht aus der Textspalte", async () => {
+    m.zeilen = [zeile({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Was wirklich im Beitrag steht" }] }] })]
+    expect((await alleBeitraege())[0]!.text).toBe("Was wirklich im Beitrag steht")
+    m.zeilen = [zeile(null, "Älterer Beitrag nur als Markdown")]
+    expect((await alleBeitraege())[0]!.text).toBe("Älterer Beitrag nur als Markdown")
+  })
+
+  it("signiert Bilder auch in Listen", async () => {
+    m.zeilen = [
+      zeile({
+        type: "doc",
+        content: [{ type: "bulletList", content: [{ type: "listItem", content: [{ type: "paragraph" }, { type: "image", attrs: { pfad: BILD, alt: "a" } }] }] }],
+      }),
+    ]
+    const voll = await beitrag("b-1")
+    expect(JSON.stringify(voll!.inhalt)).toContain(`"src":"https://signiert/${BILD}"`)
+  })
+})

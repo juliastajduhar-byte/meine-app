@@ -23,8 +23,9 @@ const BeitragsBild = Image.extend({
   },
 }).configure({ inline: false, allowBase64: false, HTMLAttributes: { class: "my-2 max-h-[420px] w-auto rounded-lg" } })
 
-function anzahlBilder(dok: JSONContent | undefined) {
-  return (dok?.content ?? []).filter((b) => b.type === "image").length
+// Counts images in lists too – the same count the server checks (BUG-2).
+function anzahlBilder(dok: JSONContent | undefined): number {
+  return (dok?.content ?? []).reduce((n, b) => n + (b.type === "image" ? 1 : anzahlBilder(b)), 0)
 }
 
 // AC-12, AC-14, AC-17: formatting is visible while writing; only the allowed shapes exist in this editor.

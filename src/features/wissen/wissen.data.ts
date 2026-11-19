@@ -5,7 +5,7 @@ import type { Mitglied } from '@/features/mitglieder/mitglieder.rules'
 import { angemeldeterNutzer } from '@/lib/supabase/nutzer'
 import { BEITRAGSBILD_BUCKET, fotosSignieren } from '@/lib/supabase/profilfoto'
 import { createClient } from '@/lib/supabase/server'
-import { bilderIn, type Dokument } from './wissen.dokument.rules'
+import { alsText, bilderAnpassen, bilderIn, dokumentBereinigen, type Dokument } from './wissen.dokument.rules'
 import type { BeitragKurz } from './wissen.rules'
 import type { Thema } from './wissen.schema'
 
@@ -30,6 +30,16 @@ type Zeile = {
   erstellt_am: string
   bearbeitet_am: string | null
 }
+
+/**
+ * BUG-1: the columns can be written past the app, so a stored document is never trusted – it goes
+ * through the positive list again, and search and short text come from what is actually shown.
+ */
+function geprueft(z: Zeile & { inhalt: unknown }): Zeile {
+  if (z.inhalt === null || z.inhalt === undefined) return { ...z, inhalt: null }
+  const inhalt = dokumentBereinigen(z.inhalt, z.autor_id)
+  return { ...z, inhalt, text: alsText(inhalt) }
+}
 type ProfilZeile = Omit<Mitglied, 'fotoAdresse' | 'interessen'> & { interessen: string[] | null; foto_pfad: string | null }
 
 const SPALTEN = 'id, autor_id, titel, thema, text, inhalt, erstellt_am, bearbeitet_am'
@@ -42,10 +52,11 @@ async function mitBildern(zeilen: Zeile[], alleBilder: boolean): Promise<Map<str
 
 function signiert(dok: Dokument | null, adressen: Map<string, string>): Dokument | null {
   if (!dok) return null
-  return { ...dok, content: dok.content.map((b) => (b.type === 'image' ? { ...b, attrs: { ...b.attrs, src: adressen.get(b.attrs.pfad) } } : b)) }
+  return bilderAnpassen(dok, (b) => ({ ...b, attrs: { ...b.attrs, src: adressen.get(b.attrs.pfad) } }))
 }
 
-async function mitAutoren(zeilen: Zeile[], alleBilder = false): Promise<Beitrag[]> {
+async function mitAutoren(roh: Zeile[], alleBilder = false): Promise<Beitrag[]> {
+  const zeilen = roh.map(geprueft)
   const adressen = await mitBildern(zeilen, alleBilder)
   const ids = [...new Set(zeilen.map((z) => z.autor_id))]
   const supabase = await createClient()
