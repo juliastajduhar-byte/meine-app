@@ -82,3 +82,12 @@ describe("Lesepfad prüft gespeicherte Dokumente (BUG-1)", () => {
     expect(JSON.stringify(voll!.inhalt)).toContain(`"src":"https://signiert/${BILD}"`)
   })
 })
+
+describe("Lesepfad kappt auf die Grenzen der App (BUG-1)", () => {
+  it("zeigt höchstens 10 Bilder, auch wenn mehr gespeichert sind", async () => {
+    m.zeilen = [zeile({ type: "doc", content: Array.from({ length: 1500 }, () => ({ type: "image", attrs: { pfad: BILD, alt: "a" } })) })]
+    const [b] = await alleBeitraege()
+    expect(b!.inhalt!.content).toHaveLength(10)
+  })
+})
+

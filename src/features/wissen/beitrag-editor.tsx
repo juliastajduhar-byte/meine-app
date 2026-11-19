@@ -3,7 +3,7 @@
 import * as React from "react"
 import Image from "@tiptap/extension-image"
 import Cropper, { type Area } from "react-easy-crop"
-import { EditorContent, useEditor, useEditorState, type JSONContent } from "@tiptap/react"
+import { EditorContent, useEditor, useEditorState, type Editor, type JSONContent } from "@tiptap/react"
 import StarterKit from "@tiptap/starter-kit"
 import { Bold, Heading2, ImagePlus, Link2, List, ListOrdered } from "lucide-react"
 import { feldKlassen, Meldung } from "@/components/formular-teile"
@@ -51,6 +51,32 @@ const POSITIONEN = [
 ] as const
 
 // Counts images in lists too – the same count the server checks (BUG-2).
+/** The editor's building blocks – exported so tests run the same schema. */
+export const beitragsErweiterungen = [
+  StarterKit.configure({
+    heading: { levels: [2] },
+    blockquote: false,
+    code: false,
+    codeBlock: false,
+    horizontalRule: false,
+    strike: false,
+    italic: false,
+    underline: false,
+    link: { openOnClick: false, autolink: true, protocols: ["http", "https"], defaultProtocol: "https" },
+  }),
+  BeitragsBild,
+]
+
+/**
+ * Inserts an image where the cursor is. An image stays selected for choosing its size and position
+ * (AC-19, AC-20) – then the new one goes right after it instead of replacing it (BUG-15).
+ */
+export function bildEinfuegen(editor: Editor, attrs: { src: string; alt: string; pfad: string }) {
+  const bild = { type: "image", attrs }
+  const kette = editor.chain().focus()
+  return (editor.isActive("image") ? kette.insertContentAt(editor.state.selection.to, bild) : kette.insertContent(bild)).run()
+}
+
 function anzahlBilder(dok: JSONContent | undefined): number {
   return (dok?.content ?? []).reduce((n, b) => n + (b.type === "image" ? 1 : anzahlBilder(b)), 0)
 }
@@ -69,20 +95,7 @@ export function BeitragEditor({
 }) {
   const editor = useEditor({
     immediatelyRender: false,
-    extensions: [
-      StarterKit.configure({
-        heading: { levels: [2] },
-        blockquote: false,
-        code: false,
-        codeBlock: false,
-        horizontalRule: false,
-        strike: false,
-        italic: false,
-        underline: false,
-        link: { openOnClick: false, autolink: true, protocols: ["http", "https"], defaultProtocol: "https" },
-      }),
-      BeitragsBild,
-    ],
+    extensions: beitragsErweiterungen,
     content: inhalt,
     editorProps: {
       attributes: {
@@ -254,7 +267,7 @@ export function BeitragEditor({
         onOffen={setBildOffen}
         voll={anzahlBilder(editor?.getJSON()) >= MAX_BILDER}
         onEingefuegt={({ adresse, pfad, alt }) => {
-          editor?.chain().focus().insertContent({ type: "image", attrs: { src: adresse, alt, pfad } }).run()
+          if (editor) bildEinfuegen(editor, { src: adresse, alt, pfad })
         }}
       />
     </div>

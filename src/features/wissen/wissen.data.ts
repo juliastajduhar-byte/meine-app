@@ -37,8 +37,15 @@ type Zeile = {
  */
 function geprueft(z: Zeile & { inhalt: unknown }): Zeile {
   if (z.inhalt === null || z.inhalt === undefined) return { ...z, inhalt: null }
-  const inhalt = dokumentBereinigen(z.inhalt, z.autor_id)
-  return { ...z, inhalt, text: alsText(inhalt) }
+  try {
+    // Cut to the app's limits as well – saving checks them, writing past the app does not.
+    const inhalt = dokumentBereinigen(z.inhalt, z.autor_id, { grenzen: true })
+    return { ...z, inhalt, text: alsText(inhalt) }
+  } catch (ursache) {
+    // One broken post must never take the list down for everybody.
+    console.error('[wissen] beitrag nicht lesbar:', z.id, ursache instanceof Error ? ursache.message : ursache)
+    return { ...z, inhalt: { type: 'doc', content: [] }, text: '' }
+  }
 }
 type ProfilZeile = Omit<Mitglied, 'fotoAdresse' | 'interessen'> & { interessen: string[] | null; foto_pfad: string | null }
 

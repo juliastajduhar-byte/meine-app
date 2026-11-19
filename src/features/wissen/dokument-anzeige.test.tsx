@@ -63,3 +63,10 @@ describe("DokumentAnzeige: Bildposition (AC-20)", () => {
   })
 })
 
+describe("DokumentAnzeige: Startnummer (BUG-13)", () => {
+  it("beginnt eine nummerierte Liste bei ihrer Startnummer", () => {
+    render(<DokumentAnzeige dokument={{ type: "doc", content: [{ type: "orderedList", attrs: { start: 3 }, content: [{ type: "listItem", content: [{ type: "paragraph", content: [{ type: "text", text: "Dritter" }] }] }] }] }} />)
+    expect(screen.getByRole("list")).toHaveAttribute("start", "3")
+  })
+})
+

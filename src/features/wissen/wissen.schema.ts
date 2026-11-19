@@ -1,11 +1,12 @@
 import { z } from "zod"
+import { MAX_TEXT } from "./wissen.dokument.rules"
 
 // Validation for posts in "Insights" (PROJ-9). Form and Server Actions use the same schemas.
 
 export const THEMEN = ["hochschule", "praxis", "karriere", "tipps", "sonstiges"] as const
 export type Thema = (typeof THEMEN)[number]
 
-export const MAX_TEXT = 10000
+export { MAX_TEXT }
 
 export const MELDUNGEN_WISSEN = {
   titel: "Der Titel braucht 5 bis 120 Zeichen.",

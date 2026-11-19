@@ -164,6 +164,6 @@
   }
 }
 .beitrag-editor img.ProseMirror-selectednode {
-  outline: 2px solid var(--foreground);
+  outline: 2px solid hsl(var(--foreground));
   outline-offset: 3px;
 }

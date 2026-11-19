@@ -53,7 +53,7 @@ function BlockAnzeige({ b }: { b: Block }) {
   }
   const Liste = b.type === "orderedList" ? "ol" : "ul"
   return (
-    <Liste className={b.type === "orderedList" ? "grid list-decimal gap-1 pl-6" : "grid list-disc gap-1 pl-6"}>
+    <Liste start={b.type === "orderedList" ? b.attrs?.start : undefined} className={b.type === "orderedList" ? "grid list-decimal gap-1 pl-6" : "grid list-disc gap-1 pl-6"}>
       {b.content.map((p, j) => (
         <li key={j} className="space-y-1">
           {p.content.map((kind, k) => (

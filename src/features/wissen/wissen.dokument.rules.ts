@@ -5,8 +5,19 @@
 
 export const MAX_BILDER = 10
 export const MAX_BILDBESCHREIBUNG = 150
-/** Lists nested deeper than this are flattened into the item above – the text stays, only the indent goes. */
+/** EC-4: the length limit of a post's text. */
+export const MAX_TEXT = 10000
+/**
+ * Lists nested deeper than this are flattened into the item above – the text stays, only the indent
+ * goes. The positive list never walks deeper than this recursively (BUG-1: a document written past the
+ * app may be nested thousands of levels deep).
+ */
 export const MAX_TIEFE = 5
+/** BUG-13: start numbers of ordered lists the editor can produce, within reason. */
+const MAX_START = 10000
+
+/** What is left to show of a post when reading: text characters and images (BUG-1, EC-4, AC-14). */
+type Budget = { zeichen: number; bilder: number }
 
 export type Marke = { type: "bold" } | { type: "link"; attrs: { href: string } }
 export type TextKnoten = { type: "text"; text: string; marks?: Marke[] }
@@ -16,7 +27,8 @@ export type Absatz = { type: "paragraph"; content?: Inline[] }
 export type Ueberschrift = { type: "heading"; attrs: { level: 2 }; content?: Inline[] }
 /** Starts with a paragraph, like the editor's list item. */
 export type Punkt = { type: "listItem"; content: Block[] }
-export type Liste = { type: "bulletList" | "orderedList"; content: Punkt[] }
+/** `start` only on ordered lists that do not begin at 1 (BUG-13). */
+export type Liste = { type: "bulletList" | "orderedList"; attrs?: { start: number }; content: Punkt[] }
 /** AC-19: missing means "Groß" (full text width) – older posts have no size. */
 export type BildGroesse = "klein" | "mittel"
 /** AC-20: missing means centred; only small and medium images have a position, large ones span the text. */
@@ -65,61 +77,105 @@ function marken(roh: unknown): Marke[] | undefined {
   return ergebnis.length ? ergebnis : undefined
 }
 
-function inline(roh: unknown): Inline[] {
+function inline(roh: unknown, budget: Budget | null): Inline[] {
   const ergebnis: Inline[] = []
   for (const k of liste(roh)) {
     if (!istObjekt(k)) continue
     if (k.type === "hardBreak") ergebnis.push({ type: "hardBreak" })
     if (k.type === "text" && typeof k.text === "string" && k.text) {
+      let text = k.text
+      if (budget) {
+        if (budget.zeichen <= 0) continue
+        text = text.slice(0, budget.zeichen)
+        budget.zeichen -= text.length
+      }
       const m = marken(k.marks)
-      ergebnis.push(m ? { type: "text", text: k.text, marks: m } : { type: "text", text: k.text })
+      ergebnis.push(m ? { type: "text", text, marks: m } : { type: "text", text })
     }
   }
   return ergebnis
 }
 
-function absatz(roh: Roh): Absatz {
-  const content = inline(roh.content)
-  return content.length ? { type: "paragraph", content } : { type: "paragraph" }
+/** A block that is not a list: paragraph, heading or the author's own image – or nothing. */
+function einzelBlock(b: Roh, nutzerId: string, budget: Budget | null): Block | null {
+  if (b.type === "paragraph") {
+    const content = inline(b.content, budget)
+    return content.length ? { type: "paragraph", content } : { type: "paragraph" }
+  }
+  if (b.type === "heading") {
+    const content = inline(b.content, budget)
+    return content.length ? { type: "heading", attrs: { level: 2 }, content } : { type: "heading", attrs: { level: 2 } }
+  }
+  if (b.type === "image" && istEigenesBild(nutzerId, b.attrs?.pfad)) {
+    if (budget) {
+      if (budget.bilder <= 0) return null
+      budget.bilder -= 1
+    }
+    const alt = typeof b.attrs?.alt === "string" ? b.attrs.alt.trim().slice(0, MAX_BILDBESCHREIBUNG) : ""
+    const groesse = b.attrs?.groesse === "klein" || b.attrs?.groesse === "mittel" ? b.attrs.groesse : undefined
+    const position = groesse && (b.attrs?.position === "links" || b.attrs?.position === "rechts") ? b.attrs.position : undefined
+    return {
+      type: "image",
+      attrs: { pfad: b.attrs!.pfad as string, alt: alt || "Bild", ...(groesse ? { groesse } : {}), ...(position ? { position } : {}) },
+    }
+  }
+  return null
 }
 
-function ohneListen(b: Block): Block[] {
-  return b.type === "bulletList" || b.type === "orderedList" ? b.content.flatMap((p) => p.content) : [b]
+function istListe(b: Roh) {
+  return b.type === "bulletList" || b.type === "orderedList"
 }
 
-function punkte(roh: unknown, nutzerId: string, tiefe: number): Punkt[] {
+/**
+ * Everything below the deepest allowed level, in reading order and without recursion: lists and list
+ * items are unpacked on a stack of our own, so no nesting depth can overflow the call stack (BUG-1).
+ */
+function flach(roh: unknown, nutzerId: string, budget: Budget | null): Block[] {
+  const ergebnis: Block[] = []
+  const stapel = [...liste(roh)].reverse()
+  while (stapel.length) {
+    const k = stapel.pop()
+    if (!istObjekt(k)) continue
+    if (istListe(k) || k.type === "listItem") {
+      const kinder = liste(k.content)
+      for (let i = kinder.length - 1; i >= 0; i--) stapel.push(kinder[i])
+      continue
+    }
+    const block = einzelBlock(k, nutzerId, budget)
+    if (block) ergebnis.push(block)
+  }
+  return ergebnis
+}
+
+function punkte(roh: unknown, nutzerId: string, tiefe: number, budget: Budget | null): Punkt[] {
   const ergebnis: Punkt[] = []
   for (const p of liste(roh)) {
     if (!istObjekt(p) || p.type !== "listItem") continue
-    let inhalt = bloecke(p.content, nutzerId, tiefe)
-    // The inner lists are already flat at this depth, so one level of unpacking is enough.
-    if (tiefe >= MAX_TIEFE) inhalt = inhalt.flatMap(ohneListen)
+    // At the deepest level nothing is walked recursively any more – deeper lists become plain blocks.
+    const inhalt = tiefe >= MAX_TIEFE ? flach(p.content, nutzerId, budget) : bloecke(p.content, nutzerId, tiefe, budget)
     if (inhalt[0]?.type !== "paragraph") inhalt.unshift({ type: "paragraph" })
     ergebnis.push({ type: "listItem", content: inhalt })
   }
   return ergebnis
 }
 
-function bloecke(roh: unknown, nutzerId: string, tiefe: number): Block[] {
+function startNummer(attrs: Record<string, unknown> | undefined): { start: number } | null {
+  const start = attrs?.start
+  return typeof start === "number" && Number.isInteger(start) && start > 1 && start <= MAX_START ? { start } : null
+}
+
+function bloecke(roh: unknown, nutzerId: string, tiefe: number, budget: Budget | null): Block[] {
   const ergebnis: Block[] = []
   for (const b of liste(roh)) {
     if (!istObjekt(b)) continue
-    if (b.type === "paragraph") ergebnis.push(absatz(b))
-    else if (b.type === "heading") {
-      const content = inline(b.content)
-      ergebnis.push(content.length ? { type: "heading", attrs: { level: 2 }, content } : { type: "heading", attrs: { level: 2 } })
-    } else if (b.type === "bulletList" || b.type === "orderedList") {
-      const content = punkte(b.content, nutzerId, tiefe + 1)
-      if (content.length) ergebnis.push({ type: b.type, content })
-    } else if (b.type === "image" && istEigenesBild(nutzerId, b.attrs?.pfad)) {
-      const alt = typeof b.attrs?.alt === "string" ? b.attrs.alt.trim().slice(0, MAX_BILDBESCHREIBUNG) : ""
-      const groesse = b.attrs?.groesse === "klein" || b.attrs?.groesse === "mittel" ? b.attrs.groesse : undefined
-      const position = groesse && (b.attrs?.position === "links" || b.attrs?.position === "rechts") ? b.attrs.position : undefined
-      ergebnis.push({
-        type: "image",
-        attrs: { pfad: b.attrs!.pfad as string, alt: alt || "Bild", ...(groesse ? { groesse } : {}), ...(position ? { position } : {}) },
-      })
+    if (b.type === "bulletList" || b.type === "orderedList") {
+      const content = punkte(b.content, nutzerId, tiefe + 1, budget)
+      const attrs = b.type === "orderedList" ? startNummer(b.attrs) : null
+      if (content.length) ergebnis.push(attrs ? { type: b.type, attrs, content } : { type: b.type, content })
+      continue
     }
+    const block = einzelBlock(b, nutzerId, budget)
+    if (block) ergebnis.push(block)
   }
   return ergebnis
 }
@@ -127,10 +183,13 @@ function bloecke(roh: unknown, nutzerId: string, tiefe: number): Block[] {
 /**
  * The positive list: everything not named here is dropped. Images must be the author's own. Runs when a
  * post is saved and again when it is read, because the columns can be written past the app (BUG-1).
+ * With `grenzen` (reading) it also cuts to the app's limits – text length and number of images – which
+ * saving checks instead, so the form can say what is too much (EC-4, AC-14).
  */
-export function dokumentBereinigen(roh: unknown, nutzerId: string): Dokument {
+export function dokumentBereinigen(roh: unknown, nutzerId: string, optionen: { grenzen?: boolean } = {}): Dokument {
   const rohDok = istObjekt(roh) && roh.type === "doc" ? roh : { content: [] }
-  return { type: "doc", content: bloecke(rohDok.content, nutzerId, 0) }
+  const budget = optionen.grenzen ? { zeichen: MAX_TEXT, bilder: MAX_BILDER } : null
+  return { type: "doc", content: bloecke(rohDok.content, nutzerId, 0, budget) }
 }
 
 function inlineText(content: Inline[] | undefined): string {

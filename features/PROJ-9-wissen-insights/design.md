@@ -207,3 +207,12 @@ none
 | Decision | Rationale | Alternative considered | Trade-off | Date |
 | --- | --- | --- | --- | --- |
 | Umfließen per CSS-Float über dieselbe `.beitrag-bild`-Regel; Beitragsanzeige im Textfluss statt im Raster | Float wirkt nur im normalen Textfluss; Editor und Anzeige bleiben gleich | Bild und Text nebeneinander im Raster | Abstände zwischen Absätzen kommen jetzt aus dem Textfluss | 2026-11-19 |
+
+## Bugfixes nach der Nachprüfung (2026-11-19): BUG-1 (Rest), BUG-13, BUG-15, BUG-17
+
+| Decision | Rationale | Alternative considered | Trade-off | Date |
+| --- | --- | --- | --- | --- |
+| Positivliste steigt nur bis `MAX_TIEFE` rekursiv ab, tiefer wird mit eigenem Stapel ohne Rekursion entpackt; beim Lesen zusätzlich auf 10 000 Zeichen und 10 Bilder gekappt; ein unlesbarer Beitrag wird als leer gezeigt statt die Liste zu sprengen | Ein an der App vorbei gespeichertes, tausendfach verschachteltes Dokument (unter der DB-Grenze von 200 KB) brachte den Stack zum Überlaufen (QA BUG-1, Rest) | Tiefe in der Datenbank prüfen; Schreibrechte entziehen | Beim Speichern wird nicht gekappt, damit das Formular weiter „zu lang“ melden kann (EC-4) | 2026-11-19 |
+| Nummerierte Listen behalten ihre Startnummer (2 bis 10 000) | Der Editor erzeugt sie (z. B. „3. “), die Positivliste hatte sie verworfen (QA BUG-13) | — | — | 2026-11-19 |
+| „Bild einfügen“ setzt ein neues Bild hinter ein markiertes | Für Größe und Position bleibt ein Bild markiert; Einfügen hatte es ersetzt (QA BUG-15) | Markierung vor dem Dialog aufheben | — | 2026-11-19 |
+

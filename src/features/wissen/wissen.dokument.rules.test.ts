@@ -1,4 +1,5 @@
-import { alsText, bilderAnpassen, bilderIn, dokumentBereinigen, istEigenesBild, MAX_TIEFE } from "./wissen.dokument.rules"
+import { MAX_TEXT } from "./wissen.schema"
+import { alsText, bilderAnpassen, bilderIn, dokumentBereinigen, istEigenesBild, MAX_BILDER, MAX_TIEFE } from "./wissen.dokument.rules"
 
 const ICH = "u-1"
 const BILD = "u-1/0b3c7a8e-1111-4222-8333-944455556666.webp"
@@ -149,3 +150,40 @@ describe("Bildposition (AC-20)", () => {
     expect(dok.content[3]).toEqual({ type: "image", attrs: { pfad: BILD, alt: "a" } })
   })
 })
+
+// PROJ-9 BUG-1 (re-verification): written past the app, a document can be nested thousands of levels
+// deep under the database's byte limit – the positive list must not walk down that far.
+describe("Sehr tiefe Dokumente (BUG-1)", () => {
+  it("bricht nicht mit Stack-Überlauf ab und behält den Text der tiefsten Ebene", () => {
+    let liste: unknown = { type: "bulletList", content: [{ type: "listItem", content: [{ type: "paragraph", content: [{ type: "text", text: "ganz unten" }] }] }] }
+    for (let i = 0; i < 20000; i++) liste = { type: "bulletList", content: [{ type: "listItem", content: [{ type: "paragraph" }, liste] }] }
+    const dok = dokumentBereinigen({ type: "doc", content: [liste] }, ICH)
+    expect(alsText(dok)).toContain("ganz unten")
+  })
+
+  it("kappt beim Lesen auf die Grenzen der App: Textlänge und Bilderzahl (EC-4, AC-14)", () => {
+    const roh = {
+      type: "doc",
+      content: [
+        ...Array.from({ length: 15 }, () => ({ type: "image", attrs: { pfad: BILD, alt: "a" } })),
+        { type: "paragraph", content: [{ type: "text", text: "x".repeat(MAX_TEXT * 3) }] },
+        { type: "paragraph", content: [{ type: "text", text: "danach" }] },
+      ],
+    }
+    const gekappt = dokumentBereinigen(roh, ICH, { grenzen: true })
+    expect(bilderIn(gekappt)).toHaveLength(MAX_BILDER)
+    expect(alsText(gekappt).length).toBeLessThanOrEqual(MAX_TEXT)
+    // Saving keeps everything, so the form can still say the text is too long (EC-4).
+    expect(alsText(dokumentBereinigen(roh, ICH)).length).toBeGreaterThan(MAX_TEXT)
+  })
+})
+
+// PROJ-9 BUG-13: the editor's ordered list keeps its start number.
+describe("Startnummer nummerierter Listen (BUG-13)", () => {
+  const ol = (start: unknown) => ({ type: "orderedList", attrs: { start, type: null }, content: [{ type: "listItem", content: [{ type: "paragraph", content: [{ type: "text", text: "Schritt" }] }] }] })
+  it("behält eine Startnummer über 1 und verwirft Unsinn", () => {
+    const dok = dokumentBereinigen({ type: "doc", content: [ol(3), ol(1), ol("drei"), ol(-4), ol(10 ** 9)] }, ICH)
+    expect(dok.content.map((b) => (b as { attrs?: { start: number } }).attrs?.start)).toEqual([3, undefined, undefined, undefined, undefined])
+  })
+})
+
