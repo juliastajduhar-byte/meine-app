@@ -46,4 +46,4 @@
 
 ### Ebene 7 — Bildposition (2026-11-19)
 - [x] T22  Positivliste übernimmt `position`; Anzeige im Textfluss; Editor mit Positions-Knöpfen; CSS fürs Umfließen + Tests  · files: src/features/wissen/wissen.dokument.rules.ts (+test), src/features/wissen/dokument-anzeige.tsx (+test), src/features/wissen/beitrag-editor.tsx, src/app/globals.css  · → AC-20
-- [ ] T23  Browser-Prüfung: links und rechts mit Text daneben, Mitte, Handy  · files: —  · → AC-20
+- [x] T23  Browser-Prüfung: links und rechts mit Text daneben, Mitte, Handy  · files: —  · → AC-20
