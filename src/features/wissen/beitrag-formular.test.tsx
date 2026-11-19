@@ -15,6 +15,11 @@ async function editorBereit() {
   await waitFor(() => expect(screen.getByRole("textbox", { name: /^Text/ })).toBeInTheDocument())
 }
 
+beforeEach(() => {
+  URL.createObjectURL = vi.fn(() => "blob:auswahl")
+  URL.revokeObjectURL = vi.fn()
+})
+
 describe("BeitragFormular", () => {
   it("bietet genau die fünf Themen an (AC-10)", async () => {
     render(<BeitragFormular />)
@@ -59,6 +64,38 @@ describe("BeitragFormular", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
     const bild = JSON.parse(inhaltFeld().value).content.find((b: { type: string }) => b.type === "image")
     expect(bild.attrs).toMatchObject({ pfad: "u-1/0b3c7a8e-1111-4222-8333-944455556666.webp", alt: "Team beim Dreh" })
+  })
+
+  it("bietet nach der Dateiwahl den Zuschnitt mit Formatwahl; unverändert geht das ganze Bild hoch (AC-18)", async () => {
+    m.hochladen.mockReset().mockResolvedValue({ status: "erfolg", pfad: "u-1/0b3c7a8e-1111-4222-8333-944455556666.webp", adresse: "https://signiert/bild.webp" })
+    render(<BeitragFormular />)
+    await editorBereit()
+    fireEvent.click(screen.getByRole("button", { name: "Bild einfügen" }))
+    const dialog = await screen.findByRole("dialog", { name: "Bild einfügen" })
+    fireEvent.change(within(dialog).getByLabelText("Bild"), { target: { files: [new File(["x"], "team.jpg", { type: "image/jpeg" })] } })
+    const formate = within(dialog).getByRole("group", { name: "Format" })
+    expect(within(formate).getAllByRole("button").map((b) => b.textContent)).toEqual(["Original", "16:9", "4:3", "1:1"])
+    expect(within(formate).getByRole("button", { name: "Original" })).toHaveAttribute("aria-pressed", "true")
+    expect(within(dialog).getByRole("slider", { name: "Zoom" })).toBeInTheDocument()
+    fireEvent.change(within(dialog).getByLabelText(/^Bildbeschreibung/), { target: { value: "Team" } })
+    await act(async () => fireEvent.click(within(dialog).getByRole("button", { name: "Einfügen" })))
+    const daten = m.hochladen.mock.calls[0]![0] as FormData
+    expect(daten.get("bild")).toBeInstanceOf(File)
+    expect(daten.has("x")).toBe(false)
+  })
+
+  it("lädt beim Abbrechen nach dem Zuschneiden nichts hoch (EC-8)", async () => {
+    m.hochladen.mockReset()
+    render(<BeitragFormular />)
+    await editorBereit()
+    fireEvent.click(screen.getByRole("button", { name: "Bild einfügen" }))
+    const dialog = await screen.findByRole("dialog", { name: "Bild einfügen" })
+    fireEvent.change(within(dialog).getByLabelText("Bild"), { target: { files: [new File(["x"], "team.jpg", { type: "image/jpeg" })] } })
+    fireEvent.click(within(within(dialog).getByRole("group", { name: "Format" })).getByRole("button", { name: "1:1" }))
+    fireEvent.change(within(dialog).getByLabelText(/^Bildbeschreibung/), { target: { value: "Team" } })
+    fireEvent.click(within(dialog).getByRole("button", { name: "Abbrechen" }))
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    expect(m.hochladen).not.toHaveBeenCalled()
   })
 
   it("lehnt zu große oder falsche Dateien schon im Dialog ab (EC-6)", async () => {

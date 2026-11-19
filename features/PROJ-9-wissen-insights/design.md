@@ -175,3 +175,15 @@ none
 - Im echten Browser geprüft (eigene Testseite, danach gelöscht): Zwischenüberschrift und Fett erscheinen direkt im Text, die Knöpfe zeigen den aktiven Zustand. In jsdom (Vitest) lassen sich Formatierungen nicht umschalten, weil es dort keine echte Auswahl gibt; die Tests prüfen Werkzeugleiste, Bild-Dialog, Dokument und Server.
 - Aufräumen der Bilder: Beim Speichern, Löschen und Abbrechen werden alle Bilder im eigenen Ordner entfernt, die kein gespeicherter Beitrag verwendet. Ein Entwurf, der gleichzeitig in einem zweiten Tab bearbeitet wird, kann dadurch frisch hochgeladene Bilder verlieren – bewusst in Kauf genommen.
 - Ältere Beiträge ohne `inhalt` werden wie bisher aus Markdown angezeigt und beim Bearbeiten in ein Editor-Dokument umgewandelt.
+
+## Änderung (2026-11-19): Bilder beim Einfügen zuschneiden (AC-18, EC-8)
+
+- **Ablauf:** Im Fenster „Bild einfügen“ erscheint nach der Dateiwahl der Zuschnitt, derselbe wie bei Profilfoto und Gruppenbild (react-easy-crop, Verschieben und Zoom, Zoom auch per Schieberegler). Darüber liegt die Formatwahl als Knopfgruppe: **Original** (Voreinstellung, Seitenverhältnis der Datei), **16:9**, **4:3**, **1:1**. Darunter folgen Bildbeschreibung (weiter Pflicht) und „Einfügen“.
+- **Was gesendet wird:** Die ganze Datei und, nur wenn etwas geändert wurde (anderes Format oder Zoom bzw. Verschieben), der Ausschnitt in Pixeln des aufrechten Originals (`x`, `y`, `breite`, `hoehe`). Die Feldnamen und die Prüfung (`ausschnitt` aus `profil.schema.ts`) sind dieselben wie beim Gruppenbild. Ohne Ausschnitt wird das ganze Bild genommen.
+- **Server:** `beitragsbildAufbereiten` nimmt den Ausschnitt optional an und nutzt den gemeinsamen Schritt `aufrechtAusgeschnitten` (Format prüfen, aufrichten, ausschneiden). Danach bleibt alles wie bisher: höchstens 1600 px breit, WebP ohne Metadaten. Gespeichert wird nur der Ausschnitt, das Original nicht.
+- **EC-8:** Hochgeladen wird erst mit „Einfügen“. Wer schließt oder „Abbrechen“ klickt, lädt nichts hoch.
+- **Kein Datenmodell- oder Zugriffswechsel.**
+
+| Decision | Rationale | Alternative considered | Trade-off | Date |
+| --- | --- | --- | --- | --- |
+| Ausschnitt auf dem Server anwenden (Koordinaten senden) | Wie Profilfoto und Gruppenbild; ein Prüf- und Aufbereitungsweg; EXIF-Drehung wird vor dem Schnitt berücksichtigt | Im Browser per Canvas zuschneiden | Die ganze Datei (bis 5 MB) geht weiter über die Leitung | 2026-11-19 |

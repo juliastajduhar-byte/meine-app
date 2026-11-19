@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import Image from "@tiptap/extension-image"
+import Cropper, { type Area } from "react-easy-crop"
 import { EditorContent, useEditor, useEditorState, type JSONContent } from "@tiptap/react"
 import StarterKit from "@tiptap/starter-kit"
 import { Bold, Heading2, ImagePlus, Link2, List, ListOrdered } from "lucide-react"
@@ -191,7 +192,20 @@ export function BeitragEditor({
   )
 }
 
-// AC-14, AC-17, EC-6: choose a file, describe it, upload – then it appears where the cursor is.
+const FORMATE = [
+  { name: "Original", seiten: null },
+  { name: "16:9", seiten: 16 / 9 },
+  { name: "4:3", seiten: 4 / 3 },
+  { name: "1:1", seiten: 1 },
+] as const
+type Format = (typeof FORMATE)[number]["name"]
+
+function istErlaubt(datei: File) {
+  return datei.size <= MAX_FOTO_BYTES && (ERLAUBTE_BILDTYPEN as readonly string[]).includes(datei.type)
+}
+
+// AC-14, AC-17, AC-18, EC-6, EC-8: choose a file, cut it (optional), describe it, upload – then it
+// appears where the cursor is. Nothing is uploaded before "Einfügen".
 export function BildDialog({
   offen,
   onOffen,
@@ -207,37 +221,67 @@ export function BildDialog({
   const [alt, setAlt] = React.useState("")
   const [fehler, setFehler] = React.useState<string | null>(null)
   const [laedt, starten] = React.useTransition()
+  const [format, setFormat] = React.useState<Format>("Original")
+  const [lage, setLage] = React.useState({ x: 0, y: 0 })
+  const [zoom, setZoom] = React.useState(1)
+  const [bereich, setBereich] = React.useState<Area | null>(null)
+  const [originalSeiten, setOriginalSeiten] = React.useState<number | null>(null)
+
+  const vorschau = React.useMemo(() => (datei && istErlaubt(datei) ? URL.createObjectURL(datei) : null), [datei])
+  React.useEffect(() => () => void (vorschau && URL.revokeObjectURL(vorschau)), [vorschau])
+
+  const seiten = FORMATE.find((f) => f.name === format)!.seiten ?? originalSeiten ?? 4 / 3
+  // Untouched means the whole picture: original shape, no zoom, not moved.
+  const veraendert = format !== "Original" || zoom !== 1 || Math.abs(lage.x) > 0.5 || Math.abs(lage.y) > 0.5
+
+  function zuruecksetzen() {
+    setDatei(null)
+    setAlt("")
+    setFehler(null)
+    setFormat("Original")
+    setLage({ x: 0, y: 0 })
+    setZoom(1)
+    setBereich(null)
+    setOriginalSeiten(null)
+  }
 
   function schliessen(neu: boolean) {
     if (laedt) return
-    if (!neu) {
-      setDatei(null)
-      setAlt("")
-      setFehler(null)
-    }
+    if (!neu) zuruecksetzen()
     onOffen(neu)
+  }
+
+  function formatWaehlen(neu: Format) {
+    setFormat(neu)
+    setLage({ x: 0, y: 0 })
+    setZoom(1)
   }
 
   function hochladen() {
     if (!datei) return setFehler("Bitte wähl ein Bild aus.")
-    if (datei.size > MAX_FOTO_BYTES || !(ERLAUBTE_BILDTYPEN as readonly string[]).includes(datei.type)) return setFehler(MELDUNGEN_PROFIL.foto)
+    if (!istErlaubt(datei)) return setFehler(MELDUNGEN_PROFIL.foto)
     if (!alt.trim()) return setFehler("Bitte beschreib kurz, was auf dem Bild zu sehen ist.")
     setFehler(null)
     const daten = new FormData()
     daten.append("bild", datei)
+    if (veraendert && bereich) {
+      daten.set("x", String(Math.round(bereich.x)))
+      daten.set("y", String(Math.round(bereich.y)))
+      daten.set("breite", String(Math.round(bereich.width)))
+      daten.set("hoehe", String(Math.round(bereich.height)))
+    }
     starten(async () => {
       const antwort = await beitragsbildHochladen(daten)
       if (antwort.status === "fehler") return setFehler(antwort.meldung)
       onEingefuegt({ adresse: antwort.adresse, pfad: antwort.pfad, alt: alt.trim() })
-      setDatei(null)
-      setAlt("")
+      zuruecksetzen()
       onOffen(false)
     })
   }
 
   return (
     <Dialog open={offen} onOpenChange={schliessen}>
-      <DialogContent>
+      <DialogContent className="max-h-[92dvh] max-w-[min(92vw,640px)] overflow-y-auto">
         <DialogTitle className="pr-12">Bild einfügen</DialogTitle>
         <DialogDescription>
           Nur Bilder, an denen du die Rechte hast. Personen nur mit ihrem Einverständnis. JPG, PNG oder WebP bis 5 MB. Sehen nur eingeloggte Mitglieder.
@@ -253,10 +297,53 @@ export function BildDialog({
                 id="bild-datei"
                 type="file"
                 accept={ERLAUBTE_BILDTYPEN.join(",")}
-                onChange={(e) => setDatei(e.target.files?.[0] ?? null)}
+                onChange={(e) => {
+                  setFormat("Original")
+                  setLage({ x: 0, y: 0 })
+                  setZoom(1)
+                  setBereich(null)
+                  setOriginalSeiten(null)
+                  setDatei(e.target.files?.[0] ?? null)
+                }}
                 className="h-auto rounded-lg py-2"
               />
             </div>
+            {vorschau && (
+              <div className="grid gap-3">
+                <div role="group" aria-label="Format" className="flex flex-wrap gap-1">
+                  {FORMATE.map((f) => (
+                    <Button
+                      key={f.name}
+                      type="button"
+                      variant="outline"
+                      aria-pressed={format === f.name}
+                      className={cn("h-9 rounded-lg px-3", format === f.name && "border-foreground bg-foreground text-background hover:bg-foreground/90")}
+                      onClick={() => formatWaehlen(f.name)}
+                    >
+                      {f.name}
+                    </Button>
+                  ))}
+                </div>
+                <div className="relative h-[min(45dvh,320px)] w-full overflow-hidden rounded-lg bg-foreground">
+                  <Cropper
+                    image={vorschau}
+                    crop={lage}
+                    zoom={zoom}
+                    aspect={seiten}
+                    showGrid={false}
+                    onCropChange={setLage}
+                    onZoomChange={setZoom}
+                    onCropComplete={(_, pixel) => setBereich(pixel)}
+                    onMediaLoaded={({ naturalWidth, naturalHeight }) => setOriginalSeiten(naturalWidth / naturalHeight)}
+                  />
+                </div>
+                <label className="grid gap-2 text-sm">
+                  Zoom
+                  <input type="range" min={1} max={3} step={0.05} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} className="accent-primary" />
+                </label>
+                <p className="text-xs text-muted-foreground">Verschieb das Bild und zoom heran. Ohne Änderung wird das ganze Bild eingefügt.</p>
+              </div>
+            )}
             <div className="grid gap-2">
               <Label htmlFor="bild-beschreibung">
                 Bildbeschreibung<span className="text-primary" aria-hidden="true"> *</span>

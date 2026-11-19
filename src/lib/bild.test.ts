@@ -70,6 +70,14 @@ describe('beitragsbildAufbereiten', () => {
     expect((await sharp(await beitragsbildAufbereiten(klein.buffer.slice(klein.byteOffset, klein.byteOffset + klein.byteLength) as ArrayBuffer)).metadata()).width).toBe(400)
     await expect(beitragsbildAufbereiten(new TextEncoder().encode('nein').buffer as ArrayBuffer)).rejects.toBeInstanceOf(KeinBild)
   })
+
+  it('schneidet den gewählten Ausschnitt aus und speichert nur ihn (PROJ-9 AC-18)', async () => {
+    const quer = await sharp({ create: { width: 2000, height: 1000, channels: 3, background: '#e2001a' } }).jpeg().toBuffer()
+    const roh = quer.buffer.slice(quer.byteOffset, quer.byteOffset + quer.byteLength) as ArrayBuffer
+    expect(await sharp(await beitragsbildAufbereiten(roh, { x: 500, y: 0, breite: 1000, hoehe: 1000 })).metadata()).toMatchObject({ width: 1000, height: 1000 })
+    // A cut-out wider than 1600 px is still made smaller.
+    expect(await sharp(await beitragsbildAufbereiten(roh, { x: 0, y: 100, breite: 2000, hoehe: 800 })).metadata()).toMatchObject({ width: BEITRAGSBILD_BREITE, height: 640 })
+  })
 })
 
 describe('gruppenbildAufbereiten (PROJ-7 AC-27, AC-28)', () => {

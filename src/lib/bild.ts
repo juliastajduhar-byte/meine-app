@@ -58,13 +58,11 @@ async function aufrechtAusgeschnitten(eingabe: ArrayBuffer, ausschnitt?: Ausschn
 export const BEITRAGSBILD_BREITE = 1600
 
 /**
- * An image for a post (PROJ-9 AC-14, AC-16): the same checks as the profile photo, upright, at most
- * 1600 px wide (never enlarged), WebP without metadata.
+ * An image for a post (PROJ-9 AC-14, AC-16, AC-18): the same checks as the profile photo, upright, cut to
+ * the chosen part if there is one, at most 1600 px wide (never enlarged), WebP without metadata.
  */
-export async function beitragsbildAufbereiten(eingabe: ArrayBuffer): Promise<Buffer> {
-  await formatPruefen(eingabe)
-  return sharp(Buffer.from(eingabe), { failOn: 'error' })
-    .rotate()
+export async function beitragsbildAufbereiten(eingabe: ArrayBuffer, ausschnitt?: Ausschnitt): Promise<Buffer> {
+  return (await aufrechtAusgeschnitten(eingabe, ausschnitt))
     .resize({ width: BEITRAGSBILD_BREITE, withoutEnlargement: true })
     .webp({ quality: 80 })
     .toBuffer()

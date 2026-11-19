@@ -12,6 +12,7 @@
 ## Out of Scope
 - Kommentare, Likes, Moderationsworkflow
 - ~~Bilder-Uploads in Beiträgen~~ (seit 2026-11-16 im Umfang, AC-14 bis AC-17)
+- Ein schon eingefügtes Bild nachträglich neu zuschneiden (dafür müsste das Original aufbewahrt werden; stattdessen Bild entfernen und neu einfügen)
 - Videos, Dateianhänge, Bildergalerien
 - Eigene Themen oder freie Schlagwörter (feste Themenliste, 2026-11-16)
 - Öffentlich sichtbare Beiträge (nur für Mitglieder)
@@ -35,6 +36,7 @@
 - [ ] **AC-15** — Angenommen ein Beitrag enthält Bilder, wenn er in der Liste oder auf dem Dashboard erscheint, dann ist das erste Bild sein Titelbild
 - [ ] **AC-16** — Angenommen jemand ist nicht eingeloggt, wenn er die Adresse eines Beitragsbilds aufruft, dann bekommt er es nicht; Bilder werden beim Hochladen verkleinert und ohne versteckte Bildinformationen (z. B. GPS) gespeichert *(aus der Datenschutz-Prüfung)*
 - [ ] **AC-17** — Angenommen ein Mitglied fügt ein Bild ein, wenn das Hochladen-Fenster offen ist, dann steht dort: nur Bilder, an denen du die Rechte hast, und Personen nur mit ihrem Einverständnis *(aus der Datenschutz-Prüfung)*
+- [ ] **AC-18** — Angenommen ein Mitglied hat im Fenster „Bild einfügen“ ein Bild gewählt, wenn es das Bild vor dem Einfügen zuschneidet, dann wählt es einen Ausschnitt im Format Original, 16:9, 4:3 oder 1:1, und eingefügt und gespeichert wird nur dieser Ausschnitt; ändert es nichts, wird das ganze Bild eingefügt
 
 ## Edge Cases
 - **EC-1** — Angenommen ein Mitglied speichert doppelt, wenn beide Anfragen ankommen, dann entsteht nur ein Beitrag
@@ -44,6 +46,7 @@
 - **EC-5** — Angenommen das Netzwerk fällt beim Speichern aus, wenn das Mitglied speichert, dann bleibt der Text im Editor erhalten
 - **EC-6** — Angenommen die Datei ist zu groß, kein Bild oder es wären mehr als 10 Bilder, wenn das Mitglied hochladen will, dann erscheint eine verständliche Meldung und nichts wird eingefügt
 - **EC-7** — Angenommen ein Mitglied entfernt Bilder aus dem Text oder bricht das Schreiben ab, wenn der Beitrag gespeichert bzw. verworfen wird, dann werden nicht mehr verwendete Bilder gelöscht; beim Löschen des Beitrags oder Kontos alle seine Bilder
+- **EC-8** — Angenommen ein Mitglied bricht das Fenster „Bild einfügen“ nach dem Zuschneiden ab, wenn es schließt, dann wird nichts hochgeladen und nichts eingefügt
 
 ## Open Questions
 - [x] Feste Themenliste oder freie Schlagwörter? → Feste Themenliste (AC-10, 2026-11-16)
@@ -64,4 +67,5 @@
 | Bilder im Text, erstes Bild als Titelbild, bis 10 pro Beitrag (AC-14, AC-15) | Vom Team gewünscht | 2026-11-16 |
 | Formatierung direkt im Textfeld sichtbar statt Vorschau (AC-12 neu gefasst) | Vom Team gewünscht (Usability) | 2026-11-16 |
 | Bildbeschreibung ist Pflicht (AC-14) | Barrierefreiheit (BFSG/WCAG: Alt-Texte) | 2026-11-16 |
+| Bilder beim Einfügen freiwillig zuschneiden, Format wählbar: Original, 16:9, 4:3, 1:1 (AC-18) | Vom Team gewünscht; passt für Fotos, Screenshots und Grafiken; nur der Ausschnitt wird gespeichert (Datensparsamkeit) | 2026-11-19 |
 | Bereich heißt nur noch „Insights“ (Adresse `/insights`, alte Adressen leiten weiter); fünf Themen: Hochschule, Praxis, Karriere, Tipps, Sonstiges (AC-10 neu gefasst; vorhandene Beiträge umsortiert) | Vom Team gewünscht | 2026-11-16 |

@@ -8,7 +8,7 @@ import { BEITRAGSBILD_BUCKET, fotoSignieren } from '@/lib/supabase/profilfoto'
 import { createClient } from '@/lib/supabase/server'
 import { alsText, bilderIn, dokumentBereinigen, MAX_BILDER, type Dokument } from './wissen.dokument.rules'
 import { beitragEingabe } from './wissen.schema'
-import { fotoDatei, MELDUNGEN_PROFIL } from '@/features/profil/profil.schema'
+import { ausschnitt, fotoDatei, MELDUNGEN_PROFIL } from '@/features/profil/profil.schema'
 
 export type WissenZustand = {
   status: 'leer' | 'erfolg' | 'fehler'
@@ -140,15 +140,21 @@ export async function beitragLoeschen(id: string): Promise<WissenZustand> {
 
 export type BildHochgeladen = { status: 'erfolg'; pfad: string; adresse: string } | { status: 'fehler'; meldung: string }
 
-/** AC-14, AC-16, EC-6: prepares and stores one image in the member's folder; the post uses it once saved. */
+/**
+ * AC-14, AC-16, AC-18, EC-6: prepares and stores one image in the member's folder – only the chosen part,
+ * if there is one; the post uses it once saved.
+ */
 export async function beitragsbildHochladen(formData: FormData): Promise<BildHochgeladen> {
   const nutzer = await angemeldeterNutzer()
   if (!nutzer) redirect('/anmelden?weiter=%2Finsights')
   const datei = fotoDatei.safeParse(formData.get('bild'))
-  if (!datei.success) return { status: 'fehler', meldung: MELDUNGEN_PROFIL.foto }
+  const bereich = ausschnitt.safeParse(
+    formData.has('x') ? { x: text(formData, 'x'), y: text(formData, 'y'), breite: text(formData, 'breite'), hoehe: text(formData, 'hoehe') } : undefined
+  )
+  if (!datei.success || !bereich.success) return { status: 'fehler', meldung: MELDUNGEN_PROFIL.foto }
   let bild: Buffer
   try {
-    bild = await beitragsbildAufbereiten(await datei.data.arrayBuffer())
+    bild = await beitragsbildAufbereiten(await datei.data.arrayBuffer(), bereich.data)
   } catch (ursache) {
     if (ursache instanceof KeinBild) return { status: 'fehler', meldung: MELDUNGEN_PROFIL.foto }
     protokolliere('bild aufbereiten', ursache)

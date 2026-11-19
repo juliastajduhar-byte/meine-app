@@ -119,6 +119,24 @@ describe("beitragsbildHochladen (AC-14, AC-16, EC-6)", () => {
     expect(optionen).toMatchObject({ contentType: "image/webp" })
     expect(z).toEqual({ status: "erfolg", pfad, adresse: `https://signiert/${pfad}` })
   })
+
+  it("gibt den gewählten Ausschnitt geprüft an die Aufbereitung weiter (AC-18)", async () => {
+    m.aufbereiten.mockReset().mockResolvedValue(Buffer.from("webp"))
+    m.hochladen.mockResolvedValue({ error: null })
+    const fd = mitBild()
+    for (const [k, v] of Object.entries({ x: "10", y: "20", breite: "300", hoehe: "200" })) fd.set(k, v)
+    await beitragsbildHochladen(fd)
+    expect(m.aufbereiten).toHaveBeenCalledWith(expect.any(ArrayBuffer), { x: 10, y: 20, breite: 300, hoehe: 200 })
+
+    m.aufbereiten.mockClear()
+    await beitragsbildHochladen(mitBild())
+    expect(m.aufbereiten).toHaveBeenCalledWith(expect.any(ArrayBuffer), undefined)
+
+    m.aufbereiten.mockClear()
+    fd.set("breite", "-5")
+    expect(await beitragsbildHochladen(fd)).toMatchObject({ status: "fehler" })
+    expect(m.aufbereiten).not.toHaveBeenCalled()
+  })
 })
 
 describe("beitragSpeichern", () => {

@@ -34,3 +34,8 @@
 - [x] T14  Anzeige des Dokuments mit Bildern, Titelbild in Liste und Dashboard + Tests  · files: src/features/wissen/dokument-anzeige.tsx, src/features/wissen/beitrags-liste.tsx, src/features/dashboard/beitrags-vorschau.tsx  · → AC-14, AC-15
 - [x] T15  Migration ins Test-Projekt übertragen und Zugriffsregeln als Besucher geprüft  · files: —  · → AC-1 bis AC-17
 - [ ] T16  Browser-Prüfung eingeloggt (Beitrag mit Überschrift, Liste, Link und Bild schreiben, bearbeiten, löschen; zweites Konto ohne Bearbeiten)  · files: —  · → AC-1 bis AC-17
+
+### Ebene 5 — Zuschneiden beim Einfügen (2026-11-19)
+- [x] T17 [P]  `beitragsbildAufbereiten` mit optionalem Ausschnitt; `beitragsbildHochladen` liest und prüft ihn + Tests  · files: src/lib/bild.ts (+test), src/features/wissen/wissen.actions.ts (+test)  · → AC-18
+- [x] T18 [P]  Bild-Dialog: Zuschnitt mit Formatwahl (Original, 16:9, 4:3, 1:1), Ausschnitt nur bei Änderung mitsenden, Abbrechen lädt nichts hoch + Tests  · files: src/features/wissen/beitrag-editor.tsx, src/features/wissen/beitrag-formular.test.tsx  · → AC-18, EC-8
+- [ ] T19  Browser-Prüfung: Bild in jedem Format zuschneiden, unverändert einfügen, abbrechen  · files: —  · → AC-18, EC-8
