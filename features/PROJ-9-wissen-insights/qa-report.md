@@ -1,171 +1,137 @@
 # QA-Testergebnisse – PROJ-9 Insights
 
-**Getestet:** 2026-11-19, zweite Re-Verifikation (erster Lauf 2026-11-17, erste Re-Verifikation 2026-11-19 in `343bc2e`)
-**App-URL:** http://localhost:3000 (`probe.kind: http`, laufender Dev-Server); Backend: Supabase-Testprojekt `xqaspevwojyqahjkuxty`
-**Tester:** QA Engineer (KI). Drei unabhängige `qa-engineer`-Läufe (Akzeptanz, Sicherheit, Regression), zusammengeführt von der /qa-Session. Den neuen High-Befund (BUG-19) hat die /qa-Session selbst mit dem echten Modul nachgeprüft.
-**Scope:** Re-Verifikation des Fix-Commits `8a146a3`.
-- Bezug: `git log -1 --format=%H -- features/PROJ-9-wissen-insights/qa-report.md` → `343bc2e`; `git diff --stat 343bc2e..HEAD` → 11 Dateien.
-- Geänderte Produktionsdateien: `src/app/globals.css` (eine Zeile), `src/features/wissen/{beitrag-editor.tsx, dokument-anzeige.tsx, wissen.data.ts, wissen.dokument.rules.ts, wissen.schema.ts}`. Keine Migration (`git diff --stat 343bc2e..HEAD -- supabase` leer).
-- Mehr als drei Produktionsdateien und eine geteilte Datei (`globals.css`), deshalb lief die volle Auffächerung.
-- Geprüft: BUG-1 (Rest) nach Fehlerklasse samt Sweeps, BUG-13, BUG-15, BUG-17, die vom Diff berührten Deferred-Bugs (BUG-12, 14, 16, 18) und alle AC/EC, deren Dateien im Diff liegen. Alles andere ist übernommen und als „unverändert, in diesem Lauf nicht erneut geprüft“ markiert.
+**Getestet:** 2026-11-22, dritte Re-Verifikation (erster Lauf 2026-11-17, Re-Verifikationen 2026-11-19 in `343bc2e` und `710d4c8`)
+**App-URL:** Dev-Server dieses Repos (`probe.kind: http`). Die Lane hat auf http://localhost:3000 geprüft, weil der für sie gestartete Server auf :3001 nicht antwortete; beide laufen aus diesem Arbeitsordner. Backend: Supabase-Testprojekt `xqaspevwojyqahjkuxty`.
+**Tester:** QA Engineer (KI). Ein unabhängiger `qa-engineer`-Lauf mit den Scopes Akzeptanz → Sicherheit → Regression, beschränkt auf den Diff, zusammengeführt von der /qa-Session. Die /qa-Session hat BUG-19 und den neuen High-Befund (BUG-24) selbst mit dem echten Modul nachgemessen.
+**Scope:** Re-Verifikation des Fix-Commits `615858d` (BUG-19).
+- Bezug: `git log -1 --format=%H -- features/PROJ-9-wissen-insights/qa-report.md` → `710d4c8`; `git diff --stat 710d4c8..HEAD` → 3 Dateien.
+- Einzige geänderte Produktionsdatei: `src/features/wissen/wissen.rules.ts`. Dazu `wissen.rules.test.ts` (nur Zusätze) und eine Zeile in `design.md`.
+- Keine Migration und keine geteilte Datei im Diff, deshalb lief eine Lane statt der vollen Auffächerung.
+- Geprüft: BUG-19 in der Breite seiner Klasse (Sweep neu, präparierte Eingaben gegen `zerlege`, `kurztext`, `markdownAlsDokument` und `FormatierterText` per SSR). Dazu ein differenzieller Vergleich alt gegen neu für normale Texte und alle AC/EC, deren Dateien den geänderten Code aufrufen (AC-1, 3, 6, 8, 12, EC-2, 4).
+- Alles andere ist aus dem Bericht vom 2026-11-19 übernommen und als „unverändert, in diesem Lauf nicht erneut geprüft“ markiert.
+- Geschlossene Bugs wurden laut Auftrag nur stichprobenartig nachgeprüft (BUG-1 und BUG-13 über die grüne Suite).
 
-> Legende: `[x]` in diesem Lauf geprüft (mit Beleg) · `[ ] BUG` als fehlerhaft belegt · `[!] NICHT VERIFIZIERT` in diesem Lauf nicht prüfbar (mit Grund) · „unverändert“ = früheres Ergebnis übernommen, nicht neu abgehakt
+> Legende:
+> - `[x]` in diesem Lauf geprüft (mit Beleg)
+> - `[ ] BUG` als fehlerhaft belegt
+> - `[!] NICHT VERIFIZIERT` in diesem Lauf nicht prüfbar (mit Grund)
+> - „unverändert“ heißt: früheres Ergebnis übernommen, nicht neu abgehakt
 >
 > **Rahmen:**
 > - Insights liegt hinter dem Login. Es gibt keine Testkonten, und Turnstile blockt den Agenten. Eingeloggtes Laufzeitverhalten ist **NICHT VERIFIZIERT**.
-> - Belegt ist über Code, die Test-Suite, Gegenproben mit den echten Modulen (Node-Skripte und Vitest-Einzeldateien im Scratchpad der Session; Repo danach sauber, `git status --short` leer) und Proben als Besucher.
-> - Laut Auftrag hat das Team Startnummer (BUG-13) und Einfügen hinter einem markierten Bild (BUG-15) im Browser getestet. Das ist eine Angabe des Teams, kein Beleg aus diesem Lauf.
+> - Belegt ist über Code, die Test-Suite, Messungen mit den echten Modulen (Node-Skripte im Scratchpad der Session: `own/`, `lane/`; `alt.ts` = `git show 710d4c8:…`, `neu.ts` = HEAD) und Proben als Besucher. `git status --short` war danach leer.
 
 ## Acceptance Criteria
 
 #### AC-1: Liste mit Titel, Kurztext, Autor:in, Thema, Datum
-- [x] Die Liste bleibt stabil bei 3 000 Listenebenen (198 kB, Maximum unter der DB-Grenze) und bei einem Dokument, das beim Lesen wirft: Der Beitrag erscheint leer, die Nachbarn bleiben intakt (Gegenprobe Akzeptanz-Lane über das echte `wissen.data.ts` mit gemocktem Supabase; `wissen.data.ts:38-48,66`).
+- [x] Die Liste ruft `kurztext(b.text)` je Beitrag auf (`beitrags-liste.tsx:120`), per SSR über `src/app/insights/page.tsx:37`. Bei 30 000 realistischen Texten ist die Ausgabe gleich wie in `710d4c8` (Lane, `real.mjs`).
+- [ ] **BUG-24 (High):** Ein Markdown-Text mit Leerzeichen-Polster blockiert `kurztext` rund 3,4 s, bei jedem Aufruf von `/insights`.
+- [ ] BUG-25 (Low): Die Kurzvorschau weicht in zwei Grenzfällen von der alten Ausgabe ab.
 - [!] NICHT VERIFIZIERT: Darstellung eingeloggt.
-- Hinweis: BUG-23 (Medium, Deferred): Die Liste schickt das volle `inhalt` aller Beiträge an den Browser.
+- BUG-23 (Medium, Deferred) unverändert.
 
 #### AC-2: Filter nach Thema und Suche
-- [x] Such- und Kurztext kommen aus `alsText` des gekappten Dokuments (`wissen.data.ts:43`). Gegenprobe: 190 000 gespeicherte Zeichen → Text-Länge 10 000. Die Filterlogik ist nicht im Diff.
+- Unverändert seit 2026-11-19, in diesem Lauf nicht erneut geprüft. `beitraegeFiltern` ist nicht im Diff, `git diff 710d4c8..HEAD -- src/features/wissen/wissen.rules.ts` berührt nur `inline`, `nurText` und `kurztext`.
 
 #### AC-3: Vollständiger Beitrag mit Autor:in und Datum
-- [x] `beitrag()` liefert höchstens 10 signierte Bilder (Gegenprobe). `DokumentAnzeige` gibt `<ol start>` aus (`dokument-anzeige.tsx:56`, Test `dokument-anzeige.test.tsx` „Startnummer“).
-- [ ] BUG-19 (High): Ein Beitrag im Markdown-Format (`inhalt null`) mit präpariertem Text blockiert beim Öffnen den Server rund 8–9 s.
-- BUG-6 (Low, Deferred) unverändert.
+- [x] **BUG-19 behoben.** Die Gegenprobe aus dem Bericht (`("http://a.de ").repeat(200) + "[".repeat(7600)`) ergibt:
+  - `zerlege`: 1,4 ms (alt 8 894 ms)
+  - SSR von `FormatierterText` per `renderToString`: 4,7 ms (/qa-Session, `own/ssr.mjs`) bzw. 11,5 ms (Lane), alt 8 697 ms
+- [x] Langsamster SSR-Fall bis 10 000 Zeichen: 66–71 ms (`"http://a" + "!"×9990 + "a"`, `"-" + " "×9998 + "\n"`). Gepolsterte Texte bis 210 000 Zeichen: `zerlege` ≤ 9 ms.
 - [!] NICHT VERIFIZIERT: eingeloggt.
+- BUG-6 (Low, Deferred) unverändert.
 
 #### AC-4: Beitrag veröffentlichen mit Bestätigung
-- Unverändert seit 2026-11-17, in diesem Lauf nicht erneut geprüft (`wissen.actions.ts` nicht im Diff: `git log 343bc2e..HEAD -- src/features/wissen/wissen.actions.ts` leer). BUG-7 (Low, Deferred) besteht weiter.
+- Unverändert seit 2026-11-17, nicht erneut geprüft (`wissen.actions.ts` nicht im Diff). BUG-7 (Low, Deferred) besteht weiter.
 
 #### AC-5: Pflichtfelder serverseitig geprüft
-- Unverändert seit 2026-11-17. `MAX_TEXT` ist nur umgezogen: Definition jetzt `wissen.dokument.rules.ts:9`, weiter exportiert von `wissen.schema.ts:2,9`, Wert 10 000 (`grep -rn "MAX_TEXT" src`).
+- Unverändert seit 2026-11-17, nicht erneut geprüft (`wissen.schema.ts` nicht im Diff).
 
 #### AC-6: Bearbeiten und Löschen mit Rückfrage
-- Unverändert seit der ersten Re-Verifikation 2026-11-19. Hinweis: Die Bearbeiten-Seite lädt das beim Lesen gekappte Dokument (`src/app/insights/[id]/bearbeiten/page.tsx:25`), siehe BUG-20.
+- [x] Markdown-Beiträge öffnen im Editor über `markdownAlsDokument` (`beitrag-formular.tsx:40`). Die Ausgabe ist gleich wie alt (Lane: 1,03 Mio. Vergleiche, 0 Abweichungen). Laufzeit ≤ 78 ms bei 10 000 Zeichen.
+- Sonst unverändert seit 2026-11-19. Die Bearbeiten-Seite lädt weiter das gekappte Dokument, siehe BUG-20.
 
 #### AC-7: Nur Autor:innen ändern und löschen
-- [x] anon-REST gegen das Testprojekt: `wissensbeitraege` GET, HEAD, POST, PATCH (`inhalt`, `text`) und DELETE → alle 401 `42501`. RLS unverändert (`20261116190000_wissensbeitraege.sql:39-46`, nicht im Diff).
-- [x] Server Actions `beitragSpeichern`, `beitragsbilderVerwerfen`, `beitragsbildHochladen`, `beitragLoeschen` per POST ohne Sitzung auf `/insights/...` → 307 vom Proxy (`src/proxy.ts:6-15`). Jede Action prüft die Sitzung (`wissen.actions.ts:63-64,124-125,148-149,179`).
-- [!] NICHT VERIFIZIERT: zweites Konto gegen fremden Beitrag, PATCH mit eigenem Token (kein Testkonto).
-- Die Column-Grants auf `inhalt`, `text` und `bearbeitet_am` bestehen bewusst weiter (design.md, Entscheidung 2026-11-19: Abwehr über den Lesepfad). Der Lesepfad für `inhalt` hält jetzt, der für `text` nicht (BUG-19).
+- Unverändert seit 2026-11-19, nicht erneut geprüft (RLS und Actions nicht im Diff).
+- Hinweis: Die Column-Grants auf `text` (`20261116190000_wissensbeitraege.sql:25-26`) sind der Angriffsweg von BUG-24.
 
 #### AC-8: Nur eingeloggt erreichbar
-- [x] `curl -s -o /dev/null -w "%{http_code} %{redirect_url}"`: `/insights`, `/insights/neu`, `/insights/<uuid>`, `/insights/<uuid>/bearbeiten`, `/insights/abc`, `/insights?q=%3Cscript%3E`, `/dashboard` → 307 nach `/anmelden?weiter=…`; `/wissen`, `/wissen/neu`, `/wissen/abc/bearbeiten` → 308 nach `/insights…`.
+- [x] `curl` (Lane) auf `/insights`, `/insights/neu`, `/insights/<uuid>`, `/insights/<uuid>/bearbeiten`, `/insights?q=%3Cscript%3E` und `/dashboard` → 307 nach `/anmelden?weiter=…`.
+- [x] `/wissen` → 308 nach `/insights`. `POST /insights/neu` mit `Next-Action` ohne Sitzung → 307.
 
-#### AC-9: Beiträge werden mit dem Konto gelöscht
-- Unverändert seit der ersten Re-Verifikation 2026-11-19 (keine Migration und kein Konto-Code im Diff).
-
-#### AC-10, AC-11, AC-13
-- Unverändert seit 2026-11-17, in diesem Lauf nicht erneut geprüft. Der Diff berührt Themen, `insights/neu/page.tsx` und `beitrag-ansicht.tsx` nicht.
+#### AC-9, AC-10, AC-11, AC-13
+- Unverändert seit 2026-11-17 bzw. 2026-11-19, nicht erneut geprüft (nicht im Diff).
 
 #### AC-12: Formatierung (Überschrift, fett, Listen, Link)
-- [x] BUG-13 behoben: Die Startnummer bleibt erhalten. Gegenprobe mit dem echten Editor-Schema (`beitragsErweiterungen`) in jsdom: Eingaberegel „3. “ → `{start:3}` → gespeichert `{start:3}` → `<ol start="3">` in Editor und `DokumentAnzeige`; eingefügtes `<ol start="7">` bleibt 7.
-- [x] Nur ganze Zahlen 2 bis 10 000 werden übernommen (`wissen.dokument.rules.ts:162-165`). Injektionsversuche (`'3" onmouseover="x'`, `"5"`, `3.5`, `NaN`, `Infinity`, `1e400`, `true`, `[5]`, Objekte mit `toString`/`valueOf`, `start` über `__proto__`) werden verworfen (beide Lanes, `renderToString`).
-- [ ] BUG-21 (Low): Startnummer 0, Startnummern über 10 000 und `<ol type="a">` werden still verworfen.
-- BUG-8 (Low, Deferred) und BUG-14 (Low, Deferred) unverändert.
-- [!] NICHT VERIFIZIERT: Formatierung beim Tippen, Tastenkürzel (kein Browser).
+- [x] `zerlege` liefert für normale und zufällige Texte dieselbe Ausgabe wie alt:
+  - 30 000 realistische Texte (Links, Adressen mit Satzzeichen, Fett, Überschriften, Listen, CRLF) und 1,0 Mio. Zufallstexte: 0 Abweichungen (Lane, `real.mjs`, `diff.mjs`, `klass.mjs`)
+  - Test „erkennt Links, Adressen und Fett genau wie vorher“ (`wissen.rules.test.ts`); das Literal entspricht der Ausgabe von `alt.ts`
+- [x] Es wird kein Text verschluckt oder verdoppelt: Lane-Abgleich der Teile gegen den Quelltext, 600 000 Texte (`sec.mjs`), mit und ohne Fett.
+- [x] SSR eines Mustertexts (Überschrift, Link, Fett, Adresse mit Punkt, beide Listenarten) ergibt das erwartete HTML. Der Punkt nach `https://a.de` bleibt außerhalb des Links (`own/ssr.mjs`).
+- Sonst unverändert seit 2026-11-19. BUG-8, BUG-14 und BUG-21 (Low, Deferred) bleiben bestehen.
+- [!] NICHT VERIFIZIERT: Formatierung beim Tippen (kein Browser).
 
-#### AC-14: Bilder im Text
-- [x] BUG-15 behoben: `bildEinfuegen` (`beitrag-editor.tsx:74-78`) fügt bei markiertem Bild per `insertContentAt(selection.to)` dahinter ein, sonst am Cursor. Gegenprobe in jsdom: markiertes Bild am Ende → `['01','02']`; markiertes Bild im Listenpunkt → beide bleiben im Listenpunkt und überstehen die Positivliste; Cursor im Text → neues Bild am Cursor, das alte bleibt. Test `beitrag-editor.test.ts`.
-- [x] Die Grenze von 10 Bildern bleibt (`beitrag-editor.tsx:268`, `voll={anzahlBilder(...) >= MAX_BILDER}`), `bildEinfuegen` ist der einzige Einfügeweg (`:269-270`).
-- BUG-4 (Medium, Deferred) nicht im Diff. BUG-12 (Low, Deferred) unverändert.
-- [!] NICHT VERIFIZIERT: im Browser, auch Auswahl/Fokus nach dem Radix-Dialog.
-
-#### AC-15: Erstes Bild als Titelbild in Liste und Dashboard
-- [x] Titelbild ist das erste Bild des gekappten Dokuments in Lesereihenfolge (`wissen.data.ts:93`). Gegenprobe: Bilder abwechselnd oben und tiefer als `MAX_TIEFE` → ungekappt 00…13, gekappt 00…09; `neuesteBeitraege` mit 1 500 Bildern → Titelbild = erstes Bild, 10 Bilder im Inhalt.
-
-#### AC-16: Bilder nur für Mitglieder, verkleinert, ohne Metadaten
-- [x] Storage `beitragsbilder` als anon: `list` → `[]`, Upload → 403 RLS, `DELETE` → `[]`, `public/…` → „Bucket not found“, `sign` → `NoSuchKey`.
-- Aufbereitung (`src/lib/bild.ts`) nicht im Diff, unverändert seit der ersten Re-Verifikation. BUG-5 (Low, Deferred) unverändert.
-
-#### AC-17, AC-18
-- Unverändert seit der ersten Re-Verifikation 2026-11-19. Der Diff an `beitrag-editor.tsx` berührt Dialog und Zuschnitt nicht (Akzeptanz-Lane, Vergleich mit `git show 343bc2e:…`).
-
-#### AC-19: Bildgröße Klein, Mittel, Groß
-- [x] Editor-Erweiterungen unverändert, nur als `beitragsErweiterungen` exportiert (`beitrag-editor.tsx:55-67`).
-- [x] BUG-17 behoben: `globals.css:167` `outline: 2px solid hsl(var(--foreground))`; so auch im ausgelieferten CSS des Dev-Servers (`curl` auf den CSS-Chunk, Zeile 4640). Der Selektor `.beitrag-editor img.ProseMirror-selectednode` gilt nur im Editor (`grep -rn "beitrag-editor" src` → nur `beitrag-editor.tsx:108`).
-- BUG-16 (Low, Deferred) unverändert.
-- [!] NICHT VERIFIZIERT: Darstellung bei 375/768/1440 px, Sichtbarkeit des Rahmens, Tastatur (kein Browser).
-
-#### AC-20: Bildposition Links, Mitte, Rechts mit Umfließen
-- [x] Positivliste und Anzeige unverändert; `position` mit Injektion wird weiter verworfen (Sicherheits-Lane, `renderToString`).
-- [!] NICHT VERIFIZIERT: Umfließen, Handy-Darstellung, Tastatur (kein Browser).
+#### AC-14 bis AC-20
+- Unverändert seit 2026-11-19, nicht erneut geprüft. Editor, Bilder, `dokument-anzeige.tsx` und `wissen.dokument.rules.ts` sind nicht im Diff.
 
 ## Edge Cases
 
-#### EC-1: Doppeltes Absenden
-- Unverändert seit 2026-11-17.
-
 #### EC-2: Kein ausführbarer Code im Beitrag
-- [x] Bilder, Absätze und Überschriften laufen in beiden Pfaden (`bloecke` und `flach`) durch dasselbe `einzelBlock` (`wissen.dokument.rules.ts:100-123`). Bild-`alt` mit `" onerror=` wird escaped, `src` und `javascript:` aus der DB verworfen, `java\nscript:` und `" javascript:"` als href verworfen, `"` → `%22`. 0× `dangerouslySetInnerHTML`/`innerHTML` in `src`.
-- [x] Tiefe Verschachtelung führt nicht mehr zum Stack-Überlauf (BUG-1, siehe unten). Kein Prototype Pollution über `__proto__`/`constructor`-Keys.
-
-#### EC-3: Noch keine Beiträge
-- Unverändert seit 2026-11-17.
+- [x] `renderToString(FormatierterText)` gibt `<script>`, `<img onerror>` und `**<b>x</b>**` escaped als Text aus. `[x](javascript:alert(1))` bleibt Text (Lane und `own/ssr.mjs`).
+- [x] Aus `[b](https://a.de/"><script>)` wird `href="https://a.de/%22%3E%3Cscript%3E"`. Alt und neu liefern identisches HTML.
+- [x] Links bleiben auf http(s) beschränkt. Die Lane hat 636 000 Links mit `javascript:`, `JaVaScRiPt:`, `data:`, `vbscript:`, `file:` und `HTTPS://` erzeugt, dazu führende Leerzeichen und Steuerzeichen (`\u0000`, `\u001f`, `\u007f`, Zero-Width, BOM), `https:javascript:` und `https://javascript:…`.
+  - Ergebnis: 0 hrefs außerhalb von http(s), jede href gleich `new URL(href).href`, auch in `markdownAlsDokument`.
+  - Grundlage: `schema()` (`wissen.rules.ts:43-47`) und `sichereAdresse` (`:23-30`).
 
 #### EC-4: Text zu lang
-- [x] Speichern meldet weiter, statt still zu kappen: `dokumentAus` ruft `dokumentBereinigen` ohne `grenzen` (`wissen.actions.ts:51`), Länge aus `alsText` (`:69`), `.max(MAX_TEXT)` (`wissen.schema.ts:22`). Gegenprobe: 15 000 Zeichen → „Dein Beitrag ist zu lang – bitte höchstens 10.000 Zeichen.“ Der Test „kappt beim Lesen …“ prüft auch, dass ohne `grenzen` nicht gekappt wird.
-- [x] Beim Lesen wird auf 10 000 Textzeichen und 10 Bilder gekappt (`wissen.data.ts:42`, Budget `wissen.dokument.rules.ts:191`).
-- [ ] BUG-20 (Low): Lese-Kappung und Speicherprüfung zählen verschieden (führende Leerzeichen); ein gültig gespeicherter Beitrag verliert beim Lesen sein Ende.
-- BUG-18 (Low, Deferred) unverändert.
+- [x] Die Speicherprüfung im App-Weg ist unverändert (`wissen.schema.ts:22` nicht im Diff).
+- [ ] Zur Klasse von BUG-24: Die DB begrenzt nur `char_length(btrim(text))` (`20261116190000_wissensbeitraege.sql:10`). `btrim` entfernt nur `' '`. Per Direktschreiben lässt sich `text` deshalb beliebig mit Leerzeichen polstern, und der Markdown-Lesepfad kappt nicht (`wissen.data.ts:39`).
+- BUG-18 und BUG-20 (Low, Deferred) unverändert.
 
-#### EC-5: Netzwerkfehler beim Speichern
-- Unverändert seit 2026-11-17. BUG-3 (Medium, Deferred) besteht weiter.
-
-#### EC-6: Bild zu groß oder falscher Typ
-- [x] Die Bildgrenze im Dialog ist unverändert (`beitrag-editor.tsx:268`), `bildEinfuegen` umgeht sie nicht. Sonst unverändert seit der ersten Re-Verifikation. BUG-4 (Medium, Deferred).
-
-#### EC-7: Verworfene Bilder werden aufgeräumt
-- [x] Das Aufräumen liest ungekappt (`wissen.actions.ts:43`), Bilder jenseits der Lesegrenze gelten also als genutzt und werden nicht fälschlich gelöscht. Der Löschweg „ersetztes Bild“ (BUG-15) entfällt. BUG-11 (Low, Deferred) unverändert.
-
-#### EC-8: Abbrechen nach dem Zuschneiden
-- Unverändert seit der ersten Re-Verifikation 2026-11-19.
+#### EC-1, EC-3, EC-5, EC-6, EC-7, EC-8
+- Unverändert seit 2026-11-17 bzw. 2026-11-19, nicht erneut geprüft (nicht im Diff). BUG-3 und BUG-4 (Medium, Deferred) bleiben bestehen.
 
 ## Sicherheits-Audit
 
-- [x] **Authentifizierung:** siehe AC-7 und AC-8.
-- [x] **Datenschicht, anon:** siehe AC-7 und AC-16. Außerdem `profile_fuer_mitglieder` → 401, `rpc/profil_vollstaendig` → 401.
-- [x] **BUG-1-Rest (Lesepfad `inhalt`):** geschlossen, siehe BUG-1.
-- [ ] **BUG-19 (High, neu):** ReDoS im Markdown-Lesepfad über die Spalte `text`. Ein Mitglied kann den Server pro Seitenaufruf rund 8–9 s blockieren.
-- [ ] **BUG-22 (Low) und BUG-23 (Medium), neu:** Die Lese-Kappung begrenzt keine Strukturknoten; die Liste schickt alle Volldaten an den Browser.
-- [!] NICHT VERIFIZIERT: zwei Konten gegeneinander, PATCH mit eigenem Token, BUG-19/23 gegen die laufende App (kein Testkonto). Ob PostgREST/Postgres mehrere tausend Ebenen in `jsonb` annimmt (für das Ergebnis egal, das Modul übersteht 100 000). Der catch-Zweig von `geprueft` zur Laufzeit (mit keiner Eingabe auslösbar).
-- [x] **Eingabe und XSS:** siehe EC-2 und AC-12.
-- [!] **Rate Limiting:** NICHT VERIFIZIERT, nicht implementiert (optional für MVP). Inserts sind per Action und per Grant unbegrenzt.
+- [x] **ReDoS, gemeldeter Weg (BUG-19):** geschlossen, siehe BUG-19.
+- [ ] **ReDoS, Rest der Klasse (BUG-24, High, neu):** quadratische Regexe in `kurztext` und `inline`. Mit Polster: rund 3,4 s pro Aufruf von `/insights`.
+- [x] **Eingabe und XSS:** siehe EC-2.
+- [x] **Authentifizierung:** siehe AC-8.
+- [x] **Secrets im Client-Bundle:** 29 öffentliche Chunks von `/`, `/anmelden` und `/registrieren` (Lane) → 0 Treffer für `sb_secret_`/`service_role`-Muster und 0 JWTs.
+  - Weder `sb_publishable` noch die Projekt-URL tauchen in diesen Chunks auf. Deshalb liefen in diesem Lauf keine anon-REST-Proben, siehe NICHT VERIFIZIERT.
+- [!] **Datenschicht anon, zwei Konten gegeneinander:** NICHT VERIFIZIERT in diesem Lauf. RLS und Migrationen sind nicht im Diff, das letzte Ergebnis vom 2026-11-19 bleibt unverändert.
+- [!] **Rate Limiting:** NICHT VERIFIZIERT, nicht implementiert (optional für MVP). Verstärkt BUG-24, weil Inserts unbegrenzt sind.
 - [!] **Brute Force:** nicht anwendbar, PROJ-9 prüft keine Zugangsdaten.
-- [x] **Zugangsdaten in der URL:** Formulare nicht im Diff; `inhalt` geht per Server-Action-POST (`beitrag-formular.tsx:63`); `/anmelden` hat `method="post"`.
-- [x] **Secrets im Client-Bundle:** 35 Chunks von `/`, `/anmelden`, `/registrieren`, `/passwort-vergessen`, `/kontakt`: 0 Treffer für `sb_secret_`, `service_role`, `TURNSTILE_SECRET`, `sk_live`, `sk_test`, `SUPABASE_SERVICE` außer dem Schutzcode aus `schluessel.ts`; nur ein publishable-Schlüssel, 0 JWTs.
+- [x] **Zugangsdaten in der URL:** keine Formulare im Diff (`git diff --stat 710d4c8..HEAD`).
 - [!] **Security-Header:** NICHT VERIFIZIERT, Aufgabe von `/deploy`.
-- Am Rande (nicht verifiziert, Plattformverhalten): PostgREST-Fehler an anon nennen Tabellen- und Funktionsnamen samt Grant-Hinweis.
 
 ## Regression
 
-- [x] **Test-Suite** (einmal vor der Auffächerung, `npm test`): 80 Dateien, 445 Tests bestanden, EXIT 0. Das sind alle 80 Testdateien im Repo.
-- [x] **`npm run build`:** EXIT 0, TypeScript fehlerfrei, 23/23 statische Seiten. **`npm run lint`:** EXIT 0.
-- [x] **Prüf-Definitionen nicht abgeschwächt:** Diff auf `package.json`, `vitest.config.mts`, `playwright.config.ts`, `eslint.config.mjs` leer; `git diff 343bc2e..HEAD -- '*.test.*'` nur Zusätze; `grep -rn "\.skip\|\.only\|\.todo\|xit(\|xdescribe" src --include='*.test.*'` → 0.
-- [x] **Neue Tests können scheitern** (Gegenprobe in einer Kopie von HEAD im Scratchpad, Fix je Datei zurückgenommen, danach alle Dateien = HEAD):
-  - BUG-15: `beitrag-editor.test.ts` FAIL (`expected ['u-1/neu.webp'] to deeply equal ['u-1/alt.webp','u-1/neu.webp']`).
-  - BUG-13: `dokument-anzeige.test.tsx` und `wissen.dokument.rules.test.ts` FAIL beim Startnummer-Test.
-  - BUG-1: `wissen.dokument.rules.test.ts` FAIL mit `RangeError: Maximum call stack size exceeded` und beim Kappen-Test; `wissen.data.test.ts` FAIL (`expected 1500 to have a length of 10`).
-- [x] **`globals.css`:** Eine Zeile (`:166-167`) im Editor-Selektor, auf anderen Seiten ohne Wirkung.
-- [x] **Dashboard-Kachel (PROJ-5 AC-16):** `neuesteBeitraege` läuft über `geprueft` mit Kappung und try/catch, Form von `Beitrag` unverändert, Dashboard-Tests in der grünen Suite. Einziger Importeur außerhalb von PROJ-9 neben `beitrags-vorschau.tsx` (nur Typ und `wissen.rules`).
-- [x] **Routen als Besucher:** öffentliche Seiten (`/`, `/anmelden`, `/registrieren`, `/passwort-vergessen`, `/datenschutz`, `/impressum`, `/nutzungsbedingungen`, `/kontakt`, `/auth/passwort-neu`, `/auth/bestaetigen`) → 200; alle geschützten Seiten → 307 zum Login; `/wissen…` → 308; `/gibtsnicht` → 404.
+- [x] **Test-Suite** (einmal vor der Lane, `npm test`): 80 Dateien, 452 Tests bestanden, EXIT 0. Das sind 7 Tests mehr als im letzten Lauf, alle neu aus `615858d`. Darin bestehen auch die Regressionstests der geschlossenen BUG-1, BUG-13 und BUG-15 (Stichprobe).
+- [x] **Neue Tests können scheitern** (Lane, gegen `alt.ts`): „viele [ ohne ]“ 8 364 ms und „viele ](http:// ohne )“ 2 433 ms, beide über der Grenze von 200 ms.
+  - Die übrigen vier Zeitfälle liegen schon mit dem alten Code unter 200 ms. Sie schützen nur vor künftigen Rückfällen.
+  - Keiner der sechs Fälle deckt BUG-24 ab: Die Polster liegen über 10 000 Zeichen, und „nur Leerraum und Umbrüche“ ist mit rund 50 ms zu schwach.
+- [x] **Prüf-Definitionen nicht abgeschwächt:** `git diff 710d4c8..HEAD -- '*.test.*'` enthält nur Zusätze. `package.json` und die Configs sind nicht im Diff.
+- [x] **Aufrufer des geänderten Codes:** nur `formatierter-text.tsx:30`, `beitrags-liste.tsx:120` und `beitrag-formular.tsx:40`, alle in PROJ-9 (`grep -rn "zerlege\|kurztext\|markdownAlsDokument\|FormatierterText" src`).
+  - Die Dashboard-Kachel (PROJ-5) importiert nur `datum` und `THEMA_NAMEN` (`src/features/dashboard/beitrags-vorschau.tsx:5`) und ist nicht betroffen.
 - [x] **Deployed-Features:** keine (INDEX-Tabelle ohne „Deployed“).
-- Migration-Round-Trip: übersprungen, `supabase/` nicht im Diff (`git diff --stat 343bc2e..HEAD -- supabase` leer).
+- `npm run build` und der Migration-Round-Trip wurden übersprungen. Der Diff berührt nur eine reine Regeldatei ohne Imports außer Typen, `supabase/` ist nicht im Diff. Die Suite hat die Datei typgeprüft importiert. Letzter Build-Lauf: 2026-11-19.
 - [!] **E2E-Suite:** Es gibt keine (`tests/` ohne Dateien).
-- [!] NICHT VERIFIZIERT: eingeloggte Abläufe (Liste, Detail, Bearbeiten, Dashboard-Kachel).
 
 ## Unit-Tests aus diesem QA-Lauf
-- Keine neuen Tests im Repo: Der Auftrag schloss Änderungen außer `qa-report.md` und INDEX aus.
-- Die Regressionstests aus `8a146a3` (BUG-1, BUG-13, BUG-15) sind per Rot-Probe belegt, siehe Regression.
-- Die Gegenproben liegen nur im Scratchpad der Session (`acc/`, `sec/`, `own/`, `gegenprobe/`). Für den Fix von BUG-19 gehört die Zeitmessung `own/redos.mts` als Regressionstest dazu (z. B. `zerlege` mit 10 000 Zeichen unter 100 ms).
+- Keine neuen Tests im Repo, weil der Auftrag Änderungen außer an `qa-report.md` und INDEX ausschloss.
+- Für den Fix von BUG-24 gehört ein Zeitmess-Test dazu: `kurztext` und `zerlege` mit `"x"×20 + "\n"×9980 + " "×200 000` unter 50 ms. Vorlage im Scratchpad: `own/pad.mts`, `own/liste.mts`.
 
 ## E2E-Tests
 - Status: **nicht gelaufen** (`/e2e-tests` für kritische Abläufe)
 
 ## In diesem Lauf nicht verifiziert
 
-- [!] **Alles Eingeloggte zur Laufzeit:** AC-1, 3, 12, 14, 15, 19, 20, EC-4, 6, 7; ein echter PATCH mit tiefem Dokument; BUG-19 und BUG-23 gegen die laufende App. Grund: kein Testkonto, kein Login.
-- [!] **Browser:** Sichtbarkeit des Bildrahmens (BUG-17), Einfügen nach Klick auf ein Bild bei geöffnetem Dialog, Bildgrößen und Umfließen, Tastatur, 375/768/1440 px, Formatierung beim Tippen. Die Browser-Tests des Teams zu BUG-13 und BUG-15 sind übernommen, nicht geprüft.
-- [!] **Datenbank:** ob PostgREST/Postgres tief verschachteltes `jsonb` annimmt; der catch-Zweig in `geprueft` zur Laufzeit.
-- [!] **Weitere offene Punkte:** Rate Limiting (optional), Security-Header (`/deploy`), lokaler Migration-Round-Trip (kein lokaler Stack, Strategie `two-projects`).
+- [!] **Alles Eingeloggte zur Laufzeit:** Liste, Beitrag, Bearbeiten, Dashboard-Kachel und der Angriffsweg von BUG-24. Grund: kein Testkonto, kein Login.
+- [!] **Obergrenze des Polsters bei BUG-24:** Das Body-Limit von PostgREST bzw. dem Supabase-Gateway ist von hier nicht prüfbar. Gemessen bis 210 000 Zeichen.
+- [!] **anon-REST gegen das Testprojekt:** in diesem Lauf nicht wiederholt, RLS nicht im Diff.
+- [!] **Browser:** Darstellung, 375/768/1440 px, Konsole, Tastatur.
+- [!] **Weitere offene Punkte:** Rate Limiting (optional), Security-Header (`/deploy`).
 
 ## Gefundene Bugs
 
@@ -297,26 +263,19 @@
 - **Class:** DB-Grenze ohne gleichlautende Prüfung im App-Schema
 - **Sweep:** `grep -n "octet_length" supabase/migrations/*.sql` → 1 Treffer; `grep -rn "200000\|200_000" src` → 0 Treffer
 
-#### BUG-19: Präparierter Markdown-Text blockiert den Server rund 9 s pro Aufruf (neu)
-- **Severity:** High (ein Mitglied kann mit einem einzigen Beitrag den Server-Prozess für alle Mitglieder wiederholt blockieren; gleiche Folge wie BUG-1, andere Ursache)
-- **Status:** Open
+#### BUG-19: Präparierter Markdown-Text blockiert den Server rund 9 s pro Aufruf
+- **Severity:** High
+- **Status:** Closed (dritte Re-Verifikation 2026-11-22, Commit `615858d`), für den gemeldeten Weg. Der Rest der Klasse ist BUG-24.
 - **Class:** Superlineare Regex in einer Schleife über frei setzbaren Text auf dem Lesepfad (ReDoS)
-- **Sweep:** `grep -rn "\.exec(rest)" src | grep -v "\.test\."` → 3 Treffer, eine Schleife (`wissen.rules.ts:41-43`); superlinear ist `LINK = /\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/` (`:22`), das bei jedem Treffer erneut über den ganzen Rest läuft. `ADRESSE` und `FETT` im selben Durchlauf mitprüfen.
-- **Ursache:** Bei vielen `[` ohne schließendes `]` probiert `LINK` von jeder Startstelle bis zum Zeilenende; `inline()` wiederholt das nach jedem `ADRESSE`-Treffer für den Rest.
-- **Gegenprobe (von der /qa-Session selbst wiederholt, echtes Modul, Node):** `("http://a.de ").repeat(200) + "[".repeat(n)`, Aufruf `zerlege`:
-  - n = 1 000 (3 400 Zeichen): 154 ms
-  - n = 2 000 (4 400 Zeichen): 569 ms
-  - n = 4 000 (6 400 Zeichen): 2 344 ms
-  - n = 7 600 (10 000 Zeichen): **8 424 ms**
-  - Sicherheits-Lane: SSR von `FormatierterText` per `renderToString` 9 350 ms synchron; `beitragEingabe.safeParse` akzeptiert den Text (`success: true`).
-- **Erreichbar über die App, ohne Direktschreiben:** `beitragSpeichern` ohne Feld `inhalt` speichert einen Markdown-Beitrag (`wissen.actions.ts:65,69`, `inhalt` bleibt null). Alternativ per PATCH `text` + `inhalt: null` (Column-Grants). `beitrag-ansicht.tsx:78` rendert dann `FormatierterText` → `zerlege` (`formatierter-text.tsx:2`), auf dem Server per SSR und danach im Browser der Lesenden. Die Bearbeiten-Seite ebenso (`beitrag-formular.tsx:40` → `markdownAlsDokument` → `zerlege`). Die Liste ist kaum betroffen (`kurztext` 33–75 ms).
-- **Schritte:**
-  1. Als Mitglied mit vollständigem Profil `beitragSpeichern` ohne `inhalt` aufrufen, `text` = obiger String (10 000 Zeichen).
-  2. `/insights/<id>` öffnen, gern wiederholt.
-  3. Erwartet: Seite in normaler Zeit. Tatsächlich laut Gegenprobe: rund 8–9 s synchroner CPU-Block pro Aufruf; währenddessen beantwortet der Node-Prozess keine anderen Anfragen.
-- **Hinweis:** Code seit `786be70` (2026-11-16), nicht im Diff dieses Laufs; in den früheren Läufen nicht gefunden. Zur Laufzeit nicht ausgeführt (kein Konto). Mögliche Abhilfe: Link-Muster linear zerlegen (z. B. `]` per `indexOf` suchen statt Regex mit Backtracking) und einen Zeitmess-Test mit 10 000 Zeichen dazu; prüfen, ob `beitragSpeichern` ohne `inhalt` überhaupt noch neue Markdown-Beiträge anlegen soll.
+- **Sweep (neu gelaufen):** `grep -rn "\.exec(rest)" src | grep -v "\.test\."` → 0 Treffer (vorher 3). `LINK`, `ADRESSE` und `FETT` sind entfernt. `inline()` liest jetzt in einem Durchlauf mit vorberechneten Nächster-Zeichen-Tabellen (`wissen.rules.ts:36-113`).
+- **Belege für den Abschluss:**
+  1. Gegenprobe aus dem Bericht, echtes Modul: `zerlege` 1,4 ms (alt 8 894 ms), `kurztext` 0,8 ms, `markdownAlsDokument` 0,9 ms. SSR von `FormatierterText` 4,7–11,5 ms (alt 8 697 ms).
+  2. Weitere präparierte Eingaben bis 10 000 Zeichen (`own/redos.mts`, 23 Fälle) laufen in `zerlege` in ≤ 3,3 ms. Davon ausgenommen sind Satzzeichen-Läufe in einer Adresse: 67–93 ms, die gab es schon vor dem Fix (BUG-24).
+     - Geprüfte Fälle: `[`, `]`, `[a](`, `[a](http://x`, `**a`, `*`, `h`, `http:`, lange Link-Beschriftung, Fett mit Link, Ziffern, Überschrift mit Leerraum, `\r`, Mischungen.
+  3. Die Ausgabe für normale Texte ist unverändert (siehe AC-12).
+  4. Die Rot-Probe der neuen Zeitmess-Tests gegen den alten Code scheitert wie erwartet (siehe Regression).
 
-#### BUG-20: Lese-Kappung schneidet das Ende eines gültig gespeicherten Beitrags ab (neu)
+#### BUG-20: Lese-Kappung schneidet das Ende eines gültig gespeicherten Beitrags ab
 - **Severity:** Low (seltener Pfad: Beitrag beginnt mit Leerzeichen und liegt nahe 10 000 Zeichen; beim erneuten Speichern über „Bearbeiten“ wird der Verlust dauerhaft)
 - **Status:** Deferred (neuer, nicht blockierender Befund einer Re-Verifikation)
 - **Class:** Lese-Kappung zählt anders als die Speicherprüfung
@@ -328,43 +287,98 @@
   4. Die Bearbeiten-Seite lädt das gekappte Dokument (`src/app/insights/[id]/bearbeiten/page.tsx:25`), Speichern schreibt es so zurück.
 - **Gleiche Stelle:** `slice` schneidet mitten in einem Surrogatpaar (9 999 × „a“ + „😀😀“ → einsames `\ud83d`, angezeigt als „�“); betrifft nur Beiträge über 10 000 Zeichen.
 
-#### BUG-21: Startnummer 0, über 10 000 und Buchstaben-Listen werden still verworfen (neu)
+#### BUG-21: Startnummer 0, über 10 000 und Buchstaben-Listen werden still verworfen
 - **Severity:** Low
 - **Status:** Deferred (neuer, nicht blockierender Befund einer Re-Verifikation)
 - **Class:** Server-Positivliste strenger als das Editor-Schema (wie BUG-2, BUG-13), hier bei Attributwerten
 - **Sweep:** `grep -n "start > 1 && start <= MAX_START\|type: null" src/features/wissen/wissen.dokument.rules.ts` → 1 Treffer (`:164`). Ein Klassen-Sweep über alle Editor-Attribute ist per grep nicht ausdrückbar.
 - **Schritte:** „0. Schritt“ tippen → Editor `{start:0}`, gespeichert ohne Attribut, der Beitrag zeigt „1.“. Ebenso `10001. `, eingefügtes `<ol start="-5">`, und `<ol type="a" start="4">` (Editor Buchstaben, Beitrag Zahlen).
 
-#### BUG-22: Lese-Kappung begrenzt nur Text und Bilder, nicht die Struktur (neu)
+#### BUG-22: Lese-Kappung begrenzt nur Text und Bilder, nicht die Struktur
 - **Severity:** Low (kein Absturz, Rendern unter 65 ms; nur über Direktschreiben)
 - **Status:** Deferred (neuer, nicht blockierender Befund einer Re-Verifikation)
 - **Class:** Kappung auf Inhaltsmenge statt auf Ausgabeumfang
 - **Sweep:** `grep -n "budget" src/features/wissen/wissen.dokument.rules.ts` → Budget nur in `inline` (Text) und `einzelBlock` (Bilder); Struktur, Marks und hrefs sind nicht erfasst (genauere Suche: none).
 - **Schritte:** PATCH `inhalt` = Liste mit rund 9 000 leeren `listItem` (< 200 kB) → `/insights/<id>` zeigt rund 9 000 leere Aufzählungspunkte; bereinigt 479 kB JSON (2,4-fach). Ähnlich: 9 472 leere Überschriften, 8 648 Zeilenumbrüche, ein href mit 190 013 Zeichen, 10 000 doppelte Marks.
 
-#### BUG-23: `/insights` schickt das volle `inhalt` aller Beiträge an den Browser (neu)
+#### BUG-23: `/insights` schickt das volle `inhalt` aller Beiträge an den Browser
 - **Severity:** Medium (Payload wächst mit Zahl und Größe der Beiträge, mit BUG-22 rund 479 kB je präpariertem Beitrag für jedes Mitglied bei jedem Aufruf)
 - **Status:** Deferred (neuer, nicht blockierender Befund einer Re-Verifikation; das Team kann ihn auf Open stellen)
 - **Class:** Server liefert ungenutzte Volldaten aller Zeilen an eine Client-Komponente
 - **Sweep:** `grep -rn "alleBeitraege()\|neuesteBeitraege(" src --include='*.tsx' | grep -v test` → 2 Treffer; betroffen nur `src/app/insights/page.tsx:37` → `BeitragsListe` (`"use client"`, `beitrags-liste.tsx:1`), die `inhalt` nicht nutzt (`grep -c inhalt src/features/wissen/beitrags-liste.tsx` → 0). `alleBeitraege` hat kein `.limit()` (`wissen.data.ts:102`). Die Dashboard-Kachel ist Server-Komponente und nicht betroffen.
 - **Schritte:** Mehrere Beiträge (präpariert oder lang) anlegen, `/insights` öffnen, RSC-Payload enthält alle Dokumente. Zur Laufzeit nicht gemessen (kein Konto).
 
+#### BUG-24: Ein gepolsterter Markdown-Text blockiert `/insights` für alle, rund 3,4 s pro Aufruf (neu)
+- **Severity:** High
+  - Ein einziger Beitrag blockiert bei jedem Aufruf der Liste den Node-Prozess für alle Mitglieder, danach auch den Browser der Lesenden.
+  - Gleiche Folge und gleiche Klasse wie BUG-19, andere Stelle.
+  - Der Fehler war schon vor `615858d` da (alt 1 712 ms bei 110 000 Zeichen) und wurde in diesem Lauf gefunden.
+- **Status:** Open
+- **Class:** Quadratische Regex über frei setzbaren Text auf dem Lesepfad (ReDoS ohne Schleife). Verstärkt wird sie durch eine Längengrenze, die nur getrimmt zählt.
+- **Ursache:**
+  - `kurztext` nutzt weiter `.replace(/^\s*([-*]|\d+[.)])\s+/gm, "")` (`wissen.rules.ts:169`). Wegen `m` startet die Regex an jedem Zeilenanfang (auch `\r`), und `\s*` läuft über alle folgenden Umbrüche und Leerzeichen. Das ist quadratisch.
+  - Die DB prüft nur `char_length(btrim(text)) between 20 and 10000` (`20261116190000_wissensbeitraege.sql:10`). `btrim` entfernt nur `' '`.
+  - Markdown-Beiträge (`inhalt null`) werden beim Lesen nicht gekappt (`wissen.data.ts:39`).
+  - Die Liste ruft `kurztext(b.text)` für jeden Beitrag ohne Limit auf (`beitrags-liste.tsx:120`, `wissen.data.ts:102`).
+- **Messung** (echtes Modul, /qa-Session `own/pad.mts`, Lane `pad.mjs` unabhängig). Text `"x"×20 + "\n"×9980 + " "×N`, btrim-Länge jeweils 10 000, die DB-Prüfung besteht:
+
+  | N | Länge | `kurztext` | `zerlege` |
+  |---|---|---|---|
+  | 20 000 | 30 000 | 430 ms | 2 ms |
+  | 100 000 | 110 000 | 1 768 ms | 2 ms |
+  | 200 000 | 210 000 | 3 370 ms | 2 ms |
+
+- **Rest derselben Klasse bis 10 000 Zeichen** (quadratisch, je Aufruf beschränkt, summiert sich aber pro Beitrag in der Liste):
+  - `kurztext`, Zeilen-Regex `:169`: 105–136 ms bei `"\n"×9999 + "x"` bzw. `"\r"×10000`. 50 solche Beiträge kosten rund 4 s pro Listenaufruf (`own/liste.mts`, alt gleich).
+  - `[.,;:!?]+$` (`:92`) bei einer Adresse mit langem Satzzeichen-Lauf (`"http://a" + "!"×9990 + "a"`): `zerlege` 67–93 ms (alt gleich).
+    - **Neu durch den Fix:** auch `kurztext` 75–112 ms, alt 0 ms, weil die Kurzvorschau jetzt `inline()` nutzt.
+  - Zeilen-Regexe in `zerlege` (`:136-138`): je um 55 ms bei `"#"|"-"|"1." + " "×9998 + "\n"` (Lane).
+- **Sweep:**
+  - `grep -nE '\^\\s\*|\]\+\$/|\(\.\+\)\$/' src/features/wissen/wissen.rules.ts` → 5 Treffer (`:92`, `:136`, `:137`, `:138`, `:169`). Über 10 000 Zeichen hinaus ausnutzbar ist `:169`.
+  - Längengrenze nur getrimmt: `grep -n "btrim(text)" supabase/migrations/*.sql` → 2 Treffer: `20261116190000_wissensbeitraege.sql:10` und `20261116150000_chats.sql:52` (PROJ-7, Nachrichten, nicht geprüft).
+- **Schritte:**
+  1. Als Mitglied mit vollständigem Profil mit eigenem Token `POST /rest/v1/wissensbeitraege` senden, Body `{autor_id: <eigene>, titel, thema, client_id, text: "x"×20 + "\n"×9980 + " "×200000}`, ohne `inhalt`. Die Column-Grants erlauben das (`…wissensbeitraege.sql:25-26`).
+  2. Ein beliebiges Mitglied öffnet `/insights`.
+  3. Erwartet: normale Ladezeit. Tatsächlich laut Messung: rund 3,4 s synchroner CPU-Block pro Aufruf.
+  - Der App-Weg speichert getrimmt (`wissen.schema.ts:22`), deshalb braucht der Angriff Direktschreiben. Zur Laufzeit nicht ausgeführt (kein Konto). Die Obergrenze des Polsters (Body-Limit) ist nicht verifiziert.
+- **Mögliche Abhilfe:**
+  - `kurztext` erst auf einen kurzen Anfang schneiden (z. B. 2 000 Zeichen) und dann bereinigen, oder die Zeilenmarken zeilenweise mit verankerten Regexen ohne `m` entfernen.
+  - `[.,;:!?]+$` durch eine Schleife vom Ende her ersetzen.
+  - Die DB-Grenze auf `char_length(text)` bzw. ein Trimmen aller Leerzeichen umstellen.
+  - Dazu ein Zeitmess-Test mit gepolstertem Text.
+
+#### BUG-25: Kurzvorschau weicht in zwei Grenzfällen von der alten Ausgabe ab (neu)
+- **Severity:** Low (nur bei kaputten oder ungewöhnlich zusammengeschriebenen Links; die neue Vorschau stimmt mit der vollen Ansicht überein)
+- **Status:** Deferred (neuer, nicht blockierender Befund einer Re-Verifikation)
+- **Class:** Die Kurzvorschau liest Links jetzt wie die volle Ansicht, abweichend von der Aussage in `design.md` („Ergebnis für normale Texte unverändert“)
+- **Sweep:** none. Eine Textsuche kann das nicht abbilden; Nachweis über den Klassen-Vergleich der Lane (`klass.mjs`): rund 14 % der Zufallstexte weichen ab, alle in den zwei Klassen unten, Rest 0.
+- **Schritte:**
+  - `kurztext("[a](http://[)")`: alt `a`, neu `[a](http://[)`.
+  - `kurztext("http://[k](http://a)")`: alt `http://k`, neu `http://[k](http://a)`.
+  - Bei 30 000 realistischen Texten: 0 Abweichungen.
+
 ## Zusammenfassung
 - **Acceptance Criteria:** 20 AC und 8 EC.
-  - Neu geprüft (Dateien im Diff): AC-1, 2, 3, 7, 8, 12, 14, 15, 16 (Storage), 19, 20 und EC-2, 4, 6, 7. Im Code, in den Tests und in den Gegenproben bestanden; Darstellung und Eingeloggtes nicht verifiziert.
-  - Mit High-Bug: AC-3 (BUG-19).
-  - Übernommen und unverändert: AC-4, 5, 6, 9, 10, 11, 13, 17, 18 und EC-1, 3, 5, 8.
+  - In diesem Lauf geprüft (Aufrufer des geänderten Codes): AC-1, 3, 6, 8, 12 und EC-2, 4. Im Code, in den Tests und in den Messungen bestanden, mit Ausnahme von BUG-24. Darstellung und Eingeloggtes sind nicht verifiziert.
+  - Mit High-Bug: AC-1 und EC-4 (BUG-24).
+  - Übernommen und unverändert: alle übrigen AC und EC.
 - **Re-Verifikation:**
-  - **BUG-1 geschlossen:** keine Rekursion unterhalb von `MAX_TIEFE`, Kappung beim Lesen auf 10 000 Zeichen und 10 Bilder, try/catch in `geprueft`, Gegenproben bis 200 000 Ebenen ohne Wurf.
-  - **BUG-13, BUG-15 und BUG-17 geschlossen.**
-  - BUG-12, 14, 16, 18: Sweeps neu gelaufen, unverändert Deferred.
-- **Neue Befunde:** BUG-19 (High, Open), BUG-23 (Medium, Deferred), BUG-20, 21, 22 (Low, Deferred).
-- **Bugs:** 23 insgesamt (0 Critical, 3 High, 7 Medium, 13 Low).
-  - Closed: 5 (BUG-1, 2, 13, 15, 17).
-  - Open: 1 (BUG-19, High).
-  - Deferred: 17.
-- **Sicherheit:** 13 Prüfungen. 8 verifiziert ohne Befund, 1 neuer High-Bug (BUG-19), 4 NICHT VERIFIZIERT: zwei Konten gegeneinander, Rate Limiting, Security-Header, Brute Force (nicht anwendbar).
-- **Production Ready:** **NEIN.** BUG-19 (High) ist offen.
-- **Empfehlung:** `/build PROJ-9` für BUG-19 nach Klasse (alle Regex-Schleifen in `wissen.rules.ts` linear machen, Zeitmess-Test mit 10 000 Zeichen), danach `/qa PROJ-9` als Re-Verifikation. BUG-23 auf Wunsch gleich mitnehmen.
+  - **BUG-19 geschlossen.** Der Sweep findet 0 Treffer, die Gegenprobe dauert 1,4 ms statt 8,9 s, das SSR rund 5–12 ms statt 8,7 s.
+  - Die Ausgabe normaler Markdown-Beiträge ist in `zerlege` und `markdownAlsDokument` unverändert: 1,03 Mio. Vergleiche, 0 Abweichungen.
+- **Neue Befunde:** BUG-24 (High, Open) und BUG-25 (Low, Deferred).
+- **Bugs:** 25 insgesamt (0 Critical, 4 High, 7 Medium, 14 Low).
+  - Closed: 6 (BUG-1, 2, 13, 15, 17, 19).
+  - Open: 1 (BUG-24, High).
+  - Deferred: 18.
+- **Sicherheit:** 10 Prüfungen.
+  - 5 verifiziert ohne Befund.
+  - 1 neuer High-Bug (BUG-24).
+  - 4 NICHT VERIFIZIERT: Datenschicht und zwei Konten (nicht im Diff, kein Konto), Rate Limiting, Security-Header, Brute Force (nicht anwendbar).
+- **Production Ready:** **NEIN.** BUG-24 (High) ist offen.
+- **Empfehlung:** `/build PROJ-9` für BUG-24 nach Klasse, danach `/qa PROJ-9` als Re-Verifikation.
+  - Alle quadratischen Regexe in `wissen.rules.ts` beseitigen (`:92`, `:136-138`, `:169`).
+  - Die getrimmte Längengrenze in der DB schließen.
+  - Einen Zeitmess-Test mit gepolstertem Text ergänzen.
+  - Dieselbe `btrim`-Grenze bei PROJ-7 (`20261116150000_chats.sql:52`) separat prüfen.
 
 > „Production Ready“ bezieht sich nur auf gefundene Bugs. Die NICHT VERIFIZIERT-Punkte oben bleiben offen.
