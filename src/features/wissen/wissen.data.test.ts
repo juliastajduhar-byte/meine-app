@@ -91,3 +91,11 @@ describe("Lesepfad kappt auf die Grenzen der App (BUG-1)", () => {
   })
 })
 
+describe("Markdown-Beiträge werden beim Lesen gekürzt (BUG-24)", () => {
+  it("schneidet aufgefüllten Text auf die Längengrenze", async () => {
+    m.zeilen = [zeile(null, "x".repeat(20) + "\n".repeat(9980) + " ".repeat(200000))]
+    const [b] = await alleBeitraege()
+    expect(b!.text.length).toBeLessThanOrEqual(10000)
+  })
+})
+

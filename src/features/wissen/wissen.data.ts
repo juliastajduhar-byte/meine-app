@@ -5,7 +5,7 @@ import type { Mitglied } from '@/features/mitglieder/mitglieder.rules'
 import { angemeldeterNutzer } from '@/lib/supabase/nutzer'
 import { BEITRAGSBILD_BUCKET, fotosSignieren } from '@/lib/supabase/profilfoto'
 import { createClient } from '@/lib/supabase/server'
-import { alsText, bilderAnpassen, bilderIn, dokumentBereinigen, type Dokument } from './wissen.dokument.rules'
+import { alsText, bilderAnpassen, bilderIn, dokumentBereinigen, MAX_TEXT, type Dokument } from './wissen.dokument.rules'
 import type { BeitragKurz } from './wissen.rules'
 import type { Thema } from './wissen.schema'
 
@@ -36,7 +36,9 @@ type Zeile = {
  * through the positive list again, and search and short text come from what is actually shown.
  */
 function geprueft(z: Zeile & { inhalt: unknown }): Zeile {
-  if (z.inhalt === null || z.inhalt === undefined) return { ...z, inhalt: null }
+  // Older Markdown posts: the database counts the length without surrounding blanks, so padding can make
+  // the column far longer than the limit – cut to what the app allows (BUG-24).
+  if (z.inhalt === null || z.inhalt === undefined) return { ...z, inhalt: null, text: z.text.trim().slice(0, MAX_TEXT) }
   try {
     // Cut to the app's limits as well – saving checks them, writing past the app does not.
     const inhalt = dokumentBereinigen(z.inhalt, z.autor_id, { grenzen: true })

@@ -92,14 +92,21 @@ describe("zerlege und kurztext in linearer Zeit (BUG-19)", () => {
     "viele Adressen": "http://a.de/x ".repeat(700),
     "nur Leerraum und Umbrüche": " \n".repeat(5000),
     "viele Listenzeichen": "\n - ".repeat(2500),
+    // BUG-24: line starts, punctuation after an address, list and heading lines padded with blanks.
+    "viele Zeilenumbrüche": "\n".repeat(9999) + "x",
+    "viele Wagenrückläufe": "\r".repeat(10000),
+    "Adresse mit langem Satzzeichen-Lauf": "http://a" + "!".repeat(9990) + "a",
+    "Überschrift mit Leerzeichen": "#" + " ".repeat(9998) + "\n",
+    "Listenpunkt mit Leerzeichen": "-" + " ".repeat(9998) + "\n",
+    "Nummer mit Leerzeichen": "1." + " ".repeat(9997) + "\n",
   }
 
-  it.each(Object.entries(angriffe))("%s: unter 200 ms", (_, text) => {
+  it.each(Object.entries(angriffe))("%s: unter 50 ms", (_, text) => {
     expect(text.length).toBeLessThanOrEqual(10000)
     const start = performance.now()
     zerlege(text)
     kurztext(text)
-    expect(performance.now() - start).toBeLessThan(200)
+    expect(performance.now() - start).toBeLessThan(50)
   })
 
   it("erkennt Links, Adressen und Fett genau wie vorher, auch in Grenzfällen", () => {
@@ -122,3 +129,25 @@ describe("zerlege und kurztext in linearer Zeit (BUG-19)", () => {
     expect(kurztext("Siehe [Seite](https://dhbw.de) und **fett**")).toBe("Siehe Seite und fett")
   })
 })
+
+describe("Aufgefüllter Text über die Längengrenze hinaus (BUG-24)", () => {
+  // The database counts the length without surrounding blanks, so a post can carry far more characters.
+  it("bleibt auch bei 210 000 Zeichen schnell", () => {
+    const text = "x".repeat(20) + "\n".repeat(9980) + " ".repeat(200000)
+    const start = performance.now()
+    kurztext(text)
+    zerlege(text)
+    expect(performance.now() - start).toBeLessThan(200)
+  })
+
+  it("erkennt Überschriften, Punkte und Nummern weiter wie vorher", () => {
+    expect(zerlege("## Titel\n  - Punkt\n* Stern\n12) Zwölf\n####x\n#ohne\n-ohne\n1.ohne\n# \n- ")).toEqual([
+      { art: "ueberschrift", teile: [{ art: "text", text: "Titel" }] },
+      { art: "liste", geordnet: false, punkte: [[{ art: "text", text: "Punkt" }], [{ art: "text", text: "Stern" }]] },
+      { art: "liste", geordnet: true, punkte: [[{ art: "text", text: "Zwölf" }]] },
+      { art: "absatz", teile: [{ art: "text", text: "####x\n#ohne\n-ohne\n1.ohne\n# \n- " }] },
+    ])
+    expect(kurztext("## Titel\n\n- eins\n2. zwei http://a.de!!")).toBe("Titel eins zwei http://a.de!!")
+  })
+})
+

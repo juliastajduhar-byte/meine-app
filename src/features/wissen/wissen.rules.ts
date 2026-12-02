@@ -88,8 +88,11 @@ function inline(text: string, mitFett = true): Inline[] {
     if (laenge) {
       const ende = adresseEnde[i]!
       if (ende > i + laenge) {
-        // A sentence's full stop or comma after an address is not part of it.
-        const ganz = text.slice(i, ende).replace(/[.,;:!?]+$/, "")
+        // A sentence's full stop or comma after an address is not part of it – counted back from the end,
+        // not with a pattern that retries from every punctuation mark (BUG-24).
+        let bis = ende
+        while (bis > i && SATZZEICHEN.includes(text[bis - 1]!)) bis--
+        const ganz = text.slice(i, bis)
         textBis(i)
         const href = sichereAdresse(ganz)
         teile.push(href ? { art: "link", text: ganz, href } : { art: "text", text: ganz })
@@ -110,6 +113,56 @@ function inline(text: string, mitFett = true): Inline[] {
   }
   textBis(text.length)
   return teile
+}
+
+const SATZZEICHEN = ".,;:!?"
+const LEERRAUM = /\s/
+
+function istLeer(zeichen: string | undefined) {
+  return zeichen !== undefined && LEERRAUM.test(zeichen)
+}
+
+function ziffern(text: string, ab: number) {
+  let i = ab
+  while (i < text.length && text[i]! >= "0" && text[i]! <= "9") i++
+  return i - ab
+}
+
+/**
+ * What kind of line this is – heading ("## "), bullet ("- ", "* ") or number ("1. ", "2) ") – and its
+ * content. Checked character by character, the same shapes as the earlier patterns, without their
+ * backtracking over long runs of blanks (BUG-24).
+ */
+function zeilenArt(zeile: string): { art: "ueberschrift" | "punkt" | "nummer"; inhalt: string } | null {
+  let rauten = 0
+  while (rauten < 4 && zeile[rauten] === "#") rauten++
+  if (rauten >= 1 && rauten <= 3 && istLeer(zeile[rauten]) && zeile.length - rauten >= 2) {
+    return { art: "ueberschrift", inhalt: zeile.slice(rauten).trim() }
+  }
+  const eingerueckt = zeile.trimStart()
+  if ((eingerueckt[0] === "-" || eingerueckt[0] === "*") && istLeer(eingerueckt[1]) && eingerueckt.length >= 3) {
+    return { art: "punkt", inhalt: eingerueckt.slice(1).trim() }
+  }
+  const stellen = ziffern(eingerueckt, 0)
+  const zeichen = eingerueckt[stellen]
+  if (stellen && (zeichen === "." || zeichen === ")") && istLeer(eingerueckt[stellen + 1]) && eingerueckt.length >= stellen + 3) {
+    return { art: "nummer", inhalt: eingerueckt.slice(stellen + 1).trim() }
+  }
+  return null
+}
+
+/** The marker at the start of a line in the short text: heading signs, bullet or number. */
+function ohneZeilenzeichen(zeile: string): string {
+  let rest = zeile
+  let rauten = 0
+  while (rauten < 4 && rest[rauten] === "#") rauten++
+  if (rauten >= 1 && rauten <= 3 && istLeer(rest[rauten])) rest = rest.slice(rauten)
+  const eingerueckt = rest.trimStart()
+  if ((eingerueckt[0] === "-" || eingerueckt[0] === "*") && istLeer(eingerueckt[1])) return eingerueckt.slice(1)
+  const stellen = ziffern(eingerueckt, 0)
+  const zeichen = eingerueckt[stellen]
+  if (stellen && (zeichen === "." || zeichen === ")") && istLeer(eingerueckt[stellen + 1])) return eingerueckt.slice(stellen + 1)
+  return rest
 }
 
 /** The text of the parts, without link targets and bold marks. */
@@ -133,21 +186,19 @@ export function zerlege(text: string): Block[] {
   }
 
   for (const zeile of text.replace(/\r\n?/g, "\n").split("\n")) {
-    const ueberschrift = /^#{1,3}\s+(.+)$/.exec(zeile)
-    const punkt = /^\s*[-*]\s+(.+)$/.exec(zeile)
-    const nummer = /^\s*\d+[.)]\s+(.+)$/.exec(zeile)
-    if (ueberschrift) {
+    const art = zeilenArt(zeile)
+    if (art?.art === "ueberschrift") {
       absatzZu()
       listeZu()
-      bloecke.push({ art: "ueberschrift", teile: inline(ueberschrift[1]!.trim()) })
-    } else if (punkt || nummer) {
+      bloecke.push({ art: "ueberschrift", teile: inline(art.inhalt) })
+    } else if (art) {
       absatzZu()
-      const geordnet = Boolean(nummer)
+      const geordnet = art.art === "nummer"
       if (!liste || liste.geordnet !== geordnet) {
         listeZu()
         liste = { geordnet, punkte: [] }
       }
-      liste.punkte.push(inline((punkt ?? nummer)![1]!.trim()))
+      liste.punkte.push(inline(art.inhalt))
     } else if (!zeile.trim()) {
       absatzZu()
       listeZu()
@@ -163,10 +214,19 @@ export function zerlege(text: string): Block[] {
 
 /** AC-1: the start of the text without formatting marks, cut after about 180 characters. */
 export function kurztext(text: string, laenge = 180): string {
+  // Line by line, and only as many lines as the preview can use – a post padded with blank lines or
+  // spaces costs nothing extra (BUG-24).
+  const zeilen: string[] = []
+  let gesammelt = 0
+  for (const zeile of text.split(/\r\n|[\n\r\u2028\u2029]/)) {
+    const inhalt = ohneZeilenzeichen(zeile)
+    if (!inhalt.trim()) continue
+    zeilen.push(inhalt)
+    gesammelt += inhalt.length
+    if (gesammelt > laenge * 4) break
+  }
   // Links become their text through the same one-pass reading as the full post (BUG-19).
-  const rein = nurText(inline(text, false))
-    .replace(/^#{1,3}\s+/gm, "")
-    .replace(/^\s*([-*]|\d+[.)])\s+/gm, "")
+  const rein = nurText(inline(zeilen.join("\n"), false))
     .replace(/\*\*/g, "")
     .replace(/\s+/g, " ")
     .trim()
