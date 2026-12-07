@@ -45,6 +45,7 @@ export function MitgliedDialog({ mitglied, ichId, onSchliessen }: { mitglied: Mi
                 fotoPfad: null,
               }}
               fotoAdresse={mitglied.fotoAdresse}
+              beimVerlassen={onSchliessen}
             />
             {fehler && <Meldung art="fehler">{fehler}</Meldung>}
             {mitglied.id !== ichId && (

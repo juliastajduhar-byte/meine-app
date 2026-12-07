@@ -201,3 +201,6 @@ Keine neuen Daten, keine Migration, keine neuen Zugriffsregeln. Die Spalte `stad
 ## Anpassung 2026-12-07: unbekannte Orte, weniger Text (AC-33, AC-34)
 - Nach dem Verlassen des Wohnort-Feldes (Feld berührt, mindestens zwei Zeichen) prüft das Formular den Ort mit `erkenneStadt` aus `src/lib/staedte.rules.ts`. Kennt die Liste ihn nicht, erscheint unter dem Feld der Hinweis aus AC-33 (Teil der Feldbeschreibung). Kein Fehler, Speichern bleibt möglich.
 - Wohnort-Hinweis auf einen Satz gekürzt; der Landkarten-Satz unter dem Schalter entfällt, dafür nennt die Statuszeile des Wohnort-Schalters die Karte. Einleitung: „Mit diesen Angaben finden dich die Leute, die zu dir passen."
+
+## Anpassung 2026-12-07: Wohnort als Link (AC-35)
+`ProfilKarte` zeigt den Wohnort als Link (Ortsmarke-Icon, unterstrichen) auf `/dashboard/mitglieder?stadt=<Ort>`; das Verzeichnis filtert damit schon (PROJ-6). Unsichtbare Ergänzung für Screenreader: „– Mitglieder dort anzeigen". Neue Props: `wohnortVerlinken` (Standard an; aus in der Vorschau des Formulars) und `beimVerlassen` (das Profil-Fenster schließt sich beim Klick, sonst bliebe es über dem gefilterten Verzeichnis offen).

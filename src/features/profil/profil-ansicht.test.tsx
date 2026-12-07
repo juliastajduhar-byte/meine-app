@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react"
 import { ProfilAnsicht } from "./profil-ansicht"
-import type { Profil } from "./profil.rules"
+import { ProfilKarte } from "./profil-karte"
+import { sichtbareFelder, type Profil } from "./profil.rules"
 
 const profil: Profil = {
   vorname: "Lea",
@@ -37,6 +38,17 @@ describe("ProfilAnsicht", () => {
     const vorschau = screen.getByRole("tabpanel")
     expect(vorschau).not.toHaveTextContent("Mannheim")
     expect(vorschau).toHaveTextContent("Social Media Managerin")
+  })
+
+  it("führt vom Wohnort ins Verzeichnis, gefiltert auf diesen Ort (AC-35)", () => {
+    render(<ProfilKarte profil={sichtbareFelder({ ...profil, stadt: "Bad Dürkheim", stadtSichtbar: true })} fotoAdresse={null} />)
+    const link = screen.getByRole("link", { name: /Bad Dürkheim – Mitglieder dort anzeigen/ })
+    expect(link).toHaveAttribute("href", "/dashboard/mitglieder?stadt=Bad%20D%C3%BCrkheim")
+  })
+
+  it("verlinkt den Wohnort nicht, wenn das ausgeschaltet ist (Vorschau im Formular, AC-35)", () => {
+    render(<ProfilKarte profil={sichtbareFelder({ ...profil, stadtSichtbar: true })} fotoAdresse={null} wohnortVerlinken={false} />)
+    expect(screen.queryByRole("link", { name: /Mitglieder dort anzeigen/ })).toBeNull()
   })
 
   it("stellt eingegebenes HTML als Text dar (AC-10)", () => {

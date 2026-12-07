@@ -1,4 +1,5 @@
-import { Lock } from "lucide-react"
+import Link from "next/link"
+import { Lock, MapPin } from "lucide-react"
 import { Kachel } from "@/components/kachel"
 import { ProfilFotoGross } from "@/components/profil-foto-gross"
 import { Badge } from "@/components/ui/badge"
@@ -12,10 +13,16 @@ export function ProfilKarte({
   profil,
   fotoAdresse,
   nurFuerDich = [],
+  wohnortVerlinken = true,
+  beimVerlassen,
 }: {
   profil: SichtbaresProfil
   fotoAdresse: string | null
   nurFuerDich?: PrivatesFeld[]
+  /** AC-35: off in the form preview, where leaving would lose unsaved entries. */
+  wohnortVerlinken?: boolean
+  /** Lets a surrounding dialog close when the link leads away. */
+  beimVerlassen?: () => void
 }) {
   const name = [profil.vorname, profil.nachname].filter(Boolean).join(" ")
   const privat = (feld: PrivatesFeld) =>
@@ -56,7 +63,21 @@ export function ProfilKarte({
             <div>
               <dt className="sr-only">Wohnort</dt>
               <dd>
-                {profil.stadt}
+                {wohnortVerlinken ? (
+                  // AC-35: the place leads to the directory, filtered to everyone who lives there.
+                  <Link
+                    href={`/dashboard/mitglieder?stadt=${encodeURIComponent(profil.stadt)}`}
+                    onClick={beimVerlassen}
+                    title={`Mitglieder in ${profil.stadt} anzeigen`}
+                    aria-label={`${profil.stadt} – Mitglieder dort anzeigen`}
+                    className="inline-flex items-center gap-1 underline underline-offset-4 hover:text-primary"
+                  >
+                    <MapPin aria-hidden="true" className="size-3.5" />
+                    {profil.stadt}
+                  </Link>
+                ) : (
+                  profil.stadt
+                )}
                 {privat("stadt")}
               </dd>
             </div>

@@ -357,7 +357,7 @@ export function ProfilFormular({
         <DialogContent className="max-h-[90vh] max-w-[min(94vw,860px)] overflow-y-auto">
           <DialogTitle className="pr-12">Vorschau: so sehen dich andere</DialogTitle>
           <DialogDescription>Noch nicht gespeichert. Felder, die du nicht freigibst, fehlen hier.</DialogDescription>
-          {vorschau && <ProfilKarte profil={sichtbareFelder(vorschau)} fotoAdresse={foto.adresse} />}
+          {vorschau && <ProfilKarte profil={sichtbareFelder(vorschau)} fotoAdresse={foto.adresse} wohnortVerlinken={false} />}
         </DialogContent>
       </Dialog>
 
