@@ -12,6 +12,50 @@
 > - Der Browser-Durchlauf T22 (Registrieren → Mail → Bestätigen → Login → Passwort vergessen) bleibt **Aufgabe fürs Team**.
 > - Die Proben haben Zähler in `anmelde_zaehler` für `*@example.invalid` und Test-IPs aus 198.51.100.x / 203.0.113.x angelegt. Sie verfallen nach 15 bzw. 60 Minuten.
 
+## Re-Verifikation 2026-12-07, vierter Lauf: BUG-16 (Stand `18cefcf`)
+
+**Umfang:** `git diff --stat 6aee7c7..HEAD`. Für PROJ-2 betrifft das nur Dokumente:
+- `design.md`: neue Zeile „Rate limit for token verifications“ = 150 je 5 Minuten
+- `spec.md`: neue Product Decision
+- `tasks.md`: T28 `[user]` abgehakt, T29 `[user go-live]`
+- `docs/go-live-uebergabe.md`
+
+Am Code hat sich nichts geändert.
+
+**Verifikation:** ein unabhängiger `qa-engineer`-Lauf (Akzeptanz, Sicherheit, Regression), zusammengeführt von der /qa-Session.
+
+**Testsuite:** einmal vorab mit `npm test`: 526/526 grün. `npm run build`: EXIT 0.
+
+### BUG-16: Closed
+- **Sweep:** `grep -rnE "auth\.(verifyOtp|getClaims|refreshSession)\(" src | grep -v test` findet 4 Treffer.
+  - `konto.actions.ts:235` und `:259` (`/verify`) sind jetzt abgedeckt: im Dev-Projekt durch T28, im Live-Projekt durch T29 (`[user go-live]`).
+  - Die beiden Treffer für den Token-Refresh (`session.ts:24`, `nutzer.ts:10`) sind ein ungeregelter Rest. Sie stehen jetzt als BUG-23.
+- **Doku:** Überall stehen 150 je 5 Minuten (`design.md:230`, `spec.md:84`, `tasks.md:68,69`, `docs/go-live-uebergabe.md:45`).
+- **Offene Aufgaben:** Der `[user]`-Sweep findet 0 offene Aufgaben. Offen sind nur `[user go-live]`-Aufgaben: T23, T24, T26, T27 und T29.
+- [!] NICHT VERIFIZIERT: der Wert im Dashboard. Das Team hat ihn gesetzt (T28). Nachsehen unter Supabase (Dev) → Authentication → Rate Limits → „Rate limit for token verifications“. Für das Live-Projekt ist das ein go-live-Schritt (T29).
+
+### Acceptance Criteria
+- [x] **AC-12:** `/anmelden`, `/registrieren`, `/passwort-vergessen` und `/auth/passwort-neu` senden per `method="post"` (curl). `/auth/bestaetigen` hat kein natives GET.
+- [!] NICHT VERIFIZIERT: **AC-1 und AC-18** zur Laufzeit. Dafür wären Registrierung, Passwort und Captcha nötig. Die Codepfade sind unverändert.
+
+### Neue Befunde
+BUG-23 und BUG-24 (Medium) sowie BUG-25 und BUG-26 (Low), alle Deferred. Details unten.
+
+### Zusammenfassung (2026-12-07, vierter Lauf)
+- **Bugs:**
+  - Closed: BUG-16.
+  - Neu: BUG-23 und BUG-24 (Medium), BUG-25 und BUG-26 (Low).
+  - Offen: 0 Critical, 0 High, 8 Medium, 10 Low.
+  - Open: 0, Deferred: 18.
+- **Production Ready:** **JA.** Es gibt keine Critical- oder High-Bugs mehr.
+- **Empfehlung:**
+  - BUG-24 betrifft die Sicherheit (Raten von OTP-Codes auf dem direkten Weg). Vor dem Start bewusst entscheiden: OTP länger machen, Ablaufzeit kürzen oder das Restrisiko in `spec.md` festhalten.
+  - BUG-23 lässt sich mit einer weiteren Dashboard-Einstellung lösen.
+
+---
+
+> **Ab hier: Ergebnisse des Laufs vom 2026-12-07 (frühere Läufe desselben Tages).** Unverändert seit 2026-12-07 (frühere Läufe desselben Tages), in diesem Lauf nicht erneut ausgeführt, außer wo der Abschnitt oben einen Punkt neu bewertet. Ein `[x]` unten ist ein Beleg aus jenem Lauf.
+
 ## Re-Verifikation 2026-12-07, dritter Lauf: Bug-Batch vor dem Start (Stand `ba548b2`)
 
 **Umfang:** `git diff 1babffa..HEAD`. Für PROJ-2 geändert:
@@ -605,7 +649,7 @@ Keine neuen. Die neue Logik ist schon abgedeckt: Die Weiterleitungsregeln für `
 
 #### BUG-16: Supabase-Grenze für Token-Verifikationen trifft alle Bestätigungen und Passwort-Resets gemeinsam (gefunden 2026-12-07, dritter Lauf)
 - **Severity:** High (abgeleitet, nicht provoziert; gleiche Begründung wie BUG-14: korrekte Vorgänge werden abgelehnt)
-- **Status:** Open
+- **Status:** Closed (2026-12-07, re-verifiziert: Grenze „token verifications“ 150 je 5 Min (T28 Dev, T29 go-live), Doku einheitlich; Rest Token-Refresh als BUG-23)
 - **Class:** Plattform-Ratenlimit je IP auf serverseitig weitergeleitete Aufrufe, die alle von der Server-IP kommen (Klasse von BUG-14; der Fix von BUG-14 hat sie nicht gesweept)
 - **Sweep:** `grep -rnE "auth\.(verifyOtp|getClaims|refreshSession)\(" src | grep -v test` → 4 Treffer:
   - `konto.actions.ts:235` und `:259`: `/verify`. Standard bei Supabase sind 30 je 5 Minuten und IP.
@@ -676,6 +720,50 @@ Keine neuen. Die neue Logik ist schon abgedeckt: Die Weiterleitungsregeln für `
 - **Class:** Der Fehlerzustand nach einem Transportfehler übernimmt alte `feldFehler`
 - **Sweep:** `server-aktion.ts:24` (`{ ...vorher, status: "fehler", … }`), dazu 12 `abgesichert(`-Stellen. 11 Client-Dateien nutzen `feldFehler`.
 - **Schritte:** Ein Formular hat Feldfehler, der Nutzer behebt sie, dann bricht beim Absenden die Verbindung ab. Die behobenen Feldfehler werden wieder angezeigt, z. B. in `beitrag-formular.tsx:51`.
+
+#### BUG-23: Die Supabase-Grenze für den Token-Refresh gilt für alle Nutzer zusammen (gefunden 2026-12-07, vierter Lauf)
+- **Severity:** Medium (abgeleitet, nicht provoziert)
+- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet)
+- **Class:** Plattform-Ratenlimit je IP auf serverseitig weitergeleitete Aufrufe (Klasse von BUG-14 und BUG-16)
+- **Sweep:** `grep -rnE "auth\.getClaims\(" src | grep -v test` → 2 Treffer (`session.ts:24`, `nutzer.ts:10`)
+- **Schritte:**
+  1. `session.ts:24` ruft bei jedem Request im Proxy `getClaims()` auf (Matcher `proxy.ts:18`). Ist das Token abgelaufen, wird es von der Server-IP aus erneuert.
+  2. Tokens laufen nach einer Stunde ab (`jwt_expiry = 3600`). Eine Anmeldewelle von bis zu 150 je 5 Minuten führt eine Stunde später zu mindestens 150 Refreshes je 5 Minuten.
+  3. Der Standard „Rate limit for token refreshes“ liegt bei 150 je 5 Minuten (lokal `supabase/config.toml:210`). Wird er erreicht, meldet Supabase 429. auth-js verwirft dann vermutlich die Sitzung, und das Mitglied ist abgemeldet. Dass auth-js so reagiert, ist nicht verifiziert.
+- **Lösung:** Die Grenze anheben, z. B. auf 450 je 5 Minuten, im Dev-Projekt plus eine `[user go-live]`-Aufgabe. Oder es als Entscheidung in `spec.md` festhalten.
+
+#### BUG-24: Die höhere Grenze für Token-Verifikationen erleichtert das Raten von OTP-Codes auf dem direkten Weg (gefunden 2026-12-07, vierter Lauf)
+- **Severity:** Medium (Sicherheit, abgeleitet; Entscheidung des Teams)
+- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet)
+- **Class:** Plattform-Grenze je IP angehoben, ohne Ausgleich auf dem direkten Weg
+- **Sweep:** none (Dashboard-Einstellung)
+- **Schritte:**
+  1. `POST /auth/v1/verify` mit E-Mail und 6-stelligem Code verlangt kein Captcha. Nur das Anfordern des Codes (`recover`, `otp`) ist durch Captcha geschützt.
+  2. Lokal gelten `otp_length = 6` und `otp_expiry = 3600` (`config.toml:241,243`).
+  3. Mit 150 statt 30 Versuchen je 5 Minuten sind pro IP und Lebensdauer eines Codes etwa 1800 statt 360 Versuche möglich. Ein verteilter Angriff wächst mit der Zahl der IPs. Über einen Recovery-Code wäre eine Kontoübernahme denkbar.
+- **Nicht verifiziert:** ob Supabase Fehlversuche je Code zählt.
+- **Lösung (eine davon):**
+  - Supabase → Authentication → Sign In / Providers → Email → „Email OTP Length“ auf 8 bis 10 setzen.
+  - Die Ablaufzeit verkürzen.
+  - Das Restrisiko wie bei AC-21 in `spec.md` festhalten.
+
+#### BUG-25: Token-Verifikation falsch zugeordnet: AC-12 statt AC-18 (gefunden 2026-12-07, vierter Lauf)
+- **Severity:** Low (Doku, Kette AC → Task → Test)
+- **Status:** Deferred
+- **Class:** Falsche AC-Zuordnung
+- **Sweep:** `grep -rn "token verifications" features docs | grep -c "AC-12"` → 3 Treffer (`design.md:230`, `tasks.md:68`, `tasks.md:69`)
+- **Schritte:** Passwort-Reset ist AC-18. AC-12 ist die POST-Regel.
+
+#### BUG-26: Veraltete Doku neben den geänderten Grenzwerten (gefunden 2026-12-07, vierter Lauf)
+- **Severity:** Low (Doku)
+- **Status:** Deferred
+- **Class:** Veraltete Doku neben geänderten Grenzwerten
+- **Sweep:** `grep -rn "Standardwerte lassen" features/PROJ-2-benutzerkonto-login` → 2 Treffer (`design.md:228`, `tasks.md:18`)
+- **Schritte:**
+  1. `design.md:228` sagt weiter „Standardwerte lassen“, direkt neben den angehobenen Grenzen (`:229-230`).
+  2. `docs/go-live-uebergabe.md:45` begründet T29 nur mit Bestätigungslinks, Passwort-Resets fehlen.
+  3. `tasks.md:60` sagt „T5 und T6 sind offen“, beide sind aber abgehakt.
+  4. `supabase/config.toml:212,214` (lokaler Stack) steht noch auf 30.
 
 ## Weitere Hinweise (kein Bug)
 - `design.md` nennt noch `/konto`, `/konto/export` und den Datendownload (AC-14 gestrichen). Der Kommentar in `konto.actions.ts:103` zum Profil-Trigger ist veraltet.
