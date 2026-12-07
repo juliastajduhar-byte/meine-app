@@ -49,8 +49,15 @@ type SupabaseServer = Awaited<ReturnType<typeof createClient>>
 
 /** EC-9: removes every file in the member's folder except the photo the profile uses now. */
 async function ordnerAufraeumen(supabase: SupabaseServer, nutzerId: string, behalten: string | null) {
-  const { data } = await supabase.storage.from(FOTO_BUCKET).list(nutzerId)
-  const weg = (data ?? []).map((d) => `${nutzerId}/${d.name}`).filter((pfad) => pfad !== behalten)
+  // list() returns at most `limit` entries (default 100): page through first, then delete (BUG-8).
+  const SEITE = 100
+  const pfade: string[] = []
+  for (let offset = 0; ; offset += SEITE) {
+    const { data } = await supabase.storage.from(FOTO_BUCKET).list(nutzerId, { limit: SEITE, offset })
+    pfade.push(...(data ?? []).map((d) => `${nutzerId}/${d.name}`))
+    if (!data || data.length < SEITE) break
+  }
+  const weg = pfade.filter((pfad) => pfad !== behalten)
   if (weg.length) await supabase.storage.from(FOTO_BUCKET).remove(weg)
 }
 

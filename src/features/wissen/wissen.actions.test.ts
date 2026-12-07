@@ -95,6 +95,20 @@ describe("beitragSpeichern mit Editor-Inhalt (AC-12, AC-14, EC-7)", () => {
     await expect(beitragSpeichern("b-1", leer, formular({ ...gueltig, text: "", inhalt: dokument([BILD]) }))).rejects.toThrow("REDIRECT:")
     expect(m.entfernen).toHaveBeenCalledWith(["u-1/alt.webp"])
   })
+
+  it("räumt auch ab der 101. Datei auf (BUG-8)", async () => {
+    // Like storage-js: without a limit only the first 100 entries come back.
+    const alle = Array.from({ length: 250 }, (_, i) => ({ name: `f${i}.webp` }))
+    m.liste.mockImplementation(async (_pfad: string, optionen?: { limit?: number; offset?: number }) => {
+      const ab = optionen?.offset ?? 0
+      return { data: alle.slice(ab, ab + (optionen?.limit ?? 100)), error: null }
+    })
+    m.antwort.mockReturnValue({ data: [{ id: "b-1", inhalt: JSON.parse(dokument([BILD])) }], error: null })
+    await expect(beitragSpeichern("b-1", leer, formular({ ...gueltig, text: "", inhalt: dokument([BILD]) }))).rejects.toThrow("REDIRECT:")
+    const geloescht = m.entfernen.mock.calls.flatMap(([pfade]) => pfade as string[])
+    expect(geloescht).toHaveLength(250)
+    expect(geloescht).toContain("u-1/f249.webp")
+  })
 })
 
 describe("beitragsbildHochladen (AC-14, AC-16, EC-6)", () => {
