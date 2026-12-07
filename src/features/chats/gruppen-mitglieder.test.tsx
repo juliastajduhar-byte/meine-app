@@ -43,6 +43,13 @@ describe("GruppenMitglieder (AC-25, AC-22, AC-31)", () => {
     expect(await liste.findByRole("alert")).toHaveTextContent("Das geht hier leider nicht.")
   })
 
+  it("meldet einen Verbindungsfehler statt abzustürzen (PROJ-2 BUG-9, Fehlerklasse)", async () => {
+    m.verwalter.mockRejectedValue(new TypeError("Failed to fetch"))
+    const dialog = zeigen(true)
+    await act(async () => fireEvent.click(dialog.getByRole("button", { name: "Zum Verwalter machen (Lisa Müller)" })))
+    expect(await dialog.findByText(/Keine Verbindung/)).toBeInTheDocument()
+  })
+
   it("bietet bei jeder anderen Person „Melden“ an, bei sich selbst nicht (AC-11, BUG-3)", () => {
     const onMelden = vi.fn()
     render(<GruppenMitglieder chatId="g1" teilnehmer={teilnehmer} ichId="u-1" ichBinVerwalter={false} offen onOffen={vi.fn()} onMelden={onMelden} />)

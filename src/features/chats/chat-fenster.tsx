@@ -4,6 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ArrowLeft, MoreHorizontal, UsersRound } from "lucide-react"
+import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -11,6 +12,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { VERBINDUNGSFEHLER, weiterwerfen } from "@/lib/server-aktion"
 import { cn } from "@/lib/utils"
 import { MitgliedLink } from "@/features/mitglieder/mitglied-link"
 import { aeltereLaden, alsGelesenMarkieren, gruppeVerlassen, nachrichtSenden, stummschalten } from "./chats.actions"
@@ -109,9 +111,15 @@ export function ChatFenster({
     const erste = alle[0]
     if (!erste) return
     starten(async () => {
-      const antwort = await aeltereLaden(chat.id, erste.id)
-      setAeltere((liste) => [...antwort.nachrichten, ...liste])
-      setWeitere(antwort.weitereAeltere)
+      try {
+        const antwort = await aeltereLaden(chat.id, erste.id)
+        setAeltere((liste) => [...antwort.nachrichten, ...liste])
+        setWeitere(antwort.weitereAeltere)
+      } catch (fehler) {
+        // A failed request keeps the history as it is and says so (PROJ-2 BUG-9 class).
+        weiterwerfen(fehler)
+        toast.error(VERBINDUNGSFEHLER)
+      }
     })
   }
 

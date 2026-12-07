@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { MitgliedLink } from "@/features/mitglieder/mitglied-link"
+import { sicherAufrufen } from "@/lib/server-aktion"
 import { zumVerwalterMachen } from "./chats.actions"
 import type { Teilnehmer } from "./chats.data"
 
@@ -36,7 +37,7 @@ export function GruppenMitglieder({
   function befoerdern(profilId: string) {
     setFehler(null)
     starten(async () => {
-      const antwort = await zumVerwalterMachen(chatId, profilId)
+      const antwort = await sicherAufrufen(() => zumVerwalterMachen(chatId, profilId))
       if (antwort.status === "fehler") setFehler(antwort.meldung ?? null)
       router.refresh()
     })

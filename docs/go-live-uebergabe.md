@@ -44,6 +44,10 @@ Nach jeder Änderung an den Variablen neu deployen, sonst gelten sie nicht.
 - *Authentication → Attack Protection*: CAPTCHA mit Turnstile, Secret Key aus seinem Cloudflare-Konto.
 - *Authentication → Rate Limits*: wie im Testprojekt (PROJ-2 T6); „Rate limit for sign ups and sign ins“ auf 150 je 5 Minuten (PROJ-2 AC-21, T27).
 
+## Prüfen am Live-Server
+
+- **Echte Nutzer-IP (PROJ-2 BUG-3):** Die App zählt Anfragen je IP mit dem *letzten* Eintrag von `X-Forwarded-For`, also dem, den Hostingers Proxy anhängt. Nach dem Deploy einmal anmelden und im Server-Log ansehen, welche IP ankommt. Steht dort die eigene IP, passt es. Steht dort eine Proxy-Adresse, zählt die Grenze alle Nutzer gemeinsam, und die Auswahl der IP in `clientIp()` (`src/features/konto/konto.actions.ts`) muss angepasst werden.
+
 ## Inhalte vor dem Start
 
 - **Impressum und Datenschutzerklärung:** Name, Anschrift und Kontakt des Studiengangsleiters, Hosting-Anbieter (Hostinger) mit Serverstandort und Aufsichtsbehörde eintragen. Danach den Beispieltext-Schalter `BEISPIELTEXT` in `src/features/rechtliches/rechtliches.content.ts` ausschalten. Die Texte sollte jemand mit Rechtskenntnis prüfen.

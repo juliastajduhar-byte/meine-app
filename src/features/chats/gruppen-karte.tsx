@@ -4,6 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { Briefcase, GraduationCap, Lock, MapPin, Star } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { sicherAufrufen } from "@/lib/server-aktion"
 import { cn } from "@/lib/utils"
 import { gruppeBeitreten } from "./chats.actions"
 import { KATEGORIE_NAMEN, knopfFuerGruppe, mitgliederText, type GruppeKurz } from "./chats.rules"
@@ -27,7 +28,7 @@ export function GruppenKarte({ gruppe, onHinweis }: { gruppe: GruppeKurz; onHinw
 
   function beitreten() {
     starten(async () => {
-      const antwort = await gruppeBeitreten(gruppe.id)
+      const antwort = await sicherAufrufen(() => gruppeBeitreten(gruppe.id))
       if (antwort?.meldung) onHinweis(antwort.meldung)
     })
   }
