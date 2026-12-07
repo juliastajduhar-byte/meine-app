@@ -1,6 +1,6 @@
 # QA-Testergebnisse – PROJ-9 Beiträge (früher Insights)
 
-**Getestet:** 2026-12-07 (Re-Verifikation; voriger Lauf 2026-12-07, vierte Re-Verifikation in `dded431`; davor 2026-11-17, 2026-11-19, 2026-11-22)
+**Getestet:** 2026-12-07 (Re-Verifikation; voriger Lauf 2026-12-07 (frühere Läufe desselben Tages))
 **App-URL:** Dev-Server dieses Repos auf http://localhost:3000 (`probe.kind: http`), einmal von der /qa-Session gestartet. Backend: Supabase-Testprojekt `xqaspevwojyqahjkuxty`.
 **Tester:** QA Engineer (KI). Ein unabhängiger `qa-engineer`-Lauf mit den Scopes Akzeptanz → Sicherheit → Regression, beschränkt auf den Diff, zusammengeführt von der /qa-Session. Die /qa-Session hat die Gegenprobe von BUG-24, zwei Abweichungen (BUG-27) und die Ursache von BUG-28 selbst nachgeprüft und den Production-Build gefahren.
 **Scope:** `re-verification` – `git diff --stat dded431..HEAD` (Usertesting-Runde 2026-12-07), Details im ersten Abschnitt
@@ -22,6 +22,72 @@
 > **Rahmen:**
 > - Insights liegt hinter dem Login. Es gibt keine Testkonten, und Turnstile blockt den Agenten. Eingeloggtes Laufzeitverhalten ist **NICHT VERIFIZIERT**.
 > - Belegt ist über Code, die Test-Suite, Messungen mit den echten Modulen (Skripte im Scratchpad der Session: `own/`, `lane/`; alt = `git show 0a2740e:…`, neu = HEAD; `wissen.data.ts` und SSR über eine eigene Vitest-Config mit gemocktem Supabase) und Proben als Besucher. Ein Teil der Lane-Skripte wurde vom System aus dem tmp-Ordner gelöscht, die Zahlen stammen aus diesem Lauf. `git status --short` zeigte danach keine Änderung durch die Prüfung.
+
+## Sechste Re-Verifikation 2026-12-07, Bug-Batch vor dem Start (Stand `ba548b2`)
+
+**Umfang:** `git diff 1babffa..HEAD`. Im Diff liegen diese Dateien aus PROJ-9 und aus dem geteilten Code:
+- `src/features/wissen/wissen.actions.ts`, nur `alleBilder` und `bilderAufraeumen` (Klasse von PROJ-2 BUG-8)
+- `beitrag-formular.tsx`, `beitrag-editor.tsx`, `beitrag-ansicht.tsx`
+- neu: `src/lib/server-aktion.ts`, `src/app/error.tsx`, `src/app/global-error.tsx`, `src/hooks/use-hydriert.ts`
+
+Keine Migrationen. Geprüft wurden der behobene BUG-3, seine Klasse und alles, was der Diff in `wissen.actions.ts` berührt.
+
+**Verifikation:** ein unabhängiger `qa-engineer`-Lauf (Akzeptanz, Sicherheit, Regression), zusammengeführt von der /qa-Session. Die /qa-Session hat BUG-29 im Code nachgeprüft. Die Proben liefen in einer Kopie im Scratchpad, die Wegwerf-Tests sind gelöscht.
+
+**Testsuite:** einmal vorab mit `npm test`, 86 Dateien und 525/525 grün. `npm run build`: EXIT 0.
+
+**Browser:** vom Team im Browser bestätigt (2026-12-07, nach den Fixes).
+
+### Behobener Bug
+- **BUG-3: Closed.**
+  - Sweep: Alle 12 `useActionState`-Formulare laufen über `abgesichert(…)`. Dazu kommen `error.tsx` und `global-error.tsx`.
+  - In PROJ-9 bleibt nur `void beitragsbilderVerwerfen()` (`beitrag-formular.tsx:57`) ohne Absicherung. Der Aufruf hängt an keiner Transition und bringt deshalb keine Seite zum Absturz.
+  - **Veröffentlichen und Speichern:** `beitrag-formular.tsx:39`. Der Test „behält bei einem Netzfehler den Beitrag …“ (`beitrag-formular.test.tsx:141`) schlägt mit dem Stand `1babffa` fehl und läuft auf HEAD grün.
+  - **Löschen und Bild-Upload:** Die Proben schlagen mit dem alten Code fehl und laufen auf HEAD grün. Im Repo gibt es dafür keinen Test, das ist eine Testlücke.
+  - `redirect()` und `notFound()` gehen weiterhin durch (`NEXT_`-Präfix, `server-aktion.ts:18-20`).
+  - Vor der Hydration rendert das SSR `action="javascript:throw …"`. Es gibt also kein natives GET.
+
+### Acceptance Criteria / Edge Cases
+- [x] **EC-5:** Bei einem Netzwerkfehler bleibt der Inhalt erhalten, ob beim Veröffentlichen, Speichern, Löschen oder Bild-Upload. Bei abgelaufener Sitzung ebenso: `curl` mit Action-Header ohne Cookie ergibt 307, wird die Weiterleitung verfolgt, 200 `{}`. Der Client fängt das ab, der Inhalt bleibt. Die Meldung ist allerdings falsch, siehe PROJ-2 BUG-17.
+- [x] **EC-1:**
+  - `unique (autor_id, client_id)` und Upsert mit `ignoreDuplicates` sind unverändert.
+  - Neu durch den Fix: Ein zweiter Versuch nach einem Transportfehler behält dieselbe Client-ID.
+- [x] **AC-4 bis AC-7:** Validierung, `revalidatePath` und `redirect` sowie `.eq('autor_id', nutzer.id)` sind unverändert. Der Diff dieser Datei betrifft nur `:33-56`.
+- [x] **AC-8:** Ohne Login antworten alle vier Routen mit 307, `/insights` und `/wissen` mit 308. Die Session-Prüfung steht in den Actions (`:73`, `:135`, `:159`).
+- [x] **AC-14 und EC-6 (Fehlerpfad Bild-Upload):** Die Meldung erscheint im Dialog, `onEingefuegt` wird nicht aufgerufen.
+- [x] **EC-7 (teilweise):** Seitenweises Auflisten ab der 101. Datei. Der Test ist mit `1babffa` rot und auf HEAD grün.
+  - [ ] BUG-29 (High): Ein fehlgeschlagener Lesezugriff löscht alle Bilder des Mitglieds.
+- [ ] BUG-30 (Medium): Die Fehlermeldung beim Löschen liegt hinter dem offenen Dialog.
+
+### Sicherheit
+- [x] **Auth-Bypass:** Routen mit 307/308. Actions über öffentliche Seiten liefern 200 `{}` ohne Wirkung.
+- [x] **Injection:** Die Validierung ist unverändert. `alleBilder` nimmt die `nutzerId` aus der Sitzung.
+- [x] **Secrets:** `git diff 1babffa..HEAD -- src | grep -E "^\+.*(process\.env|NEXT_PUBLIC|service_role|sb_secret)"` ergibt 0.
+- [x] **Zugangsdaten in der URL:** kein natives GET (SSR-Probe).
+- [ ] BUG-29: Datenverlust bei einem Lesefehler.
+- [!] NICHT VERIFIZIERT: Autorisierung mit zwei Konten. Es gibt kein Testkonto.
+- [!] NICHT VERIFIZIERT: Rate Limiting (nicht implementiert) und Security-Header (`/deploy`).
+
+### Regression
+- [x] Suite 525/525 grün. `wissen.actions.test.ts` und `beitrag-formular.test.tsx` einzeln mit HEAD: 27/27. Kein Feature hat den Status „Deployed“.
+
+### Nicht verifiziert
+- Eingeloggte Laufzeit beim Veröffentlichen, Speichern, Löschen und Upload sowie das echte Speichern in der Datenbank: Es gibt kein Testkonto. Das Team hat im Browser bestätigt, dass alles normal aussieht.
+- Echter Netzabbruch im Browser.
+- Weiterleitung einer Action durch den Proxy im Production-Build: nur gegen den Dev-Server geprüft.
+
+### Zusammenfassung (2026-12-07, sechster Lauf)
+- **Bugs:**
+  - Closed: BUG-3.
+  - Neu: BUG-29 (High), BUG-30 (Medium), BUG-31 (Low).
+  - Offen: 0 Critical, 1 High, 4 Medium, 18 Low.
+  - Open: 1 (BUG-29), Deferred: 22.
+- **Production Ready:** **NEIN.** BUG-29 (High, Datenverlust) ist offen. Der Fehler steckt schon vor `1babffa` im Code, liegt aber in der Funktion, die dieser Diff angefasst hat. Der Fix des Batches selbst (BUG-3) ist in Ordnung.
+- **Empfehlung:** Mit `/build PROJ-9` BUG-29 beheben: beim Fehler der Abfrage nichts löschen. Danach `/qa PROJ-9`. BUG-30 ist klein und passt in denselben Lauf.
+
+---
+
+> **Ab hier: Ergebnisse des Laufs vom 2026-12-07 (frühere Läufe desselben Tages).** Unverändert seit 2026-12-07 (frühere Läufe desselben Tages), in diesem Lauf nicht erneut ausgeführt, außer wo der Abschnitt oben einen Punkt neu bewertet. Ein `[x]` unten ist ein Beleg aus jenem Lauf.
 
 ## Fünfte Re-Verifikation 2026-12-07 (Usertesting-Runde: „Beiträge“, `/dashboard/beitraege`)
 
@@ -279,7 +345,7 @@ Keine neuen. Pfade und Namen sind in `wissen.actions.test.ts`, `wissen-ansichten
 
 #### BUG-3: Netzwerkfehler beim Veröffentlichen löscht den getippten Beitrag
 - **Severity:** Medium (gleiche app-weite Klasse wie PROJ-2 BUG-9 und PROJ-4 BUG-3)
-- **Status:** Deferred (Entscheidung des Teams). Unverändert seit 2026-11-17.
+- **Status:** Closed (2026-12-07, re-verifiziert: `abgesichert` beim Veröffentlichen/Speichern (Test rot→grün), Löschen und Bild-Upload (Proben))
 - **Class:** Transportfehler von Server Actions nicht abgefangen, keine Fehlergrenze
 - **Sweep:** `grep -rln "useActionState" src | grep -v test | wc -l` → 12 Dateien; `find src/app -name error.tsx` → 0
 - **Schritte:** Beitrag schreiben, Netz trennen, „Veröffentlichen“. Erwartet (EC-5): Meldung, Text bleibt. Tatsächlich laut Code: Fehlergrenze greift, Editor-Inhalt ist weg.
@@ -504,6 +570,37 @@ Keine neuen. Pfade und Namen sind in `wissen.actions.test.ts`, `wissen-ansichten
   3. Erwartet: normale Seitengröße. Tatsächlich laut Messung: rund 2 MB HTML je solchem Beitrag.
   - Zur Laufzeit nicht ausgeführt (kein Konto). Die Obergrenze N ist das Body-Limit des Gateways, nicht verifiziert.
 - **Hinweis für den Fix:** `titel` beim Lesen ebenso trimmen und kürzen; dazu ein Data-Test, dessen Eingabe nach `trim()` noch zu lang ist (der Slice für `text` ist bisher ungetestet).
+
+#### BUG-29: Ein fehlgeschlagener Lesezugriff beim Aufräumen löscht alle Bilder des Mitglieds (gefunden 2026-12-07, Bug-Batch)
+- **Severity:** High (Datenverlust: Bilder längst gespeicherter Beiträge verschwinden, die Speicher-Action meldet trotzdem Erfolg)
+- **Status:** Open
+- **Class:** Aufräumen leitet „noch genutzt“ aus einer Abfrage ab, deren Fehler nicht geprüft wird
+- **Sweep:** `grep -rnE "new Set\(\([a-z]+ \?\? \[\]\)" src | grep -v '\.test\.'` → 1 Treffer (`src/features/wissen/wissen.actions.ts:54`). `profil.actions.ts:51` ist nicht betroffen, weil dort `behalten` übergeben wird.
+- **Schritte:**
+  1. Ein Mitglied speichert oder löscht einen Beitrag. Danach ruft die Action `bilderAufraeumen` auf (`:123`, `:142`, `:193`).
+  2. Die Abfrage `select('inhalt')` schlägt fehl, z. B. wegen eines Timeouts. Ihr `error` wird verworfen (`:49-51`), `beitraege` ist dann `null`.
+  3. `genutzt` ist leer (`:54`), also löscht `remove` jede Datei im Ordner des Mitglieds (`:55-56`).
+  4. Erwartet: Ohne gesicherte Liste der genutzten Bilder wird nichts gelöscht.
+- **Beleg:** Wegwerf-Probe auf Basis von `wissen.actions.test.ts`: Das Update klappt, die zweite Antwort liefert `{data:null, error:{message:"timeout"}}`. Danach wird `remove(["u-1/genutzt-in-b2.webp","u-1/genutzt-in-b3.webp"])` aufgerufen. Die /qa-Session hat den Code nachgeprüft. Die Stelle bestand schon im Stand `1babffa` (`:37-45`).
+
+#### BUG-30: Fehlermeldung beim Löschen liegt hinter dem offenen Dialog (gefunden 2026-12-07, Bug-Batch)
+- **Severity:** Medium (Barrierefreiheit: `role="alert"` wird nicht vorgelesen; Heuristik 1)
+- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet)
+- **Class:** Fehlermeldung einer Dialog-Aktion außerhalb des modalen Dialogs
+- **Sweep:** Dateien mit `AlertDialogContent` und `art="fehler"` → 6 Kandidaten.
+  - Richtig gelöst: `chat-loeschen-dialog.tsx:51` und `gruppe-loeschen-dialog.tsx:48`.
+  - Betroffen: `beitrag-ansicht.tsx:82`, vermutlich auch `konto-einstellungen.tsx:28` (PROJ-2, nicht geprüft).
+- **Schritte:**
+  1. Einen eigenen Beitrag löschen, während die Verbindung abbricht oder der Server einen Fehler meldet.
+  2. Der Dialog bleibt offen. Die Meldung steht im Footer der Seite (`:82`), in einem `aria-hidden`-Teilbaum hinter dem Overlay.
+- **Beleg:** Wegwerf-Probe: `alertdialog` offen = true, Meldung im Dialog = false, Vorfahr mit `aria-hidden` = true.
+
+#### BUG-31: Löschen nach verlorener Antwort meldet „Diesen Beitrag kannst nur du löschen“ (gefunden 2026-12-07, Bug-Batch)
+- **Severity:** Low
+- **Status:** Deferred
+- **Class:** Wiederholung einer schon ausgeführten Aktion bekommt einen falschen Fehlertext
+- **Sweep:** none
+- **Schritte:** Beim Löschen geht nur die Antwort verloren, der Beitrag ist aber gelöscht. Wer es noch einmal versucht, bekommt „Diesen Beitrag kannst nur du löschen …“ (`wissen.actions.ts:141`).
 
 ## Zusammenfassung (Lauf 2026-12-07, vierte Re-Verifikation in `dded431`; davor 2026-11-17, 2026-11-19, 2026-11-22)
 - **Acceptance Criteria:** 20 AC und 8 EC.
