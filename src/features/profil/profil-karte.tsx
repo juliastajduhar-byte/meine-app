@@ -45,7 +45,7 @@ export function ProfilKarte({
         <dl className="grid gap-2 text-sm">
           {profil.beruf && (
             <div>
-              <dt className="sr-only">Beruf / Firma</dt>
+              <dt className="sr-only">Beruf und Unternehmen</dt>
               <dd>
                 {profil.beruf}
                 {privat("beruf")}

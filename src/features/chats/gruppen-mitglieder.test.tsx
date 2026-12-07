@@ -29,7 +29,7 @@ describe("GruppenMitglieder (AC-25, AC-22, AC-31)", () => {
     expect(eintraege.map((e) => e.textContent)).toEqual([expect.stringContaining("Tom Kurz"), expect.stringContaining("Lea Weber"), expect.stringContaining("Lisa Müller")])
     expect(within(eintraege[0]!).getByText("Verwalter")).toBeInTheDocument()
     expect(within(eintraege[1]!).getByText("(du)")).toBeInTheDocument()
-    expect(liste.getByRole("button", { name: /Lisa Müller/ })).toHaveAttribute("title", "Profil von Lisa Müller")
+    expect(liste.getByRole("button", { name: /Lisa Müller/ })).toHaveAttribute("title", "Profil von Lisa Müller ansehen")
     expect(liste.queryByRole("button", { name: /Zum Verwalter machen/ })).toBeNull()
   })
 

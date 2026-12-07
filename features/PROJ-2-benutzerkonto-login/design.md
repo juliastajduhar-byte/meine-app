@@ -298,3 +298,6 @@ Alle `now`-Werte gehören zum Dev-Projekt. Das Prod-Projekt bekommt dieselben Ei
   - Prüfung der Projekt-Adresse (ohne Pfad)
   - Ablehnungs-Codes von Supabase stehen im Server-Protokoll
 - **Konto-Seite → „Mein Profil“ (2026-11-13, durch PROJ-3):** Die Seite liegt jetzt unter `/profil`, `/konto` leitet dorthin weiter. `STANDARD_ZIEL` ist `/profil`. Abmelden kommt aus `src/lib/supabase/abmelden.ts`.
+
+## Änderung 2026-12-07: „Konto löschen" als Textlink (AC-20)
+In `KontoEinstellungen` bleibt nur die graue Kachel „Abmelden" (volle Breite). Darunter ein kleiner Textbutton „Konto löschen" (Link-Stil, gedämpfte Farbe) mit dem Satz „Löscht dein Konto und alle Daten sofort." Er öffnet dieselbe Rückfrage wie bisher; die rote Kachel entfällt.

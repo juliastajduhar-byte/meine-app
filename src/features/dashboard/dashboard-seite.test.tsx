@@ -6,7 +6,6 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
 const m = vi.hoisted(() => ({ beitraegeFehler: false }))
 vi.mock("@/features/chats/chats.data", () => ({
   chatKennzahlen: async () => ({ aktiveChats: 3, gruppenchats: 2, mitglieder: 41 }),
-  meineChats: async () => [],
 }))
 vi.mock("@/features/wissen/wissen.data", () => ({
   neuesteBeitraege: async () => [],
@@ -43,10 +42,15 @@ describe("DashboardSeite", () => {
     expect(screen.queryByText("Aktive Chats")).toBeNull()
   })
 
-  it("zeigt Lade-Platzhalter, solange Chats und Beiträge laden (AC-7)", () => {
+  it("zeigt einen Lade-Platzhalter, solange die Beiträge laden (AC-7)", () => {
     render(<DashboardSeite profil={{ vorname: "Lea", vollstaendig: true }} />)
-    expect(screen.getByRole("status", { name: "Chats werden geladen …" })).toBeInTheDocument()
     expect(screen.getByRole("status", { name: "Beiträge werden geladen …" })).toBeInTheDocument()
+  })
+
+  it("zeigt keine Vorschau der ungelesenen Chats mehr (AC-19)", () => {
+    render(<DashboardSeite profil={{ vorname: "Lea", vollstaendig: true }} />)
+    expect(screen.queryByRole("status", { name: "Chats werden geladen …" })).toBeNull()
+    expect(screen.queryByText(/ungelesen/i)).toBeNull()
   })
 
   it("lädt die echte Zahl jeder Kachel ohne Demo-Kennzeichnung (AC-17)", async () => {

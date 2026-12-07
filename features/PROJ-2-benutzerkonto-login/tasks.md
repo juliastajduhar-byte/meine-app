@@ -59,3 +59,6 @@
 - **Nicht umgesetzt:** EC-5 (Nachrichten gelöschter Konten) kommt mit PROJ-7 bis PROJ-9.
 - **`[user]`-Aufgaben:** T5 und T6 sind offen und werden in Level 1 übergeben. T7–T12 hat das Team als erledigt gemeldet. Ob sie wirken, zeigt T22.
 - Während `/build` läuft jede `[P]`-Aufgabe des aktiven Levels in einem eigenen Subagenten mit isoliertem Worktree. Der Hauptagent integriert, prüft gegen die AC-IDs des Levels und hakt die Kästchen ab.
+
+## Änderung 2026-12-07
+- [x] T-U1  „Konto löschen" als dezenter Textlink unter „Abmelden" + Test  · files: src/features/konto/konto-einstellungen.tsx, src/features/konto/konto-einstellungen.test.tsx  · → AC-20, AC-13

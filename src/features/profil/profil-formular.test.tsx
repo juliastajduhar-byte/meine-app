@@ -41,6 +41,9 @@ describe("ProfilFormular", () => {
     }
     // PROJ-4 AC-22: the year studies began.
     expect(screen.getByLabelText(/^Jahrgang \(Studienbeginn\)/)).toHaveAttribute("placeholder", "z. B. 2024")
+    // AC-31, AC-32
+    expect(screen.getByLabelText(/^Jahrgang \(Studienbeginn\)/)).toHaveAccessibleDescription("Das Jahr, in dem du dein Studium begonnen hast.")
+    expect(screen.getByRole("textbox", { name: /^Beruf und Unternehmen/ })).toHaveAttribute("placeholder", "z. B. Social Media Managerin bei Agentur X")
     expect(screen.getByRole("radiogroup")).toHaveAttribute("aria-required", "true")
     expect(screen.getByLabelText(/^Vorname/)).toHaveAttribute("placeholder", "z. B. Lea")
   })
@@ -147,7 +150,7 @@ describe("Usertesting 2026-12-07 (PROJ-4 AC-24, AC-26, AC-27, AC-29, AC-30)", ()
     expect(linkedin).toHaveAccessibleDescription(vorher ? "Sichtbar für alle eingeloggten Mitglieder" : "Nur für dich sichtbar")
     fireEvent.click(linkedin)
     expect(linkedin).toHaveAccessibleDescription(vorher ? "Nur für dich sichtbar" : "Sichtbar für alle eingeloggten Mitglieder")
-    expect(screen.getByRole("switch", { name: "Beruf/Firma zeigen" })).toHaveAccessibleDescription(/sichtbar/i)
+    expect(screen.getByRole("switch", { name: "Beruf und Unternehmen zeigen" })).toHaveAccessibleDescription(/sichtbar/i)
   })
 
   it("heißt beim ersten Anlegen „Später ausfüllen“ und führt zur Übersicht (AC-24)", () => {

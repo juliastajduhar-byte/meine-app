@@ -45,3 +45,6 @@ T1–T9 wurden gebaut (Commits 6e3105c, d634013, 822f594). T1, T4 und T5 bleiben
 
 ### Stufe D
 - [ ] T21  Browser-Prüfung (mit PROJ-3 T19): Kacheln klickbar per Maus und Tastatur, gestapelt auf 360 px, Zahlen erscheinen  · files: —  · → AC-1, AC-16 bis AC-18
+
+## Änderung 2026-12-07
+- [x] T22  Chat-Vorschau von der Übersicht entfernen + Tests  · files: src/features/dashboard/dashboard-seite.tsx, src/features/dashboard/dashboard-seite.test.tsx, src/features/dashboard/chat-vorschau.tsx, src/features/dashboard/chat-vorschau.test.tsx  · → AC-19

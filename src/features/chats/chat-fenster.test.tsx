@@ -149,7 +149,7 @@ describe("ChatFenster", () => {
   it("öffnet im Einzelchat per Klick auf Name oder Bild das Profil (AC-31)", async () => {
     m.profil.mockResolvedValue({ id: "u-2", vorname: "Lisa", nachname: "Müller", studiengang: "MMK", anfangsjahr: 2023, stadt: null, beruf: "Agentur", kurzvorstellung: null, interessen: [], linkedin: null, fotoAdresse: null })
     zeige()
-    expect(screen.getByRole("button", { name: "Profil von Lisa Müller" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Profil von Lisa Müller ansehen" })).toBeInTheDocument()
     await act(async () => fireEvent.click(within(screen.getByRole("heading", { level: 1 })).getByRole("button", { name: "Lisa Müller" })))
     expect(m.profil).toHaveBeenCalledWith("u-2")
     expect(await screen.findByRole("dialog", { name: "Profil von Lisa Müller" })).toHaveTextContent("Agentur")

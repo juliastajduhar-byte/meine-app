@@ -39,7 +39,7 @@ describe("GruppenVerwaltung", () => {
 
   it("nimmt Anfragen an oder lehnt sie ab; der Name öffnet das Profil (AC-20, AC-31, EC-11)", async () => {
     const sheet = await oeffnen()
-    expect(sheet.getByRole("button", { name: "Lukas Brandt" })).toHaveAttribute("title", "Profil von Lukas Brandt")
+    expect(sheet.getByRole("button", { name: "Lukas Brandt" })).toHaveAttribute("title", "Profil von Lukas Brandt ansehen")
     await act(async () => fireEvent.click(sheet.getByRole("button", { name: "Annehmen (Lukas Brandt)" })))
     await waitFor(() => expect(m.beantworten).toHaveBeenCalledWith("g1", "u-3", true))
     await act(async () => fireEvent.click(sheet.getByRole("button", { name: "Ablehnen (Lukas Brandt)" })))

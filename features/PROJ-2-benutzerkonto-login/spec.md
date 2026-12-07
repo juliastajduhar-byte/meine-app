@@ -41,6 +41,7 @@
 - [ ] **AC-17** — Angenommen jemand hat sich registriert, aber die Adresse noch nicht bestätigt, wenn er sich mit E-Mail und Passwort anmeldet, dann wird er nicht eingeloggt, sieht den Hinweis, die Mail zu bestätigen, und kann den Bestätigungslink erneut anfordern
 - [ ] **AC-18** — Angenommen ein Mitglied hat sein Passwort vergessen, wenn es auf „Passwort vergessen" seine E-Mail eingibt, dann erhält es eine Mail mit einem Link; über diesen Link setzt es ein neues Passwort (mindestens 8 Zeichen) und kann sich damit anmelden; das alte Passwort gilt danach nicht mehr
 - [ ] **AC-19** — Angenommen ein Besucher füllt ein Passwortfeld aus, wenn er tippt, dann ist die Eingabe verdeckt, er kann sie über „Passwort anzeigen" sichtbar machen, und der Passwort-Manager des Browsers kann das Feld ausfüllen und speichern
+- [ ] **AC-20** — Angenommen ein Mitglied ist auf „Mein Profil", wenn es die Konto-Einstellungen sieht, dann ist „Abmelden" die sichtbare Kachel und „Konto löschen" nur ein dezenter Textlink darunter; der Link öffnet dieselbe Rückfrage wie bisher (AC-13)
 
 ## Edge Cases
 - **EC-1** — Angenommen ein Nutzer fordert zweimal schnell einen Bestätigungs- oder Passwort-Link an, wenn beide Mails ankommen, dann ist nur der neueste Link gültig
@@ -76,3 +77,4 @@
 | Keine Domain-Beschränkung, keine Freischaltung | Nur Studis und Alumni bekommen den Link zur Website | 2026-11-13 |
 | Missbrauchsschutz (AC-8 bis AC-11) gilt jetzt auch für Passwort-Anmeldung und Passwort vergessen | Eine Passwort-Anmeldung ohne Begrenzung lässt sich durch Raten knacken | 2026-11-13 |
 | „Meine Daten herunterladen" entfällt (AC-14 gestrichen) | Vom Team so entschieden. Das Recht auf Auskunft und Datenkopie (Art. 15, 20 DSGVO) bleibt bestehen und wird auf Anfrage per E-Mail innerhalb eines Monats erfüllt | 2026-11-16 |
+| „Konto löschen" als Textlink statt roter Kachel (AC-20) | Usertesting: die Funktion war zu prominent | 2026-12-07 |

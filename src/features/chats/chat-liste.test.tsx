@@ -27,6 +27,17 @@ describe("ChatListe", () => {
     expect(liste.getByRole("link", { name: /MMK Jahrgang 2023/ })).toHaveTextContent("Du: Wer ist dabei?")
   })
 
+  it("findet Unterhaltungen unabhängig von Groß- und Kleinschreibung (AC-41)", () => {
+    m.finden.mockResolvedValue([])
+    render(<ChatListe chats={chats} />)
+    const liste = () => within(screen.getByRole("list", { name: "Deine Unterhaltungen" }))
+    for (const eingabe of ["lisa", "Lisa", "LISA"]) {
+      fireEvent.change(screen.getByRole("searchbox"), { target: { value: eingabe } })
+      expect(liste().getByRole("link", { name: /Lisa Müller/ })).toBeInTheDocument()
+      expect(liste().queryByRole("link", { name: /MMK Jahrgang/ })).toBeNull()
+    }
+  })
+
   it("zeigt ohne Chats einen Leer-Hinweis", () => {
     render(<ChatListe chats={[]} />)
     expect(screen.getByRole("link", { name: "Mitglieder finden" })).toHaveAttribute("href", "/dashboard/mitglieder")

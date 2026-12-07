@@ -19,8 +19,9 @@ function initialenVon(name: string) {
     .toUpperCase()
 }
 
-// PROJ-7 AC-31, EC-15, EC-16: a name and/or photo that opens the member's profile. The profile is only
-// loaded on click. Without an id ("Ehemaliges Mitglied") it is plain text.
+// PROJ-7 AC-31, AC-40, EC-15, EC-16: a name and/or photo that opens the member's profile – hover and focus
+// underline the name and ring the photo. The profile is only loaded on click. Without an id
+// ("Ehemaliges Mitglied") it is plain text.
 export function MitgliedLink({
   person,
   ichId,
@@ -38,8 +39,17 @@ export function MitgliedLink({
 
   const inhalt = (
     <>
-      {anzeige !== "name" && <ProfilAvatar fotoAdresse={person.fotoAdresse} initialen={initialenVon(person.name)} name="" />}
-      {anzeige !== "bild" && <span className="truncate">{person.name}</span>}
+      {anzeige !== "name" && (
+        <ProfilAvatar
+          fotoAdresse={person.fotoAdresse}
+          initialen={initialenVon(person.name)}
+          name=""
+          className="ring-offset-2 ring-offset-background transition-shadow group-hover:ring-2 group-hover:ring-primary group-focus-visible:ring-2 group-focus-visible:ring-primary"
+        />
+      )}
+      {anzeige !== "bild" && (
+        <span className="truncate underline-offset-2 group-hover:underline group-focus-visible:underline">{person.name}</span>
+      )}
     </>
   )
 
@@ -62,9 +72,9 @@ export function MitgliedLink({
         onClick={oeffnen}
         disabled={laedt}
         aria-busy={laedt}
-        title={`Profil von ${person.name}`}
+        title={`Profil von ${person.name} ansehen`}
         className={cn(
-          "inline-flex min-w-0 items-center gap-2 rounded-full text-left hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-70",
+          "group inline-flex min-w-0 cursor-pointer items-center gap-2 rounded-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-70",
           className
         )}
       >

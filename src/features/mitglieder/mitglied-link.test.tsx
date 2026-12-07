@@ -33,9 +33,18 @@ describe("MitgliedLink (PROJ-7 AC-31)", () => {
     expect(screen.getByRole("button", { name: "Nachricht schreiben" })).toBeInTheDocument()
   })
 
+  it("zeigt bei Hover und Fokus, dass Name und Bild zum Profil führen (AC-40)", () => {
+    render(<MitgliedLink person={{ id: "u-2", name: "Lisa Müller", fotoAdresse: null }} ichId="u-1" />)
+    const knopf = screen.getByRole("button", { name: /Lisa Müller/ })
+    expect(knopf).toHaveAttribute("title", "Profil von Lisa Müller ansehen")
+    expect(knopf).toHaveClass("group", "cursor-pointer")
+    expect(screen.getByText("Lisa Müller")).toHaveClass("group-hover:underline", "group-focus-visible:underline")
+    expect(knopf.querySelector(".group-hover\\:ring-primary")).not.toBeNull()
+  })
+
   it("benennt einen Knopf nur mit Bild für Screenreader", () => {
     render(<MitgliedLink person={{ id: "u-2", name: "Lisa Müller", fotoAdresse: null }} ichId="u-1" anzeige="bild" />)
-    expect(screen.getByRole("button", { name: "Profil von Lisa Müller" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Profil von Lisa Müller ansehen" })).toBeInTheDocument()
   })
 
   it("zeigt beim eigenen Profil keinen Knopf „Nachricht schreiben“ (EC-16)", async () => {

@@ -48,6 +48,13 @@ describe("KontoEinstellungen", () => {
     expect(m.kontoLoeschenAktion).not.toHaveBeenCalled()
   })
 
+  it("zeigt „Konto löschen“ nur als dezenten Textlink, nicht als Kachel (AC-20)", () => {
+    render(<KontoEinstellungen />)
+    expect(screen.queryByRole("heading", { name: "Konto löschen" })).toBeNull()
+    expect(screen.getByRole("button", { name: "Konto löschen" }).closest("section")).toBeNull()
+    expect(document.querySelector(".bg-primary")).toBeNull()
+  })
+
   it("zeigt „Abmelden“ nicht auf einer schwarzen Fläche (Design-Guide)", () => {
     render(<KontoEinstellungen />)
     const bereich = screen.getByRole("heading", { name: "Abmelden" }).closest("section")

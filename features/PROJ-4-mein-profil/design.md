@@ -192,3 +192,8 @@ Keine neuen Daten, keine Migration, keine neuen Zugriffsregeln. Die Spalte `stad
 |----------|-----------|------------------------|-----------|------|
 | „Neu oder nicht" entscheidet der Server beim Speichern anhand des gespeicherten Profils | Kein manipulierbares Formularfeld, eine Abfrage mehr | Verstecktes Feld `neu` | Eine zusätzliche Leseabfrage pro Speichern | 2026-12-07 |
 | Spalte `stadt` bleibt, nur Texte ändern sich | Keine Migration für eine reine Umbenennung | Spalte umbenennen | Code-Name und Text weichen voneinander ab | 2026-12-07 |
+
+## Anpassung 2026-12-07 (nach dem Bau): ohne graue Fläche, Jahrgang-Hinweis, „Beruf und Unternehmen" (AC-26 angepasst, AC-31, AC-32)
+- Der Abschnitt „Damit dich die Richtigen finden" verliert Fläche und weiße Felder: oben eine dünne Trennlinie (`border-t`), dann Überschrift, Einleitung und die drei Felder mit grauem Grund wie im Rest des Formulars. Nutzen-Sätze bleiben.
+- Jahrgang-Hinweis: „Das Jahr, in dem du dein Studium begonnen hast."
+- Feld-Beschriftung „Beruf und Unternehmen", Schalter „Beruf und Unternehmen zeigen"; Profilkarte und Datenschutzerklärung gleich. Spalte `beruf` bleibt.

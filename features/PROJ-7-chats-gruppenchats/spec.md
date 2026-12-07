@@ -67,6 +67,8 @@
 - [ ] **AC-37** — Angenommen ein Mitglied hat den Hinweis nicht bestätigt, wenn es über die Schnittstelle Chats lesen, Nachrichten senden, einen Chat öffnen oder einer Gruppe beitreten will, dann wird das serverseitig abgelehnt
 - [ ] **AC-38** — Angenommen der Hinweis ist bestätigt, wenn ein Mitglied in einem Chat schreibt, dann steht über dem Eingabefeld dauerhaft ein kurzer Hinweis „Nicht Ende-zu-Ende verschlüsselt – teil hier keine sensiblen Daten."
 - [ ] **AC-39** — Angenommen ein Mitglied öffnet „Chats", wenn die Seite angezeigt wird, dann gibt es kein Plus-Symbol; einen neuen Chat beginnt es über das Suchfeld (Platzhalter „Name eingeben, um einen Chat zu starten …", wie AC-15) oder über „Nachricht schreiben" im Mitgliederverzeichnis
+- [ ] **AC-40** — Angenommen ein Mitglied zeigt mit der Maus auf den Namen oder das Profilbild einer Person im Chat (Kopfzeile, Nachrichten, Teilnehmerliste), wenn es darüberfährt oder per Tastatur dorthin springt, dann wird der Name unterstrichen, das Bild bekommt einen roten Ring, der Zeiger wird zur Hand und ein Tooltip sagt „Profil von … ansehen"
+- [ ] **AC-41** — Angenommen ein Mitglied sucht in den Chats nach einem Namen, wenn es „lea", „Lea" oder „LEA" eingibt, dann findet es jeweils dieselben Unterhaltungen und Mitglieder (Groß- und Kleinschreibung egal)
 
 ## Edge Cases
 - **EC-1** — Angenommen das Netzwerk fällt beim Senden aus, wenn das Mitglied sendet, dann steht „Nicht gesendet – erneut versuchen" an der Nachricht und der Text geht nicht verloren
@@ -125,3 +127,4 @@
 | Einzelchats lassen sich löschen – nur für die eigene Seite, über das Chat-Menü mit Rückfrage (AC-32, AC-33); haben beide gelöscht, verschwindet der Chat ganz (AC-34) | Vom Team gewählt; niemand verliert ungefragt den Verlauf der anderen Person | 2026-11-17 |
 | Vor dem ersten Chat einmal pro Konto ein Hinweis zur fehlenden Ende-zu-Ende-Verschlüsselung und zu sensiblen Daten, ohne Bestätigung keine Chat-Funktion (AC-35 bis AC-38) | Vom Team gewünscht; Transparenz (Art. 13 DSGVO) und Schutz vor dem Teilen sensibler Daten | 2026-11-17 |
 | Plus-Symbol „Neuer Chat" entfernt, die Suche sagt selbst, dass man darüber Chats startet (AC-39) | Usertesting 2026-12-07: das Symbol sprang nur ins Suchfeld und wurde nicht verstanden; das Team will es nicht mit einer eigenen Funktion ersetzen | 2026-12-07 |
+| Hover-Effekt und Tooltip an Namen und Bildern (AC-40); Suche unabhängig von Groß-/Kleinschreibung festgeschrieben (AC-41) | Usertesting: nicht klar, dass man zum Profil kommt | 2026-12-07 |

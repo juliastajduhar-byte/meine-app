@@ -256,15 +256,12 @@ export function ProfilFormular({
         {textfeld("anfangsjahr", "Jahrgang (Studienbeginn)", "z. B. 2024", {
           pflicht: true,
           inputMode: "numeric",
-          hinweis: "Noch im Studium? Dann dein voraussichtliches Jahr.",
+          hinweis: "Das Jahr, in dem du dein Studium begonnen hast.",
         })}
       </div>
 
-      {/* AC-26, AC-27: the voluntary details that help the right people find you, set apart. Fields turn white on the grey. */}
-      <section
-        aria-labelledby="freiwillig-titel"
-        className="grid gap-5 rounded-lg bg-muted p-5 md:p-6 [&_input]:bg-background [&_textarea]:bg-background"
-      >
+      {/* AC-26, AC-27: the voluntary details that help the right people find you, set apart by a heading and a rule. */}
+      <section aria-labelledby="freiwillig-titel" className="grid gap-5 border-t border-border pt-6">
         <div className="grid gap-1">
           <h2 id="freiwillig-titel" className="text-lg font-semibold">
             Damit dich die Richtigen finden <span className="text-sm font-normal text-muted-foreground">· freiwillig</span>
@@ -317,8 +314,8 @@ export function ProfilFormular({
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-2">
         <div className="grid content-start gap-2">
-          {textfeld("beruf", "Beruf / Firma", "z. B. Social Media Managerin bei Agentur X", { autoComplete: "organization-title" })}
-          {sichtbar("berufSichtbar", "Beruf/Firma zeigen")}
+          {textfeld("beruf", "Beruf und Unternehmen", "z. B. Social Media Managerin bei Agentur X", { autoComplete: "organization-title" })}
+          {sichtbar("berufSichtbar", "Beruf und Unternehmen zeigen")}
         </div>
         <div className="grid content-start gap-2">
           {textfeld("linkedin", "LinkedIn", "z. B. https://www.linkedin.com/in/lea-weber", { inputMode: "url" })}

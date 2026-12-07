@@ -4,11 +4,9 @@ import { Kachel } from "@/components/kachel"
 import { PfeilPunkt } from "@/components/pfeil-punkt"
 import { LadeZustand, Seitenkopf } from "@/components/seitenmuster"
 import { Button } from "@/components/ui/button"
-import { meineChats } from "@/features/chats/chats.data"
 import { neuesteBeitraege } from "@/features/wissen/wissen.data"
 import { BeitragsVorschau } from "./beitrags-vorschau"
 import { BereichFehlergrenze } from "./bereich-fehlergrenze"
-import { ChatVorschau } from "./chat-vorschau"
 import { kachelZahl, type ProfilUebersicht } from "./dashboard.data"
 import { begruessung, zahlzeile, type Bereich } from "./dashboard.rules"
 import { EinstiegsKacheln } from "./einstiegs-kacheln"
@@ -48,13 +46,7 @@ export function DashboardSeite({ profil }: { profil: ProfilUebersicht }) {
         </Kachel>
       )}
 
-      {/* AC-15: the open chats, loading and failing on their own. */}
-      <BereichFehlergrenze>
-        <React.Suspense fallback={<LadeZustand zeilen={3} beschriftung="Chats werden geladen …" />}>
-          <ChatVorschauLaden />
-        </React.Suspense>
-      </BereichFehlergrenze>
-
+      {/* AC-19: no chat preview – the Chats tile leads there. */}
       {/* AC-16: the newest posts, loading and failing on their own. */}
       <BereichFehlergrenze>
         <React.Suspense fallback={<LadeZustand zeilen={3} beschriftung="Beiträge werden geladen …" />}>
@@ -76,10 +68,6 @@ function KachelZahl({ bereich }: { bereich: Bereich }) {
 export async function KachelZahlLaden({ bereich }: { bereich: Bereich }) {
   const zahl = await kachelZahl(bereich)
   return zahl === null ? null : <>{zahlzeile(bereich, zahl)}</>
-}
-
-export async function ChatVorschauLaden() {
-  return <ChatVorschau chats={await meineChats()} jetzt={new Date()} />
 }
 
 export async function BeitragsVorschauLaden() {

@@ -50,3 +50,4 @@
 
 ### Stufe 3 — Prüfen
 - [ ] T19  `npm run check`; Browser (ausgeloggt) und eingeloggte Prüfung durch das Team: erster Login → Schritt-Zeile → Speichern → Übersicht; Interessen per Button; Schalter-Texte  · files: —  · → AC-24 bis AC-30, EC-10
+- [x] T20  Abschnitt ohne graue Fläche, Jahrgang-Hinweis, „Beruf und Unternehmen" in Formular, Karte, Datenschutz + Tests  · files: src/features/profil/profil-formular.tsx, src/features/profil/profil-formular.test.tsx, src/features/profil/profil-karte.tsx, src/features/rechtliches/datenschutz.tsx  · → AC-26, AC-31, AC-32

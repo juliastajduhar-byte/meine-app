@@ -90,3 +90,4 @@
 ## Änderung 2026-12-07: Plus-Symbol entfällt
 
 - [x] T-P1  Button „Neuer Chat" entfernen, Platzhalter der Suche ändern + Test  · files: src/features/chats/chat-liste.tsx, src/features/chats/chat-liste.test.tsx  · → AC-39
+- [x] T-P2  Hover/Fokus-Effekt und Tooltip in `MitgliedLink`; Test für die Suche mit „lea/Lea/LEA"  · files: src/features/mitglieder/mitglied-link.tsx, src/features/mitglieder/mitglied-link.test.tsx, src/features/chats/chat-liste.test.tsx  · → AC-40, AC-41

@@ -152,3 +152,6 @@ Code: 4 Dateien geändert, 1 Komponente ersetzt (+ Test). Migrationen, Tabellen,
 | Fehler einer Zahl still abfangen statt Fehlergrenze mit „Erneut versuchen" | Die Zahl ist Zusatzinfo; eine Fehlermeldung in einer Einstiegs-Kachel würde vom Klick ablenken | `BereichFehlergrenze` wie bei den Vorschauen | Ein Zählfehler fällt nur durch die fehlende Zeile auf | 2026-12-07 |
 | Flächen der Startseiten-Kacheln wiederverwenden | Konsistenz zwischen Startseite und Übersicht (Heuristik 4), kein neues Muster | Neue, neutrale Kachel | Die rote Chat-Kachel ist auffällig; das passt, weil Chats der häufigste Weg sind | 2026-12-07 |
 | Kacheln grau · rot · weiß statt grau · rot · schwarz; Kachel-Titel in Plus Jakarta Sans | Team-Entscheidung im Design-Guide: keine schwarzen Flächen; Titel-Schrift laut Guide | Schwarz wie auf der Startseite | Die Beiträge-Kachel hebt sich weniger ab | 2026-12-07 |
+
+## Änderung 2026-12-07: keine Chat-Vorschau mehr (AC-15 gestrichen, AC-19)
+`ChatVorschauLaden` und `chat-vorschau.tsx` samt Test entfallen; die Übersicht zeigt Begrüßung, Kacheln, Profil-Hinweis und die Beitrags-Vorschau. Die Chats-Kachel zählt weiter über `chatKennzahlen`.

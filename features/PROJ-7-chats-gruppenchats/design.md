@@ -280,3 +280,7 @@ Brevo wird erst vor dem Livegang eingerichtet, weil das Konto auf den Studiengan
 ## Änderung 2026-12-07: Plus-Symbol entfällt (AC-39)
 
 In der Chat-Liste fällt der runde Button „Neuer Chat" (+) neben der Überschrift weg. Das Suchfeld bekommt den Platzhalter „Name eingeben, um einen Chat zu starten …"; seine unsichtbare Beschriftung bleibt „Personen oder Chats suchen". Sonst ändert sich nichts. Datei: `src/features/chats/chat-liste.tsx` und ihr Test.
+
+## Änderung 2026-12-07: Profil-Klick erkennbar, Suche ohne Groß-/Kleinschreibung (AC-40, AC-41)
+- `MitgliedLink` (geteilt mit Verzeichnis und Beiträgen): Name unterstrichen bei Hover und Fokus, Avatar mit rotem Ring (`ring-2 ring-primary`), `cursor-pointer`, Tooltip „Profil von … ansehen".
+- Die Suche ist bereits unabhängig von der Schreibweise (Liste: Kleinschreibung beider Seiten; Mitgliedersuche: `ilike`). Ein Test hält das fest.
