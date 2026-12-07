@@ -1,6 +1,6 @@
 # QA-Testergebnisse – PROJ-5 Dashboard
 
-**Getestet:** 2026-12-07 (Re-Verifikation; voriger Lauf 2026-11-17)
+**Getestet:** 2026-12-07 (Re-Verifikation; voriger Lauf 2026-12-07 (frühere Läufe desselben Tages))
 **App-URL:** http://localhost:3000 (`probe.kind: http`, laufender Dev-Server); Backend: Supabase-Testprojekt `xqaspevwojyqahjkuxty`
 **Tester:** QA Engineer (KI). Zwei unabhängige `qa-engineer`-Läufe (Akzeptanz; Sicherheit + Regression), zusammengeführt von der /qa-Session.
 **Scope:** `re-verification` – `git diff --stat dded431..HEAD` (Usertesting-Runde 2026-12-07), Details im ersten Abschnitt
@@ -9,6 +9,83 @@
 >
 > **Rahmen:** Das Dashboard liegt hinter dem Login. Es gibt keine Testkonten, und Turnstile blockt den Agenten. Belegt ist deshalb alles über Code, Migrationen und Unit-Tests sowie über Proben als Besucher. Das Laufzeitverhalten eingeloggt ist **NICHT VERIFIZIERT** und eine Aufgabe fürs Team.
 > AC-2, AC-3, AC-4, AC-5, AC-11, AC-13, AC-14 und EC-1 sind laut Spec gestrichen. Der Rückbau ist geprüft: `neuigkeiten.tsx`, `dashboard.demo.ts`, `einstiege.tsx` und `vorschau.tsx` gibt es nicht mehr. Test `dashboard-seite.test.tsx:19`.
+
+## Re-Verifikation 2026-12-07, Bug-Batch vor dem Start (Stand `ba548b2`)
+
+**Umfang:** `git diff --stat 1babffa..HEAD` (Commits `6fd26a0` bis `ba548b2`). Für PROJ-5 betroffen:
+- `src/features/dashboard/einstiegs-kacheln.tsx`: `opacity-90` entfernt
+- `src/features/chats/chats.data.ts`: `chatKennzahlen`
+- neue bzw. erweiterte Tests: `dashboard.data.test.ts`, `einstiegs-kacheln.test.tsx`, `chats.data.test.ts`
+
+Keine Migrationen. Geprüft sind die behobenen BUG-7 und BUG-8, ihre Klassen, AC-17 und AC-18.
+
+**Verifikation:** ein unabhängiger `qa-engineer`-Lauf (Akzeptanz, Sicherheit, Regression), zusammengeführt von der /qa-Session. Die Gegenproben liefen gegen den alten Code aus `1babffa`, in einer Kopie im Scratchpad.
+
+**Testsuite:** einmal vorab mit `npm test`: 86 Dateien, 525/525 grün. `npm run build`: EXIT 0.
+
+**Browser:** vom Team im Browser bestätigt (2026-12-07, nach den Fixes).
+
+### Behobene Bugs
+- **BUG-7: Closed.**
+  - Sweep `grep -rnE "const \{ (data|count) \} = " src --include='*.data.ts'` → 8 Treffer, vorher 9. Die Stelle für AC-18 ist weg. Die übrigen 8 speisen keine Kachelzahl und gehören zu BUG-2 (Deferred).
+  - Verhalten: `chats.data.ts:255-257` wirft bei Fehler oder `count === null`. `dashboard.data.ts:25-31` fängt das ab und gibt `null` zurück. `dashboard-seite.tsx:68-70` rendert dann nichts.
+  - Der Test fängt den Bug: `chats.data.test.ts` („wirft, wenn die Mitglieder nicht gezählt werden können“) ist mit `chats.data.ts` aus `1babffa` rot und auf HEAD grün.
+  - Hinweis: Der neue `dashboard.data.test.ts` mockt `chatKennzahlen`. Er belegt nur, dass der Fehler abgefangen wird.
+- **BUG-8: Closed.**
+  - Sweep → 29 Treffer, `einstiegs-kacheln.tsx` ist nicht mehr dabei. Die übrigen sind `disabled:`-Zustände, shadcn-Komponenten, die nicht eingebunden sind, und Bilder.
+  - Eine Textstelle derselben Klasse liegt in PROJ-7 (`chat-fenster.tsx:247`) und ist dort als BUG-27 erfasst.
+  - Kontrast aller Kacheltexte, nach WCAG aus den Tokens in `globals.css:73-94` gerechnet:
+
+    | Kachel | Kontrast | mit Hover |
+    |---|---|---|
+    | Rot | 5,01:1 | 6,91:1 |
+    | Grau | 15,70:1 | 14,28:1 |
+    | Weiß | 18,38:1 | 15,70:1 |
+    | Icon-Kreise | ab 12,50:1 | |
+
+    Der alte Stand lag bei 4,19:1.
+  - Der Test fängt den Bug: `einstiegs-kacheln.test.tsx` („zeigt die Sätze mit voller Deckkraft …“) ist mit dem Stand `1babffa` rot und auf HEAD grün.
+
+### Acceptance Criteria
+- [x] **AC-17:**
+  - Drei Kacheln, jeweils ganz verlinkt, mit Fokus-Ring und Hover (`einstiegs-kacheln.tsx:11-55`).
+  - Kontrast siehe oben.
+  - `npx vitest run` mit `dashboard.data.test.ts`, `einstiegs-kacheln.test.tsx`, `chats.data.test.ts` und `dashboard-seite.test.tsx`: 29/29 grün.
+  - Im Browser vom Team bestätigt (2026-12-07, nach den Fixes).
+- [x] **AC-18:**
+  - Die Zahl steht in `Suspense` mit einem `aria-hidden`-Platzhalter.
+  - Schlägt eine Zählung fehl (Mitglieder, Chats oder Beiträge), gibt es `null`. Die Kachel bleibt dann ohne Zahl und ohne Fehlermeldung.
+  - Tests: `dashboard.data.test.ts:17-20` und `chats.data.test.ts`.
+  - [ ] BUG-12 (Low): Die Beitragszahl wird bei `count === null` ohne Fehler zu 0.
+- [x] **AC-8 (Regression):** Ohne Login antworten `/dashboard`, `/dashboard/mitglieder`, `/dashboard/chats` und `/dashboard/beitraege` mit 307, auch mit dem Header `RSC: 1`.
+- Hinweis ohne Bug: Mitglieder- und Chatzahl teilen sich ein Promise (`dashboard.data.ts:21`). Scheitert nur die Mitgliederzählung, fehlt auch die Chatzahl. Das ist mit AC-18 vereinbar.
+
+### Sicherheit
+- [x] **Auth-Bypass:** 307 als Besucher (siehe oben). Die Datenschicht `profile_fuer_mitglieder` ist für `anon` gesperrt (`…jahrgang_studienbeginn.sql:36-37`).
+- [x] **Fehlertexte:** Die neue Exception (`chats.data.ts:256`) wird auf dem Server abgefangen (`dashboard.data.ts:30`) und erreicht den Client nicht.
+- Nicht anwendbar: Injection, Brute Force, Zugangsdaten in der URL, Rate Limiting. Der Diff hat keinen neuen Endpunkt und kein Formular.
+
+### Regression
+- [x] Suite 525/525 grün. Kein Feature steht auf „Deployed“.
+- [x] `/` → 200, `/anmelden` → 200, `/gibtsnicht` → 404 (neue `not-found.tsx`).
+- [x] `chatKennzahlen` hat nur einen Aufrufer.
+
+### Nicht verifiziert
+- Eingeloggte Laufzeit mit echten Zahlen und provoziertem Zählfehler: Es gibt kein Testkonto. Das Team hat im Browser bestätigt, dass alles normal aussieht.
+- Kontrast im Browser gemessen: Die Werte sind nur gerechnet.
+- Darstellung bei bestimmten Breiten: Das Team hat keine Breite genannt.
+
+### Zusammenfassung (2026-12-07, Bug-Batch)
+- **Bugs:**
+  - Closed: BUG-7, BUG-8.
+  - Neu: BUG-12 (Low, Deferred).
+  - Offen: 0 Critical, 0 High, 2 Medium (BUG-1, BUG-2), 6 Low.
+  - Open: 0, Deferred: 8.
+- **Production Ready:** **JA.** Es gibt keine Critical- oder High-Bugs, und beide Fixes sind mit Tests belegt, die auf dem alten Code rot sind.
+
+---
+
+> **Ab hier: Ergebnisse des Laufs vom 2026-12-07 (frühere Läufe desselben Tages).** Unverändert seit 2026-12-07 (frühere Läufe desselben Tages), in diesem Lauf nicht erneut ausgeführt, außer wo der Abschnitt oben einen Punkt neu bewertet. Ein `[x]` unten ist ein Beleg aus jenem Lauf.
 
 ## Re-Verifikation 2026-12-07 (Usertesting-Runde)
 
@@ -309,7 +386,7 @@ Keine neuen. `zahlzeile` und die Kacheln sind schon abgedeckt (`dashboard.rules.
 
 #### BUG-7: Fehlgeschlagene Mitglieder-Zählung zeigt „0 Mitglieder im Netzwerk“ (gefunden 2026-12-07)
 - **Severity:** Medium (verstößt gegen AC-18; dieselbe Klasse wie BUG-2)
-- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet. Neuer, nicht blockierender Befund einer Re-Verifikation)
+- **Status:** Closed (2026-12-07, re-verifiziert: `chatKennzahlen` wirft bei Fehler, Kachel ohne Zahl; Test rot→grün)
 - **Class:** Supabase-Lesefehler werden verworfen (`const { count } = …` ohne `error`) und als 0 angezeigt
 - **Sweep:** `grep -rnE "const \{ (data|count) \} = " src --include='*.data.ts'` → 9 Treffer (siehe BUG-2). Für AC-18 relevant: `src/features/chats/chats.data.ts:250`
 - **Schritte:**
@@ -320,7 +397,7 @@ Keine neuen. `zahlzeile` und die Kacheln sind schon abgedeckt (`dashboard.rules.
 
 #### BUG-8: Satz auf der roten Chats-Kachel unter dem Kontrast AA (gefunden 2026-12-07)
 - **Severity:** Medium (WCAG 1.4.3, BFSG, Design-Guide `docs/design-system.md:34`)
-- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet)
+- **Status:** Closed (2026-12-07, re-verifiziert: volle Deckkraft, rote Kachel 5,01:1; Test rot→grün)
 - **Class:** Text mit reduzierter Deckkraft auf farbiger Fläche ohne Kontrastprüfung
 - **Sweep:** `grep -rnE "opacity-(50|60|70|75|80|90)|text-primary-foreground/[0-9]+|text-white/[0-9]+" src --include='*.tsx' | grep -v '\.test\.'` → 1 relevanter Treffer (`einstiegs-kacheln.tsx:64`). Die übrigen Treffer sind `disabled:`-Zustände und shadcn-Interna.
 - **Schritte:**
@@ -359,6 +436,13 @@ Keine neuen. `zahlzeile` und die Kacheln sind schon abgedeckt (`dashboard.rules.
   1. Ein Mitglied hat den Chat-Hinweis (PROJ-7) noch nicht bestätigt, jemand hat ihm geschrieben.
   2. `meine_chats` filtert dann alles weg (`supabase/migrations/20261117210000_chat_hinweis.sql:110`).
   3. Die Kachel zeigt „0 aktive Chats“.
+
+#### BUG-12: Beitragszahl wird bei `count === null` zu 0 (gefunden 2026-12-07, Bug-Batch)
+- **Severity:** Low (theoretisch: supabase-js liefert bei `head: true, count: 'exact'` ohne Fehler eine Zahl)
+- **Status:** Deferred
+- **Class:** Zählabfrage ohne Zahl wird als 0 angezeigt (Gegenstück zum BUG-7-Fix in `chats.data.ts:256`)
+- **Sweep:** `grep -rnE "count \?\? 0" src --include='*.ts' | grep -v '\.test\.'` → 1 Treffer (`src/features/wissen/wissen.data.ts:132`)
+- **Schritte:** Supabase so mocken, dass es `{ count: null, error: null }` liefert. Die Kachel zeigt dann „0 Beiträge im Netzwerk“. Erwartet wäre nach AC-18 keine Zahl.
 
 ## Weitere Hinweise (kein Bug)
 - Das Dashboard ruft `meine_chats` je Aufruf zweimal auf (Kennzahlen und Vorschau, jeweils mit eigener Signier-Runde), es gibt kein `React.cache`. `neuesteBeitraege` lädt den vollen Text, obwohl nur der Titel gebraucht wird.
