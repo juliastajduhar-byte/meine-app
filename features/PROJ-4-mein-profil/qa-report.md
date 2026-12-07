@@ -1,6 +1,6 @@
 # QA-Testergebnisse – PROJ-4 Mein Profil
 
-**Getestet:** 2026-12-07 (Re-Verifikation; voriger Lauf 2026-11-17)
+**Getestet:** 2026-12-07 (Re-Verifikation; voriger Lauf 2026-12-07 (frühere Läufe desselben Tages))
 **App-URL:** http://localhost:3000 (`probe.kind: http`, laufender Dev-Server); Backend: Supabase-Testprojekt `xqaspevwojyqahjkuxty`
 **Tester:** QA Engineer (KI): zwei unabhängige `qa-engineer`-Läufe (Akzeptanz; Sicherheit + Regression), zusammengeführt von der /qa-Session
 **Scope:** `re-verification` – `git diff --stat dded431..HEAD` (Usertesting-Runde 2026-12-07), Details im ersten Abschnitt
@@ -8,6 +8,80 @@
 > Legende: `[x]` in diesem Lauf geprüft (mit Beleg) · `[ ] BUG` als fehlerhaft belegt · `[!] NICHT VERIFIZIERT` in diesem Lauf nicht prüfbar (mit Grund)
 >
 > **Rahmen:** Es gibt keine Testkonten, und Turnstile blockt den Agenten. Das ganze Feature liegt hinter dem Login, deshalb ist es über Code, Migrationen (RLS, Constraints) und Unit-Tests belegt. Mit dem öffentlichen Schlüssel wurde als Besucher geprobt. Das Laufzeitverhalten im eingeloggten Zustand ist **NICHT VERIFIZIERT** und eine Aufgabe fürs Team.
+
+## Re-Verifikation 2026-12-07, Bug-Batch vor dem Start (Stand `ba548b2`)
+
+**Umfang:** `git diff 1babffa..HEAD -- src/features/profil src/lib/server-aktion.ts src/hooks/use-hydriert.ts src/app/error.tsx src/app/global-error.tsx`.
+
+Geänderte Produktivdateien:
+- `foto-feld.tsx`
+- `profil-formular.tsx`
+- `profil.actions.ts` (Paginierung)
+
+Neu:
+- `src/lib/server-aktion.ts`
+- `src/hooks/use-hydriert.ts`
+- `src/app/error.tsx`
+- `src/app/global-error.tsx`
+
+Keine Migrationen. Geprüft wurden die behobenen BUG-3 und BUG-4 samt ihren Klassen sowie BUG-9, den der Diff berührt. BUG-1 bleibt wie verabredet Deferred und wurde nicht geprüft.
+
+**Verifikation:** ein unabhängiger `qa-engineer`-Lauf (Akzeptanz, Sicherheit, Regression), zusammengeführt von der /qa-Session. Die Gegenproben P1 bis P5 liefen in Kopien im Scratchpad, einmal mit dem Stand `1babffa` und einmal mit HEAD.
+
+**Testsuite:** einmal vorab mit `npm test`: 86 Dateien, 525/525 grün. `npm run build`: EXIT 0.
+
+**Browser:** vom Team im Browser bestätigt (2026-12-07, nach den Fixes).
+
+### Behobene Bugs
+- **BUG-3: Closed.**
+  - Sweep: `find src/app -name error.tsx -o -name global-error.tsx` ergibt 2 Treffer (vorher 0). `grep -rn "useActionState(" src | grep -v .test.` ergibt 12 Treffer, alle über `abgesichert(...)` geschützt (vorher keiner).
+  - Der Foto-Upload läuft über `sicherAufrufen` (`foto-feld.tsx:64`).
+  - Der neue Test in `profil-formular.test.tsx` ist mit dem Stand `1babffa` rot (2 Tests, „Failed to fetch“) und auf HEAD grün.
+  - Gegenprobe P2: Nach einem Netzwerkfehler bleiben die Eingaben stehen, der Knopf wird wieder aktiv, und der zweite Versuch kommt beim Server an.
+  - Gegenprobe P3: `redirect()` nach dem Speichern wird nicht verschluckt. Der `NEXT_REDIRECT`-Digest wird weitergereicht (`server-aktion.ts:17-20`).
+- **BUG-4: Closed.**
+  - App-weiter Sweep über jedes `<form` in `src/**/*.tsx`: 9 Formulare mit `onSubmit`, alle mit `method="post"`. Formulare ohne `method` und ohne `action` gibt es keine mehr (vorher 2).
+  - Der neue Test ist mit dem Stand `1babffa` rot (`expected null to be 'post'`) und auf HEAD grün.
+  - Gegenprobe P4 (Server-HTML): Der einzige Submit-Knopf ist bis zur Hydration gesperrt, alle anderen haben `type=button`.
+  - Ein natives POST ohne Ziel ist harmlos: `curl -X POST /profil/bearbeiten` mit Formulardaten antwortet mit 307 zum Login, ohne Daten in der URL.
+  - Ohne JavaScript ist „Speichern“ gesperrt. Das ist keine Verschlechterung, denn das Formular war ohne JavaScript schon vorher nicht nutzbar (Radix-Felder ohne `name`).
+- **BUG-9: Closed.** Sweep `grep -rn "\.list(" src | grep -v test` ergibt 3 Treffer, alle mit `limit` und `offset` in einer Schleife. Der Test „räumt auch ab der 101. Datei auf“ ist mit dem Stand `1babffa` rot (100 statt 250) und auf HEAD grün.
+
+### Acceptance Criteria / Edge Cases
+- [x] **EC-2:** `abgesichert(profilSpeichern)` steht in `profil-formular.tsx:40,110`. Beleg: Test „Netzfehler beim Speichern (BUG-3)“ und Gegenprobe P2. Die Eingaben bleiben, die Meldung erscheint, ein neuer Versuch ist möglich.
+- [x] **EC-8 (teilweise):** Formular und bisheriges Foto bleiben erhalten (P1).
+  - [ ] BUG-13 (Low): Es gibt kein „Erneut versuchen“. Die gewählte Datei wird verworfen.
+  - [ ] BUG-14 (Low): Die Meldung wiederholt einen Satz.
+- [x] **AC-12 und EC-9:** `ordnerAufraeumen` arbeitet seitenweise (`profil.actions.ts:51-62`).
+- [x] **AC-3 und AC-4:** Auch über den neuen Wrapper sind die bestehenden Tests grün (42 Tests in 3 Dateien).
+
+### Sicherheit
+- [x] **PII in der URL:** BUG-4 ist geschlossen (Sweep 0, Gegenprobe P4, curl).
+- [x] **Auth-Bypass:** `/profil` und `/profil/bearbeiten` antworten ohne Sitzung mit 307.
+- [x] **Injection:** keine neue Eingabefläche. Die Zod-Prüfung auf dem Server ist unverändert (`profil.actions.ts:67-85`).
+- [x] **Secrets:** Die neuen Client-Module lesen keine Umgebungsvariablen.
+- Hinweis, kein Bug: `abgesichert` zeigt jede Ausnahme ohne `NEXT_`-Digest als „Keine Verbindung“ an, auch echte Serverfehler. Die Meldung ist dann irreführend, es fließt aber nichts ab. Die Klasse der Meldungstexte steht in PROJ-2 BUG-17.
+
+### Regression
+- [x] Suite 525/525 grün. Kein Feature steht auf „Deployed“.
+- [x] `server-aktion.test.ts` ist grün. `/`, `/anmelden` und `/registrieren` antworten mit 200, eine unbekannte Route mit der deutschen 404-Seite.
+
+### Nicht verifiziert
+- Eingeloggte Laufzeit: Speichern, Foto-Upload und Verhalten offline im Browser. Grund: Es gibt kein Testkonto. Belegt ist das nur über Komponententests und `renderToString`. Das Team hat im Browser bestätigt, dass alles normal aussieht.
+- Die echte Reihenfolge bei der Hydration und gedrosseltes Netz: kein Browser (`/e2e-tests`).
+- Autorisierung zwischen zwei Nutzern und Rate Limiting: unverändert.
+
+### Zusammenfassung (2026-12-07, Bug-Batch)
+- **Bugs:**
+  - Closed: BUG-3, BUG-4 und BUG-9.
+  - Neu: BUG-13 und BUG-14 (Low).
+  - Offen: 0 Critical, 0 High, 1 Medium (BUG-1, bewusst Deferred), 9 Low.
+  - Open: 0, Deferred: 10.
+- **Production Ready:** **JA.** Es gibt keine Critical- oder High-Bugs. Die Fixes sind mit Tests belegt, die auf dem alten Code rot waren.
+
+---
+
+> **Ab hier: Ergebnisse des Laufs vom 2026-12-07 (frühere Läufe desselben Tages).** Unverändert seit 2026-12-07 (frühere Läufe desselben Tages), in diesem Lauf nicht erneut ausgeführt, außer wo der Abschnitt oben einen Punkt neu bewertet. Ein `[x]` unten ist ein Beleg aus jenem Lauf.
 
 ## Re-Verifikation 2026-12-07 (Usertesting-Runde)
 
@@ -338,7 +412,7 @@ Keine neuen im Repo. AC-24 bis AC-36 sind in `profil-formular.test.tsx`, `profil
 
 #### BUG-3: Netzwerkfehler beim Speichern oder Foto-Upload lässt das Formular verschwinden
 - **Severity:** Medium
-- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet)
+- **Status:** Closed (2026-12-07, re-verifiziert: `abgesichert`/`sicherAufrufen` für Speichern und Foto, Test rot→grün)
 - **Class:** Server-Action-Aufrufe im Client ohne Behandlung von Transportfehlern (kein try/catch, keine Fehlergrenze). Gleiche Klasse wie PROJ-2 BUG-9.
 - **Sweep:** `find src/app -name error.tsx -o -name global-error.tsx | wc -l` → 0; `grep -rln useActionState src | grep -v .test.` → 12 Client-Komponenten; dazu `foto-feld.tsx:62-70` (`startTransition` ohne try/catch)
 - **Schritte:**
@@ -350,7 +424,7 @@ Keine neuen im Repo. AC-24 bis AC-36 sind in `profil-formular.test.tsx`, `profil
 
 #### BUG-4: Profilformular ohne `method="post"`, vor der Hydration landen PII in der URL
 - **Severity:** Medium
-- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet)
+- **Status:** Closed (2026-12-07, re-verifiziert: `method="post"` und Absenden bis zur Hydration gesperrt; app-weit 0 Formulare ohne method/action)
 - **Class:** Formular mit `onSubmit`, aber ohne `method="post"` als Rückfallebene
 - **Sweep:** Formulare mit `onSubmit` ohne `method`/`action` → 2 Treffer: `src/features/profil/profil-formular.tsx:191` und `src/features/chats/nachricht-eingabe.tsx:27` (PROJ-7)
 - **Schritte:**
@@ -394,7 +468,7 @@ Keine neuen im Repo. AC-24 bis AC-36 sind in `profil-formular.test.tsx`, `profil
 
 #### BUG-9: Storage-`list()` ohne Paginierung beim Aufräumen und Löschen
 - **Severity:** Low (hier: Entwürfe; das Medium für Beitragsbilder steht in PROJ-2 BUG-8)
-- **Status:** Deferred
+- **Status:** Closed (2026-12-07, re-verifiziert: Storage seitenweise, Test rot→grün)
 - **Class:** Storage-`list` ohne Paginierung
 - **Sweep:** `grep -rn "\.list(" src | grep -v test` → 3 Treffer (`profil.actions.ts:51`, `konto.data.ts:22`, `wissen.actions.ts:39`)
 - **Schritte:** Mehr als 100 liegengebliebene Entwürfe im eigenen Ordner, dann speichern oder das Konto löschen. Nur die ersten 100 werden gelöscht.
@@ -426,6 +500,26 @@ Keine neuen im Repo. AC-24 bis AC-36 sind in `profil-formular.test.tsx`, `profil
   2. Das Feld wieder fokussieren und tippen, z. B. „Hintertu“.
   3. Erwartet: kein Hinweis, solange getippt wird.
   4. Tatsächlich: Der Hinweis steht beim Tippen da und flackert, bis ein bekannter Ort erkannt wird.
+
+#### BUG-13: Kein „Erneut versuchen“ nach gescheitertem Foto-Upload (gefunden 2026-12-07, Bug-Batch)
+- **Severity:** Low (EC-8: Formular und altes Foto bleiben, man muss aber neu wählen und neu zuschneiden)
+- **Status:** Deferred
+- **Class:** Fehlerzustand ohne Wiederholungsaktion, Eingabe wird beim Fehler verworfen
+- **Sweep:** `grep -n "setQuelle(null)" src/features/profil/foto-feld.tsx` → 3 Treffer, relevant ist `:70` (läuft auch im Fehlerzweig)
+- **Schritte:**
+  1. Ein Foto wählen und offline auf „Übernehmen“ klicken.
+  2. Erwartet laut EC-8: eine Meldung mit „Erneut versuchen“.
+  3. Tatsächlich, belegt mit Gegenprobe P1: nur eine Textmeldung. Der Zuschnitt-Dialog ist zu, die Datei ist verworfen.
+
+#### BUG-14: Doppelter Satz in der Foto-Fehlermeldung (gefunden 2026-12-07, Bug-Batch)
+- **Severity:** Low
+- **Status:** Deferred
+- **Class:** Eine Komponente hängt einen festen Zusatz an Meldungen, die schon eine Handlungsaufforderung haben
+- **Sweep:** `grep -rnE "\}\s*Bitte (versuch|prüf)" src --include='*.tsx' | grep -v .test.` → 1 Treffer (`foto-feld.tsx:106`)
+- **Schritte:**
+  1. Den Foto-Upload offline auslösen.
+  2. Es erscheint „Keine Verbindung – deine Eingaben sind noch da. Bitte versuch es noch einmal. Bitte versuch es erneut.“
+  3. Die Server-Meldung `TECHNISCH` (`profil.actions.ts:26`) bekommt denselben Zusatz.
 
 ## Weitere Hinweise (kein Bug)
 - Nach dem erfolgreichen Update ruft `profilSpeichern` noch `eigenesProfil` auf (`profil.actions.ts:91`). Wirft das, meldet die App „schiefgelaufen", obwohl gespeichert wurde.
