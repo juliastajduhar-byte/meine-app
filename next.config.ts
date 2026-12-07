@@ -4,8 +4,11 @@ const nextConfig: NextConfig = {
   // "Wissen & Insights" is now "Insights" (PROJ-9); old links and bookmarks still arrive.
   async redirects() {
     return [
-      { source: "/wissen", destination: "/insights", permanent: true },
-      { source: "/wissen/:pfad*", destination: "/insights/:pfad*", permanent: true },
+      // PROJ-9 AC-22: the posts live in the dashboard area; old addresses go straight there.
+      { source: "/insights", destination: "/dashboard/beitraege", permanent: true },
+      { source: "/insights/:pfad*", destination: "/dashboard/beitraege/:pfad*", permanent: true },
+      { source: "/wissen", destination: "/dashboard/beitraege", permanent: true },
+      { source: "/wissen/:pfad*", destination: "/dashboard/beitraege/:pfad*", permanent: true },
     ]
   },
   experimental: {

@@ -17,9 +17,9 @@ describe("Seitenmuster (AC-9)", () => {
   })
 
   it("LeerZustand erklärt und bietet den nächsten Schritt", () => {
-    render(<LeerZustand text="Noch keine Beiträge." aktion={{ label: "Ersten Beitrag schreiben", href: "/insights/neu" }} />)
+    render(<LeerZustand text="Noch keine Beiträge." aktion={{ label: "Ersten Beitrag schreiben", href: "/dashboard/beitraege/neu" }} />)
     expect(screen.getByText("Noch keine Beiträge.")).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: "Ersten Beitrag schreiben" })).toHaveAttribute("href", "/insights/neu")
+    expect(screen.getByRole("link", { name: "Ersten Beitrag schreiben" })).toHaveAttribute("href", "/dashboard/beitraege/neu")
   })
 
   it("FehlerZustand meldet einfach und lässt es erneut versuchen", () => {

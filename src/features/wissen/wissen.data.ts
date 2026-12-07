@@ -1,4 +1,4 @@
-// Server-only data for "Insights", read through the member's session (row rules: members only).
+// Server-only data for "Beiträge", read through the member's session (row rules: members only).
 // Author names and photos come from profile_fuer_mitglieder, never from the profiles table.
 import 'server-only'
 import type { Mitglied } from '@/features/mitglieder/mitglieder.rules'
@@ -122,4 +122,12 @@ export async function neuesteBeitraege(anzahl = 3): Promise<Beitrag[]> {
   const { data, error } = await supabase.from('wissensbeitraege').select(SPALTEN).order('erstellt_am', { ascending: false }).limit(anzahl)
   if (error) throw new Error(`Beiträge nicht lesbar: ${error.message}`)
   return mitAutoren((data ?? []) as Zeile[])
+}
+
+/** PROJ-5 AC-17: how many posts there are, for the dashboard tile – counted, no content loaded. */
+export async function anzahlBeitraege(): Promise<number> {
+  const supabase = await createClient()
+  const { count, error } = await supabase.from('wissensbeitraege').select('id', { count: 'exact', head: true })
+  if (error) throw new Error(`Beiträge nicht zählbar: ${error.message}`)
+  return count ?? 0
 }

@@ -43,9 +43,9 @@ export function BeitragAnsicht({ beitrag, ichId }: { beitrag: Beitrag; ichId: st
 
   return (
     <article className="mx-auto grid max-w-[68ch] gap-6 pb-24 pt-8">
-      <Link href="/insights" className="inline-flex items-center gap-2 justify-self-start text-sm font-medium hover:text-primary">
+      <Link href="/dashboard/beitraege" className="inline-flex items-center gap-2 justify-self-start text-sm font-medium hover:text-primary">
         <ArrowLeft aria-hidden="true" className="size-4" />
-        Zurück zu Insights
+        Zurück zu den Beiträgen
       </Link>
       <header className="grid gap-4">
         <Badge variant="neu" className="justify-self-start border-accent bg-accent text-accent-foreground">
@@ -81,7 +81,7 @@ export function BeitragAnsicht({ beitrag, ichId }: { beitrag: Beitrag; ichId: st
         <footer className="flex flex-wrap gap-2 border-t border-border pt-6">
           {fehler && <Meldung art="fehler">{fehler}</Meldung>}
           <Button asChild variant="outline">
-            <Link href={`/insights/${beitrag.id}/bearbeiten`}>
+            <Link href={`/dashboard/beitraege/${beitrag.id}/bearbeiten`}>
               <Pencil aria-hidden="true" className="size-4" />
               Bearbeiten
             </Link>

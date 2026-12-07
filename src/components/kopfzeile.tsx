@@ -1,11 +1,10 @@
 import Link from "next/link"
 import { PfeilPunkt } from "@/components/pfeil-punkt"
 import { Button } from "@/components/ui/button"
-import { HauptNavigation } from "./haupt-navigation"
-import { MobilMenue } from "./mobil-menue"
 import { ProfilLink } from "./profil-link"
 
 // The two header variants (AC-1, AC-2). Pure display, chosen by SiteHeader on the server.
+// Logged in there is no main navigation: the dashboard sidebar is the only one (AC-11, AC-18).
 
 // The wordmark: "digital.connect" in Oswald, black, with the dot in DHBW red.
 function Logo({ href, label }: { href: string; label: string }) {
@@ -58,15 +57,7 @@ export function KopfzeileEingeloggt({
     <header className="border-b bg-background">
       <div className={rahmen}>
         <Logo href="/dashboard" label="digital.connect – zum Dashboard" />
-        <div className="hidden md:block">
-          <HauptNavigation />
-        </div>
-        <div className="hidden md:block">
-          <ProfilLink email={email} initialen={initialen} fotoAdresse={fotoAdresse} />
-        </div>
-        <div className="md:hidden">
-          <MobilMenue email={email} />
-        </div>
+        <ProfilLink email={email} initialen={initialen} fotoAdresse={fotoAdresse} />
       </div>
     </header>
   )

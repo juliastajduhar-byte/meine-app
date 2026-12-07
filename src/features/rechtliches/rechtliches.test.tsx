@@ -37,7 +37,7 @@ describe("Beispielseiten Impressum, Datenschutz, Kontakt (PROJ-1 AC-21 bis AC-23
       "3. Dein Konto",
       "4. Dein Profil",
       "5. Chats und Gruppen",
-      "6. Insights",
+      "6. Beiträge",
       "7. Wer deine Daten außerdem verarbeitet",
       "8. Wie lange wir speichern",
       "9. Deine Rechte",

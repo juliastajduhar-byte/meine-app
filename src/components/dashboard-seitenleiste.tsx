@@ -2,16 +2,17 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { LayoutDashboard, MessageCircle, Users, UsersRound } from "lucide-react"
+import { LayoutDashboard, MessageCircle, Newspaper, Users, UsersRound } from "lucide-react"
 import { cn } from "@/lib/utils"
 
-// Navigation inside the dashboard area (AC-11 to AC-15): a column on the left from md,
+// The only navigation between the areas (AC-11 to AC-16): a column on the left from md,
 // a row of swipeable tabs above the content below md.
 export const BEREICH_PUNKTE = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/dashboard", label: "Übersicht", icon: LayoutDashboard },
+  { href: "/dashboard/mitglieder", label: "Mitglieder", icon: Users },
   { href: "/dashboard/chats", label: "Chats", icon: MessageCircle },
   { href: "/dashboard/gruppenchats", label: "Gruppenchats", icon: UsersRound },
-  { href: "/dashboard/mitglieder", label: "Mitgliederverzeichnis", icon: Users },
+  { href: "/dashboard/beitraege", label: "Beiträge", icon: Newspaper },
 ] as const
 
 /** The overview is only active on itself; the other points also on their sub-pages (e.g. one chat). */

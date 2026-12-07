@@ -60,7 +60,7 @@ function dokumentAus(formData: FormData, nutzerId: string): Dokument {
  */
 export async function beitragSpeichern(id: string | null, _vorher: WissenZustand, formData: FormData): Promise<WissenZustand> {
   const nutzer = await angemeldeterNutzer()
-  if (!nutzer) redirect('/anmelden?weiter=%2Finsights')
+  if (!nutzer) redirect('/anmelden?weiter=%2Fdashboard%2Fbeitraege')
   // The plain text comes from the checked document, so search and the length limit see what is shown.
   const dokument = formData.has('inhalt') ? dokumentAus(formData, nutzer.id) : null
   const eingabe = beitragEingabe.safeParse({
@@ -92,7 +92,7 @@ export async function beitragSpeichern(id: string | null, _vorher: WissenZustand
       if (error) throw new Error(error.message)
       // The row rule hides other people's posts from an update: nothing changed means "not yours" (AC-7).
       if (!data?.length) return { status: 'fehler', meldung: 'Diesen Beitrag kannst nur du ändern, wenn du ihn geschrieben hast.' }
-      ziel = `/insights/${id}?hinweis=beitrag-gespeichert`
+      ziel = `/dashboard/beitraege/${id}?hinweis=beitrag-gespeichert`
     } else {
       const { data, error } = await supabase
         .from('wissensbeitraege')
@@ -107,14 +107,14 @@ export async function beitragSpeichern(id: string | null, _vorher: WissenZustand
         neueId = vorhanden?.id
       }
       if (!neueId) throw new Error('kein Beitrag zurück')
-      ziel = `/insights/${neueId}?hinweis=beitrag-veroeffentlicht`
+      ziel = `/dashboard/beitraege/${neueId}?hinweis=beitrag-veroeffentlicht`
     }
     await bilderAufraeumen(supabase, nutzer.id)
   } catch (ursache) {
     protokolliere('speichern', ursache)
     return { status: 'fehler', meldung: TECHNISCH }
   }
-  revalidatePath('/insights')
+  revalidatePath('/dashboard/beitraege')
   revalidatePath('/dashboard')
   redirect(ziel)
 }
@@ -122,7 +122,7 @@ export async function beitragSpeichern(id: string | null, _vorher: WissenZustand
 /** AC-6, AC-7: only the author deletes; the row rule refuses everybody else. */
 export async function beitragLoeschen(id: string): Promise<WissenZustand> {
   const nutzer = await angemeldeterNutzer()
-  if (!nutzer) redirect('/anmelden?weiter=%2Finsights')
+  if (!nutzer) redirect('/anmelden?weiter=%2Fdashboard%2Fbeitraege')
   try {
     const supabase = await createClient()
     const { data, error } = await supabase.from('wissensbeitraege').delete().eq('id', id).eq('autor_id', nutzer.id).select('id')
@@ -133,9 +133,9 @@ export async function beitragLoeschen(id: string): Promise<WissenZustand> {
     protokolliere('löschen', ursache)
     return { status: 'fehler', meldung: TECHNISCH }
   }
-  revalidatePath('/insights')
+  revalidatePath('/dashboard/beitraege')
   revalidatePath('/dashboard')
-  redirect('/insights?hinweis=beitrag-geloescht')
+  redirect('/dashboard/beitraege?hinweis=beitrag-geloescht')
 }
 
 export type BildHochgeladen = { status: 'erfolg'; pfad: string; adresse: string } | { status: 'fehler'; meldung: string }
@@ -146,7 +146,7 @@ export type BildHochgeladen = { status: 'erfolg'; pfad: string; adresse: string 
  */
 export async function beitragsbildHochladen(formData: FormData): Promise<BildHochgeladen> {
   const nutzer = await angemeldeterNutzer()
-  if (!nutzer) redirect('/anmelden?weiter=%2Finsights')
+  if (!nutzer) redirect('/anmelden?weiter=%2Fdashboard%2Fbeitraege')
   const datei = fotoDatei.safeParse(formData.get('bild'))
   const bereich = ausschnitt.safeParse(
     formData.has('x') ? { x: text(formData, 'x'), y: text(formData, 'y'), breite: text(formData, 'breite'), hoehe: text(formData, 'hoehe') } : undefined

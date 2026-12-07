@@ -1,4 +1,4 @@
-import { begruessung, kennzahlText, relativeZeit } from "./dashboard.rules"
+import { begruessung, kennzahlText, zahlzeile, relativeZeit } from "./dashboard.rules"
 
 describe("begruessung", () => {
   it("begrüßt mit dem Vornamen (AC-1)", () => {
@@ -17,6 +17,22 @@ describe("kennzahlText", () => {
     expect(kennzahlText(0)).toBe("0")
     expect(kennzahlText(999)).toBe("999")
     expect(kennzahlText(1000)).toBe("999+")
+  })
+})
+
+describe("zahlzeile", () => {
+  it("nennt die Zahl jeder Kachel in Einzahl oder Mehrzahl (AC-17)", () => {
+    expect(zahlzeile("mitglieder", 1)).toBe("1 Mitglied im Netzwerk")
+    expect(zahlzeile("mitglieder", 128)).toBe("128 Mitglieder im Netzwerk")
+    expect(zahlzeile("chats", 0)).toBe("0 aktive Chats")
+    expect(zahlzeile("chats", 1)).toBe("1 aktiver Chat")
+    expect(zahlzeile("chats", 3)).toBe("3 aktive Chats")
+    expect(zahlzeile("beitraege", 1)).toBe("1 Beitrag im Netzwerk")
+    expect(zahlzeile("beitraege", 12)).toBe("12 Beiträge im Netzwerk")
+  })
+
+  it("kürzt auch hier sehr große Zahlen (EC-3)", () => {
+    expect(zahlzeile("mitglieder", 1000)).toBe("999+ Mitglieder im Netzwerk")
   })
 })
 

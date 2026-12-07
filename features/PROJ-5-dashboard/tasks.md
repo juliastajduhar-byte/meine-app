@@ -35,7 +35,7 @@ T1–T9 wurden gebaut (Commits 6e3105c, d634013, 822f594). T1, T4 und T5 bleiben
 > Gemeinsame Reihenfolge mit PROJ-3 T17–T19 und PROJ-9 T24–T28: **A** → **B** → **C** → **D** (siehe PROJ-3 `tasks.md`).
 
 ### Stufe A
-- [ ] T18 [P]  Zahlzeile je Bereich mit Einzahl/Mehrzahl („1 aktiver Chat", „N Beiträge im Netzwerk"), 999+ bleibt + Test  · files: src/features/dashboard/dashboard.rules.ts, src/features/dashboard/dashboard.rules.test.ts  · → AC-17, EC-3
+- [x] T18 [P]  Zahlzeile je Bereich mit Einzahl/Mehrzahl („1 aktiver Chat", „N Beiträge im Netzwerk"), 999+ bleibt + Test  · files: src/features/dashboard/dashboard.rules.ts, src/features/dashboard/dashboard.rules.test.ts  · → AC-17, EC-3
 
 ### Stufe B
 - [ ] T19  Komponente EinstiegsKacheln: drei ganz klickbare Kacheln (grau/rot/schwarz) mit Icon, Titel, Satz, Platz für die Zahlzeile, Hover und Fokus; ersetzt Kennzahlen + Test  · files: src/features/dashboard/einstiegs-kacheln.tsx, src/features/dashboard/einstiegs-kacheln.test.tsx, src/features/dashboard/kennzahlen.tsx (+test, löschen)  · → AC-17, AC-18

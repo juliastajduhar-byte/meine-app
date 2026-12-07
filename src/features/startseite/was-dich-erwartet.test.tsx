@@ -11,7 +11,7 @@ describe("WasDichErwartet", () => {
   it("zeigt drei nummerierte Kacheln nur mit Titel, ohne Jobbörse, Beschreibung und Fußzeile", () => {
     const { container } = render(<WasDichErwartet />)
     const kacheln = within(screen.getByRole("list")).getAllByRole("listitem")
-    expect(kacheln.map((k) => k.textContent)).toEqual(["01Mitglieder", "02Chats", "03Insights"])
+    expect(kacheln.map((k) => k.textContent)).toEqual(["01Mitglieder", "02Chats", "03Beiträge"])
     expect(container.textContent).not.toMatch(/Ohne Hochglanz|Demo|Jobbörse/)
   })
 })

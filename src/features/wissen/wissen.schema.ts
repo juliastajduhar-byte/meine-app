@@ -1,7 +1,7 @@
 import { z } from "zod"
 import { MAX_TEXT } from "./wissen.dokument.rules"
 
-// Validation for posts in "Insights" (PROJ-9). Form and Server Actions use the same schemas.
+// Validation for posts in "Beiträge" (PROJ-9). Form and Server Actions use the same schemas.
 
 export const THEMEN = ["hochschule", "praxis", "karriere", "tipps", "sonstiges"] as const
 export type Thema = (typeof THEMEN)[number]

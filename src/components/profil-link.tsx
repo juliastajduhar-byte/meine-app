@@ -3,11 +3,11 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
-import { istAktiv } from "./haupt-navigation"
 import { ProfilAvatar } from "./profil-avatar"
 
 // "Mein Profil" as the circle top right (AC-2): one click leads straight to the profile page –
 // no menu in between. Shows the member's photo, otherwise their initials (PROJ-4 AC-11).
+// Marked as the current page on the profile and its sub-pages (AC-17).
 export function ProfilLink({
   email,
   initialen,
@@ -19,7 +19,8 @@ export function ProfilLink({
   fotoAdresse: string | null
   beiKlick?: () => void
 }) {
-  const aktiv = istAktiv(usePathname(), "/profil")
+  const pfad = usePathname()
+  const aktiv = pfad === "/profil" || pfad.startsWith("/profil/")
   return (
     <Link
       href="/profil"

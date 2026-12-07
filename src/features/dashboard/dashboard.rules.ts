@@ -15,6 +15,21 @@ export function kennzahlText(anzahl: number): string {
   return anzahl > 999 ? "999+" : String(anzahl)
 }
 
+/** The three entry tiles of the overview (AC-17). */
+export type Bereich = "mitglieder" | "chats" | "beitraege"
+
+const ZAHLWORTE: Record<Bereich, [einzahl: string, mehrzahl: string]> = {
+  mitglieder: ["Mitglied im Netzwerk", "Mitglieder im Netzwerk"],
+  chats: ["aktiver Chat", "aktive Chats"],
+  beitraege: ["Beitrag im Netzwerk", "Beiträge im Netzwerk"],
+}
+
+/** AC-17, EC-3: "1 aktiver Chat", "12 Beiträge im Netzwerk", "999+ Mitglieder im Netzwerk". */
+export function zahlzeile(bereich: Bereich, anzahl: number): string {
+  const [einzahl, mehrzahl] = ZAHLWORTE[bereich]
+  return `${kennzahlText(anzahl)} ${anzahl === 1 ? einzahl : mehrzahl}`
+}
+
 const MINUTE = 60_000
 const STUNDE = 60 * MINUTE
 const TAG = 24 * STUNDE

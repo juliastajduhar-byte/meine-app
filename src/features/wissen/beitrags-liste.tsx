@@ -79,7 +79,7 @@ export function BeitragsListe({ beitraege, filter }: { beitraege: Beitrag[]; fil
         <div className="grid justify-items-start gap-4 rounded-lg bg-muted p-6">
           <p>Noch keine Beiträge. Teil als Erste:r dein Wissen – eine Alumni-Story, einen Tipp, ein Tool.</p>
           <Button asChild>
-            <Link href="/insights/neu">
+            <Link href="/dashboard/beitraege/neu">
               Beitrag schreiben
               <PfeilPunkt />
             </Link>
@@ -113,7 +113,7 @@ export function BeitragsListe({ beitraege, filter }: { beitraege: Beitrag[]; fil
                     {THEMA_NAMEN[b.thema]}
                   </Badge>
                   <h2 className="text-lg font-semibold leading-snug">
-                    <Link href={`/insights/${b.id}`} className="after:absolute after:inset-0 focus-visible:outline-none">
+                    <Link href={`/dashboard/beitraege/${b.id}`} className="after:absolute after:inset-0 focus-visible:outline-none">
                       {b.titel}
                     </Link>
                   </h2>

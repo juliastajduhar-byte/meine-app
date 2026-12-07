@@ -5,15 +5,16 @@ const pfad = vi.hoisted(() => ({ wert: "/dashboard" }))
 vi.mock("next/navigation", () => ({ usePathname: () => pfad.wert }))
 
 describe("DashboardSeitenleiste", () => {
-  it("zeigt die vier Unterseiten beschriftet und ohne Profil oder Einstellungen (AC-11)", () => {
+  it("zeigt die fünf Einträge in fester Reihenfolge, ohne Profil oder Einstellungen (AC-11)", () => {
     render(<DashboardSeitenleiste />)
     const nav = screen.getByRole("navigation", { name: "Dashboard-Bereich" })
     const links = within(nav).getAllByRole("link")
     expect(links.map((l) => [l.textContent, l.getAttribute("href")])).toEqual([
-      ["Dashboard", "/dashboard"],
+      ["Übersicht", "/dashboard"],
+      ["Mitglieder", "/dashboard/mitglieder"],
       ["Chats", "/dashboard/chats"],
       ["Gruppenchats", "/dashboard/gruppenchats"],
-      ["Mitgliederverzeichnis", "/dashboard/mitglieder"],
+      ["Beiträge", "/dashboard/beitraege"],
     ])
   })
 
@@ -21,7 +22,16 @@ describe("DashboardSeitenleiste", () => {
     pfad.wert = "/dashboard/chats/42"
     render(<DashboardSeitenleiste />)
     expect(screen.getByRole("link", { name: "Chats" })).toHaveAttribute("aria-current", "page")
-    expect(screen.getByRole("link", { name: "Dashboard" })).not.toHaveAttribute("aria-current")
+    expect(screen.getByRole("link", { name: "Übersicht" })).not.toHaveAttribute("aria-current")
+  })
+
+  it("markiert „Beiträge“ auf allen Beitragsseiten (AC-16)", () => {
+    for (const wert of ["/dashboard/beitraege", "/dashboard/beitraege/neu", "/dashboard/beitraege/7/bearbeiten"]) {
+      pfad.wert = wert
+      const { unmount } = render(<DashboardSeitenleiste />)
+      expect(screen.getByRole("link", { name: "Beiträge" })).toHaveAttribute("aria-current", "page")
+      unmount()
+    }
   })
 
   it("markiert die Übersicht nur auf sich selbst", () => {

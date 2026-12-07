@@ -58,8 +58,8 @@
 > Wird zusammen mit PROJ-5 T18–T21 und PROJ-9 T24–T28 gebaut. Gemeinsame Reihenfolge der Stufen: **A** (alle `[P]` der drei Features) → **B** (PROJ-5 T19) → **C** (PROJ-5 T20) → **D** (Prüfung). Die `files:` aller `[P]`-Aufgaben in Stufe A sind auch über die drei Features hinweg disjunkt.
 
 ### Stufe A
-- [ ] T17 [P]  Kopfzeile eingeloggt nur Logo + Profilkreis (alle Breiten); Aktiv-Regel in den Profilkreis ziehen; HauptNavigation und MobilMenue samt Tests löschen; Header-Test anpassen  · files: src/components/kopfzeile.tsx, src/components/profil-link.tsx, src/components/haupt-navigation.tsx (+test, löschen), src/components/mobil-menue.tsx (+test, löschen), src/components/site-header.test.tsx  · → AC-2, AC-5, AC-17, AC-18
-- [ ] T18 [P]  Seitenleiste: Übersicht · Mitglieder · Chats · Gruppenchats · Beiträge mit Icons, Markierung auch auf Unterseiten (z. B. ein Beitrag) + Test  · files: src/components/dashboard-seitenleiste.tsx, src/components/dashboard-seitenleiste.test.tsx  · → AC-11, AC-13, AC-14, AC-15, AC-16
+- [x] T17 [P]  Kopfzeile eingeloggt nur Logo + Profilkreis (alle Breiten); Aktiv-Regel in den Profilkreis ziehen; HauptNavigation und MobilMenue samt Tests löschen; Header-Test anpassen  · files: src/components/kopfzeile.tsx, src/components/profil-link.tsx, src/components/haupt-navigation.tsx (+test, löschen), src/components/mobil-menue.tsx (+test, löschen), src/components/site-header.test.tsx  · → AC-2, AC-5, AC-17, AC-18
+- [x] T18 [P]  Seitenleiste: Übersicht · Mitglieder · Chats · Gruppenchats · Beiträge mit Icons, Markierung auch auf Unterseiten (z. B. ein Beitrag) + Test  · files: src/components/dashboard-seitenleiste.tsx, src/components/dashboard-seitenleiste.test.tsx  · → AC-11, AC-13, AC-14, AC-15, AC-16
 
 ### Stufe D
 - [ ] T19  Browser-Prüfung (mit PROJ-5 T21, PROJ-9 T28): Desktop, 360 px, nur Tastatur; eine Navigation, Profilkreis auf „Mein Profil" markiert, Seiten außerhalb ohne Leiste, alte Adressen  · files: —  · → AC-2, AC-11 bis AC-18, EC-4, EC-5

@@ -1,4 +1,4 @@
-// Pure rules for "Insights": topics, the small Markdown selection (AC-12), short texts,
+// Pure rules for the posts area ("Beiträge"): topics, the small Markdown selection (AC-12), short texts,
 // filters and the toolbar. No framework, no IO (see .dependency-cruiser.cjs → pure-rules).
 import type { Thema, WissenFilter } from "./wissen.schema"
 

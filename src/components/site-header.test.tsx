@@ -1,12 +1,12 @@
 import { render, screen, within } from "@testing-library/react"
 import { SiteHeader } from "./site-header"
 
-const m = vi.hoisted(() => ({ nutzer: null as null | { id: string; email: string } }))
+const m = vi.hoisted(() => ({ nutzer: null as null | { id: string; email: string }, pfad: "/dashboard" }))
 vi.mock("server-only", () => ({}))
 vi.mock("@/lib/supabase/nutzer", () => ({ angemeldeterNutzer: async () => m.nutzer }))
 vi.mock("@/lib/supabase/abmelden", () => ({ abmelden: vi.fn() }))
 vi.mock("@/lib/supabase/profilfoto", () => ({ kopfzeilenProfil: async () => ({ initialen: "LW", fotoAdresse: null }) }))
-vi.mock("next/navigation", () => ({ usePathname: () => "/insights" }))
+vi.mock("next/navigation", () => ({ usePathname: () => m.pfad }))
 
 async function kopfzeile() {
   render(await SiteHeader())
@@ -27,16 +27,28 @@ describe("SiteHeader", () => {
     expect(kopf.queryByRole("navigation", { name: "Hauptnavigation" })).toBeNull()
   })
 
-  it("zeigt Eingeloggten Navigation, Profilkreis und Menü-Button statt Anmelden; Logo führt zum Dashboard (AC-2, AC-4)", async () => {
+  it("zeigt Eingeloggten nur Logo und Profilkreis, ohne Hauptnavigation und ohne Menü-Button (AC-2, AC-4, AC-18)", async () => {
     m.nutzer = { id: "u-1", email: "lea@web.de" }
+    m.pfad = "/dashboard"
     const kopf = within(await kopfzeile())
     expect(kopf.getByRole("link", { name: "digital.connect – zum Dashboard" })).toHaveAttribute("href", "/dashboard")
-    expect(kopf.getByRole("navigation", { name: "Hauptnavigation" })).toBeInTheDocument()
-    expect(kopf.getByRole("link", { name: "Insights" })).toHaveAttribute("aria-current", "page")
-    expect(kopf.getByRole("link", { name: "Mein Profil" })).toHaveAttribute("href", "/profil")
-    expect(kopf.getByRole("link", { name: "Mein Profil" })).toHaveTextContent("LW")
-    expect(kopf.getByRole("button", { name: "Menü" })).toBeInTheDocument()
+    const profil = kopf.getByRole("link", { name: "Mein Profil" })
+    expect(profil).toHaveAttribute("href", "/profil")
+    expect(profil).toHaveTextContent("LW")
+    expect(profil).not.toHaveAttribute("aria-current")
+    expect(kopf.getAllByRole("link")).toHaveLength(2)
+    expect(kopf.queryByRole("navigation", { name: "Hauptnavigation" })).toBeNull()
+    expect(kopf.queryByRole("button", { name: "Menü" })).toBeNull()
     expect(kopf.queryByRole("link", { name: "Anmelden" })).toBeNull()
-    expect(kopf.queryByRole("link", { name: "Registrieren" })).toBeNull()
+  })
+
+  it("markiert den Profilkreis auf „Mein Profil“ und darunter als aktuelle Seite (AC-17)", async () => {
+    m.nutzer = { id: "u-1", email: "lea@web.de" }
+    for (const pfad of ["/profil", "/profil/bearbeiten"]) {
+      m.pfad = pfad
+      const kopf = within(await kopfzeile())
+      expect(kopf.getByRole("link", { name: "Mein Profil" })).toHaveAttribute("aria-current", "page")
+      document.body.innerHTML = ""
+    }
   })
 })

@@ -1,7 +1,7 @@
-import { alleBeitraege, beitrag } from "./wissen.data"
+import { alleBeitraege, anzahlBeitraege, beitrag } from "./wissen.data"
 
 const BILD = "u-2/0b3c7a8e-1111-4222-8333-944455556666.webp"
-const m = vi.hoisted(() => ({ zeilen: [] as unknown[] }))
+const m = vi.hoisted(() => ({ zeilen: [] as unknown[], anzahl: 0 as number | null, fehler: null as null | { message: string }, auswahl: [] as unknown[] }))
 
 vi.mock("server-only", () => ({}))
 vi.mock("@/lib/supabase/nutzer", () => ({ angemeldeterNutzer: async () => ({ id: "u-1", email: "lea@web.de" }) }))
@@ -12,9 +12,13 @@ vi.mock("@/lib/supabase/profilfoto", () => ({
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
     from: (tabelle: string) => {
-      const antwort = tabelle === "wissensbeitraege" ? { data: m.zeilen, error: null } : { data: [], error: null }
+      const antwort =
+        tabelle === "wissensbeitraege" ? { data: m.zeilen, count: m.anzahl, error: m.fehler } : { data: [], error: null }
       const kette = {
-        select: () => kette,
+        select: (...args: unknown[]) => {
+          m.auswahl = args
+          return kette
+        },
         order: () => kette,
         limit: () => kette,
         in: () => kette,
@@ -99,3 +103,17 @@ describe("Markdown-Beiträge werden beim Lesen gekürzt (BUG-24)", () => {
   })
 })
 
+describe("anzahlBeitraege", () => {
+  it("zählt alle Beiträge, ohne Inhalte zu laden (PROJ-5 AC-17)", async () => {
+    m.fehler = null
+    m.anzahl = 12
+    expect(await anzahlBeitraege()).toBe(12)
+    expect(m.auswahl).toEqual(["id", { count: "exact", head: true }])
+  })
+
+  it("meldet einen Lesefehler, statt 0 zu zeigen", async () => {
+    m.fehler = { message: "kaputt" }
+    await expect(anzahlBeitraege()).rejects.toThrow()
+    m.fehler = null
+  })
+})

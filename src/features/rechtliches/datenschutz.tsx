@@ -64,9 +64,9 @@ export function Datenschutz() {
         </p>
       </Abschnitt>
 
-      <Abschnitt titel="6. Insights">
+      <Abschnitt titel="6. Beiträge">
         <p>
-          Beiträge in „Insights“ sehen alle eingeloggten Mitglieder mit deinem Namen. Bilder werden verkleinert und ohne versteckte Bildinformationen
+          Beiträge sehen alle eingeloggten Mitglieder mit deinem Namen. Bilder werden verkleinert und ohne versteckte Bildinformationen
           gespeichert. Sie bleiben, bis du den Beitrag oder dein Konto löschst. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO.
         </p>
       </Abschnitt>

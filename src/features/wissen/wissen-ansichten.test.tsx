@@ -6,7 +6,7 @@ import type { Beitrag } from "./wissen.data"
 import { wissenFilter } from "./wissen.schema"
 
 const m = vi.hoisted(() => ({ replace: vi.fn(), loeschen: vi.fn(), oeffnen: vi.fn() }))
-vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: m.replace, push: vi.fn() }), usePathname: () => "/insights" }))
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: m.replace, push: vi.fn() }), usePathname: () => "/dashboard/beitraege" }))
 vi.mock("./wissen.actions", () => ({ beitragLoeschen: m.loeschen }))
 vi.mock("@/features/chats/chats.actions", () => ({ einzelchatOeffnen: m.oeffnen }))
 
@@ -43,7 +43,7 @@ describe("BeitragsListe", () => {
   it("zeigt Titel, Kurztext, Autor:in, Thema und Datum (AC-1)", () => {
     render(<BeitragsListe beitraege={[beitrag("1", { autor: null })]} filter={wissenFilter.parse({})} />)
     const karte = within(screen.getByRole("list", { name: "Beiträge" })).getByRole("article")
-    expect(within(karte).getByRole("link", { name: "Beitrag 1" })).toHaveAttribute("href", "/insights/1")
+    expect(within(karte).getByRole("link", { name: "Beitrag 1" })).toHaveAttribute("href", "/dashboard/beitraege/1")
     expect(karte).toHaveTextContent("Karriere")
     expect(karte).toHaveTextContent("Start Mein erster Job.")
     expect(karte).toHaveTextContent("Ehemaliges Mitglied")
@@ -54,12 +54,12 @@ describe("BeitragsListe", () => {
     render(<BeitragsListe beitraege={[beitrag("1")]} filter={wissenFilter.parse({ thema: "sonstiges" })} />)
     expect(screen.getByText("Kein Beitrag passt zu deiner Suche.")).toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: "Tipps" }))
-    expect(m.replace).toHaveBeenCalledWith("/insights?thema=tipps", { scroll: false })
+    expect(m.replace).toHaveBeenCalledWith("/dashboard/beitraege?thema=tipps", { scroll: false })
   })
 
   it("lädt ohne Beiträge zum ersten Beitrag ein (EC-3)", () => {
     render(<BeitragsListe beitraege={[]} filter={wissenFilter.parse({})} />)
-    expect(screen.getByRole("link", { name: "Beitrag schreiben" })).toHaveAttribute("href", "/insights/neu")
+    expect(screen.getByRole("link", { name: "Beitrag schreiben" })).toHaveAttribute("href", "/dashboard/beitraege/neu")
   })
 })
 
@@ -106,7 +106,8 @@ describe("BeitragAnsicht", () => {
   it("lässt die Autorin bearbeiten und nach Rückfrage löschen (AC-6)", async () => {
     m.loeschen.mockResolvedValue(undefined)
     render(<BeitragAnsicht beitrag={beitrag("1")} ichId="u-2" />)
-    expect(screen.getByRole("link", { name: "Bearbeiten" })).toHaveAttribute("href", "/insights/1/bearbeiten")
+    expect(screen.getByRole("link", { name: "Bearbeiten" })).toHaveAttribute("href", "/dashboard/beitraege/1/bearbeiten")
+    expect(screen.getByRole("link", { name: "Zurück zu den Beiträgen" })).toHaveAttribute("href", "/dashboard/beitraege")
     fireEvent.click(screen.getByRole("button", { name: "Löschen" }))
     const frage = await screen.findByRole("alertdialog", { name: "Beitrag wirklich löschen?" })
     expect(m.loeschen).not.toHaveBeenCalled()

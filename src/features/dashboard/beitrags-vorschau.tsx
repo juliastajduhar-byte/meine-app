@@ -4,7 +4,7 @@ import { LeerZustand } from "@/components/seitenmuster"
 import type { Beitrag } from "@/features/wissen/wissen.data"
 import { datum, THEMA_NAMEN } from "@/features/wissen/wissen.rules"
 
-// AC-16: the three newest posts from "Insights", each one click from the post.
+// AC-16: the three newest posts, each one click from the post.
 export function BeitragsVorschau({ beitraege }: { beitraege: Beitrag[] }) {
   return (
     <Kachel ton="weiss" className="grid gap-3 p-5 md:p-6">
@@ -14,19 +14,19 @@ export function BeitragsVorschau({ beitraege }: { beitraege: Beitrag[] }) {
             Neueste Beiträge
           </h2>
           {beitraege.length > 0 && (
-            <Link href="/insights" className="shrink-0 text-sm font-medium underline underline-offset-4 hover:text-primary">
+            <Link href="/dashboard/beitraege" className="shrink-0 text-sm font-medium underline underline-offset-4 hover:text-primary">
               Alle Beiträge
             </Link>
           )}
         </div>
         {beitraege.length === 0 ? (
-          <LeerZustand text="Noch keine Beiträge in Insights. Teil als Erste:r dein Wissen." aktion={{ label: "Beitrag schreiben", href: "/insights/neu" }} />
+          <LeerZustand text="Noch keine Beiträge. Teil als Erste:r dein Wissen." aktion={{ label: "Beitrag schreiben", href: "/dashboard/beitraege/neu" }} />
         ) : (
           <ul className="grid gap-1">
             {beitraege.map((b) => (
               <li key={b.id}>
                 <Link
-                  href={`/insights/${b.id}`}
+                  href={`/dashboard/beitraege/${b.id}`}
                   className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-lg p-2.5 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {/* AC-15: the cover image, or a quiet placeholder in the topic colour. */}
