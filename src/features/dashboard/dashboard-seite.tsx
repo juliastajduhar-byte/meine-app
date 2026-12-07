@@ -9,9 +9,9 @@ import { neuesteBeitraege } from "@/features/wissen/wissen.data"
 import { BeitragsVorschau } from "./beitrags-vorschau"
 import { BereichFehlergrenze } from "./bereich-fehlergrenze"
 import { ChatVorschau } from "./chat-vorschau"
-import { kennzahlen, type ProfilUebersicht } from "./dashboard.data"
-import { begruessung } from "./dashboard.rules"
-import { Kennzahlen } from "./kennzahlen"
+import { kachelZahl, type ProfilUebersicht } from "./dashboard.data"
+import { begruessung, zahlzeile, type Bereich } from "./dashboard.rules"
+import { EinstiegsKacheln } from "./einstiegs-kacheln"
 
 // The overview after login (AC-1, AC-9), inside the dashboard area of PROJ-3.
 export function DashboardSeite({ profil }: { profil: ProfilUebersicht }) {
@@ -19,8 +19,17 @@ export function DashboardSeite({ profil }: { profil: ProfilUebersicht }) {
     <div className="grid gap-8">
       <Seitenkopf
         titel={begruessung(profil.vorname)}
-        untertitel="Schön, dass du da bist. Hier findest du deine Chats, Gruppen und Kontakte."
+        untertitel="Schön, dass du da bist. Hier findest du Mitglieder, Chats und Beiträge."
         untertitelBreit
+      />
+
+      {/* AC-17, AC-18: the tiles are links right away; only each number loads on its own. */}
+      <EinstiegsKacheln
+        zahlen={{
+          mitglieder: <KachelZahl bereich="mitglieder" />,
+          chats: <KachelZahl bereich="chats" />,
+          beitraege: <KachelZahl bereich="beitraege" />,
+        }}
       />
 
       {!profil.vollstaendig && (
@@ -39,13 +48,6 @@ export function DashboardSeite({ profil }: { profil: ProfilUebersicht }) {
         </Kachel>
       )}
 
-      {/* AC-7: the numbers load and fail on their own. */}
-      <BereichFehlergrenze>
-        <React.Suspense fallback={<LadeZustand zeilen={1} beschriftung="Zahlen werden geladen …" />}>
-          <KennzahlenLaden />
-        </React.Suspense>
-      </BereichFehlergrenze>
-
       {/* AC-15: the open chats, loading and failing on their own. */}
       <BereichFehlergrenze>
         <React.Suspense fallback={<LadeZustand zeilen={3} beschriftung="Chats werden geladen …" />}>
@@ -63,9 +65,17 @@ export function DashboardSeite({ profil }: { profil: ProfilUebersicht }) {
   )
 }
 
-export async function KennzahlenLaden() {
-  const { werte, demo } = await kennzahlen()
-  return <Kennzahlen werte={werte} demo={demo} />
+function KachelZahl({ bereich }: { bereich: Bereich }) {
+  return (
+    <React.Suspense fallback={<span aria-hidden="true" className="block h-4 w-28 animate-pulse rounded-full bg-current opacity-20" />}>
+      <KachelZahlLaden bereich={bereich} />
+    </React.Suspense>
+  )
+}
+
+export async function KachelZahlLaden({ bereich }: { bereich: Bereich }) {
+  const zahl = await kachelZahl(bereich)
+  return zahl === null ? null : <>{zahlzeile(bereich, zahl)}</>
 }
 
 export async function ChatVorschauLaden() {

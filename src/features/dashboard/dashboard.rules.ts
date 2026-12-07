@@ -1,9 +1,6 @@
 // Pure dashboard rules: greeting, numbers and relative times. No framework, no IO
 // (see .dependency-cruiser.cjs → pure-rules).
 
-/** AC-10: the member's three numbers. */
-export type Kennzahlen = { aktiveChats: number; gruppenchats: number; mitglieder: number }
-
 /** AC-1, EC-2: the first name when there is one. */
 export function begruessung(vorname: string | null | undefined): string {
   const name = vorname?.trim()
