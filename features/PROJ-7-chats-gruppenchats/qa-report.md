@@ -1,9 +1,9 @@
 # QA-Testergebnisse – PROJ-7 Chats & Gruppenchats
 
-**Getestet:** 2026-11-17
+**Getestet:** 2026-12-07 (Re-Verifikation; voriger Lauf 2026-11-17)
 **App-URL:** http://localhost:3000 (`probe.kind: http`, laufender Dev-Server); Backend: Supabase-Testprojekt `xqaspevwojyqahjkuxty`
 **Tester:** QA Engineer (KI): drei unabhängige `qa-engineer`-Läufe (Akzeptanz AC-1–24/EC-1–10; Akzeptanz AC-25–38/EC-11–20; Sicherheit + Regression), zusammengeführt von der /qa-Session
-**Scope:** `full` (erster QA-Lauf)
+**Scope:** `re-verification` – `git diff --stat dded431..HEAD` (Usertesting-Runde 2026-12-07), Details im ersten Abschnitt
 
 > Legende: `[x]` in diesem Lauf geprüft (mit Beleg) · `[ ] BUG` als fehlerhaft belegt · `[!] NICHT VERIFIZIERT` in diesem Lauf nicht prüfbar (mit Grund)
 >
@@ -12,6 +12,123 @@
 > - **Jede Prüfung mit zwei eingeloggten Konten und alle eingeloggten Laufzeit-Abläufe sind NICHT VERIFIZIERT. Das ist Aufgabe fürs Team.**
 > - Der Brevo-Mailversand (T15, `[user go-live]`) ist im Test NICHT VERIFIZIERT. Die Meldungs-Mail wird nur mit Betreff im Server-Log protokolliert. Das ist kein Bug.
 > - AC-6 ist laut Spec gestrichen und durch AC-16 ersetzt.
+
+## Re-Verifikation 2026-12-07 (Usertesting-Runde)
+
+**Umfang:** `git diff --stat dded431..HEAD`.
+
+Produktionsdateien im Diff, die PROJ-7 betreffen:
+- `src/features/chats/chat-liste.tsx`: kein Plus-Knopf mehr
+- `src/features/mitglieder/mitglied-link.tsx`: Hover, Ring und Tooltip
+- `mitglied-dialog.tsx` und `src/features/profil/profil-karte.tsx`: Wohnort als Link
+- `src/components/dashboard-seitenleiste.tsx`
+- gelöscht: `src/features/dashboard/chat-vorschau.tsx`
+
+`src/lib/bild.ts` hat sich nur zwischen dem letzten Bericht und `dded431` geändert. Geprüft wurde das ebenfalls.
+
+Neu sind AC-39, AC-40 und AC-41. Im Diff ist keine Migration und keine Datei unter `chats.actions` oder `chats.data` außer Tests.
+
+**Verifikation:** ein unabhängiger `qa-engineer`-Lauf in der Reihenfolge Akzeptanz → Sicherheit → Regression, zusammengeführt von der /qa-Session.
+- **Testsuite**, einmal vorab: `npm test` mit 479/479 grün; `npm run build` mit EXIT 0.
+- **Einzeln gelaufen:**
+  - `chat-liste.test.tsx` und `mitglied-link.test.tsx`: 12/12
+  - `src/lib/bild.test.ts`: 8/8
+
+**Eingeloggt und mobil:** Das Team hat die eingeloggten Seiten im Browser geprüft, am Desktop und bei 360 px: **vom Team im Browser bestätigt (2026-12-07).**
+
+### Acceptance Criteria (neu bzw. vom Diff berührt)
+
+#### AC-39: Kein Plus-Symbol, neuer Chat über die Suche
+- [x] Plus-Symbol und „Neuer Chat“ sind entfernt (`chat-liste.tsx:72-75`). Der Platzhalter lautet „Name eingeben, um einen Chat zu starten …“ (`:87`). Test `chat-liste.test.tsx:62`.
+- [x] Der zweite Weg „Nachricht schreiben“ im Verzeichnis ist vorhanden (`mitglied-dialog.tsx:54`). `grep -rn "Neuer Chat" src` findet nur die Negativ-Prüfung im Test.
+- [x] Heuristik 7, gezählt ab der Übersicht:
+  - Neuer Chat: „Chats“ → Namen tippen → Treffer, also 2 Klicks.
+  - Neue Gruppe: „Gruppenchats“ → „Neue Gruppe erstellen“, also 2 Klicks (`gruppe-erstellen-dialog.tsx:37-40`).
+- [x] Heuristik 6: Der Gruppen-Knopf hat sichtbaren Text. Das Suchfeld hat Platzhalter und sr-only-Label (`chat-liste.tsx:79-81`).
+- [ ] BUG-25 (Low): Die Suche, jetzt der Haupteinstieg, hat keinen Lade- und keinen Fehlerzustand. Siehe unten.
+
+#### AC-40: Profil-Links mit Hover
+- [x] Unterstrich bei Hover und Fokus (`mitglied-link.tsx:51`).
+- [x] Roter Ring am Bild (`:47`, `ring-primary`, `--primary: 354 100% 44%`).
+- [x] Hand-Zeiger (`:77`).
+- [x] Tooltip-Text „Profil von … ansehen“ (`:75`).
+- [x] Abgedeckt sind die Stellen in `chat-fenster.tsx:149,154,202`, `gruppen-mitglieder.tsx:54` und `gruppen-verwaltung.tsx:98`. Test `mitglied-link.test.tsx:36`.
+- [x] Darstellung mit der Maus: vom Team im Browser bestätigt (2026-12-07).
+- [ ] BUG-24 (Low): Der Tooltip ist ein natives `title`-Attribut. Bei Tastaturfokus erscheint er nicht.
+
+#### AC-41: Suche ohne Rücksicht auf Groß- und Kleinschreibung
+- [x] In der Liste werden beide Seiten mit `toLocaleLowerCase("de-DE")` verglichen (`chat-liste.tsx:57-58`), Test `chat-liste.test.tsx:30` (lisa/Lisa/LISA).
+- [x] Die Mitgliedersuche nutzt `ilike` (`chats.data.ts:216`), Test `chats.data.test.ts:132`.
+- [!] NICHT VERIFIZIERT: Umlaute (ä/Ä) über `ilike`. Das hängt von der Locale der Datenbank ab, und die lokale Supabase war nicht erreichbar.
+
+#### AC-1, AC-5, AC-10, AC-13, AC-15, AC-31, EC-15, EC-16
+- [x] AC-13 und AC-1: Die linke Spalte zeigt Überschrift, Suchfeld und Liste (`chat-liste.tsx:73-133`), Test `chat-liste.test.tsx:18`.
+- [x] AC-15 und AC-5: Ein Klick auf einen Treffer öffnet den Einzelchat (`chat-liste.tsx:62-68`), Test `:46`.
+- [x] AC-10: Die Chat-Vorschau im Dashboard ist entfernt. Die Zahl der ungelesenen Chats steht weiter in der Seitenleiste (`dashboard-seitenleiste.tsx:44-48`, gespeist aus `src/app/dashboard/layout.tsx`). `grep -rn "chat-vorschau\|ChatVorschau" src` liefert 0 Treffer.
+- [x] AC-31: Der Profil-Dialog zeigt weiter nur Felder aus `profile_fuer_mitglieder`. Ein Klick auf den Wohnort schließt den Dialog und führt nach `/dashboard/mitglieder?stadt=…` (`profil-karte.tsx:72-74`, `encodeURIComponent`).
+- [x] EC-15: Ohne `id` steht nur ein `<span>`, und die neuen `group-hover`-Klassen greifen dort nicht (`mitglied-link.tsx:56`). Test `mitglied-link.test.tsx:58`.
+- [x] EC-16: Test `mitglied-link.test.tsx:50`.
+
+#### AC-27, AC-28, EC-14: Gruppenbild (`src/lib/bild.ts`)
+- [x] `git diff 0d59534..dded431 -- src/lib/bild.ts` ändert nur `beitragsbildAufbereiten`. `gruppenbildAufbereiten` und die gemeinsamen Teile sind unverändert. `bild.test.ts` lief einzeln mit 8/8.
+
+Alle übrigen AC/EC sind unverändert seit 2026-11-17 und wurden in diesem Lauf nicht erneut ausgeführt.
+
+### Sicherheit (Diff)
+- [x] **Auth-Bypass:** `curl -i` ohne Sitzung liefert 307 für:
+  - `/dashboard/chats` und `/dashboard/chats/<uuid>`
+  - `?mit=<uuid>`
+  - `/dashboard/gruppenchats` und `/dashboard/gruppenchats/<uuid>`
+  - `/dashboard/mitglieder`, `/dashboard/beitraege` und `/profil`
+
+  Serverseitig zusätzlich: `mitgliederFinden` → `eingeloggt()` (`chats.actions.ts:374`) und `mitgliedProfilLaden` → `z.uuid()` plus Login (`mitglieder.actions.ts:9`).
+- [x] **Injection und XSS:** React escaped `title`. Der Wohnort-Link ist relativ und mit `encodeURIComponent` kodiert, also ist keine `javascript:`-URL möglich. Der Suchbegriff wird weiter bereinigt (`chats.data.ts:210`).
+- [x] **Secrets im Bundle:** Darin stehen nur Schutzprüfungen und `sb_publishable_`.
+- [x] **PII in der URL:** Die Chat-Suche hat kein `<form>`, und der Suchbegriff landet nicht in der URL. BUG-7 (Nachrichteneingabe ohne `method="post"`) bleibt unverändert offen.
+- [!] NICHT VERIFIZIERT: Autorisierung zwischen zwei Konten. Es gibt kein Testkonto. Der Diff ändert weder Migrationen noch Actions oder Data der Chats.
+- [!] NICHT VERIFIZIERT: Rate Limiting für Mitgliedersuche und Profil-Laden. Nicht implementiert, optional.
+- [!] NICHT VERIFIZIERT: Sensible Daten in API-Antworten. Kein Konto.
+- [!] NICHT VERIFIZIERT: Security-Header. Kommen mit `/deploy`.
+
+### Regression
+- [x] Suite und Build sind grün. Kein Feature hat den Status „Deployed“.
+- [x] `/`, `/anmelden`, `/registrieren`, `/datenschutz` und `/impressum` liefern 200. `/datenschutz` enthält weiter die Chat-Abschnitte.
+- [x] Gemeinsamer Code mit PROJ-5 und PROJ-6 (`chatKennzahlen`, `MitgliedDialog`): Die Tests sind grün.
+
+### Unit-Tests in diesem Lauf
+Keine neuen. AC-39 bis AC-41 sind in `chat-liste.test.tsx` und `mitglied-link.test.tsx` abgedeckt.
+
+### Alte Bugs neu bewertet
+- **BUG-11 (Icon-Knöpfe ohne sichtbare Beschriftung): weiter Deferred, kleiner geworden.** Der Sweep `grep -n 'size="icon"' src/features/chats/*.tsx | grep -v test` liefert 2 statt 3 Treffer: `chat-fenster.tsx:164` und `nachricht-eingabe.tsx:59`. „Neuer Chat“ ist entfallen.
+- **BUG-4 (Suche mit vollem Namen): weiter Deferred.** Der Sweep liefert 1 Treffer (`chats.data.ts:216`). Seit AC-39 wiegt der Bug schwerer, weil die Suche jetzt der Haupteinstieg ist. Die QA schlägt Open vor.
+- **BUG-8: weiter Deferred.** `chat-fenster.tsx` ist unverändert.
+- Die übrigen Bugs berührt der Diff nicht.
+
+### Nebenbefunde (kein eigener Bug in PROJ-7)
+- Schwarze Flächen entgegen `docs/design-system.md` („auch nicht für Meldungen“): `gruppen-uebersicht.tsx:94` (Statusmeldung `rounded-lg bg-foreground`) und `gruppen-karte.tsx:16` (Kategorie „regionen“). Gefunden in den Läufen zu PROJ-1 und PROJ-5. Erfasst als BUG-26.
+- `design.md` (2026-12-07) nennt `MitgliedLink` „geteilt mit Verzeichnis und Beiträgen“. Tatsächlich nutzen ihn nur die Chats.
+- Wer im Chat den Profil-Dialog öffnet und auf den Wohnort klickt, verlässt den Chat. Ein nicht gesendeter Text geht dabei vermutlich verloren. Das ist nicht geprüft.
+
+### Nicht verifiziert in diesem Lauf
+- Autorisierung zwischen zwei Konten und sensible Daten in Antworten: kein Testkonto.
+- AC-41 mit Umlauten: hängt von der Datenbank-Locale ab.
+- Tooltip bei Tastaturfokus im Browser: BUG-24 ist aus dem Code abgeleitet.
+- Cross-Browser.
+- Rate Limiting ist nicht implementiert. Security-Header kommen mit `/deploy`.
+
+### Zusammenfassung (2026-12-07)
+- **Acceptance Criteria im Diff:** AC-39, AC-40 (Maus), AC-41, AC-1, AC-5, AC-10, AC-13, AC-15, AC-27, AC-28, AC-31, EC-14, EC-15 und EC-16 bestanden. Teilweise fehlerhaft: AC-40 per Tastatur (BUG-24).
+- **Bugs:** 26 insgesamt.
+  - Neu sind 3 Low: BUG-24, BUG-25 und BUG-26.
+  - Offen sind damit 0 Critical, 0 High, 7 Medium und 19 Low.
+  - Open: 0, Deferred: 26.
+- **Sicherheit:** 4 Prüfungen im Diff verifiziert, 4 NICHT VERIFIZIERT.
+- **Production Ready:** **JA.** Es gibt keine Critical- oder High-Bugs.
+- **Empfehlung:** Deploy möglich. BUG-4 (Suche mit vollem Namen) und BUG-25 (Suche ohne Ladezustand) betreffen jetzt den Haupteinstieg zum neuen Chat. Beide am besten gemeinsam beheben (`/build PROJ-7 deferred`).
+
+---
+
+> **Ab hier: Ergebnisse des Laufs vom 2026-11-17.** Unverändert seit 2026-11-17, in diesem Lauf nicht erneut ausgeführt, außer wo der Abschnitt oben einen Punkt neu bewertet. Ein `[x]` unten ist ein Beleg aus jenem Lauf.
 
 ## Acceptance Criteria
 
@@ -484,7 +601,40 @@
   2. `einzelchat_oeffnen` legt sofort beide Teilnahmen an.
   3. X sieht einen leeren Chat in seiner Liste.
 
-## Zusammenfassung
+#### BUG-24: Tooltip am Profil-Link erscheint nicht bei Tastaturfokus (gefunden 2026-12-07)
+- **Severity:** Low (AC-40 „per Tastatur“; Unterstrich und Ring erscheinen auch beim Fokus)
+- **Status:** Deferred
+- **Class:** Tooltip über das native `title`-Attribut statt über die installierte shadcn-Komponente `src/components/ui/tooltip.tsx`. `title` erscheint nicht bei Fokus und nicht bei Touch.
+- **Sweep:** `` grep -rn 'title={`' src --include='*.tsx' | grep -v test `` → 2 Treffer (`mitglied-link.tsx:75`, `profil-karte.tsx:75`)
+- **Schritte:**
+  1. Einen Chat öffnen.
+  2. Mit Tab auf den Namen in der Kopfzeile springen.
+  3. Erwartet: Tooltip „Profil von … ansehen“.
+  4. Tatsächlich laut Code: Der Name wird unterstrichen, ein Tooltip erscheint nicht.
+
+#### BUG-25: Mitgliedersuche in „Chats“ ohne Lade- und Fehlerzustand (gefunden 2026-12-07)
+- **Severity:** Low (Code von vorher, seit AC-39 aber der einzige Einstieg zum neuen Chat innerhalb von „Chats“; PRD: Lade-, Leer-, Erfolgs- und Fehlerzustand; Heuristik 1)
+- **Status:** Deferred
+- **Class:** Verzögerte Suche (`setTimeout`) ohne Lade- und Fehlerzustand
+- **Sweep:** `grep -rn "setTimeout(async" src --include='*.tsx' | grep -v test` → 1 Treffer (`chat-liste.tsx:47`)
+- **Schritte:**
+  1. Neues Konto ohne Chats öffnen und in „Chats“ einen vorhandenen Namen tippen.
+  2. Bis die Antwort da ist, steht nach 250 ms Wartezeit plus Server-Roundtrip schon „Niemand gefunden. Prüf die Schreibweise.“ (`chat-liste.tsx:136-138`).
+  3. Bei 1 Zeichen läuft gar keine Mitgliedersuche, trotzdem steht dieselbe Meldung da.
+  4. Wirft `mitgliederFinden`, gibt es eine unbehandelte Promise-Rejection ohne Fehlermeldung (`:47-49`).
+
+#### BUG-26: Schwarze Flächen in den Gruppenchats (gefunden 2026-12-07 in den Läufen zu PROJ-1 und PROJ-5)
+- **Severity:** Low (Design-Guide `docs/design-system.md:11,32`: Schwarz nie für Flächen, „auch nicht für Hervorhebungen oder Meldungen“)
+- **Status:** Deferred
+- **Class:** `bg-foreground` als Fläche statt als kleiner Akzent
+- **Sweep:** `grep -rnE "bg-foreground|bg-black" src --include='*.tsx' --include='*.ts' | grep -v '\.test\.'` → 23 Treffer. Davon sind 2 echte Flächen in PROJ-7:
+  - `src/features/chats/gruppen-uebersicht.tsx:94`: Statusmeldung `rounded-lg bg-foreground p-4`
+  - `gruppen-karte.tsx:16`: Kategorie „regionen“, `h-28`
+
+  Medien-Hintergründe wie `gruppenbild-feld.tsx:114` sind vermutlich unkritisch.
+- **Schritte:** Eingeloggt `/dashboard/gruppenchats` öffnen. Eine Gruppe der Kategorie „Regionen“ zeigt eine schwarze Fläche, ebenso die Statusmeldung. Im Browser nicht gesehen.
+
+## Zusammenfassung (Lauf 2026-11-17)
 - **Acceptance Criteria:** 37 aktive AC (AC-6 gestrichen) und 20 EC.
   - Mit Medium-Bug: AC-8 (BUG-2), AC-11, AC-15, AC-16, AC-24/EC-8, AC-30, EC-1 (BUG-7).
   - Mit Low-Bug: AC-2, AC-7, AC-9, AC-13, AC-21, AC-23, AC-26, AC-27, AC-32, AC-33, AC-37, EC-2, EC-6, EC-12, EC-14, EC-20.
