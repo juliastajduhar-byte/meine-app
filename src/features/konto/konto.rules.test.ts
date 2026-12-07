@@ -52,11 +52,12 @@ describe("linkFehler", () => {
   it("behandelt eine schon registrierte Adresse wie Erfolg (EC-7, AC-10)", () => {
     expect(linkFehler("email_exists", 422)).toBeNull()
     expect(linkFehler("user_already_exists", 422)).toBeNull()
+    // Supabase's per-address mail limit only hits addresses that exist (BUG-6).
+    expect(linkFehler("over_email_send_rate_limit", 429)).toBeNull()
   })
 
   it("meldet nur Grenzen, Bot-Schutz, unsichere Passwörter und Serverfehler", () => {
     expect(linkFehler("over_request_rate_limit", 429)).toBe("zuViele")
-    expect(linkFehler("over_email_send_rate_limit", 429)).toBe("mailGrenze")
     expect(linkFehler("captcha_failed", 400)).toBe("botSchutz")
     expect(linkFehler("weak_password", 422)).toBe("schwachesPasswort")
     expect(linkFehler("email_address_invalid", 400)).toBe("emailUngueltig")
