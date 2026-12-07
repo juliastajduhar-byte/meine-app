@@ -25,7 +25,9 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { erkenneStadt, KLEINE_ORTE_RAT, STAEDTE } from "@/lib/staedte.rules"
+import { abgesichert } from "@/lib/server-aktion"
 import { cn } from "@/lib/utils"
+import { useHydriert } from "@/hooks/use-hydriert"
 import { FotoFeld, type FotoWert } from "./foto-feld"
 import { InteressenFeld } from "./interessen-feld"
 import { ProfilKarte } from "./profil-karte"
@@ -34,6 +36,8 @@ import { interessenBereinigen, sichtbareFelder, type Profil } from "./profil.rul
 import { profilEingabe, type ProfilDaten, type ProfilFormularWerte } from "./profil.schema"
 
 const MAX_KURZ = 500
+// A failed request (offline, expired session) becomes a message; the form keeps its entries (EC-2, EC-8).
+const profilSpeichernAbgesichert = abgesichert(profilSpeichern)
 // AC-27: every voluntary field says what it brings; the AC-15 note stays at the short intro.
 const HINWEIS_KURZ = "Ein paar Sätze über dich machen es leichter, dich anzuschreiben. Bitte keine sensiblen Angaben wie Gesundheit oder Religion."
 const HINWEIS_WOHNORT = "Nur die Stadt, keine Adresse – so finden dich Mitglieder in deiner Nähe."
@@ -103,7 +107,8 @@ export function ProfilFormular({
   neu?: boolean
 }) {
   const router = useRouter()
-  const [zustand, speichern, speichert] = React.useActionState(profilSpeichern, { status: "leer" } as ProfilZustand)
+  const [zustand, speichern, speichert] = React.useActionState(profilSpeichernAbgesichert, { status: "leer" } as ProfilZustand)
+  const hydriert = useHydriert()
   const [abbrechenFragen, setAbbrechenFragen] = React.useState(false)
   const [vorschau, setVorschau] = React.useState<Profil | null>(null)
   const start = React.useMemo<FotoWert>(() => ({ pfad: profil?.fotoPfad ?? null, adresse: fotoAdresse }), [profil, fotoAdresse])
@@ -207,7 +212,9 @@ export function ProfilFormular({
   }
 
   return (
+    // method="post": before hydration a native submit must never put the entries into the URL (BUG-4).
     <form
+      method="post"
       noValidate
       className="grid gap-6"
       onSubmit={form.handleSubmit(() => {
@@ -340,7 +347,7 @@ export function ProfilFormular({
       </div>
 
       <div className="flex flex-wrap gap-3">
-        <Button type="submit" disabled={speichert}>
+        <Button type="submit" disabled={speichert || !hydriert}>
           {speichert ? "Wird gespeichert …" : "Speichern"}
           <PfeilPunkt />
         </Button>
