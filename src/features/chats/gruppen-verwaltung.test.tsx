@@ -75,6 +75,21 @@ describe("GruppenVerwaltung", () => {
     expect(await sheet.findByText("Gruppenbild entfernt.")).toBeInTheDocument()
   })
 
+  it("behält geänderte Angaben nach einem Fehler vom Server (BUG-5)", async () => {
+    m.bearbeiten.mockResolvedValue({ status: "fehler", feldFehler: { name: "Diesen Namen gibt es schon." } })
+    const sheet = await oeffnen()
+    fireEvent.change(sheet.getByLabelText(/^Gruppenname/), { target: { value: "Freelance Treff" } })
+    fireEvent.change(sheet.getByLabelText(/^Beschreibung/), { target: { value: "Neu beschrieben." } })
+    fireEvent.change(sheet.getByLabelText(/^Kategorie/), { target: { value: "interessen" } })
+    await act(async () => fireEvent.click(sheet.getByRole("button", { name: "Speichern" })))
+    await waitFor(() => expect(m.bearbeiten).toHaveBeenCalled())
+    expect(await sheet.findByText("Diesen Namen gibt es schon.")).toBeInTheDocument()
+    expect(sheet.getByLabelText(/^Gruppenname/)).toHaveValue("Freelance Treff")
+    expect(sheet.getByLabelText(/^Beschreibung/)).toHaveValue("Neu beschrieben.")
+    expect(sheet.getByLabelText(/^Kategorie/)).toHaveValue("interessen")
+    expect(sheet.getByLabelText(/^Gruppenname/)).toHaveAttribute("minlength", "3")
+  })
+
   it("lässt Angaben bearbeiten und bietet das Löschen an (AC-22, AC-26)", async () => {
     const sheet = await oeffnen()
     expect(sheet.getByLabelText(/^Gruppenname/)).toHaveValue("Freelance Talk")

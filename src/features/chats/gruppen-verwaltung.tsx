@@ -15,6 +15,7 @@ import { KATEGORIE_NAMEN } from "./chats.rules"
 import { KATEGORIEN, type Kategorie } from "./chats.schema"
 import { GruppeLoeschenDialog } from "./gruppe-loeschen-dialog"
 import { GruppenbildFeld, wahlAnhaengen } from "./gruppenbild-feld"
+import { abgesichert, sicherAufrufen } from "@/lib/server-aktion"
 
 // AC-20, AC-22, AC-26, AC-27, AC-31, EC-11: for admins – requests, group image, name/description/category,
 // deleting the group. Members and "Zum Verwalter machen" are in the member list (AC-25).
@@ -32,15 +33,23 @@ export function GruppenVerwaltung({
   const router = useRouter()
   const [laeuft, starten] = React.useTransition()
   const [fehler, setFehler] = React.useState<string | null>(null)
-  const [zustand, speichern, speichert] = React.useActionState(gruppeBearbeiten.bind(null, chatId), { status: "leer" } as ChatZustand)
+  const [zustand, speichern, speichert] = React.useActionState(abgesichert(gruppeBearbeiten.bind(null, chatId)), { status: "leer" } as ChatZustand)
   const feldFehler = zustand.feldFehler ?? {}
+
+  // BUG-5: onSubmit instead of action={} – React resets a form after every action, which put the old
+  // values back after a server error and threw away what was typed.
+  function absenden(ereignis: React.FormEvent<HTMLFormElement>) {
+    ereignis.preventDefault()
+    const daten = new FormData(ereignis.currentTarget)
+    React.startTransition(() => speichern(daten))
+  }
 
   const [bild, setBild] = React.useState<{ vorschau: string | null; fehler?: string; meldung?: string }>({ vorschau: gruppe.bildAdresse })
 
   function aufruf(aktion: () => Promise<ChatZustand>) {
     setFehler(null)
     starten(async () => {
-      const antwort = await aktion()
+      const antwort = await sicherAufrufen(aktion)
       if (antwort.status === "fehler") setFehler(antwort.meldung ?? null)
       router.refresh()
     })
@@ -51,7 +60,7 @@ export function GruppenVerwaltung({
     const vorher = bild.vorschau
     setBild({ vorschau })
     starten(async () => {
-      const antwort = await aktion()
+      const antwort = await sicherAufrufen(aktion)
       if (antwort.status === "fehler") setBild({ vorschau: vorher, fehler: antwort.feldFehler?.bild ?? antwort.meldung })
       else setBild({ vorschau, meldung: antwort.meldung })
       router.refresh()
@@ -131,11 +140,11 @@ export function GruppenVerwaltung({
           <h3 id="bearbeiten-titel" className="text-xs font-semibold uppercase tracking-wide">
             Gruppe bearbeiten
           </h3>
-          <form action={speichern} className="grid gap-4">
+          <form method="post" onSubmit={absenden} className="grid gap-4">
             {zustand.status === "erfolg" && <Meldung art="erfolg">{zustand.meldung}</Meldung>}
             {zustand.status === "fehler" && zustand.meldung && <Meldung art="fehler">{zustand.meldung}</Meldung>}
             <Feld id="g-name" label="Gruppenname" pflicht fehler={feldFehler.name}>
-              <Input id="g-name" name="name" defaultValue={gruppe.name} maxLength={60} aria-describedby={beschreibungVon("g-name", feldFehler.name)} className={feldKlassen} />
+              <Input id="g-name" name="name" defaultValue={gruppe.name} required minLength={3} maxLength={60} aria-describedby={beschreibungVon("g-name", feldFehler.name)} className={feldKlassen} />
             </Feld>
             <Feld id="g-beschreibung" label="Beschreibung" fehler={feldFehler.beschreibung}>
               <Textarea id="g-beschreibung" name="beschreibung" rows={3} maxLength={300} defaultValue={gruppe.beschreibung ?? ""} className="rounded-lg border-0 bg-muted px-5 py-3 shadow-none" />
