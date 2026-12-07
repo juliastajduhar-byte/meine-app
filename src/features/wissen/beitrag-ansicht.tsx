@@ -25,6 +25,7 @@ import { FormatierterText } from "./formatierter-text"
 import { beitragLoeschen } from "./wissen.actions"
 import type { Beitrag } from "./wissen.data"
 import { datum, THEMA_NAMEN } from "./wissen.rules"
+import { sicherAufrufen } from "@/lib/server-aktion"
 
 // AC-3, AC-6, AC-13, EC-2: one post; the author can edit or delete it, everybody can open the author's profile.
 export function BeitragAnsicht({ beitrag, ichId }: { beitrag: Beitrag; ichId: string }) {
@@ -36,7 +37,7 @@ export function BeitragAnsicht({ beitrag, ichId }: { beitrag: Beitrag; ichId: st
   function loeschen() {
     setFehler(null)
     starten(async () => {
-      const antwort = await beitragLoeschen(beitrag.id)
+      const antwort = await sicherAufrufen(() => beitragLoeschen(beitrag.id))
       if (antwort?.status === "fehler") setFehler(antwort.meldung ?? null)
     })
   }

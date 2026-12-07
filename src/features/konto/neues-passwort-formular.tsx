@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { PfeilPunkt } from "@/components/pfeil-punkt"
 import { Button } from "@/components/ui/button"
 import { neuesPasswortSetzen, type FormularZustand } from "./konto.actions"
+import { abgesichert } from "@/lib/server-aktion"
 import { MELDUNGEN } from "./konto.rules"
 import { neuesPasswortFelder, type NeuesPasswortFelder } from "./konto.schema"
 import { beschreibung, Feld, Meldung } from "@/components/formular-teile"
@@ -17,7 +18,7 @@ const HINWEIS = "Mindestens 8 Zeichen."
 // Target of the password link from the mail. The link is checked only when the form is sent,
 // so mail scanners opening it cannot use it up.
 export function NeuesPasswortFormular({ tokenHash }: { tokenHash?: string }) {
-  const [zustand, aktion, sendet] = React.useActionState(neuesPasswortSetzen, { status: "leer" } as FormularZustand)
+  const [zustand, aktion, sendet] = React.useActionState(abgesichert(neuesPasswortSetzen), { status: "leer" } as FormularZustand)
   const form = useForm<NeuesPasswortFelder>({
     resolver: zodResolver(neuesPasswortFelder),
     mode: "onTouched",

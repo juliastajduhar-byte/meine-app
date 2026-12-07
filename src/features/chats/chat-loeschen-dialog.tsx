@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import { chatLoeschen } from "./chats.actions"
+import { sicherAufrufen } from "@/lib/server-aktion"
 
 // AC-32: deleting a direct chat removes it for the member only – the question says so before anything happens.
 export function ChatLoeschenDialog({
@@ -33,7 +34,7 @@ export function ChatLoeschenDialog({
     setFehler(null)
     starten(async () => {
       // On success the action leads to the chat list.
-      const antwort = await chatLoeschen(chatId)
+      const antwort = await sicherAufrufen(() => chatLoeschen(chatId))
       if (antwort?.status === "fehler") setFehler(antwort.meldung ?? null)
     })
   }

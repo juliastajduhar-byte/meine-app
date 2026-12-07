@@ -6,7 +6,10 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { abgesichert } from "@/lib/server-aktion"
 import { personMelden, type ChatZustand } from "./chats.actions"
+
+const personMeldenAbgesichert = abgesichert(personMelden)
 
 // AC-23: report a person with a short reason; the reported person never learns who it was.
 export function MeldenDialog({
@@ -20,8 +23,16 @@ export function MeldenDialog({
   chatId: string
   gemeldet: { id: string; name: string }
 }) {
-  const [zustand, melden, sendet] = React.useActionState(personMelden, { status: "leer" } as ChatZustand)
+  const [zustand, melden, sendet] = React.useActionState(personMeldenAbgesichert, { status: "leer" } as ChatZustand)
   const fehler = zustand.feldFehler?.grund
+
+  // BUG-5: onSubmit instead of action={} – React resets a form after every action, which emptied the
+  // reason after a server error. method="post" stays as the fallback before hydration.
+  function absenden(ereignis: React.FormEvent<HTMLFormElement>) {
+    ereignis.preventDefault()
+    const daten = new FormData(ereignis.currentTarget)
+    React.startTransition(() => melden(daten))
+  }
 
   return (
     <Dialog open={offen} onOpenChange={onOffen}>
@@ -40,7 +51,7 @@ export function MeldenDialog({
             </DialogFooter>
           </>
         ) : (
-          <form action={melden} className="grid gap-4">
+          <form method="post" onSubmit={absenden} className="grid gap-4">
             <input type="hidden" name="chatId" value={chatId} />
             <input type="hidden" name="gemeldetId" value={gemeldet.id} />
             {zustand.meldung && <Meldung art="fehler">{zustand.meldung}</Meldung>}
@@ -53,6 +64,8 @@ export function MeldenDialog({
                 name="grund"
                 rows={4}
                 required
+                minLength={10}
+                maxLength={500}
                 aria-invalid={Boolean(fehler)}
                 aria-describedby={fehler ? "grund-fehler" : undefined}
                 placeholder="z. B. Schickt mir trotz Bitte immer wieder Werbung."

@@ -1,8 +1,10 @@
 "use client"
 
 import * as React from "react"
+import { toast } from "sonner"
 import { ProfilAvatar } from "@/components/profil-avatar"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
+import { weiterwerfen } from "@/lib/server-aktion"
 import { cn } from "@/lib/utils"
 import { MitgliedDialog } from "./mitglied-dialog"
 import { mitgliedProfilLaden } from "./mitglieder.actions"
@@ -59,9 +61,15 @@ export function MitgliedLink({
     const id = person.id
     if (!id) return
     starten(async () => {
-      const geladen = await mitgliedProfilLaden(id)
-      if (geladen) setMitglied(geladen)
-      else setWeg(true)
+      try {
+        const geladen = await mitgliedProfilLaden(id)
+        if (geladen) setMitglied(geladen)
+        else setWeg(true)
+      } catch (fehler) {
+        // A failed request (offline, expired session) must not tear down the page around the link.
+        weiterwerfen(fehler)
+        toast.error("Keine Verbindung – das Profil konnte nicht geladen werden. Bitte versuch es noch einmal.")
+      }
     })
   }
 

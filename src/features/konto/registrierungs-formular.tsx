@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { registrieren, type FormularZustand } from "./konto.actions"
+import { abgesichert } from "@/lib/server-aktion"
 import { registrierungFelder, type RegistrierungFelder } from "./konto.schema"
 import { BestaetigungErneutSenden } from "./bestaetigung-erneut-senden"
 import { beschreibung, Feld, feldKlassen, Meldung } from "@/components/formular-teile"
@@ -18,7 +19,7 @@ import { TurnstileFeld } from "./turnstile-feld"
 const HINWEIS_PASSWORT = "Mindestens 8 Zeichen."
 
 export function RegistrierungsFormular() {
-  const [zustand, aktion, sendet] = React.useActionState(registrieren, { status: "leer" } as FormularZustand)
+  const [zustand, aktion, sendet] = React.useActionState(abgesichert(registrieren), { status: "leer" } as FormularZustand)
   const [botBereit, setBotBereit] = React.useState(false)
   const form = useForm<RegistrierungFelder>({
     resolver: zodResolver(registrierungFelder),

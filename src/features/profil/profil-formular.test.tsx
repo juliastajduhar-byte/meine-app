@@ -261,3 +261,41 @@ describe("Foto im Formular", () => {
     expect(vorschau).not.toHaveTextContent("Heidelberg")
   })
 })
+
+// PROJ-4 BUG-3: offline or an expired session makes the Server Action reject. The form must stay with
+// everything typed, and say in plain words what happened (EC-2, EC-8).
+describe("Netzfehler beim Speichern (BUG-3)", () => {
+  it("zeigt eine verständliche Meldung und behält die Eingaben", async () => {
+    m.profilSpeichern.mockRejectedValue(new TypeError("Failed to fetch"))
+    render(<ProfilFormular profil={profil} fotoAdresse={null} initialen="LW" />)
+    fireEvent.change(screen.getByLabelText(/^Vorname/), { target: { value: "Lena" } })
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Speichern" })))
+    await waitFor(() => expect(m.profilSpeichern).toHaveBeenCalled())
+    expect(await screen.findByText(/Keine Verbindung – deine Eingaben sind noch da/)).toBeInTheDocument()
+    expect(screen.getByLabelText(/^Vorname/)).toHaveValue("Lena")
+  })
+
+  it("meldet einen Netzfehler beim Foto-Upload, ohne dass das Formular verschwindet", async () => {
+    m.fotoEntwurfHochladen.mockRejectedValue(new TypeError("Failed to fetch"))
+    render(<ProfilFormular profil={profil} fotoAdresse={null} initialen="LW" />)
+    fireEvent.change(screen.getByLabelText(/^Vorname/), { target: { value: "Lena" } })
+    fireEvent.change(document.getElementById("foto")!, { target: { files: [new File(["bild"], "ich.jpg", { type: "image/jpeg" })] } })
+    const zuschnitt = await screen.findByRole("dialog", { name: "Ausschnitt wählen" })
+    await act(async () => fireEvent.click(within(zuschnitt).getByRole("button", { name: "Übernehmen" })))
+    expect(await screen.findByText(/Keine Verbindung/)).toBeInTheDocument()
+    expect(screen.getByLabelText(/^Vorname/)).toHaveValue("Lena")
+  })
+})
+
+// PROJ-4 BUG-4: before hydration a native submit must not put the entries into the URL.
+describe("Formular vor der Hydration (BUG-4)", () => {
+  it("sendet per POST und hat den Speichern-Knopf im Server-HTML gesperrt", async () => {
+    const { renderToString } = await import("react-dom/server")
+    const html = renderToString(<ProfilFormular profil={profil} fotoAdresse={null} initialen="LW" />)
+    const dok = new DOMParser().parseFromString(html, "text/html")
+    expect(dok.querySelector("form")?.getAttribute("method")).toBe("post")
+    const knopf = [...dok.querySelectorAll("button")].find((b) => b.textContent?.includes("Speichern"))
+    expect(knopf).toBeDefined()
+    expect(knopf!.hasAttribute("disabled")).toBe(true)
+  })
+})

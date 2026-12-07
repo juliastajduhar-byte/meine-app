@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog"
 import { fotoEntwurfHochladen } from "./profil.actions"
 import { ERLAUBTE_BILDTYPEN, MAX_FOTO_BYTES, MELDUNGEN_PROFIL } from "./profil.schema"
+import { sicherAufrufen } from "@/lib/server-aktion"
 
 export type FotoWert = { pfad: string | null; adresse: string | null }
 
@@ -60,7 +61,7 @@ export function FotoFeld({
       daten.append("hoehe", String(Math.round(bereich.height)))
     }
     starten(async () => {
-      const antwort = await fotoEntwurfHochladen({ status: "leer" }, daten)
+      const antwort = await sicherAufrufen(() => fotoEntwurfHochladen({ status: "leer" }, daten))
       if (antwort.status === "erfolg" && antwort.fotoPfad) {
         onChange({ pfad: antwort.fotoPfad, adresse: antwort.fotoAdresse ?? null })
       } else {

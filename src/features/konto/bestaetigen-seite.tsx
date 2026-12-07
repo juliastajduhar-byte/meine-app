@@ -4,6 +4,7 @@ import * as React from "react"
 import { PfeilPunkt } from "@/components/pfeil-punkt"
 import { Button } from "@/components/ui/button"
 import { adresseBestaetigen, type FormularZustand } from "./konto.actions"
+import { abgesichert } from "@/lib/server-aktion"
 import { MELDUNGEN } from "./konto.rules"
 import { BestaetigungErneutSenden } from "./bestaetigung-erneut-senden"
 import { Meldung } from "@/components/formular-teile"
@@ -11,7 +12,7 @@ import { Meldung } from "@/components/formular-teile"
 // Target of the confirmation link. Only the button (POST) confirms the address (AC-2), so a mail
 // scanner opening the link cannot use it up. Expired or used links offer a new one (AC-4).
 export function BestaetigenSeite({ tokenHash }: { tokenHash?: string }) {
-  const [zustand, aktion, sendet] = React.useActionState(adresseBestaetigen, { status: "leer" } as FormularZustand)
+  const [zustand, aktion, sendet] = React.useActionState(abgesichert(adresseBestaetigen), { status: "leer" } as FormularZustand)
 
   if (!tokenHash || zustand.meldung === MELDUNGEN.linkUngueltig) {
     return (

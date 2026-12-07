@@ -138,6 +138,16 @@ describe("BeitragFormular", () => {
     expect(screen.getByRole("textbox", { name: /^Titel/ })).toHaveValue("Mein Weg")
   })
 
+  it("behält bei einem Netzfehler den Beitrag und sagt, was los ist (BUG-3, EC-5)", async () => {
+    m.speichern.mockRejectedValue(new TypeError("Failed to fetch"))
+    render(<BeitragFormular />)
+    await editorBereit()
+    fireEvent.change(screen.getByRole("textbox", { name: /^Titel/ }), { target: { value: "Mein Weg" } })
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Veröffentlichen" })))
+    expect(await screen.findByText(/Keine Verbindung – deine Eingaben sind noch da/)).toBeInTheDocument()
+    expect(screen.getByRole("textbox", { name: /^Titel/ })).toHaveValue("Mein Weg")
+  })
+
   it("schickt eine feste Client-ID mit, auch beim zweiten Versuch (EC-1)", async () => {
     m.speichern.mockResolvedValue({ status: "fehler", meldung: "Netz weg" })
     render(<BeitragFormular />)

@@ -9,21 +9,30 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Textarea } from "@/components/ui/textarea"
+import { abgesichert } from "@/lib/server-aktion"
 import { gruppeErstellen, type ChatZustand } from "./chats.actions"
 import { GruppenbildFeld, wahlAnhaengen, type GruppenbildWahl } from "./gruppenbild-feld"
 import { KATEGORIE_NAMEN } from "./chats.rules"
 import { KATEGORIEN } from "./chats.schema"
+
+const gruppeErstellenAbgesichert = abgesichert(gruppeErstellen)
 
 // AC-16, AC-27, AC-29, EC-9, EC-14: name, category, open or private, optional description and image.
 // "Abbrechen" closes without saving.
 export function GruppeErstellenDialog() {
   const [offen, setOffen] = React.useState(false)
   const [wahl, setWahl] = React.useState<GruppenbildWahl | null>(null)
-  const [zustand, erstellen, erstellt] = React.useActionState((vorher: ChatZustand, daten: FormData) => {
-    wahlAnhaengen(daten, wahl)
-    return gruppeErstellen(vorher, daten)
-  }, { status: "leer" } as ChatZustand)
+  const [zustand, erstellen, erstellt] = React.useActionState(gruppeErstellenAbgesichert, { status: "leer" } as ChatZustand)
   const fehler = zustand.feldFehler ?? {}
+
+  // BUG-5: submitted through onSubmit, not action={} – React resets a form after every action, which
+  // emptied all fields after a server error. This way the entries stay until the dialog closes.
+  function absenden(ereignis: React.FormEvent<HTMLFormElement>) {
+    ereignis.preventDefault()
+    const daten = new FormData(ereignis.currentTarget)
+    wahlAnhaengen(daten, wahl)
+    React.startTransition(() => erstellen(daten))
+  }
 
   return (
     <Dialog
@@ -42,13 +51,14 @@ export function GruppeErstellenDialog() {
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogTitle className="pr-12">Neue Gruppe erstellen</DialogTitle>
         <DialogDescription>Du bist danach Verwalter:in der Gruppe.</DialogDescription>
-        <form action={erstellen} className="grid gap-4">
+        <form method="post" onSubmit={absenden} className="grid gap-4">
           {zustand.meldung && <Meldung art="fehler">{zustand.meldung}</Meldung>}
           <Feld id="name" label="Gruppenname" pflicht fehler={fehler.name}>
             <Input
               id="name"
               name="name"
               required
+              minLength={3}
               maxLength={60}
               placeholder="z. B. Medienprojekte 2026"
               aria-invalid={Boolean(fehler.name)}

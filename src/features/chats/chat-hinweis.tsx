@@ -8,6 +8,7 @@ import { Meldung } from "@/components/formular-teile"
 import { PfeilPunkt } from "@/components/pfeil-punkt"
 import { Button } from "@/components/ui/button"
 import { chatHinweisBestaetigen, einzelchatOeffnen } from "./chats.actions"
+import { sicherAufrufen } from "@/lib/server-aktion"
 
 export const KURZHINWEIS = "Nicht Ende-zu-Ende verschlüsselt – teil hier keine sensiblen Daten."
 
@@ -22,10 +23,13 @@ export function ChatHinweis() {
   function bestaetigen() {
     setFehler(null)
     starten(async () => {
-      const antwort = await chatHinweisBestaetigen()
+      const antwort = await sicherAufrufen(chatHinweisBestaetigen)
       if (antwort.status === "fehler") return setFehler(antwort.meldung ?? null)
       // EC-20: came from "Nachricht schreiben" – open that chat right away.
-      if (mit) await einzelchatOeffnen(mit)
+      if (mit) {
+        const geoeffnet = await sicherAufrufen(() => einzelchatOeffnen(mit))
+        if (geoeffnet?.status === "fehler") setFehler(geoeffnet.meldung ?? null)
+      }
       else router.refresh()
     })
   }

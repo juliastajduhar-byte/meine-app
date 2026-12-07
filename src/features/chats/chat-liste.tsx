@@ -14,6 +14,7 @@ import { einzelchatOeffnen, mitgliederFinden } from "./chats.actions"
 import type { ChatEintrag, Person } from "./chats.data"
 import { vorschauText } from "./chats.rules"
 import { useEchtzeit } from "./use-echtzeit"
+import { sicherAufrufen } from "@/lib/server-aktion"
 
 function initialenVon(name: string) {
   return name
@@ -62,7 +63,7 @@ export function ChatListe({ chats, aktivId }: { chats: ChatEintrag[]; aktivId?: 
   function oeffnen(person: Person) {
     setFehler(null)
     starten(async () => {
-      const antwort = await einzelchatOeffnen(person.id)
+      const antwort = await sicherAufrufen(() => einzelchatOeffnen(person.id))
       if (antwort?.status === "fehler") setFehler(antwort.meldung ?? null)
     })
   }

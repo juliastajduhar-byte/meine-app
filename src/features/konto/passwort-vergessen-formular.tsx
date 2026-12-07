@@ -8,12 +8,13 @@ import { PfeilPunkt } from "@/components/pfeil-punkt"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { passwortVergessen, type FormularZustand } from "./konto.actions"
+import { abgesichert } from "@/lib/server-aktion"
 import { emailFelder, type EmailFelder } from "./konto.schema"
 import { beschreibung, Feld, feldKlassen, Meldung } from "@/components/formular-teile"
 import { TurnstileFeld } from "./turnstile-feld"
 
 export function PasswortVergessenFormular() {
-  const [zustand, aktion, sendet] = React.useActionState(passwortVergessen, { status: "leer" } as FormularZustand)
+  const [zustand, aktion, sendet] = React.useActionState(abgesichert(passwortVergessen), { status: "leer" } as FormularZustand)
   const [botBereit, setBotBereit] = React.useState(false)
   const form = useForm<EmailFelder>({ resolver: zodResolver(emailFelder), mode: "onTouched", defaultValues: { email: "" } })
   const fehler = form.formState.errors.email?.message ?? zustand.feldFehler?.email

@@ -19,7 +19,10 @@ async function anmeldenMit(email: string, passwort: string) {
 }
 
 describe("AnmeldeFormular", () => {
-  beforeEach(() => m.anmelden.mockReset())
+  // In braces: a function returned from beforeEach runs as teardown, and mockReset returns the mock.
+  beforeEach(() => {
+    m.anmelden.mockReset()
+  })
 
   it("bietet Passwort vergessen und Registrieren an und nutzt den Passwort-Manager (AC-19)", () => {
     render(<AnmeldeFormular />)
@@ -43,6 +46,14 @@ describe("AnmeldeFormular", () => {
     await anmeldenMit("lea@web.de", "falsch123")
     expect(await screen.findByText(MELDUNGEN.falscheDaten)).toBeInTheDocument()
     expect(screen.getByLabelText("Passwort")).toHaveValue("")
+    expect(screen.getByLabelText("E-Mail")).toHaveValue("lea@web.de")
+  })
+
+  it("fängt einen Netzfehler ab: Meldung statt Absturz, die E-Mail bleibt (BUG-9, EC-3, EC-6)", async () => {
+    m.anmelden.mockRejectedValue(new TypeError("Failed to fetch"))
+    render(<AnmeldeFormular />)
+    await anmeldenMit("lea@web.de", "geheim123")
+    expect(await screen.findByText(/Keine Verbindung – deine Eingaben sind noch da/)).toBeInTheDocument()
     expect(screen.getByLabelText("E-Mail")).toHaveValue("lea@web.de")
   })
 
