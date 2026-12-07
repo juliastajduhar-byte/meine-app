@@ -129,14 +129,14 @@ describe("Wohnort, den die Karte nicht kennt (PROJ-4 AC-33)", () => {
     fireEvent.change(feld, { target: { value: "Hintertupfingen" } })
     expect(screen.queryByText(/kennt die Karte noch nicht/)).toBeNull()
     await act(async () => fireEvent.blur(feld))
-    expect(feld).toHaveAccessibleDescription(/Kleine Orte kennt die Karte noch nicht\.$/)
+    expect(feld).toHaveAccessibleDescription(/Kleine Orte kennt die Karte noch nicht – gib die nächste größere Stadt an\.$/)
     fireEvent.change(feld, { target: { value: "Mannheim" } })
     await waitFor(() => expect(screen.queryByText(/kennt die Karte noch nicht/)).toBeNull())
   })
 
   it("zeigt den Hinweis auch beim Öffnen mit einem gespeicherten kleinen Ort (AC-33)", () => {
     render(<ProfilFormular profil={{ ...profil, stadt: "Haxenhausen" }} fotoAdresse={null} initialen="LW" />)
-    expect(screen.getByText("Kleine Orte kennt die Karte noch nicht.")).toBeInTheDocument()
+    expect(screen.getByText("Kleine Orte kennt die Karte noch nicht – gib die nächste größere Stadt an.")).toBeInTheDocument()
   })
 })
 

@@ -24,7 +24,7 @@ import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
-import { erkenneStadt, KLEINE_ORTE, STAEDTE } from "@/lib/staedte.rules"
+import { erkenneStadt, KLEINE_ORTE_RAT, STAEDTE } from "@/lib/staedte.rules"
 import { cn } from "@/lib/utils"
 import { FotoFeld, type FotoWert } from "./foto-feld"
 import { InteressenFeld } from "./interessen-feld"
@@ -286,7 +286,7 @@ export function ProfilFormular({
           </datalist>
           {ortUnbekannt && (
             <p id="stadt-unbekannt" className="pl-5 text-sm text-muted-foreground">
-              {KLEINE_ORTE}
+              {KLEINE_ORTE_RAT}
             </p>
           )}
           {/* AC-21, AC-34: the status line also says whether the member shows up on the directory map. */}

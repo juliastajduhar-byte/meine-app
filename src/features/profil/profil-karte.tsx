@@ -3,7 +3,7 @@ import { Lock, MapPin } from "lucide-react"
 import { Kachel } from "@/components/kachel"
 import { ProfilFotoGross } from "@/components/profil-foto-gross"
 import { Badge } from "@/components/ui/badge"
-import { erkenneStadt, KLEINE_ORTE } from "@/lib/staedte.rules"
+import { erkenneStadt, KLEINE_ORTE_RAT } from "@/lib/staedte.rules"
 import { initialen, type SichtbaresProfil } from "./profil.rules"
 
 export type PrivatesFeld = "stadt" | "beruf" | "linkedin"
@@ -84,7 +84,7 @@ export function ProfilKarte({
                 )}
                 {privat("stadt")}
                 {eigenes && !nurFuerDich.includes("stadt") && !erkenneStadt(profil.stadt) && (
-                  <span className="ml-1.5 text-xs text-muted-foreground">· {KLEINE_ORTE}</span>
+                  <span className="ml-1.5 text-xs text-muted-foreground">· {KLEINE_ORTE_RAT}</span>
                 )}
               </dd>
             </div>

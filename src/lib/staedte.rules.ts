@@ -177,6 +177,8 @@ for (const [kurz, name] of Object.entries(ALIASE)) {
 
 /** PROJ-4 AC-33, AC-36, PROJ-6 EC-1: the one sentence wherever a place is too small for the map. */
 export const KLEINE_ORTE = "Kleine Orte kennt die Karte noch nicht."
+/** PROJ-4 AC-33, AC-36: in the own profile, with what to do about it. */
+export const KLEINE_ORTE_RAT = "Kleine Orte kennt die Karte noch nicht – gib die nächste größere Stadt an."
 
 /** The known city a member typed, or null (then the member is not on the map, PROJ-6 AC-12). */
 export function erkenneStadt(eingabe: string | null | undefined): Stadt | null {
