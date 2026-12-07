@@ -81,3 +81,4 @@
 | „Konto löschen" als Textlink statt roter Kachel (AC-20) | Usertesting: die Funktion war zu prominent | 2026-12-07 |
 | Sperre je Konto nur auf dem App-Weg; direkter Supabase-Weg geschützt durch Turnstile und IP-Grenze, Restrisiko angenommen (AC-8 eingegrenzt, AC-21; QA BUG-1) | Der Password Verification Hook, der jede Passwortprüfung abfangen könnte, gibt es nur im Team-Tarif (mehrere hundert Dollar im Monat); für ein kleines Alumni-Netzwerk mit Bot-Schutz bei jedem Versuch vertretbar | 2026-12-07 |
 | Supabase-Grenze je IP auf 150 je 5 Minuten statt 10 (AC-21) | Die App ruft Supabase vom Server aus auf; die Grenze gilt deshalb für alle Nutzer zusammen (QA BUG-14). Die Sperren je Konto und je Nutzer-IP macht die App selbst | 2026-12-07 |
+| Supabase-Grenze für Token-Verifikationen auf 150 je 5 Minuten (QA BUG-16) | Wie bei BUG-14: alle Bestätigungen und Passwort-Resets kommen von der Server-IP und teilen sich die Grenze | 2026-12-07 |

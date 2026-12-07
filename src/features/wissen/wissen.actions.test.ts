@@ -96,6 +96,16 @@ describe("beitragSpeichern mit Editor-Inhalt (AC-12, AC-14, EC-7)", () => {
     expect(m.entfernen).toHaveBeenCalledWith(["u-1/alt.webp"])
   })
 
+  it("löscht nichts, wenn die Liste der genutzten Bilder nicht lesbar ist, und meldet trotzdem Erfolg (BUG-29)", async () => {
+    m.antwort
+      .mockReturnValueOnce({ data: [{ id: "b-1" }], error: null })
+      .mockReturnValueOnce({ data: null, error: { message: "timeout" } })
+    m.liste.mockResolvedValue({ data: [{ name: "genutzt-in-b2.webp" }, { name: "genutzt-in-b3.webp" }] })
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    await expect(beitragSpeichern("b-1", leer, formular({ ...gueltig, text: "", inhalt: dokument([BILD]) }))).rejects.toThrow("REDIRECT:/dashboard/beitraege/b-1")
+    expect(m.entfernen).not.toHaveBeenCalled()
+  })
+
   it("räumt auch ab der 101. Datei auf (BUG-8)", async () => {
     // Like storage-js: without a limit only the first 100 entries come back.
     const alle = Array.from({ length: 250 }, (_, i) => ({ name: `f${i}.webp` }))

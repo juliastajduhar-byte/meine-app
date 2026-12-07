@@ -42,7 +42,7 @@ Nach jeder Änderung an den Variablen neu deployen, sonst gelten sie nicht.
 - *Authentication → URL Configuration*: Site URL und Redirect-URLs auf die Live-Adresse (PROJ-2 T24).
 - *Authentication → SMTP Settings*: eigener Mailversand, z. B. über Brevo (PROJ-2 T23). Ohne eigenen Versand verschickt Supabase nur 2 Mails pro Stunde (im Testprojekt abgelesen, nicht änderbar). Danach unter *Rate Limits* „Rate limit for sending emails“ auf mindestens 5 je 15 Minuten setzen (PROJ-2 T6).
 - *Authentication → Attack Protection*: CAPTCHA mit Turnstile, Secret Key aus seinem Cloudflare-Konto.
-- *Authentication → Rate Limits*: wie im Testprojekt (PROJ-2 T6); „Rate limit for sign ups and sign ins“ auf 150 je 5 Minuten (PROJ-2 AC-21, T27).
+- *Authentication → Rate Limits*: wie im Testprojekt (PROJ-2 T6); „Rate limit for sign ups and sign ins“ auf 150 je 5 Minuten (PROJ-2 AC-21, T27). Außerdem „Rate limit for token verifications“ auf 150 je 5 Minuten (PROJ-2 T29), sonst scheitern Bestätigungslinks, wenn sich nach dem Start viele gleichzeitig anmelden.
 
 ## Prüfen am Live-Server
 

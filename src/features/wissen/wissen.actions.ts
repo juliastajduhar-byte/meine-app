@@ -46,12 +46,18 @@ async function alleBilder(supabase: SupabaseServer, nutzerId: string) {
  * text, drafts of a cancelled post, images of a deleted post.
  */
 async function bilderAufraeumen(supabase: SupabaseServer, nutzerId: string) {
-  const [dateien, { data: beitraege }] = await Promise.all([
+  const [dateien, { data: beitraege, error }] = await Promise.all([
     alleBilder(supabase, nutzerId),
     supabase.from('wissensbeitraege').select('inhalt').eq('autor_id', nutzerId),
   ])
+  // BUG-29: without a sure list of the images still in use nothing is deleted. Tidying up is a
+  // side job – the post itself is saved, so this is only logged and tried again next time.
+  if (error || !beitraege) {
+    protokolliere('aufraeumen', error ?? 'keine Beiträge gelesen')
+    return
+  }
   // Read like any stored document: checked, never trusted (BUG-1).
-  const genutzt = new Set((beitraege ?? []).flatMap((b) => bilderIn(dokumentBereinigen(b.inhalt, nutzerId))))
+  const genutzt = new Set(beitraege.flatMap((b) => bilderIn(dokumentBereinigen(b.inhalt, nutzerId))))
   const weg = dateien.filter((pfad) => !genutzt.has(pfad))
   if (weg.length) await supabase.storage.from(BEITRAGSBILD_BUCKET).remove(weg)
 }
