@@ -132,6 +132,28 @@ describe("mitgliederSuchen", () => {
     expect(m.or).toHaveBeenCalledWith("vorname.ilike.%Lisa%,nachname.ilike.%Lisa%")
     expect(treffer).toEqual([{ id: "u-2", name: "Lisa Müller", fotoAdresse: null }])
   })
+
+  it("findet mit vollem Namen: jedes Wort in Vor- oder Nachname (BUG-4)", async () => {
+    await mitgliederSuchen("  Lisa   Müller ")
+    expect(m.or).toHaveBeenCalledTimes(2)
+    expect(m.or).toHaveBeenNthCalledWith(1, "vorname.ilike.%Lisa%,nachname.ilike.%Lisa%")
+    expect(m.or).toHaveBeenNthCalledWith(2, "vorname.ilike.%Müller%,nachname.ilike.%Müller%")
+  })
+
+  it("findet Namen mit Apostroph, egal ob ' oder ’ gespeichert ist (BUG-4)", async () => {
+    await mitgliederSuchen("D'Angelo")
+    // `_` matches exactly one character in ILIKE and has no meaning in the PostgREST filter syntax.
+    expect(m.or).toHaveBeenCalledWith("vorname.ilike.%D_Angelo%,nachname.ilike.%D_Angelo%")
+    m.or.mockReset()
+    await mitgliederSuchen("d’angelo")
+    expect(m.or).toHaveBeenCalledWith("vorname.ilike.%d_angelo%,nachname.ilike.%d_angelo%")
+  })
+
+  it("lässt keine Filter-Syntax oder Platzhalter durch (BUG-4)", async () => {
+    await mitgliederSuchen('Li"sa*,id.eq.x)% _ \' -')
+    const filter = m.or.mock.calls.map(([f]) => f as string)
+    expect(filter).toEqual(["vorname.ilike.%Lisaideqx%,nachname.ilike.%Lisaideqx%"])
+  })
 })
 
 describe("chatKennzahlen", () => {
