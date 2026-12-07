@@ -86,6 +86,13 @@ export function ohneKarteText({ ohneOrt, unbekannt }: OhneKarte): string | null 
   return gruende.length ? `Nicht auf der Karte: ${gruende.join(", ")}.` : null
 }
 
+/** EC-1: an empty map gets one message with the reason instead of two sentences. */
+export function leereKarteText({ ohneOrt, unbekannt }: OhneKarte): string {
+  if (unbekannt > 0 && ohneOrt === 0) return "Kleinere Orte kennt die Karte noch nicht."
+  if (ohneOrt > 0 && unbekannt === 0) return "Niemand aus deiner Auswahl zeigt seinen Wohnort."
+  return "Niemand aus deiner Auswahl ist auf der Karte."
+}
+
 /** EC-2: the area grows with the count, the diameter between 18 and 44 px. */
 export function kreisGroesse(anzahl: number, groesste: number): number {
   if (groesste <= 1) return 18

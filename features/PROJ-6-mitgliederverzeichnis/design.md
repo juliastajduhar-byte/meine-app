@@ -104,3 +104,4 @@ none
 ## Änderung 2026-12-07: Hinweis unter der Karte (AC-15)
 Der Satz unter der Karte nennt beide Gründe (kein freigegebener Wohnort oder unbekannter kleiner Ort); die Zählung `ohneKarte` bleibt eine Zahl.
 - Nachtrag: `nachStadtZaehlen` zählt getrennt `ohneOrt` (kein sichtbarer Wohnort) und `unbekannt` (Ort, den die Liste nicht kennt). Die Zeile unter der Karte baut die reine Regel `ohneKarteText` („Nicht auf der Karte: 1 mit kleinerem Ort, 2 ohne Wohnort.“). Leere Karte: „Noch ist niemand aus deiner Auswahl auf der Karte.“
+- Nachtrag: Ohne Punkte zeigt die Karte nur die Meldung aus der reinen Regel `leereKarteText(ohneKarte)`; die Zeile `ohneKarteText` erscheint nur, wenn die Karte Punkte hat (EC-1).

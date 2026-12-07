@@ -1,4 +1,4 @@
-import { filterOptionen, kreisGroesse, mitgliederFiltern, nachStadtZaehlen, ohneKarteText, projiziere, type Mitglied } from "./mitglieder.rules"
+import { filterOptionen, kreisGroesse, mitgliederFiltern, leereKarteText, nachStadtZaehlen, ohneKarteText, projiziere, type Mitglied } from "./mitglieder.rules"
 import { verzeichnisFilter } from "./mitglieder.schema"
 
 function mitglied(id: string, werte: Partial<Mitglied>): Mitglied {
@@ -60,6 +60,13 @@ describe("nachStadtZaehlen", () => {
       ["München", 1, ["München"]],
     ])
     expect(ohneKarte).toEqual({ ohneOrt: 1, unbekannt: 1 })
+  })
+
+  it("gibt einer leeren Karte genau eine Meldung mit dem Grund (EC-1)", () => {
+    expect(leereKarteText({ ohneOrt: 0, unbekannt: 1 })).toBe("Kleinere Orte kennt die Karte noch nicht.")
+    expect(leereKarteText({ ohneOrt: 3, unbekannt: 0 })).toBe("Niemand aus deiner Auswahl zeigt seinen Wohnort.")
+    expect(leereKarteText({ ohneOrt: 1, unbekannt: 1 })).toBe("Niemand aus deiner Auswahl ist auf der Karte.")
+    expect(leereKarteText({ ohneOrt: 0, unbekannt: 0 })).toBe("Niemand aus deiner Auswahl ist auf der Karte.")
   })
 
   it("nennt knapp und getrennt, wer warum nicht auf der Karte ist – ohne „freigeben“ (AC-15)", () => {

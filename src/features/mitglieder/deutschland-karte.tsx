@@ -2,7 +2,7 @@
 
 import { cn } from "@/lib/utils"
 import { DEUTSCHLAND_PFAD, KARTE } from "./deutschland-umriss.rules"
-import { kreisGroesse, ohneKarteText, type OhneKarte, type StadtPunkt } from "./mitglieder.rules"
+import { kreisGroesse, leereKarteText, ohneKarteText, type OhneKarte, type StadtPunkt } from "./mitglieder.rules"
 
 // AC-5, AC-13, AC-14, EC-1, EC-2: a fixed map of Germany (no zoom, no outside service) with one
 // circle per metropolitan area. Circles are real buttons, so keyboard and screen reader can use them.
@@ -30,7 +30,7 @@ export function DeutschlandKarte({
       </h2>
       {punkte.length === 0 ? (
         <p className="rounded-lg bg-background p-4 text-sm">
-          Noch ist niemand aus deiner Auswahl auf der Karte.
+          {leereKarteText(ohneKarte)}
         </p>
       ) : (
         <div className="relative mx-auto w-full max-w-[460px]" style={{ aspectRatio: `${KARTE.breite} / ${KARTE.hoehe}` }}>
@@ -78,7 +78,7 @@ export function DeutschlandKarte({
           </ul>
         </div>
       )}
-      {ohneKarteText(ohneKarte) && <p className="text-xs text-muted-foreground">{ohneKarteText(ohneKarte)}</p>}
+      {punkte.length > 0 && ohneKarteText(ohneKarte) && <p className="text-xs text-muted-foreground">{ohneKarteText(ohneKarte)}</p>}
     </section>
   )
 }
