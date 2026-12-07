@@ -50,4 +50,15 @@ describe("EinstiegsKacheln", () => {
       expect(screen.getByRole("link", { name })).not.toHaveClass("bg-foreground")
     }
   })
+
+  it("zeigt die Sätze mit voller Deckkraft, damit Weiß auf Rot AA erreicht (BUG-8)", () => {
+    render(<EinstiegsKacheln zahlen={zahlen} />)
+    for (const satz of ["Finde Studis und Alumni aus MMK und MPG.", "Schreib Mitgliedern direkt oder in Gruppen.", "Lies Alumni-Stories und teil dein Wissen."]) {
+      let el: HTMLElement | null = screen.getByText(satz)
+      while (el && el.tagName !== "A") {
+        expect(el.className).not.toMatch(/(^|\s)opacity-|\/[0-9]+(\s|$)/)
+        el = el.parentElement
+      }
+    }
+  })
 })

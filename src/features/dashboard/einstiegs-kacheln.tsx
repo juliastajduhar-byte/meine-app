@@ -61,7 +61,7 @@ export function EinstiegsKacheln({ zahlen }: { zahlen: Record<Bereich, React.Rea
                 <span id={`kachel-${bereich}-titel`} className="text-2xl font-normal uppercase leading-[1.05]">
                   {titel}
                 </span>
-                <span id={`kachel-${bereich}-satz`} className="text-sm opacity-90">
+                <span id={`kachel-${bereich}-satz`} className="text-sm">
                   {satz}
                 </span>
               </span>
