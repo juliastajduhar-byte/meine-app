@@ -1,14 +1,144 @@
 # QA-Testergebnisse – PROJ-5 Dashboard
 
-**Getestet:** 2026-11-17
+**Getestet:** 2026-12-07 (Re-Verifikation; voriger Lauf 2026-11-17)
 **App-URL:** http://localhost:3000 (`probe.kind: http`, laufender Dev-Server); Backend: Supabase-Testprojekt `xqaspevwojyqahjkuxty`
 **Tester:** QA Engineer (KI). Zwei unabhängige `qa-engineer`-Läufe (Akzeptanz; Sicherheit + Regression), zusammengeführt von der /qa-Session.
-**Scope:** `full` (erster QA-Lauf)
+**Scope:** `re-verification` – `git diff --stat dded431..HEAD` (Usertesting-Runde 2026-12-07), Details im ersten Abschnitt
 
 > Legende: `[x]` in diesem Lauf geprüft (mit Beleg) · `[ ] BUG` als fehlerhaft belegt · `[!] NICHT VERIFIZIERT` in diesem Lauf nicht prüfbar (mit Grund)
 >
 > **Rahmen:** Das Dashboard liegt hinter dem Login. Es gibt keine Testkonten, und Turnstile blockt den Agenten. Belegt ist deshalb alles über Code, Migrationen und Unit-Tests sowie über Proben als Besucher. Das Laufzeitverhalten eingeloggt ist **NICHT VERIFIZIERT** und eine Aufgabe fürs Team.
 > AC-2, AC-3, AC-4, AC-5, AC-11, AC-13, AC-14 und EC-1 sind laut Spec gestrichen. Der Rückbau ist geprüft: `neuigkeiten.tsx`, `dashboard.demo.ts`, `einstiege.tsx` und `vorschau.tsx` gibt es nicht mehr. Test `dashboard-seite.test.tsx:19`.
+
+## Re-Verifikation 2026-12-07 (Usertesting-Runde)
+
+**Umfang:** `git diff --stat dded431..HEAD`.
+
+Produktionsdateien im Diff:
+- `src/features/dashboard/dashboard-seite.tsx`
+- `src/features/dashboard/dashboard.data.ts`
+- `src/features/dashboard/dashboard.rules.ts`
+- `src/features/dashboard/beitrags-vorschau.tsx`
+- `src/features/dashboard/einstiegs-kacheln.tsx` (neu)
+- `src/components/kachel.tsx` (die schwarze Variante ist entfernt)
+
+Gelöscht wurden `chat-vorschau.tsx` und `kennzahlen.tsx`.
+
+Neu sind AC-17, AC-18 und AC-19. AC-15 ist gestrichen, AC-10 ist durch AC-17 ersetzt, AC-16 ist neu gefasst. Keine Migrationen im Diff.
+
+**Verifikation:** ein unabhängiger `qa-engineer`-Lauf mit Akzeptanz, Sicherheit und Regression, zusammengeführt von der /qa-Session. Die /qa-Session hat zwei Befunde selbst nachgeprüft:
+- den Mitglieder-Fehlerpfad (`chats.data.ts:250-255`)
+- die Klasse `opacity-90` (`einstiegs-kacheln.tsx:64`)
+
+**Testsuite:** einmal vorab mit `npm test` gelaufen, 479/479 grün. `npm run build` mit EXIT 0.
+
+**Eingeloggt und mobil:** Das Team hat die eingeloggten Seiten im Browser geprüft, am Desktop und bei 360 px. **Vom Team im Browser bestätigt (2026-12-07).** Die Tablet-Breite (768–860 px) war nicht Teil dieser Bestätigung.
+
+### Acceptance Criteria (neu bzw. vom Diff berührt)
+
+#### AC-17: Drei Einstiegs-Kacheln
+- [x] Drei Kacheln: Mitglieder, Chats und Beiträge, jeweils mit Icon, Titel, Satz und Ziel. Beleg: `src/features/dashboard/einstiegs-kacheln.tsx:11-36`.
+- [x] Die ganze Kachel ist ein Link mit `focus-visible:ring-2` und Hover-Zustand (`:48-55`). Ein Raster, ab `sm` dreispaltig (`:45`).
+- [x] Reihenfolge Begrüßung → Kacheln → Profil-Hinweis. Beleg: `dashboard-seite.tsx:18-47`.
+- [x] Zahlwörter in Einzahl und Mehrzahl: `dashboard.rules.ts:18-28`, Test `dashboard.rules.test.ts:23-36`.
+- [x] „Aktiv“ heißt: eine Nachricht in den letzten 30 Tagen (`chats.data.ts:248,252`). Beiträge werden nur gezählt (`head: true`, `wissen.data.ts:128-133`).
+- [x] Tests: `einstiegs-kacheln.test.tsx:11-52`, `dashboard-seite.test.tsx:35-43,56-68`.
+- [x] Darstellung, Hover und Fokus am Desktop und bei 360 px: vom Team im Browser bestätigt (2026-12-07).
+- [ ] BUG-8 (Medium): Der Satz auf der roten Chats-Kachel unterschreitet den Kontrast AA. Siehe unten.
+
+#### AC-18: Zahl lädt oder fehlt
+- [x] Die Kacheln sind sofort Links. Nur die Zahl steht in `Suspense`, mit einem `aria-hidden`-Platzhalter (`dashboard-seite.tsx:60-66`).
+- [x] Ein Fehler bei der Beitragszahl lässt die Zahl wegfallen (`dashboard.data.ts:24-31`, `dashboard-seite.tsx:70`). Tests: `dashboard-seite.test.tsx:70-74`, `einstiegs-kacheln.test.tsx:31-36`.
+- [ ] BUG-7 (Medium): Scheitert die Mitglieder-Zählung, steht „0 Mitglieder im Netzwerk“ statt nichts. Siehe unten.
+
+#### AC-19: Keine Chat-Vorschau
+- [x] `chat-vorschau.tsx` und der zugehörige Test sind gelöscht. `grep -rnE "chat-vorschau|ChatVorschau" src` ergibt 0 Treffer. Test: `dashboard-seite.test.tsx:50-54`.
+- [x] Die Zahl der ungelesenen Chats steht weiter in der Seitenleiste (`dashboard-seitenleiste.tsx:44-48`, PROJ-7 AC-10).
+
+#### AC-15 (gestrichen)
+- [x] Im Code ist alles zurückgebaut (Sweep oben).
+- [ ] BUG-9 (Low): Spec und Design verweisen noch auf die entfernte Vorschau.
+
+#### AC-16: Neueste Beiträge
+- [x] Links auf `/dashboard/beitraege`, `/dashboard/beitraege/${id}` und `/dashboard/beitraege/neu`. Belege: `beitrags-vorschau.tsx:17,23,29`, Test `beitrags-vorschau.test.tsx:20-34`.
+- [x] Ohne Login antworten alle Ziele mit 307 und dem richtigen `weiter=`. Die alten Adressen leiten mit 308 weiter (curl).
+
+#### AC-1, AC-6, AC-7, AC-9, AC-12, EC-2, EC-3
+- [x] AC-1: Begrüßung, `dashboard-seite.tsx:18-22`, Test `:19-27`.
+- [x] AC-6: Profil-Hinweis nach den Kacheln, `dashboard-seite.tsx:33-47`. BUG-5 bleibt.
+- [x] AC-7: Skeleton und Fehlergrenze für die Beitrags-Vorschau, `dashboard-seite.tsx:51-55`. BUG-1 bleibt.
+- [x] AC-9: Das Logo führt auf `/dashboard` (`kopfzeile.tsx:59`).
+- [x] AC-12: keine Demo-Daten und kein Demo-Badge, Test `dashboard-seite.test.tsx:67`.
+- [x] EC-2: `dashboard.rules.ts:5-8`, Test `dashboard.rules.test.ts:9-12`.
+- [x] EC-3: „999+“, `dashboard.rules.ts:11-13,25-28`, Test `:34-36`.
+- [!] NICHT VERIFIZIERT, Tablet-Breite. Aus den Klassen gerechnet besteht folgender Verdacht:
+  - Bei etwa 768–856 px ist jede Kachel nur rund 112 px breit. Der Titel „MITGLIEDER“ in 24 px könnte überstehen.
+  - Der Untertitel (AC-1, `md:whitespace-nowrap`) könnte bei 768–840 px über die Spalte ragen.
+  - Gemessen ist beides nicht. Bitte bei Tablet-Breite ansehen.
+
+#### Design-Regel „keine schwarzen Flächen“
+- [x] Die schwarze Variante ist aus `kachel.tsx` entfernt (`:6,11-15`).
+- [x] Die Einstiegs-Kacheln sind grau, rot und weiß (`einstiegs-kacheln.tsx:18,26,34`), Test `einstiegs-kacheln.test.tsx:47-52`.
+- [x] `bg-foreground` steht im Dashboard nur am kleinen Pfeil-Punkt.
+- [ ] BUG-10 (Low): Zwischen den Abschnitten liegen gleiche Flächen übereinander, siehe unten.
+
+AC-8 ist erneut per curl bestätigt (siehe Sicherheit). Alle übrigen AC/EC sind unverändert seit 2026-11-17 und wurden in diesem Lauf nicht erneut ausgeführt.
+
+### Sicherheit (Diff)
+- [x] **Auth-Umgehung, AC-8.** `curl -i /dashboard` ohne Sitzung ergibt 307 auf `/anmelden?weiter=%2Fdashboard`. Dasselbe Ergebnis bei diesen Varianten: `?x=1`, `/dashboard/..%2f`, `RSC: 1`, `x-middleware-subrequest`, `Next-Router-Prefetch: 1` und gefälschtes `alg:none`-Cookie. Alle Kachel- und Vorschau-Ziele liefern ebenfalls 307.
+- [x] **Datenebene als Besucher.** Getestet mit dem öffentlichen Schlüssel aus dem Client-Bundle gegen das Testprojekt:
+  - Count auf `wissensbeitraege` → 401
+  - `profile_fuer_mitglieder` → 401
+  - `rpc/meine_chats` → 401
+  - `profiles` → 0 Zeilen
+- [x] **Injection/XSS.** Das Dashboard hat keine Formulare und keine Server Actions. `dangerouslySetInnerHTML` kommt 0-mal vor. Titel und Namen werden als Text gerendert.
+- [x] **Sensible Daten.** Kacheln und Vorschau sind Server-Komponenten. Die Zählung lädt keine Inhalte.
+- [x] **Secrets im Bundle.** Im Bundle stehen nur Schutzprüfungen und die drei `NEXT_PUBLIC_*`-Werte.
+- [!] NICHT VERIFIZIERT: Autorisierung zwischen zwei Mitgliedern. Es gibt kein Testkonto.
+- [!] NICHT VERIFIZIERT: Rate Limiting. Nicht implementiert: 30-mal `/dashboard` ergibt 30-mal 307 ohne Drosselung.
+- [!] NICHT VERIFIZIERT: Brute Force. Gehört zu PROJ-2.
+- [!] NICHT VERIFIZIERT: Security-Header. Werden bei `/deploy` geprüft.
+
+### Regression
+- [x] Testsuite grün, Build grün. Kein Feature steht auf „Deployed“.
+- [x] Geteilte `kachel.tsx` auf der Startseite (PROJ-1): Das SSR-HTML von `/` zeigt `bg-muted`, `bg-primary` und `bg-background`, keine schwarze Kachel. `ton="schwarz"` wird nirgends mehr aufgerufen.
+- [x] `/`, `/anmelden`, `/registrieren`, `/passwort-vergessen`, `/datenschutz`, `/impressum` und `/kontakt` antworten mit 200.
+
+### Unit-Tests in diesem Lauf
+Keine neuen. `zahlzeile` und die Kacheln sind schon abgedeckt (`dashboard.rules.test.ts`, `einstiegs-kacheln.test.tsx`). Für BUG-7 fehlt ein Test des Mitglieder-Fehlerfalls. Der gehört zum Fix in `/build`.
+
+### Alte Bugs neu bewertet
+- **BUG-3: Closed durch AC-19.** Die Vorschau gibt es nicht mehr. Die verbleibende Instanz derselben Klasse steht jetzt als BUG-11 (Low).
+- **BUG-4: Closed (gegenstandslos).** `chat-vorschau.tsx` gibt es nicht mehr.
+- **BUG-6: weiter Deferred.** Die Definition „aktiv“ steht jetzt im Vertrag (`spec.md:40`). `design.md:9-40` beschreibt aber weiter `kennzahlen.tsx`, `neuigkeiten.tsx` und `dashboard.demo.ts` (Sweep: 12 Treffer). Neu dazu kommt `design.md:114`, siehe BUG-9.
+- **BUG-1, BUG-2, BUG-5: weiter Deferred.**
+  - BUG-1: `bereich-fehlergrenze.tsx` ist unverändert. Sweep: jetzt 2 Aufrufer.
+  - BUG-2: Sweep `grep -rnE "const \{ (data|count) \} = " src --include='*.data.ts'` → 9 Treffer. Eine dieser Stellen verletzt jetzt AC-18, das steht separat als BUG-7.
+  - BUG-5: Sweep 1 Treffer, `dashboard-seite.tsx:41`.
+
+### Nicht verifiziert in diesem Lauf
+- Tablet-Breite 768–860 px (Kacheltitel, Untertitel): kein Viewport, und nicht Teil der Bestätigung des Teams.
+- Kontrast im Browser gemessen: Die 4,14:1 aus BUG-8 sind gerechnet.
+- Autorisierung zwischen zwei Mitgliedern: zwei Konten nötig.
+- Cross-Browser.
+- Rate Limiting (nicht implementiert) und Security-Header (`/deploy`).
+
+### Zusammenfassung (2026-12-07)
+- **Acceptance Criteria im Diff:**
+  - Bestanden: AC-17, AC-19, AC-16, AC-1, AC-6, AC-7, AC-8, AC-9, AC-12, EC-2 und EC-3. Die Darstellung hat das Team am Desktop und bei 360 px bestätigt.
+  - Teilweise fehlerhaft: AC-17 (Kontrast, BUG-8) und AC-18 (Mitgliederzahl, BUG-7).
+- **Bugs:** 11 insgesamt.
+  - 2 Closed: BUG-3 und BUG-4. BUG-6 ist teilweise erledigt und bleibt offen.
+  - 5 neu: BUG-7 und BUG-8 (Medium), BUG-9, BUG-10 und BUG-11 (Low).
+  - Offen sind damit 0 Critical, 0 High, 4 Medium (BUG-1, 2, 7, 8) und 5 Low.
+  - Open: 0, Deferred: 9.
+- **Sicherheit:** 5 Prüfungen im Diff verifiziert, 4 NICHT VERIFIZIERT: zwei Nutzer, Rate Limiting, Brute Force (→ PROJ-2), Header (→ `/deploy`).
+- **Production Ready:** **JA.** Es gibt keine Critical- oder High-Bugs.
+- **Empfehlung:** Deploy möglich. BUG-8 (Kontrast, WCAG AA, BFSG) und BUG-7 sind kleine Änderungen. Sie lohnen sich vor dem Livegang: entweder als Open mit `/build PROJ-5` oder gesammelt mit `/build PROJ-5 deferred`. Die Tablet-Breite bitte einmal ansehen.
+
+---
+
+> **Ab hier: Ergebnisse des Laufs vom 2026-11-17.** Unverändert seit 2026-11-17, in diesem Lauf nicht erneut ausgeführt, außer wo der Abschnitt oben einen Punkt neu bewertet. Ein `[x]` unten ist ein Beleg aus jenem Lauf.
 
 ## Acceptance Criteria
 
@@ -143,7 +273,7 @@
 
 #### BUG-3: Unbestätigter Chat-Hinweis zeigt „Noch keine Chats“, obwohl jemand geschrieben hat
 - **Severity:** Medium
-- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet)
+- **Status:** Closed (2026-12-07, re-verifiziert: Chat-Vorschau mit AC-19 entfernt; Rest der Klasse als BUG-11)
 - **Class:** Ein gesperrter Bereich wird als „leer“ dargestellt statt als „bitte erst bestätigen“
 - **Sweep:** `grep -rn "chatHinweisBestaetigt" src/features/dashboard` → 0 Treffer (keine Behandlung). Die Lesepfade filtern mit `chat_hinweis_ok()` (`chat_hinweis.sql:110,128`).
 - **Schritte:**
@@ -155,7 +285,7 @@
 
 #### BUG-4: Gruppenbild fehlt in der Chat-Vorschau
 - **Severity:** Low
-- **Status:** Deferred
+- **Status:** Closed (2026-12-07, re-verifiziert: Chat-Vorschau mit AC-19 entfernt)
 - **Class:** Der Gruppen-Avatar ignoriert das vorhandene Gruppenbild
 - **Sweep:** `grep -rn 'art === "gruppe" ? (' src --include='*.tsx' | grep -v test` → 3 Treffer, nur `chat-vorschau.tsx:73` ist fehlerhaft
 - **Schritte:** Eine Gruppe mit Bild hat eine ungelesene Nachricht. Die Vorschau zeigt das Icon, obwohl `fotoAdresse` gesetzt ist (`chats.data.ts:97`). AC-15 verlangt „mit Bild“.
@@ -177,11 +307,64 @@
   2. Die Definition „30 Tage, Gruppen eingeschlossen“ in die Spec übernehmen.
   3. `design.md` auf die echten Datenquellen nachziehen. Am besten per `/refine PROJ-5`.
 
+#### BUG-7: Fehlgeschlagene Mitglieder-Zählung zeigt „0 Mitglieder im Netzwerk“ (gefunden 2026-12-07)
+- **Severity:** Medium (verstößt gegen AC-18; dieselbe Klasse wie BUG-2)
+- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet. Neuer, nicht blockierender Befund einer Re-Verifikation)
+- **Class:** Supabase-Lesefehler werden verworfen (`const { count } = …` ohne `error`) und als 0 angezeigt
+- **Sweep:** `grep -rnE "const \{ (data|count) \} = " src --include='*.data.ts'` → 9 Treffer (siehe BUG-2). Für AC-18 relevant: `src/features/chats/chats.data.ts:250`
+- **Schritte:**
+  1. Die Zählabfrage auf `profile_fuer_mitglieder` schlägt fehl, z. B. durch einen Netzwerk- oder RLS-Fehler.
+  2. Erwartet (AC-18): Die Mitglieder-Kachel zeigt keine Zahl.
+  3. Tatsächlich: `chats.data.ts:250` verwirft den Fehler, `:254` macht daraus `count ?? 0`. Das `try/catch` in `dashboard.data.ts:25` greift nie. Die Kachel zeigt „0 Mitglieder im Netzwerk“.
+- **Hinweis:** `dashboard-seite.test.tsx:70-74` deckt nur den Fehlerfall der Beitragszahl ab. Schlägt `meine_chats` fehl, verschwinden über den gemeinsamen `cache` beide Zahlen. Das ist erlaubt, koppelt sie aber unnötig.
+
+#### BUG-8: Satz auf der roten Chats-Kachel unter dem Kontrast AA (gefunden 2026-12-07)
+- **Severity:** Medium (WCAG 1.4.3, BFSG, Design-Guide `docs/design-system.md:34`)
+- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet)
+- **Class:** Text mit reduzierter Deckkraft auf farbiger Fläche ohne Kontrastprüfung
+- **Sweep:** `grep -rnE "opacity-(50|60|70|75|80|90)|text-primary-foreground/[0-9]+|text-white/[0-9]+" src --include='*.tsx' | grep -v '\.test\.'` → 1 relevanter Treffer (`einstiegs-kacheln.tsx:64`). Die übrigen Treffer sind `disabled:`-Zustände und shadcn-Interna.
+- **Schritte:**
+  1. `/dashboard` öffnen.
+  2. Den Satz „Schreib Mitgliedern direkt oder in Gruppen.“ (`text-sm opacity-90`) auf `bg-primary` (#E2001A) messen.
+  3. Erwartet: mindestens 4,5:1 für 14-px-Text.
+  4. Tatsächlich, nach der WCAG-Formel gerechnet: etwa 4,1:1. Weiß mit voller Deckkraft auf Rot hätte 4,94:1.
+
+#### BUG-9: Spec und Design nennen die entfernte Chat-Vorschau noch (gefunden 2026-12-07)
+- **Severity:** Low (Doku)
+- **Status:** Deferred
+- **Class:** Ein entfernter Abschnitt wird in Vertrag und Design noch genannt
+- **Sweep:** `grep -rn "ungelesenen Chats" features/*/spec.md features/*/design.md docs | grep -v "AC-19\|gestrichen"` → 4 Treffer. Davon ist 1 legitim: PROJ-7 `spec.md:40`, das Badge in der Seitenleiste.
+- **Stellen:**
+  - `features/PROJ-5-dashboard/spec.md:39`: AC-16 sagt „unter den ungelesenen Chats“.
+  - `features/PROJ-5-dashboard/design.md:114`.
+  - `features/PROJ-9-wissen-insights/design.md:35`.
+  - `spec.md:75`: Der Eintrag im Decision Log ist überholt und nicht als überholt vermerkt.
+
+#### BUG-10: Gleiche Flächen zwischen Abschnitten übereinander (gefunden 2026-12-07)
+- **Severity:** Low (Auslegungsfrage der Design-Regel `docs/design-system.md:32`, nicht im Browser gesehen)
+- **Status:** Deferred
+- **Class:** Die Flächen-Regel greift nur innerhalb einer Kachelreihe, nicht zwischen Abschnitten
+- **Sweep:** none
+- **Stellen:**
+  - Mobil, bei vollständigem Profil: Die weiße Beiträge-Kachel steht direkt über der weißen Beitrags-Vorschau (`beitrags-vorschau.tsx:10`).
+  - Ab `sm`: Der graue Profil-Hinweis (`dashboard-seite.tsx:35`) steht direkt unter der grauen Mitglieder-Kachel.
+- Das Team entscheidet, ob „nebeneinander“ auch „untereinander“ meint.
+
+#### BUG-11: Ohne bestätigten Chat-Hinweis zeigt die Chats-Kachel „0 aktive Chats“ (Rest von BUG-3, 2026-12-07)
+- **Severity:** Low (die Kachel führt zu den Chats, dort erscheint der Hinweis)
+- **Status:** Deferred
+- **Class:** Ein gesperrter Bereich wird als leer angezeigt
+- **Sweep:** `grep -rn "chatHinweisBestaetigt" src/features/dashboard` → 0 Treffer
+- **Schritte:**
+  1. Ein Mitglied hat den Chat-Hinweis (PROJ-7) noch nicht bestätigt, jemand hat ihm geschrieben.
+  2. `meine_chats` filtert dann alles weg (`supabase/migrations/20261117210000_chat_hinweis.sql:110`).
+  3. Die Kachel zeigt „0 aktive Chats“.
+
 ## Weitere Hinweise (kein Bug)
 - Das Dashboard ruft `meine_chats` je Aufruf zweimal auf (Kennzahlen und Vorschau, jeweils mit eigener Signier-Runde), es gibt kein `React.cache`. `neuesteBeitraege` lädt den vollen Text, obwohl nur der Titel gebraucht wird.
 - Schlägt `profilUebersicht()` fehl (`src/app/dashboard/page.tsx:9`), fällt die ganze Seite aus. Das gehört zur app-weiten fehlenden `error.tsx`, siehe PROJ-3 BUG-3.
 
-## Zusammenfassung
+## Zusammenfassung (Lauf 2026-11-17)
 - **Acceptance Criteria:** 7 aktive AC (8 gestrichen) und 2 aktive EC.
   - Mit Medium-Bug: AC-7, AC-15.
   - Mit Low-Bug: AC-6, AC-10.
