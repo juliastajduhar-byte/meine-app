@@ -148,6 +148,12 @@ describe("chatKennzahlen", () => {
     m.tabellen.profile_fuer_mitglieder = { count: 248 }
     expect(await chatKennzahlen()).toEqual({ aktiveChats: 1, gruppenchats: 2, mitglieder: 248 })
   })
+
+  it("wirft, wenn die Mitglieder nicht gezählt werden können – keine 0 (PROJ-5 AC-18, BUG-7)", async () => {
+    m.rpc.mockResolvedValue({ data: [], error: null })
+    m.tabellen.profile_fuer_mitglieder = { count: null, error: { message: "netzwerk weg" } }
+    await expect(chatKennzahlen()).rejects.toThrow()
+  })
 })
 
 describe("chatHinweisBestaetigt (AC-35, AC-36)", () => {
