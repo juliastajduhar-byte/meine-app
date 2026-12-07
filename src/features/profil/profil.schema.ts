@@ -9,7 +9,7 @@ export const MELDUNGEN_PROFIL = {
   nachname: "Bitte gib deinen Nachnamen ein.",
   studiengang: "Bitte wähl deinen Studiengang.",
   anfangsjahr: "Bitte gib das Jahr deines Studienbeginns ein (1990 bis {max}), z. B. 2024.",
-  stadt: "Bitte nur die Stadt angeben, ohne Straße oder Hausnummer.",
+  stadt: "Bitte nur den Ort angeben, ohne Straße oder Hausnummer.",
   linkedin: "Bitte gib einen LinkedIn-Link ein, der mit https://www.linkedin.com/ beginnt.",
   interesse: "Ein Schlagwort braucht 2 bis 30 Zeichen.",
   foto: "Bitte wähl ein Bild (JPG, PNG oder WebP) bis 5 MB.",

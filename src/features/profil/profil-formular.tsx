@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { useRouter } from "next/navigation"
+import { Eye, EyeOff } from "lucide-react"
 import { Controller, useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { beschreibung, Feld, feldKlassen, Meldung } from "@/components/formular-teile"
@@ -33,8 +34,10 @@ import { interessenBereinigen, sichtbareFelder, type Profil } from "./profil.rul
 import { profilEingabe, type ProfilDaten, type ProfilFormularWerte } from "./profil.schema"
 
 const MAX_KURZ = 500
-const HINWEIS_KURZ = "Bitte keine sensiblen Angaben wie Gesundheit oder Religion."
-const HINWEIS_STADT = "Nur die Stadt, keine Adresse."
+// AC-27: every voluntary field says what it brings; the AC-15 note stays at the short intro.
+const HINWEIS_KURZ = "Ein paar Sätze über dich machen es leichter, dich anzuschreiben. Bitte keine sensiblen Angaben wie Gesundheit oder Religion."
+const HINWEIS_WOHNORT = "Nur die Stadt, keine Adresse. So finden dich Mitglieder in deiner Nähe."
+const HINWEIS_INTERESSEN = "Andere sehen sofort, worüber ihr euch austauschen könnt. Mit Enter oder „Hinzufügen“ übernehmen. Bis zu 10 Schlagworte."
 
 function startwerte(p: Profil | null): ProfilFormularWerte {
   return {
@@ -86,15 +89,18 @@ function alsFormData(w: ProfilFormularWerte) {
   return daten
 }
 
-// The profile form (AC-2 to AC-7, AC-12, AC-15, AC-18). Checked while typing, again on the server.
+// The profile form (AC-2 to AC-7, AC-12, AC-15, AC-18, AC-24 to AC-30). Checked while typing, again on the server.
 export function ProfilFormular({
   profil,
   fotoAdresse,
   initialen,
+  neu = false,
 }: {
   profil: Profil | null
   fotoAdresse: string | null
   initialen: string
+  /** AC-24: first setup – cancelling means "later" and leads to the overview. */
+  neu?: boolean
 }) {
   const router = useRouter()
   const [zustand, speichern, speichert] = React.useActionState(profilSpeichern, { status: "leer" } as ProfilZustand)
@@ -124,7 +130,7 @@ export function ProfilFormular({
 
   function verlassen() {
     entwurfWeg(foto.pfad)
-    router.push("/profil")
+    router.push(neu ? "/dashboard" : "/profil")
   }
 
   function abbrechen() {
@@ -171,11 +177,21 @@ export function ProfilFormular({
         render={({ field }) => (
           <div className="grid gap-1 pl-5">
             <div className="flex items-center gap-2">
-              <Switch id={name} checked={field.value} onCheckedChange={field.onChange} aria-describedby={hinweis ? `${name}-hinweis` : undefined} />
+              <Switch
+                id={name}
+                checked={field.value}
+                onCheckedChange={field.onChange}
+                aria-describedby={cn(`${name}-status`, hinweis && `${name}-hinweis`)}
+              />
               <Label htmlFor={name} className="text-sm font-normal">
                 {label}
               </Label>
             </div>
+            {/* AC-30: who sees it, in words, switching with the toggle. */}
+            <p id={`${name}-status`} aria-live="polite" className="flex items-center gap-1.5 text-xs font-medium">
+              {field.value ? <Eye aria-hidden="true" className="size-3.5" /> : <EyeOff aria-hidden="true" className="size-3.5" />}
+              {field.value ? "Sichtbar für alle eingeloggten Mitglieder" : "Nur für dich sichtbar"}
+            </p>
             {hinweis && (
               <p id={`${name}-hinweis`} className="text-xs text-muted-foreground">
                 {hinweis}
@@ -242,59 +258,72 @@ export function ProfilFormular({
           inputMode: "numeric",
           hinweis: "Noch im Studium? Dann dein voraussichtliches Jahr.",
         })}
+      </div>
 
-        <div className="grid content-start gap-2">
-          {textfeld("beruf", "Beruf / Firma", "z. B. Social Media Managerin bei Agentur X", { autoComplete: "organization-title" })}
-          {sichtbar("berufSichtbar", "Beruf/Firma für Mitglieder sichtbar")}
+      {/* AC-26, AC-27: the voluntary details that help the right people find you, set apart. Fields turn white on the grey. */}
+      <section
+        aria-labelledby="freiwillig-titel"
+        className="grid gap-5 rounded-lg bg-muted p-5 md:p-6 [&_input]:bg-background [&_textarea]:bg-background"
+      >
+        <div className="grid gap-1">
+          <h2 id="freiwillig-titel" className="text-lg font-semibold">
+            Damit dich die Richtigen finden <span className="text-sm font-normal text-muted-foreground">· freiwillig</span>
+          </h2>
+          <p className="text-sm text-muted-foreground">Freiwillig, aber es lohnt sich: Mit diesen Angaben finden dich die Leute, die zu dir passen.</p>
         </div>
         <div className="grid content-start gap-2">
-          {textfeld("stadt", "Stadt", "z. B. Mannheim", { hinweis: HINWEIS_STADT, autoComplete: "address-level2", vorschlaege: "stadt-vorschlaege" })}
-          {/* PROJ-4 AC-20: the browser suggests known German cities; other entries stay possible. */}
+          {textfeld("stadt", "Wohnort", "z. B. Mannheim", { hinweis: HINWEIS_WOHNORT, autoComplete: "address-level2", vorschlaege: "stadt-vorschlaege" })}
+          {/* AC-20: the browser suggests known German cities; other entries stay possible. */}
           <datalist id="stadt-vorschlaege">
             {STAEDTE.map((s) => (
               <option key={s.name} value={s.name} />
             ))}
           </datalist>
-          {/* PROJ-4 AC-21: showing the city also puts the member on the directory map. */}
-          {sichtbar("stadtSichtbar", "Stadt zeigen", "Dann erscheinst du auch auf der Landkarte im Mitgliederverzeichnis.")}
+          {/* AC-21, AC-28: showing the place of residence also puts the member on the directory map. */}
+          {sichtbar("stadtSichtbar", "Wohnort zeigen", "Dann erscheinst du auch auf der Landkarte im Mitgliederverzeichnis.")}
         </div>
-      </div>
+        <Feld id="interessen" label="Interessen" hinweis={HINWEIS_INTERESSEN} fehler={fehler("interessen")}>
+          <Controller
+            control={form.control}
+            name="interessen"
+            render={({ field }) => (
+              <InteressenFeld
+                id="interessen"
+                wert={field.value}
+                onChange={field.onChange}
+                ungueltig={Boolean(fehler("interessen"))}
+                beschriebenVon={beschreibung("interessen", fehler("interessen"), HINWEIS_INTERESSEN)}
+              />
+            )}
+          />
+        </Feld>
 
-      <Feld id="kurzvorstellung" label="Kurzvorstellung" hinweis={HINWEIS_KURZ} fehler={fehler("kurzvorstellung")}>
-        <Textarea
-          id="kurzvorstellung"
-          rows={5}
-          placeholder="z. B. Ich arbeite im Bereich Social Media und freue mich über Austausch zu Kampagnen."
-          aria-invalid={Boolean(fehler("kurzvorstellung"))}
-          aria-describedby={cn(beschreibung("kurzvorstellung", fehler("kurzvorstellung"), HINWEIS_KURZ), "kurz-zaehler")}
-          className="rounded-lg border-0 bg-muted px-5 py-4 text-base shadow-none focus-visible:bg-background focus-visible:ring-[1.5px] focus-visible:ring-foreground focus-visible:ring-offset-0 aria-invalid:bg-background aria-invalid:ring-[1.5px] aria-invalid:ring-primary"
-          {...form.register("kurzvorstellung")}
-        />
-        {/* EC-3 */}
-        <p id="kurz-zaehler" aria-live="polite" className={cn("pl-5 text-xs", kurzLaenge > MAX_KURZ ? "font-semibold text-primary-hover" : "text-muted-foreground")}>
-          {kurzLaenge} / {MAX_KURZ} Zeichen
-        </p>
-      </Feld>
+        <Feld id="kurzvorstellung" label="Kurzvorstellung" hinweis={HINWEIS_KURZ} fehler={fehler("kurzvorstellung")}>
+          <Textarea
+            id="kurzvorstellung"
+            rows={4}
+            placeholder="z. B. Ich arbeite im Bereich Social Media und freue mich über Austausch zu Kampagnen."
+            aria-invalid={Boolean(fehler("kurzvorstellung"))}
+            aria-describedby={cn(beschreibung("kurzvorstellung", fehler("kurzvorstellung"), HINWEIS_KURZ), "kurz-zaehler")}
+            className="rounded-lg border-0 bg-muted px-5 py-4 text-base shadow-none focus-visible:bg-background focus-visible:ring-[1.5px] focus-visible:ring-foreground focus-visible:ring-offset-0 aria-invalid:bg-background aria-invalid:ring-[1.5px] aria-invalid:ring-primary"
+            {...form.register("kurzvorstellung")}
+          />
+          {/* EC-3 */}
+          <p id="kurz-zaehler" aria-live="polite" className={cn("pl-5 text-xs", kurzLaenge > MAX_KURZ ? "font-semibold text-primary-hover" : "text-muted-foreground")}>
+            {kurzLaenge} / {MAX_KURZ} Zeichen
+          </p>
+        </Feld>
+      </section>
 
-      <Feld id="interessen" label="Interessen" hinweis="Bis zu 10 Schlagworte." fehler={fehler("interessen")}>
-        <Controller
-          control={form.control}
-          name="interessen"
-          render={({ field }) => (
-            <InteressenFeld
-              id="interessen"
-              wert={field.value}
-              onChange={field.onChange}
-              ungueltig={Boolean(fehler("interessen"))}
-              beschriebenVon={beschreibung("interessen", fehler("interessen"), "Bis zu 10 Schlagworte.")}
-            />
-          )}
-        />
-      </Feld>
-
-      <div className="grid gap-2">
-        {textfeld("linkedin", "LinkedIn", "z. B. https://www.linkedin.com/in/lea-weber", { inputMode: "url" })}
-        {sichtbar("linkedinSichtbar", "LinkedIn für Mitglieder sichtbar")}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-2">
+        <div className="grid content-start gap-2">
+          {textfeld("beruf", "Beruf / Firma", "z. B. Social Media Managerin bei Agentur X", { autoComplete: "organization-title" })}
+          {sichtbar("berufSichtbar", "Beruf/Firma zeigen")}
+        </div>
+        <div className="grid content-start gap-2">
+          {textfeld("linkedin", "LinkedIn", "z. B. https://www.linkedin.com/in/lea-weber", { inputMode: "url" })}
+          {sichtbar("linkedinSichtbar", "LinkedIn zeigen")}
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-3">
@@ -306,7 +335,7 @@ export function ProfilFormular({
           Vorschau
         </Button>
         <Button type="button" variant="outline" onClick={abbrechen}>
-          Abbrechen
+          {neu ? "Später ausfüllen" : "Abbrechen"}
         </Button>
       </div>
 

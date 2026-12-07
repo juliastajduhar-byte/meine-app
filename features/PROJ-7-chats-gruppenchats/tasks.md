@@ -86,3 +86,7 @@
 
 - Stufen sind Schranken; `[P]`-Aufgaben einer Stufe teilen keine Dateien.
 - T15 ist Arbeit für `/deploy`; bis dahin wird die Meldungs-Mail nur protokolliert (Testzwilling).
+
+## Änderung 2026-12-07: Plus-Symbol entfällt
+
+- [x] T-P1  Button „Neuer Chat" entfernen, Platzhalter der Suche ändern + Test  · files: src/features/chats/chat-liste.tsx, src/features/chats/chat-liste.test.tsx  · → AC-39

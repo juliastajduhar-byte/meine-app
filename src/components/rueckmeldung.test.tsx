@@ -46,6 +46,12 @@ describe("Rueckmeldung", () => {
     expect(m.success).toHaveBeenCalledWith("Profil gespeichert.", { id: "hinweis-profil-gespeichert" })
   })
 
+  it("begrüßt nach dem ersten Anlegen des Profils auf der Übersicht (PROJ-4 AC-25)", () => {
+    m.suche = "hinweis=profil-angelegt"
+    render(<Rueckmeldung />)
+    expect(m.success).toHaveBeenCalledWith("Profil angelegt – willkommen in deiner Übersicht!", { id: "hinweis-profil-angelegt" })
+  })
+
   it("bestätigt Veröffentlichen, Speichern und Löschen von Beiträgen (PROJ-9 AC-4, AC-6)", () => {
     for (const [hinweis, text] of [
       ["beitrag-veroeffentlicht", "Beitrag veröffentlicht."],

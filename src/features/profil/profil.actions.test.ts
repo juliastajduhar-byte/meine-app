@@ -61,6 +61,8 @@ const gueltig = {
   berufSichtbar: "on",
 }
 
+const vollstaendig = { vorname: "Lea", nachname: "Weber", studiengang: "MMK", anfangsjahr: 2024, fotoPfad: "u-1/alt.webp" }
+
 const ENTWURF = "u-1/0b3c7a8e-1111-4222-8333-944455556666.webp"
 
 describe("profilSpeichern", () => {
@@ -70,7 +72,7 @@ describe("profilSpeichern", () => {
     m.eq.mockResolvedValue({ error: null })
     m.list.mockResolvedValue({ data: [] })
     m.remove.mockResolvedValue({ error: null })
-    m.eigenesProfil.mockResolvedValue({ fotoPfad: "u-1/alt.webp" })
+    m.eigenesProfil.mockResolvedValue(vollstaendig)
   })
 
   it("schickt Ausgeloggte zur Anmeldung", async () => {
@@ -100,6 +102,13 @@ describe("profilSpeichern", () => {
       })
     )
     expect(m.update.mock.calls[0]![0]).not.toHaveProperty("id")
+  })
+
+  it("führt nach dem ersten vollständigen Speichern zur Übersicht (AC-25)", async () => {
+    m.eigenesProfil.mockResolvedValue({ ...vollstaendig, vorname: null, studiengang: null })
+    await expect(profilSpeichern(leer, formular(gueltig))).rejects.toThrow("REDIRECT:/dashboard?hinweis=profil-angelegt")
+    m.eigenesProfil.mockResolvedValue(null)
+    await expect(profilSpeichern(leer, formular(gueltig))).rejects.toThrow("REDIRECT:/dashboard?hinweis=profil-angelegt")
   })
 
   it("meldet einen technischen Fehler verständlich (EC-2)", async () => {

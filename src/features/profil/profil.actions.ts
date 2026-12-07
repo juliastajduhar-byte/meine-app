@@ -6,6 +6,7 @@ import { KeinBild, profilbildAufbereiten } from '@/lib/bild'
 import { angemeldeterNutzer } from '@/lib/supabase/nutzer'
 import { createClient } from '@/lib/supabase/server'
 import { eigenesProfil, FOTO_BUCKET, fotoAdresse, zuZeile } from './profil.data'
+import { istVollstaendig } from './profil.rules'
 import { ausschnitt, fotoAktion, fotoDatei, MELDUNGEN_PROFIL, profilEingabe } from './profil.schema'
 
 export type ProfilZustand = {
@@ -82,20 +83,24 @@ export async function profilSpeichern(_vorher: ProfilZustand, formData: FormData
     return { status: 'fehler', meldung: MELDUNGEN_PROFIL.foto }
   }
 
+  let ersteAnlage = false
   try {
     const supabase = await createClient()
+    // AC-25: decided from the stored profile, never from a form field.
+    const vorher = await eigenesProfil(nutzer.id)
+    ersteAnlage = !vorher || !istVollstaendig(vorher)
     const foto = aktion === 'neu' ? { foto_pfad: neuerPfad } : aktion === 'entfernen' ? { foto_pfad: null } : {}
     // EC-1, EC-4: an update of the one existing row – saving twice never creates a second profile.
     const { error } = await supabase.from('profiles').update({ ...zuZeile(eingabe.data), ...foto }).eq('id', nutzer.id)
     if (error) throw new Error(error.message)
-    const aktuell = aktion === 'behalten' ? ((await eigenesProfil(nutzer.id))?.fotoPfad ?? null) : (foto.foto_pfad ?? null)
+    const aktuell = aktion === 'behalten' ? (vorher?.fotoPfad ?? null) : (foto.foto_pfad ?? null)
     await ordnerAufraeumen(supabase, nutzer.id, aktuell)
   } catch (ursache) {
     protokolliere('speichern', ursache)
     return { status: 'fehler', meldung: TECHNISCH }
   }
   revalidatePath('/', 'layout')
-  redirect('/profil?hinweis=profil-gespeichert')
+  redirect(ersteAnlage ? '/dashboard?hinweis=profil-angelegt' : '/profil?hinweis=profil-gespeichert')
 }
 
 /**

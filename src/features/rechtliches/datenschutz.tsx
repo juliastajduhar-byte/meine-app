@@ -40,7 +40,7 @@ export function Datenschutz() {
       <Abschnitt titel="4. Dein Profil">
         <p>
           Pflicht sind Vorname, Nachname, Studiengang und Jahrgang (Studienbeginn). Freiwillig sind Beruf/Firma, Kurzvorstellung, LinkedIn-Link, Interessen,
-          Stadt und Profilfoto. Andere eingeloggte Mitglieder sehen nur, was du freigibst; Besucher ohne Konto sehen nichts davon. Profilfotos werden verkleinert
+          Wohnort (nur die Stadt) und Profilfoto. Andere eingeloggte Mitglieder sehen nur, was du freigibst; Besucher ohne Konto sehen nichts davon. Profilfotos werden verkleinert
           und ohne versteckte Bildinformationen (z. B. GPS) gespeichert. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO.
         </p>
       </Abschnitt>

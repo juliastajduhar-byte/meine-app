@@ -20,8 +20,8 @@
 - [ ] **AC-1** — Angenommen ein Mitglied loggt sich zum ersten Mal ein, wenn sein Profil leer ist, dann wird es zum Anlegen des Profils geleitet
 - [ ] **AC-2** — Angenommen das Formular wird angezeigt, wenn das Mitglied es ausfüllt, dann sind Pflichtfelder markiert (Vorname, Nachname, Studiengang MMK/MPG, Abschlussjahr – seit 2026-11-17: Jahrgang (Studienbeginn), siehe AC-22) und die übrigen freiwillig (Beruf/Firma, Kurzvorstellung, LinkedIn-Link, Interessen)
 - [ ] **AC-3** — Angenommen ein Pflichtfeld fehlt oder ist ungültig, wenn das Mitglied speichern will, dann erscheint direkt am Feld eine verständliche Meldung und nichts wird gespeichert
-- [ ] **AC-4** — Angenommen das Formular ist gültig, wenn das Mitglied speichert, dann erscheint „Profil gespeichert" und es sieht sein Profil
-- [ ] **AC-5** — Angenommen ein Mitglied bearbeitet sein Profil, wenn es „Abbrechen" klickt, dann kehrt es ohne Speichern zurück (bei Änderungen nach Rückfrage)
+- [ ] **AC-4** — Angenommen das Formular ist gültig, wenn das Mitglied speichert, dann erscheint „Profil gespeichert" und es sieht sein Profil _(seit 2026-12-07: beim ersten Anlegen geht es stattdessen zur Übersicht, siehe AC-25)_
+- [ ] **AC-5** — Angenommen ein Mitglied bearbeitet sein Profil, wenn es „Abbrechen" klickt, dann kehrt es ohne Speichern zurück (bei Änderungen nach Rückfrage) _(beim ersten Anlegen heißt der Button „Später ausfüllen", siehe AC-24)_
 - [ ] **AC-6** — Angenommen ein Mitglied möchte seinen Standort teilen, wenn es ihn eingibt, dann ist das nur auf Stadtebene möglich, freiwillig, und es kann ihn jederzeit entfernen
 - [ ] **AC-7** — Angenommen ein Mitglied legt die Sichtbarkeit fest, wenn es einzelne Felder (Standort, LinkedIn, Firma) als „nicht öffentlich" markiert, dann sehen andere Mitglieder diese Felder nie
 - [ ] **AC-8** — Angenommen ein Mitglied will ein fremdes Profil ändern, wenn es das versucht (auch direkt über die Schnittstelle), dann wird es serverseitig abgelehnt
@@ -40,6 +40,13 @@
 - [ ] **AC-17** — Angenommen ein Profil mit Foto wird angezeigt (eigene Vorschau, später Verzeichnis und Chats), wenn ein Mitglied auf das Foto klickt, dann öffnet sich das Foto groß in einem Fenster, das sich per „Schließen" oder Esc wieder schließt; ohne Foto gibt es nichts zu vergrößern
 - [ ] **AC-22** — Angenommen ein Mitglied füllt sein Profil aus, wenn es den Jahrgang angibt, dann ist das Pflichtfeld „Jahrgang (Studienbeginn)" mit Beispiel „z. B. 2024" und nimmt ein Jahr zwischen 1990 und dem nächsten Jahr an; überall, wo bisher das Abschlussjahr stand (Profil, Verzeichnis, Profil-Dialog, Filter), steht „Jahrgang 2024" für das Jahr des Studienbeginns
 - [ ] **AC-23** — Angenommen ein Mitglied hatte vor der Umstellung ein Abschlussjahr eingetragen, wenn die Umstellung läuft, dann steht als Jahrgang das Abschlussjahr minus 3 (sechs Semester); das Mitglied kann es im Profil korrigieren
+- [ ] **AC-24** — Angenommen ein Mitglied legt sein Profil zum ersten Mal an, wenn die Seite „Profil anlegen" erscheint, dann steht über dem Formular „Schritt 1 von 2: Profil anlegen – danach geht's zur Übersicht", und statt „Abbrechen" gibt es „Später ausfüllen", das (bei Änderungen nach Rückfrage) zur Übersicht führt
+- [ ] **AC-25** — Angenommen ein Mitglied hatte noch kein vollständiges Profil, wenn es sein Profil erfolgreich speichert, dann landet es auf der Übersicht mit der Meldung „Profil angelegt – willkommen in deiner Übersicht!"; wer ein schon vollständiges Profil ändert, sieht wie bisher sein Profil (AC-4)
+- [ ] **AC-26** — Angenommen ein Mitglied legt sein Profil an oder bearbeitet es, wenn das Formular erscheint, dann stehen Wohnort, Interessen und Kurzvorstellung in einem eigenen, farblich abgesetzten Abschnitt „Damit dich die Richtigen finden", als freiwillig gekennzeichnet
+- [ ] **AC-27** — Angenommen der Abschnitt aus AC-26 wird angezeigt, wenn das Mitglied ihn liest, dann sagt ein einleitender Satz, wofür sich die Angaben lohnen, und jedes der drei Felder hat einen Satz zu seinem Nutzen (Wohnort: erscheint auf der Karte, Mitglieder in der Nähe finden dich; Interessen: andere sehen, worüber ihr euch austauschen könnt; Kurzvorstellung: andere schreiben dich leichter an); keine Prozentanzeige
+- [ ] **AC-28** — Angenommen ein Mitglied gibt seinen Standort an, wenn das Feld erscheint, dann heißt es „Wohnort" (Hinweis „Nur die Stadt, keine Adresse", Beispiel „z. B. Mannheim") und der Schalter „Wohnort zeigen"; überall, wo die Angabe angezeigt oder gefiltert wird (Profil, Vorschau, Verzeichnis-Filter und Karte in PROJ-6, Datenschutzerklärung), steht „Wohnort" statt „Stadt". Gemeint ist der Ort, an dem das Mitglied wohnt, nicht der Firmensitz. AC-6, AC-20 und AC-21 gelten unverändert für den Wohnort
+- [ ] **AC-29** — Angenommen ein Mitglied tippt ein Interesse, wenn es das Feld sieht, dann steht neben dem Feld ein Button „Hinzufügen" und darunter der Hinweis „Mit Enter oder „Hinzufügen" übernehmen. Bis zu 10 Schlagworte."; beide Wege fügen das Schlagwort hinzu, ein leeres Feld fügt nichts hinzu
+- [ ] **AC-30** — Angenommen ein Mitglied sieht die Schalter für Wohnort, Beruf/Firma und LinkedIn, wenn es sie ein- oder ausschaltet, dann steht direkt darunter in Worten, wer die Angabe sieht – eingeschaltet „Sichtbar für alle eingeloggten Mitglieder", ausgeschaltet „Nur für dich sichtbar" – und die Anzeige wechselt sofort mit dem Schalter
 
 ## Edge Cases
 - **EC-1** — Angenommen das Mitglied speichert zweimal schnell, wenn beide Anfragen ankommen, dann entsteht kein doppeltes Profil
@@ -51,6 +58,7 @@
 - **EC-7** — Angenommen das Mitglied löscht sein Konto, wenn die Löschung abgeschlossen ist, dann ist auch sein Profilfoto gelöscht
 - **EC-9** — Angenommen ein Mitglied lädt Fotos hoch und bricht dann ab, wenn es später wieder speichert oder sein Konto löscht, dann werden auch diese nie übernommenen Fotos gelöscht
 - **EC-8** — Angenommen das Hochladen bricht ab, wenn das Netzwerk ausfällt, dann bleibt das bisherige Foto (oder die Initialen) und es erscheint eine Meldung mit „Erneut versuchen"
+- **EC-10** — Angenommen ein neues Mitglied wählt „Später ausfüllen", wenn es auf der Übersicht ist, dann sieht es dort den Hinweis „Profil vervollständigen" (PROJ-5), und beim nächsten Login mit leerem Profil wird es wieder zum Anlegen geleitet (AC-1)
 
 ## Technical Requirements
 - Datenschutz: Datensparsamkeit; nicht öffentliche Felder werden nie an andere Mitglieder ausgeliefert (serverseitig und per Row Level Security)
@@ -76,3 +84,8 @@
 | Stadt mit Vorschlägen aus einer Liste deutscher Städte (AC-20) | Für die Deutschlandkarte im Verzeichnis (PROJ-6) | 2026-11-16 |
 | Schalter „Stadt zeigen" mit Hinweis auf die Landkarte (AC-21) | Vom Team gewünscht: man entscheidet bewusst, ob man auf der Karte erscheint | 2026-11-16 |
 | Jahrgang = Jahr des Studienbeginns statt Abschlussjahr (AC-22, AC-23); vorhandene Abschlussjahre werden um 3 Jahre zurückgerechnet | Die Studierenden identifizieren sich mit dem Jahrgang, mit dem sie anfangen (Team, 2026-11-17) | 2026-11-17 |
+| Geführter erster Einstieg: „Schritt 1 von 2", „Später ausfüllen", nach dem ersten Speichern zur Übersicht (AC-24, AC-25, EC-10) | Usertesting 2026-12-07: Neue fanden vom Profil nicht zur Übersicht, das Logo als Weg wurde nicht erkannt | 2026-12-07 |
+| Freiwillige Angaben in eigenem Abschnitt mit Nutzen-Sätzen, ohne Prozentanzeige (AC-26, AC-27) | Usertesting: freiwillige Felder gingen unter; das Team will den Nutzen erklären, aber keinen Druck durch eine Prozentzahl | 2026-12-07 |
+| „Stadt" heißt „Wohnort" (AC-28); Daten bleiben gleich | Usertesting: unklar, ob Wohnort oder Firmensitz gemeint war; das Team meint den Wohnort | 2026-12-07 |
+| Interessen mit Button „Hinzufügen" und Hinweis auf Enter (AC-29) | Usertesting: Schlagworte gingen verloren, weil niemand Enter drückte | 2026-12-07 |
+| Sichtbarkeit unter jedem Schalter in Worten (AC-30) | Usertesting: unklar, ob der LinkedIn-Link für andere sichtbar ist | 2026-12-07 |

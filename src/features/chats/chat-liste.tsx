@@ -3,11 +3,10 @@
 import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Plus, Search, UsersRound } from "lucide-react"
+import { Search, UsersRound } from "lucide-react"
 import { feldKlassen, Meldung } from "@/components/formular-teile"
 import { ProfilAvatar } from "@/components/profil-avatar"
 import { LeerZustand } from "@/components/seitenmuster"
-import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { relativeZeit } from "@/features/dashboard/dashboard.rules"
 import { cn } from "@/lib/utils"
@@ -36,7 +35,6 @@ export function ChatListe({ chats, aktivId }: { chats: ChatEintrag[]; aktivId?: 
   const [treffer, setTreffer] = React.useState<Person[]>([])
   const [fehler, setFehler] = React.useState<string | null>(null)
   const [oeffnet, starten] = React.useTransition()
-  const feld = React.useRef<HTMLInputElement>(null)
   const jetzt = new Date()
 
   // AC-4: a new message in any own chat refreshes the list (order, preview, unread dot).
@@ -71,15 +69,10 @@ export function ChatListe({ chats, aktivId }: { chats: ChatEintrag[]; aktivId?: 
 
   return (
     <section aria-labelledby="chats-titel" className="grid content-start gap-4 rounded-lg border border-border bg-background p-4">
-      <div className="flex items-center justify-between gap-2">
-        <h1 id="chats-titel" className="display text-[clamp(40px,6vw,56px)]">
-          Chats
-        </h1>
-        <Button type="button" size="icon" className="size-10 rounded-full" onClick={() => feld.current?.focus()}>
-          <Plus aria-hidden="true" className="size-5" />
-          <span className="sr-only">Neuer Chat</span>
-        </Button>
-      </div>
+      {/* AC-39: no "new chat" button – the search below starts new chats. */}
+      <h1 id="chats-titel" className="display text-[clamp(40px,6vw,56px)]">
+        Chats
+      </h1>
 
       <div className="relative">
         <Search aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -87,12 +80,11 @@ export function ChatListe({ chats, aktivId }: { chats: ChatEintrag[]; aktivId?: 
           Personen oder Chats suchen
         </label>
         <Input
-          ref={feld}
           id="chat-suche"
           type="search"
           value={suche}
           onChange={(e) => setSuche(e.target.value)}
-          placeholder="Personen oder Chats suchen …"
+          placeholder="Name eingeben, um einen Chat zu starten …"
           className={cn(feldKlassen, "pl-10")}
         />
       </div>

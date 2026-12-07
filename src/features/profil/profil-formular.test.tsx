@@ -59,7 +59,7 @@ describe("ProfilFormular", () => {
     const interessen = screen.getByLabelText(/^Interessen/)
     fireEvent.change(interessen, { target: { value: "Social Media" } })
     fireEvent.keyDown(interessen, { key: "Enter" })
-    fireEvent.click(screen.getByRole("switch", { name: "Stadt zeigen" }))
+    fireEvent.click(screen.getByRole("switch", { name: "Wohnort zeigen" }))
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Speichern" })))
     await waitFor(() => expect(m.profilSpeichern).toHaveBeenCalled())
     const daten = m.profilSpeichern.mock.calls[0]![1] as FormData
@@ -97,10 +97,10 @@ describe("ProfilFormular", () => {
   })
 })
 
-describe("Stadt im Formular (PROJ-4 AC-20, AC-21)", () => {
+describe("Wohnort im Formular (PROJ-4 AC-20, AC-21, AC-28)", () => {
   it("schlägt deutsche Städte vor und lässt freie Eingabe zu", () => {
     render(<ProfilFormular profil={profil} fotoAdresse={null} initialen="LW" />)
-    const feld = screen.getByRole("combobox", { name: /^Stadt/ })
+    const feld = screen.getByRole("combobox", { name: /^Wohnort/ })
     expect(feld).toHaveAttribute("list", "stadt-vorschlaege")
     const optionen = Array.from(document.querySelectorAll("#stadt-vorschlaege option")).map((o) => o.getAttribute("value"))
     expect(optionen).toContain("Mannheim")
@@ -108,11 +108,53 @@ describe("Stadt im Formular (PROJ-4 AC-20, AC-21)", () => {
     expect(feld).toHaveValue("Hintertupfingen")
   })
 
-  it("sagt am Schalter, dass man mit Stadt auf der Landkarte erscheint", () => {
+  it("sagt am Schalter, dass man mit Wohnort auf der Landkarte erscheint", () => {
     render(<ProfilFormular profil={profil} fotoAdresse={null} initialen="LW" />)
-    const schalter = screen.getByRole("switch", { name: "Stadt zeigen" })
-    expect(schalter).toHaveAccessibleDescription("Dann erscheinst du auch auf der Landkarte im Mitgliederverzeichnis.")
+    const schalter = screen.getByRole("switch", { name: "Wohnort zeigen" })
+    expect(schalter).toHaveAccessibleDescription("Nur für dich sichtbar Dann erscheinst du auch auf der Landkarte im Mitgliederverzeichnis.")
     expect(schalter).not.toBeChecked()
+  })
+})
+
+describe("Usertesting 2026-12-07 (PROJ-4 AC-24, AC-26, AC-27, AC-29, AC-30)", () => {
+  it("setzt die freiwilligen Angaben in einen eigenen Abschnitt mit Nutzen-Sätzen (AC-26, AC-27)", () => {
+    render(<ProfilFormular profil={profil} fotoAdresse={null} initialen="LW" />)
+    const abschnitt = screen.getByRole("region", { name: /Damit dich die Richtigen finden/ })
+    expect(abschnitt).toHaveTextContent("freiwillig")
+    expect(within(abschnitt).getByText(/es lohnt sich/)).toBeInTheDocument()
+    expect(within(abschnitt).getByRole("combobox", { name: /^Wohnort/ })).toHaveAccessibleDescription(/Mitglieder in deiner Nähe/)
+    expect(within(abschnitt).getByLabelText(/^Interessen/)).toHaveAccessibleDescription(/worüber ihr euch austauschen könnt/)
+    expect(within(abschnitt).getByLabelText(/^Kurzvorstellung/)).toHaveAccessibleDescription(/leichter, dich anzuschreiben/)
+    expect(within(abschnitt).queryByLabelText(/^LinkedIn/)).toBeNull()
+  })
+
+  it("fügt Interessen per Button hinzu und sagt, dass Enter auch geht (AC-29)", () => {
+    render(<ProfilFormular profil={profil} fotoAdresse={null} initialen="LW" />)
+    const feld = screen.getByLabelText(/^Interessen/)
+    expect(feld).toHaveAccessibleDescription(/Mit Enter oder „Hinzufügen“ übernehmen\. Bis zu 10 Schlagworte\./)
+    fireEvent.click(screen.getByRole("button", { name: "Hinzufügen" }))
+    expect(screen.queryByRole("list", { name: "Deine Interessen" })).toBeNull()
+    fireEvent.change(feld, { target: { value: "Podcasts" } })
+    fireEvent.click(screen.getByRole("button", { name: "Hinzufügen" }))
+    expect(within(screen.getByRole("list", { name: "Deine Interessen" })).getByText("Podcasts")).toBeInTheDocument()
+    expect(feld).toHaveValue("")
+  })
+
+  it("sagt unter jedem Schalter in Worten, wer die Angabe sieht (AC-30)", () => {
+    render(<ProfilFormular profil={profil} fotoAdresse={null} initialen="LW" />)
+    const linkedin = screen.getByRole("switch", { name: "LinkedIn zeigen" })
+    const vorher = linkedin.getAttribute("aria-checked") === "true"
+    expect(linkedin).toHaveAccessibleDescription(vorher ? "Sichtbar für alle eingeloggten Mitglieder" : "Nur für dich sichtbar")
+    fireEvent.click(linkedin)
+    expect(linkedin).toHaveAccessibleDescription(vorher ? "Nur für dich sichtbar" : "Sichtbar für alle eingeloggten Mitglieder")
+    expect(screen.getByRole("switch", { name: "Beruf/Firma zeigen" })).toHaveAccessibleDescription(/sichtbar/i)
+  })
+
+  it("heißt beim ersten Anlegen „Später ausfüllen“ und führt zur Übersicht (AC-24)", () => {
+    render(<ProfilFormular profil={null} fotoAdresse={null} initialen="L" neu />)
+    expect(screen.queryByRole("button", { name: "Abbrechen" })).toBeNull()
+    fireEvent.click(screen.getByRole("button", { name: "Später ausfüllen" }))
+    expect(m.push).toHaveBeenCalledWith("/dashboard")
   })
 })
 
@@ -188,7 +230,7 @@ describe("Foto im Formular", () => {
   it("zeigt die Vorschau mit den ungespeicherten Angaben, ohne nicht freigegebene Felder (AC-18)", async () => {
     zeige()
     fireEvent.change(screen.getByLabelText(/^Vorname/), { target: { value: "Lena" } })
-    fireEvent.change(screen.getByRole("combobox", { name: /^Stadt/ }), { target: { value: "Heidelberg" } })
+    fireEvent.change(screen.getByRole("combobox", { name: /^Wohnort/ }), { target: { value: "Heidelberg" } })
     fireEvent.click(screen.getByRole("button", { name: "Vorschau" }))
     const vorschau = await screen.findByRole("dialog", { name: "Vorschau: so sehen dich andere" })
     expect(within(vorschau).getByRole("heading", { name: "Lena Weber" })).toBeInTheDocument()

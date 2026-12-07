@@ -29,10 +29,10 @@
 | PROJ-1 | Öffentliche Startseite | Besucher sehen, was das Netzwerk bringt, und kommen zu Registrierung und Login. | Approved | [PROJ-1-oeffentliche-startseite](PROJ-1-oeffentliche-startseite/) | 2026-11-04 |
 | PROJ-2 | Benutzerkonto & Login | Registrierung mit E-Mail, Passwort und Bestätigungslink, Anmeldung, Profil-Grundlage und Zugriffsschutz pro Person. | In Review | [PROJ-2-benutzerkonto-login](PROJ-2-benutzerkonto-login/) | 2026-11-04 |
 | PROJ-3 | App-Shell & Navigation | Der Rahmen nach dem Login mit Kopfzeile, Seitenleiste als einziger Navigation und gemeinsamem Seitenmuster. | In Progress | [PROJ-3-app-shell-navigation](PROJ-3-app-shell-navigation/) | 2026-11-04 |
-| PROJ-4 | Mein Profil | Eigenes Profil anlegen und pflegen, Standort freiwillig und nur grob. | Approved | [PROJ-4-mein-profil](PROJ-4-mein-profil/) | 2026-11-04 |
+| PROJ-4 | Mein Profil | Eigenes Profil anlegen und pflegen, Standort freiwillig und nur grob. | In Progress | [PROJ-4-mein-profil](PROJ-4-mein-profil/) | 2026-11-04 |
 | PROJ-5 | Dashboard | Überblick nach dem Login mit Begrüßung, Einstiegs-Kacheln und Vorschauen. | In Progress | [PROJ-5-dashboard](PROJ-5-dashboard/) | 2026-11-04 |
 | PROJ-6 | Mitgliederverzeichnis mit Karte | Mitglieder finden und direkt kontaktieren (Unterseite des Dashboards). | Approved | [PROJ-6-mitgliederverzeichnis](PROJ-6-mitgliederverzeichnis/) | 2026-11-04 |
-| PROJ-7 | Chats & Gruppenchats | Text-Nachrichten, einzeln und in Gruppen, in Echtzeit (Unterseite des Dashboards). | Approved | [PROJ-7-chats-gruppenchats](PROJ-7-chats-gruppenchats/) | 2026-11-04 |
+| PROJ-7 | Chats & Gruppenchats | Text-Nachrichten, einzeln und in Gruppen, in Echtzeit (Unterseite des Dashboards). | In Progress | [PROJ-7-chats-gruppenchats](PROJ-7-chats-gruppenchats/) | 2026-11-04 |
 | PROJ-8 | Jobbörse | Jobs und Projekte entdecken und einstellen. | Gestrichen | [archive/PROJ-8-jobboerse](archive/PROJ-8-jobboerse/) | 2026-11-04 |
 | PROJ-9 | Beiträge | Beiträge mit Text und Bildern lesen und schreiben, nach Thema sortiert. | In Progress | [PROJ-9-wissen-insights](PROJ-9-wissen-insights/) | 2026-11-04 |
 

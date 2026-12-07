@@ -30,12 +30,12 @@ describe("DeutschlandKarte", () => {
 
   it("nennt, wer nicht auf der Karte ist (AC-12)", () => {
     render(<DeutschlandKarte punkte={punkte} ohneKarte={3} ausgewaehlt={null} onAuswahl={vi.fn()} />)
-    expect(screen.getByText("3 Mitglieder sind ohne freigegebene Stadt nicht auf der Karte.")).toBeInTheDocument()
+    expect(screen.getByText("3 Mitglieder sind ohne freigegebenen Wohnort nicht auf der Karte.")).toBeInTheDocument()
   })
 
   it("zeigt einen Hinweis statt einer leeren Karte (EC-1)", () => {
     render(<DeutschlandKarte punkte={[]} ohneKarte={5} ausgewaehlt={null} onAuswahl={vi.fn()} />)
-    expect(screen.getByText(/Noch hat niemand aus deiner Auswahl die Stadt freigegeben/)).toBeInTheDocument()
+    expect(screen.getByText(/Noch hat niemand aus deiner Auswahl den Wohnort freigegeben/)).toBeInTheDocument()
     expect(within(document.body).queryByRole("list", { name: "Städte mit Mitgliedern" })).toBeNull()
   })
 })

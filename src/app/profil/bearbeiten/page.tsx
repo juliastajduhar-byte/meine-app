@@ -10,7 +10,7 @@ import { angemeldeterNutzer } from "@/lib/supabase/nutzer"
 
 export const metadata: Metadata = { title: "Profil bearbeiten – Alumni-Netzwerk DHBW Mannheim" }
 
-// PROJ-4 AC-1 to AC-7: create or edit the own profile.
+// PROJ-4 AC-1 to AC-7, AC-24: create or edit the own profile; the first setup shows where it leads.
 export default async function Page() {
   const nutzer = await angemeldeterNutzer()
   if (!nutzer) redirect("/anmelden?weiter=%2Fprofil%2Fbearbeiten")
@@ -25,10 +25,16 @@ export default async function Page() {
           titel={neu ? "Profil anlegen" : "Profil bearbeiten"}
           untertitel={neu ? "Ein paar Angaben, damit andere aus deinem Studiengang dich finden." : undefined}
         />
+        {neu && (
+          <p className="-mt-4 text-sm font-semibold">
+            Schritt 1 von 2: Profil anlegen – danach geht&apos;s zur Übersicht
+          </p>
+        )}
         <ProfilFormular
           profil={profil}
           fotoAdresse={await fotoAdresse(profil?.fotoPfad ?? null)}
           initialen={initialen(profil?.vorname ?? null, profil?.nachname ?? null, nutzer.email)}
+          neu={neu}
         />
       </main>
       <SiteFooter />

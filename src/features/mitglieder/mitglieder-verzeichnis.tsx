@@ -80,7 +80,7 @@ export function MitgliederVerzeichnis({ mitglieder, ichId, filter }: { mitgliede
           </select>
         </label>
         <label className="grid gap-1 text-xs font-semibold uppercase tracking-wide">
-          Stadt
+          Wohnort
           <select value={gewaehlteStadt ?? ""} onChange={(e) => setze({ stadt: e.target.value })} className={auswahl}>
             <option value="">Alle</option>
             {optionen.staedte.map((s) => (

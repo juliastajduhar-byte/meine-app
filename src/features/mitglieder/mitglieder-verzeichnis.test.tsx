@@ -33,7 +33,7 @@ describe("MitgliederVerzeichnis", () => {
     expect(namenInListe()).toHaveLength(5)
     expect(screen.getByRole("button", { name: "Mannheim und Umgebung, 3 Mitglieder" })).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Berlin, 1 Mitglied" })).toBeInTheDocument()
-    expect(screen.getByText("1 Mitglied ist ohne freigegebene Stadt nicht auf der Karte.")).toBeInTheDocument()
+    expect(screen.getByText("1 Mitglied ist ohne freigegebenen Wohnort nicht auf der Karte.")).toBeInTheDocument()
   })
 
   it("filtert Liste und Karte sofort beim Tippen (AC-2, AC-3)", () => {

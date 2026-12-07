@@ -37,3 +37,16 @@
 - [x] T13  Umbenennung im Code (Profil, Verzeichnis, Insights) mit Formular-Feld „Jahrgang (Studienbeginn)" + Tests  · files: src/features/profil/*, src/features/mitglieder/*, src/features/wissen/wissen.data.ts  · → AC-22
 - [x] T14  Migration ins Test-Projekt; `npm run check`; Browser-Prüfung (durch das Team)  · files: —  · → AC-22, AC-23
 
+
+## Erweiterung 2026-12-07: Usertesting (AC-24 bis AC-30, EC-10)
+
+### Stufe 1 — Logik
+- [x] T15  Speichern: vorher unvollständig → `/dashboard?hinweis=profil-angelegt`; Rückmeldung „Profil angelegt – willkommen in deiner Übersicht!"; Eingabe-Fehlertext „Ort" + Tests  · files: src/features/profil/profil.actions.ts, src/features/profil/profil.actions.test.ts, src/features/profil/profil.schema.ts, src/components/rueckmeldung.tsx, src/components/rueckmeldung.test.tsx  · → AC-25, AC-28
+
+### Stufe 2 — Oberfläche
+- [x] T16 [P]  Formular: Abschnitt „Damit dich die Richtigen finden" mit Nutzen-Sätzen, Wohnort, Sichtbarkeits-Statuszeilen, „Später ausfüllen" im neuen Fall; Interessen mit „Hinzufügen" + Tests  · files: src/features/profil/profil-formular.tsx, src/features/profil/interessen-feld.tsx, src/features/profil/profil-formular.test.tsx  · → AC-24, AC-26, AC-27, AC-28, AC-29, AC-30
+- [x] T17 [P]  Seite „Profil anlegen": Schritt-Zeile, `neu` ans Formular  · files: src/app/profil/bearbeiten/page.tsx  · → AC-24, EC-10
+- [x] T18 [P]  „Wohnort" in Profilkarte, Verzeichnis-Filter, Karte und Datenschutzerklärung + Tests  · files: src/features/profil/profil-karte.tsx, src/features/mitglieder/mitglieder-verzeichnis.tsx, src/features/mitglieder/deutschland-karte.tsx, src/features/rechtliches/datenschutz.tsx, zugehörige Tests  · → AC-28
+
+### Stufe 3 — Prüfen
+- [ ] T19  `npm run check`; Browser (ausgeloggt) und eingeloggte Prüfung durch das Team: erster Login → Schritt-Zeile → Speichern → Übersicht; Interessen per Button; Schalter-Texte  · files: —  · → AC-24 bis AC-30, EC-10

@@ -48,10 +48,13 @@ describe("ChatListe", () => {
     await waitFor(() => expect(m.oeffnen).toHaveBeenCalledWith("u-3"))
   })
 
-  it("setzt den Fokus mit „Neuer Chat“ in die Suche", () => {
+  it("hat kein Plus-Symbol; die Suche sagt, dass man darüber Chats startet (AC-39)", () => {
     render(<ChatListe chats={chats} />)
-    fireEvent.click(screen.getByRole("button", { name: "Neuer Chat" }))
-    expect(screen.getByRole("searchbox")).toHaveFocus()
+    expect(screen.queryByRole("button", { name: "Neuer Chat" })).toBeNull()
+    expect(screen.getByRole("searchbox", { name: "Personen oder Chats suchen" })).toHaveAttribute(
+      "placeholder",
+      "Name eingeben, um einen Chat zu starten …"
+    )
   })
 
   it("zeigt bei Gruppen das Gruppenbild, sonst das Gruppen-Symbol (AC-27)", () => {

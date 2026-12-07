@@ -159,3 +159,36 @@ none – Foto-Speicher, Zugriffsregeln und Spalten kommen per Migration (`supaba
 - Code: Feld heißt überall `anfangsjahr`; Formular-Feld „Jahrgang (Studienbeginn)", Beispiel „z. B. 2024", Meldung „Bitte gib das Jahr deines Studienbeginns ein (1990 bis ‹nächstes Jahr›), z. B. 2024."; Anzeigen bleiben „Jahrgang 2024" (Profil, Verzeichnis, Dialog, Filter, Insights-Autor).
 - Betroffen: `src/features/profil/` (Schema, Regeln, Formular, Karte, Aktionen, Daten), `src/features/mitglieder/` (Regeln, Daten, Liste), `src/features/wissen/wissen.data.ts` und die zugehörigen Tests.
 - Umsetzung 2026-11-17: Migration im Test-Projekt; vorhandene Jahrgänge um 3 zurückgerechnet. Sicht `profile_fuer_mitglieder` für Besucher weiter gesperrt (42501). Browser-Prüfung (T14) am 2026-11-17 vom Team durchgeklickt – alles wie erwartet.
+
+## Erweiterung 2026-12-07: Usertesting – Einstieg, freiwillige Angaben, Wohnort (AC-24 bis AC-30, EC-10)
+
+Keine neuen Daten, keine Migration, keine neuen Zugriffsregeln. Die Spalte `stadt` behält ihren Namen; nur die sichtbaren Texte heißen „Wohnort".
+
+**Erster Einstieg (AC-24, AC-25, EC-10)**
+- Die Seite „Profil anlegen" weiß schon, ob das Profil neu ist (unvollständig nach den vier Pflichtfeldern). Sie zeigt dann unter dem Seitentitel die Zeile „Schritt 1 von 2: Profil anlegen – danach geht's zur Übersicht" und gibt dem Formular mit, dass es neu ist.
+- Im neuen Fall heißt der Abbrechen-Button „Später ausfüllen" und führt zur Übersicht (`/dashboard`); die Rückfrage bei Änderungen bleibt. Beim Bearbeiten bleibt alles wie bisher („Abbrechen" → `/profil`).
+- Das Speichern liest vor dem Schreiben das bisherige Profil des Mitglieds. War es unvollständig, geht es nach dem Speichern zu `/dashboard?hinweis=profil-angelegt`, sonst wie bisher zu `/profil?hinweis=profil-gespeichert`. Die Entscheidung fällt auf dem Server, nicht durch ein Formularfeld.
+- Neue Rückmeldung `profil-angelegt`: „Profil angelegt – willkommen in deiner Übersicht!" (im gemeinsamen Baustein `Rueckmeldung`, App-Shell).
+
+**Formular (AC-26 bis AC-30)** – Reihenfolge neu:
+1. Foto, Hinweis auf Pflichtfelder
+2. Pflichtangaben wie bisher (Vorname, Nachname, Studiengang, Jahrgang)
+3. **Abschnitt „Damit dich die Richtigen finden"** – hellgraue Fläche (`bg-muted`, abgerundet), Überschrift (h2) mit dem Zusatz „freiwillig", Einleitung „Freiwillig, aber es lohnt sich: Mit diesen Angaben finden dich die Leute, die zu dir passen." Darin:
+   - Wohnort (Feld, Städte-Vorschläge, Schalter „Wohnort zeigen") – Nutzen: „Mit freigegebenem Wohnort erscheinst du auf der Karte und Mitglieder in deiner Nähe finden dich."
+   - Interessen – Nutzen: „Andere sehen sofort, worüber ihr euch austauschen könnt."
+   - Kurzvorstellung – Nutzen: „Ein paar Sätze über dich machen es leichter, dich anzuschreiben." (der Datenschutz-Hinweis aus AC-15 bleibt)
+   Die Felder in der grauen Fläche bekommen weißen Grund, damit sie sich abheben.
+4. Beruf/Firma und LinkedIn, je mit Schalter
+5. Buttons
+
+- Der Nutzen-Satz steht als Hinweis am Feld (per `aria-describedby` vorgelesen).
+- **Sichtbarkeit (AC-30):** Unter jedem der drei Schalter eine Statuszeile mit Augen-Icon: an „Sichtbar für alle eingeloggten Mitglieder", aus „Nur für dich sichtbar" (Auge durchgestrichen). Die Zeile ist Teil der Beschreibung des Schalters. Schalter-Beschriftungen einheitlich: „Wohnort zeigen", „Beruf/Firma zeigen", „LinkedIn zeigen".
+- **Interessen (AC-29):** Neben dem Eingabefeld ein Button „Hinzufügen" (Sekundär-Stil, deaktiviert bei leerem Feld oder 10 Schlagworten); Hinweis unter dem Feld „Mit Enter oder „Hinzufügen" übernehmen. Bis zu 10 Schlagworte."
+- **Wohnort überall (AC-28):** Profilkarte/Vorschau, Fehlermeldung der Eingabeprüfung („Bitte nur den Ort angeben, ohne Straße oder Hausnummer."), Verzeichnis-Filter „Wohnort", Karten-Texte in PROJ-6 („…hat noch niemand den Wohnort freigegeben", „ohne freigegebenen Wohnort"), Datenschutzerklärung.
+
+**Footprint:** `src/app/profil/bearbeiten/page.tsx`, `src/features/profil/profil-formular.tsx`, `interessen-feld.tsx`, `profil.actions.ts`, `profil.schema.ts`, `profil-karte.tsx`, `src/components/rueckmeldung.tsx`, `src/features/mitglieder/mitglieder-verzeichnis.tsx`, `deutschland-karte.tsx`, `src/features/rechtliches/datenschutz.tsx`, dazu die Tests daneben.
+
+| Decision | Rationale | Alternative considered | Trade-off | Date |
+|----------|-----------|------------------------|-----------|------|
+| „Neu oder nicht" entscheidet der Server beim Speichern anhand des gespeicherten Profils | Kein manipulierbares Formularfeld, eine Abfrage mehr | Verstecktes Feld `neu` | Eine zusätzliche Leseabfrage pro Speichern | 2026-12-07 |
+| Spalte `stadt` bleibt, nur Texte ändern sich | Keine Migration für eine reine Umbenennung | Spalte umbenennen | Code-Name und Text weichen voneinander ab | 2026-12-07 |

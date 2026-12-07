@@ -54,7 +54,7 @@ export function ProfilKarte({
           )}
           {profil.stadt && (
             <div>
-              <dt className="sr-only">Stadt</dt>
+              <dt className="sr-only">Wohnort</dt>
               <dd>
                 {profil.stadt}
                 {privat("stadt")}

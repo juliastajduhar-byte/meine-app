@@ -3,11 +3,12 @@
 import * as React from "react"
 import { X } from "lucide-react"
 import { feldKlassen } from "@/components/formular-teile"
+import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 import { interessenBereinigen, MAX_INTERESSEN } from "./profil.rules"
 
-// Free tags (AC-2): type a word, Enter or comma adds it, the × removes it again.
+// Free tags (AC-2, AC-29): type a word, Enter, comma or „Hinzufügen“ adds it, the × removes it again.
 export function InteressenFeld({
   id,
   wert,
@@ -49,23 +50,28 @@ export function InteressenFeld({
           ))}
         </ul>
       )}
-      <Input
-        id={id}
-        value={eingabe}
-        disabled={voll}
-        placeholder={voll ? "Maximal 10 Interessen" : "z. B. Social Media – mit Enter hinzufügen"}
-        aria-describedby={beschriebenVon}
-        aria-invalid={ungueltig}
-        className={cn(feldKlassen, "px-6")}
-        onChange={(e) => setEingabe(e.target.value)}
-        onBlur={hinzufuegen}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === ",") {
-            e.preventDefault()
-            hinzufuegen()
-          }
-        }}
-      />
+      <div className="flex gap-2">
+        <Input
+          id={id}
+          value={eingabe}
+          disabled={voll}
+          placeholder={voll ? "Maximal 10 Interessen" : "z. B. Social Media"}
+          aria-describedby={beschriebenVon}
+          aria-invalid={ungueltig}
+          className={cn(feldKlassen, "px-6")}
+          onChange={(e) => setEingabe(e.target.value)}
+          onBlur={hinzufuegen}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === ",") {
+              e.preventDefault()
+              hinzufuegen()
+            }
+          }}
+        />
+        <Button type="button" variant="outline" disabled={voll} onClick={hinzufuegen} className="h-12 shrink-0">
+          Hinzufügen
+        </Button>
+      </div>
     </div>
   )
 }

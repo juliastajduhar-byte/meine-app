@@ -30,7 +30,7 @@ export function DeutschlandKarte({
       </h2>
       {punkte.length === 0 ? (
         <p className="rounded-lg bg-background p-4 text-sm">
-          Noch hat niemand aus deiner Auswahl die Stadt freigegeben. Sobald jemand das tut, erscheint die Stadt hier.
+          Noch hat niemand aus deiner Auswahl den Wohnort freigegeben. Sobald jemand das tut, erscheint der Ort hier.
         </p>
       ) : (
         <div className="relative mx-auto w-full max-w-[460px]" style={{ aspectRatio: `${KARTE.breite} / ${KARTE.hoehe}` }}>
@@ -80,7 +80,7 @@ export function DeutschlandKarte({
       )}
       {ohneKarte > 0 && (
         <p className="text-xs text-muted-foreground">
-          {ohneKarte === 1 ? "1 Mitglied ist" : `${ohneKarte} Mitglieder sind`} ohne freigegebene Stadt nicht auf der Karte.
+          {ohneKarte === 1 ? "1 Mitglied ist" : `${ohneKarte} Mitglieder sind`} ohne freigegebenen Wohnort nicht auf der Karte.
         </p>
       )}
     </section>
