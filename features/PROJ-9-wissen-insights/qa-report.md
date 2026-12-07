@@ -1,9 +1,10 @@
-# QA-Testergebnisse – PROJ-9 Insights
+# QA-Testergebnisse – PROJ-9 Beiträge (früher Insights)
 
-**Getestet:** 2026-12-07, vierte Re-Verifikation (erster Lauf 2026-11-17, Re-Verifikationen 2026-11-19 in `343bc2e` und `710d4c8`, 2026-11-22 in `0a2740e`)
+**Getestet:** 2026-12-07 (Re-Verifikation; voriger Lauf 2026-12-07, vierte Re-Verifikation in `dded431`; davor 2026-11-17, 2026-11-19, 2026-11-22)
 **App-URL:** Dev-Server dieses Repos auf http://localhost:3000 (`probe.kind: http`), einmal von der /qa-Session gestartet. Backend: Supabase-Testprojekt `xqaspevwojyqahjkuxty`.
 **Tester:** QA Engineer (KI). Ein unabhängiger `qa-engineer`-Lauf mit den Scopes Akzeptanz → Sicherheit → Regression, beschränkt auf den Diff, zusammengeführt von der /qa-Session. Die /qa-Session hat die Gegenprobe von BUG-24, zwei Abweichungen (BUG-27) und die Ursache von BUG-28 selbst nachgeprüft und den Production-Build gefahren.
-**Scope:** Re-Verifikation des Fix-Commits `8834295` (BUG-24).
+**Scope:** `re-verification` – `git diff --stat dded431..HEAD` (Usertesting-Runde 2026-12-07), Details im ersten Abschnitt
+**Scope des vierten Laufs:** Re-Verifikation des Fix-Commits `8834295` (BUG-24).
 - Bezug: `git log -1 --format=%H -- features/PROJ-9-wissen-insights/qa-report.md` → `0a2740e`; `git diff --stat 0a2740e..HEAD` → 5 Dateien.
 - Geänderte Produktionsdateien: `src/features/wissen/wissen.rules.ts` und `src/features/wissen/wissen.data.ts`. Dazu nur Zusätze in `wissen.rules.test.ts` und `wissen.data.test.ts` sowie eine Zeile in `design.md`.
 - Keine Migration und keine geteilte Datei im Diff, deshalb lief eine Lane statt der vollen Auffächerung.
@@ -21,6 +22,117 @@
 > **Rahmen:**
 > - Insights liegt hinter dem Login. Es gibt keine Testkonten, und Turnstile blockt den Agenten. Eingeloggtes Laufzeitverhalten ist **NICHT VERIFIZIERT**.
 > - Belegt ist über Code, die Test-Suite, Messungen mit den echten Modulen (Skripte im Scratchpad der Session: `own/`, `lane/`; alt = `git show 0a2740e:…`, neu = HEAD; `wissen.data.ts` und SSR über eine eigene Vitest-Config mit gemocktem Supabase) und Proben als Besucher. Ein Teil der Lane-Skripte wurde vom System aus dem tmp-Ordner gelöscht, die Zahlen stammen aus diesem Lauf. `git status --short` zeigte danach keine Änderung durch die Prüfung.
+
+## Fünfte Re-Verifikation 2026-12-07 (Usertesting-Runde: „Beiträge“, `/dashboard/beitraege`)
+
+**Umfang:** `git log -1 --format=%H -- features/PROJ-9-wissen-insights/qa-report.md` ergibt `dded431`. Geprüft wurde `git diff --stat dded431..HEAD`. Für PROJ-9 sind das:
+- `next.config.ts` (Weiterleitungen)
+- die vier Seiten, verschoben nach `src/app/dashboard/beitraege/**`
+- gelöscht: `src/app/insights/page.tsx`
+- `src/features/wissen/{wissen.actions, wissen.data, beitrag-ansicht, beitrags-liste, beitrag-formular}.ts(x)`
+- `wissen.rules.ts` und `wissen.schema.ts`: nur Kopfkommentare
+- `src/features/konto/konto.rules.ts`
+- Wording in `startseite.content.ts`, `datenschutz.tsx` und `dashboard/beitrags-vorschau.tsx`
+
+Neu sind AC-21 und AC-22. Damit ist die Lücke geschlossen, die der vierte Lauf offen gelassen hatte („AC-21 und AC-22 sind nicht gebaut und nicht geprüft“). Keine Migrationen im Diff.
+
+**Verifikation:** ein unabhängiger `qa-engineer`-Lauf mit den Scopes Akzeptanz → Sicherheit → Regression. Die /qa-Session hat die Ergebnisse zusammengeführt.
+
+**Testsuite:** einmal vorab mit `npm test`: 78 Dateien, 479/479 grün. `npm run build` endet mit EXIT 0. In der Routenliste stehen vier `/dashboard/beitraege*`-Routen und keine `/insights`-Route mehr.
+
+**Eingeloggt und mobil:** Das Team hat die eingeloggten Seiten am Desktop und bei 360 px im Browser geprüft: **vom Team im Browser bestätigt (2026-12-07).**
+
+### Acceptance Criteria (neu bzw. vom Diff berührt)
+
+#### AC-21: Der Bereich heißt überall „Beiträge“
+- [x] `grep -rni insights src` findet außerhalb der Tests nur einen Treffer: das englische Wort in einem Kommentar in `startseite.content.ts:2`.
+- [x] „Beiträge“ steht an diesen Stellen:
+  - Seitenleiste: `dashboard-seitenleiste.tsx:15`
+  - Seitentitel: `dashboard/beitraege/page.tsx:23`
+  - Browser-Tabs: `page.tsx:12`, `neu/page.tsx:9`, `[id]/page.tsx:7`, `[id]/bearbeiten/page.tsx:8`
+  - Zurück-Link: `beitrag-ansicht.tsx:48`
+  - Leer-Zustände: `beitrags-liste.tsx:80`, `beitrags-vorschau.tsx:23`
+  - Dashboard-Kachel: `einstiegs-kacheln.tsx:30`
+- [x] Öffentliche Seiten per curl: `/`, `/datenschutz`, `/impressum`, `/anmelden`, `/registrieren` und `/nutzungsbedingungen` enthalten 0× „Insights“. Auf `/` steht „03 Beiträge“, auf `/datenschutz` steht „6. Beiträge“.
+- [x] Eingeloggte Seiten: vom Team im Browser bestätigt (2026-12-07).
+
+#### AC-22: Adresse `/dashboard/beitraege`, alte Adressen leiten weiter
+- [x] Geprüft mit `curl -D -`, jeweils 308:
+  - `/insights` → `/dashboard/beitraege`
+  - `/insights/neu` → `/dashboard/beitraege/neu`
+  - `/insights/abc` → `/dashboard/beitraege/abc`
+  - `/insights/abc/bearbeiten` → `/dashboard/beitraege/abc/bearbeiten`
+  - `/insights?q=foo&thema=tipps`: Die Parameter bleiben erhalten.
+  - `/wissen…` führt direkt dorthin, ohne Umweg.
+  - `/INSIGHTS` und `/Insights/neu` werden ebenfalls weitergeleitet.
+- [x] Die Seiten liegen unter `src/app/dashboard/` ohne eigenes Layout. Header, Seitenleiste, `main` und Footer kommen aus `src/app/dashboard/layout.tsx:17-21`.
+- [x] „Beiträge“ ist auch auf Unterseiten markiert (`dashboard-seitenleiste.tsx:19-22`, Test `dashboard-seitenleiste.test.tsx:28-32`).
+- [x] Randfall: `/insights/` mit Schrägstrich am Ende braucht zwei Sprünge, weil Next den Schrägstrich vorher abschneidet. Das Ziel stimmt.
+
+#### Vom Umzug berührte AC (Links und Ziele)
+- [x] AC-1, AC-2, EC-3: Der Filter nutzt `usePathname`. Test `wissen-ansichten.test.tsx:57` erwartet `/dashboard/beitraege?thema=tipps`. Der Leer-Zustand verlinkt `/dashboard/beitraege/neu` (`beitrags-liste.tsx:82`, Test `:64`).
+- [x] AC-3, AC-13: Die Ansicht rendert `BeitragAnsicht`. Der Autor-Dialog läuft über `MitgliedDialog` (Test `wissen-ansichten.test.tsx:99-103`).
+- [x] AC-4: Weiterleitung auf `/dashboard/beitraege/<id>?hinweis=beitrag-veroeffentlicht` (`wissen.actions.ts:110`). `revalidatePath` läuft für `/dashboard/beitraege` und `/dashboard` (`:117-118`). Test `wissen.actions.test.ts:157`.
+- [x] AC-6: Speichern führt auf `/dashboard/beitraege/<id>?hinweis=beitrag-gespeichert` (`:95`). Löschen führt auf `/dashboard/beitraege?hinweis=beitrag-geloescht` (`:138`). Test `wissen.actions.test.ts:195-197` schließt `/insights` aus. Bearbeiten-Link `beitrag-ansicht.tsx:84`. „Abbrechen“: `beitrag-formular.tsx:52`, Test `:157,164`.
+- [x] AC-7: Wer nicht Autor:in ist, wird weitergeleitet (`[id]/bearbeiten/page.tsx:17`). Die Action filtert mit `.eq('autor_id', nutzer.id)` (`wissen.actions.ts:89-90,128`). Dazu RLS `20261116190000_wissensbeitraege.sql:39-44`.
+- [x] AC-8: Ohne Sitzung liefern `/dashboard/beitraege`, `/neu`, `/<uuid>` und `/<uuid>/bearbeiten` jeweils 307 mit der genauen `weiter`-Adresse. Der Body hat 41 Byte und keinen Inhalt. Eine zweite Prüfung gibt es im Layout und in jeder Seite. Als Besucher gegen das Testprojekt: `GET /rest/v1/wissensbeitraege` → 401, Count → 401, Storage-Liste `beitragsbilder` → `[]`.
+- [x] AC-11: Logik unverändert, nur der Rahmen ist neu (`neu/page.tsx:17-26`).
+- [x] EC-1: `unique (autor_id, client_id)` und `upsert … onConflict` sind unverändert.
+- [x] Neue Lesefunktion `anzahlBeitraege` (für PROJ-5 AC-17): zählt mit `head: true`. Ein Lesefehler wird geworfen statt 0 (`wissen.data.ts:127-132`, Test `wissen.data.test.ts:106-118`).
+
+AC-5, 9, 10, 12, 14 bis 20 und EC-2, 4 bis 8: Ihre Logikdateien liegen nicht im Diff. Sie sind unverändert seit dem vierten Lauf (2026-12-07, `dded431`) und wurden in diesem Lauf nicht erneut ausgeführt.
+
+### Sicherheit (Diff)
+- [x] Auth-Bypass: siehe AC-8. `POST /dashboard/beitraege/neu` mit `Next-Action` ohne Sitzung liefert 307. `POST /insights/neu` liefert 308.
+- [x] Open Redirect und Header-Injection über die Weiterleitungen:
+  - `/insights//evil.com` → `/insights/evil.com`
+  - `/insights/%2F%2Fevil.com` → bleibt unter `/dashboard/beitraege/`
+  - `/insights/..%2F..%2Fkonto` → bleibt unter `/dashboard/beitraege/`
+  - `/wissen/%0d%0aSet-Cookie:x=1` → wird kodiert, kein `Set-Cookie`
+- [x] XSS: `dangerouslySetInnerHTML` kommt 0× vor. Die EC-2-Logik ist nicht im Diff.
+- [x] Secrets im Bundle: Gefunden werden nur Schutzprüfungen und `sb_publishable_`. `BREVO_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY` und `MODERATION_EMAIL` werden nur auf dem Server gelesen.
+- [x] Zugangsdaten in der URL: Das Formular läuft über eine Server Action (POST). Die `weiter`-Parameter enthalten nur Pfade.
+- [!] NICHT VERIFIZIERT: Autorisierung mit zwei Konten zur Laufzeit. Es gibt kein Testkonto.
+- [!] NICHT VERIFIZIERT: XSS- und SQL-Payloads per POST. Es gibt kein Konto.
+- [!] NICHT VERIFIZIERT: Rate Limiting auf den Beitrags-Actions. Nicht implementiert.
+- [!] NICHT VERIFIZIERT: Security-Header. Kommen mit `/deploy`.
+
+### Regression
+- [x] Suite und Build sind grün. Kein Feature hat den Status „Deployed“.
+- [x] PROJ-1 `/` liefert 200 mit „03 Beiträge“. PROJ-2: `/anmelden` und `/registrieren` liefern 200. PROJ-3/5: `/dashboard` liefert 307.
+- [x] Alte Links im Code: `grep -rnE "[\"'\`]/(wissen|insights)" src` liefert ohne Tests 0 Treffer. Alle 10 internen Links zeigen auf `/dashboard/beitraege…`.
+
+### Unit-Tests in diesem Lauf
+Keine neuen. Pfade und Namen sind in `wissen.actions.test.ts`, `wissen-ansichten.test.tsx`, `beitrag-formular.test.tsx` und `dashboard-seitenleiste.test.tsx` abgedeckt, `anzahlBeitraege` in `wissen.data.test.ts:106-118`.
+
+### Offene und Deferred-Bugs, Sweeps neu gelaufen
+- **BUG-28 (Medium): weiter Deferred.** `btrim(` kommt 2× vor (`…wissensbeitraege.sql:7,10`). `slice(0, MAX_TEXT)` gilt nur für `text` (`wissen.data.ts:41`), `titel` wird nicht gekappt (`:88`). Betroffen sind jetzt `/dashboard/beitraege` und `/dashboard`.
+- **BUG-23 (Medium): weiter Deferred.** Die Stelle hat sich verschoben: `src/app/dashboard/beitraege/page.tsx:34`. `alleBeitraege` hat weiterhin kein `.limit()`.
+- **BUG-20 (Low): weiter Deferred.** Sweep 7 Treffer, unverändert. Die Bearbeiten-Seite liegt jetzt unter `src/app/dashboard/beitraege/[id]/bearbeiten/page.tsx:20`.
+- **BUG-26 (Low): weiter Deferred.** `laenge * 4`, 1 Treffer (`wissen.rules.ts:226`).
+- **BUG-27 (Low): weiter Deferred.** In `wissen.rules.ts` hat sich nur der Kopfkommentar geändert.
+- **BUG-6 (Low): weiter Deferred.** `.eq('id', id)` ohne Formatprüfung, 4 Treffer.
+- **Keine neuen Bugs.** Hinweise ohne Bug:
+  - Der Kommentar in `next.config.ts:4` ist veraltet („‚Wissen & Insights‘ is now ‚Insights‘“).
+  - `beitrag-ansicht.tsx:47` und das `main` im Layout haben beide `pb-24`. Das ergibt möglicherweise doppelten Abstand unten, im Browser nicht gemessen.
+  - Der Layout-Guard springt auf `weiter=%2Fdashboard` statt auf die genaue Adresse. Das hat keine Folge, weil Proxy und Seiten vorher genau weiterleiten.
+
+### Nicht verifiziert in diesem Lauf
+- Autorisierung mit zwei Konten und Payloads per POST: kein Testkonto.
+- Rate Limiting (nicht implementiert) und Security-Header (`/deploy`).
+- Cross-Browser.
+- BUG-27-Gegenprobe zur Laufzeit: Es war kein `tsx` installiert. Der Code ist unverändert.
+
+### Zusammenfassung (2026-12-07, fünfter Lauf)
+- **Acceptance Criteria im Diff:** AC-21 und AC-22 bestanden, ebenso die vom Umzug berührten AC-1, 2, 3, 4, 6, 7, 8, 11, 13 und EC-1, EC-3. Bestätigt sind sie im Code, per curl, über die Tests und vom Team im Browser.
+- **Bugs:** keine neuen. Insgesamt 28, davon 0 Critical und 0 High offen. Open: 0. Alle offenen Medium- und Low-Bugs sind Deferred, vor allem BUG-23 und BUG-28 (Medium).
+- **Sicherheit:** 5 Prüfungen im Diff verifiziert, 4 NICHT VERIFIZIERT.
+- **Production Ready:** **JA.** Es gibt keine Critical- oder High-Bugs, und AC-21 und AC-22 sind gebaut und geprüft.
+- **Empfehlung:** Deploy möglich. BUG-28 und BUG-23 betreffen jetzt auch die Übersicht im Dashboard. Am besten gesammelt mit `/build PROJ-9 deferred` beheben.
+
+---
+
+> **Ab hier: Ergebnisse des Laufs vom 2026-12-07, vierte Re-Verifikation in `dded431`; davor 2026-11-17, 2026-11-19, 2026-11-22.** Unverändert seit 2026-12-07, vierte Re-Verifikation in `dded431`; davor 2026-11-17, 2026-11-19, 2026-11-22, in diesem Lauf nicht erneut ausgeführt, außer wo der Abschnitt oben einen Punkt neu bewertet. Ein `[x]` unten ist ein Beleg aus jenem Lauf.
 
 ## Acceptance Criteria
 
@@ -393,7 +505,7 @@
   - Zur Laufzeit nicht ausgeführt (kein Konto). Die Obergrenze N ist das Body-Limit des Gateways, nicht verifiziert.
 - **Hinweis für den Fix:** `titel` beim Lesen ebenso trimmen und kürzen; dazu ein Data-Test, dessen Eingabe nach `trim()` noch zu lang ist (der Slice für `text` ist bisher ungetestet).
 
-## Zusammenfassung
+## Zusammenfassung (Lauf 2026-12-07, vierte Re-Verifikation in `dded431`; davor 2026-11-17, 2026-11-19, 2026-11-22)
 - **Acceptance Criteria:** 20 AC und 8 EC.
   - In diesem Lauf geprüft (Aufrufer des geänderten Codes): AC-1, 2, 3, 6, 8, 12, EC-2, 4 und PROJ-5 AC-16. Im Code, in den Tests und in den Messungen bestanden. Neue Befunde dort sind Low/Medium (BUG-26, 27, 28). Darstellung und Eingeloggtes sind nicht verifiziert.
   - Übernommen und unverändert: alle übrigen AC und EC.
