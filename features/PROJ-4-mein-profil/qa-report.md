@@ -1,13 +1,145 @@
 # QA-Testergebnisse – PROJ-4 Mein Profil
 
-**Getestet:** 2026-11-17
+**Getestet:** 2026-12-07 (Re-Verifikation; voriger Lauf 2026-11-17)
 **App-URL:** http://localhost:3000 (`probe.kind: http`, laufender Dev-Server); Backend: Supabase-Testprojekt `xqaspevwojyqahjkuxty`
 **Tester:** QA Engineer (KI): zwei unabhängige `qa-engineer`-Läufe (Akzeptanz; Sicherheit + Regression), zusammengeführt von der /qa-Session
-**Scope:** `full` (erster QA-Lauf)
+**Scope:** `re-verification` – `git diff --stat dded431..HEAD` (Usertesting-Runde 2026-12-07), Details im ersten Abschnitt
 
 > Legende: `[x]` in diesem Lauf geprüft (mit Beleg) · `[ ] BUG` als fehlerhaft belegt · `[!] NICHT VERIFIZIERT` in diesem Lauf nicht prüfbar (mit Grund)
 >
 > **Rahmen:** Es gibt keine Testkonten, und Turnstile blockt den Agenten. Das ganze Feature liegt hinter dem Login, deshalb ist es über Code, Migrationen (RLS, Constraints) und Unit-Tests belegt. Mit dem öffentlichen Schlüssel wurde als Besucher geprobt. Das Laufzeitverhalten im eingeloggten Zustand ist **NICHT VERIFIZIERT** und eine Aufgabe fürs Team.
+
+## Re-Verifikation 2026-12-07 (Usertesting-Runde)
+
+**Umfang:** `git diff --stat dded431..HEAD`, dazu `src/lib/bild.ts` seit dem letzten Bericht (`0d59534`).
+
+Produktionsdateien im Diff:
+- `src/features/profil/profil-formular.tsx`
+- `interessen-feld.tsx`
+- `profil-ansicht.tsx`
+- `profil-karte.tsx`
+- `profil.actions.ts`
+- `profil.schema.ts` (nur der Meldungstext in Zeile 12)
+- `src/components/formular-teile.tsx`
+- `rueckmeldung.tsx`
+- `src/lib/staedte.rules.ts`
+- `src/app/profil/bearbeiten/page.tsx`
+
+Neu sind AC-24 bis AC-36 und EC-10. Keine Migrationen im Diff.
+
+**Verifikation:** ein unabhängiger `qa-engineer`-Lauf mit den Scopes Akzeptanz, Sicherheit und Regression, zusammengeführt von der /qa-Session. Die Gegenproben P1 bis P7 liefen als eine Testdatei außerhalb des Repos (7/7 grün).
+
+**Testsuite:** einmal vorab per `npm test`, 479/479 grün. `npm run build` mit EXIT 0.
+
+**Eingeloggt und mobil:** Das Team hat die eingeloggten Seiten im Browser geprüft, am Desktop und bei 360 px. **Vom Team im Browser bestätigt (2026-12-07).**
+
+### Acceptance Criteria (neu bzw. vom Diff berührt)
+
+#### AC-24: Geführter erster Einstieg
+- [x] `bearbeiten/page.tsx:18` (`neu = !profil || !istVollstaendig(profil)`) zeigt „Schritt 1 von 2: Profil anlegen – danach geht's zur Übersicht“ (`:28-32`).
+- [x] „Später ausfüllen“ (`profil-formular.tsx:351`): Bei Änderungen kommt erst eine Rückfrage, dann geht es zu `/dashboard` (`:135-143`). Belegt durch Test `profil-formular.test.tsx:177` und Gegenprobe P2: kein `push` vor der Bestätigung, `push("/dashboard")` nach „Verwerfen“.
+
+#### AC-25: Bestätigung nach dem Anlegen
+- [x] Ob das Profil neu ist, entscheidet das gespeicherte Profil, nicht ein Formularfeld (`profil.actions.ts:89-91`). `alsFormData` schickt kein `neu`.
+- [x] Weiterleitung auf `/dashboard?hinweis=profil-angelegt`, sonst auf `/profil?hinweis=profil-gespeichert` (`:103`). Der Text steht in `rueckmeldung.tsx:15`.
+- [x] Tests: `profil.actions.test.ts:92,107`, `rueckmeldung.test.tsx:49`.
+
+#### AC-26 / AC-27: Abschnitt für freiwillige Angaben
+- [x] `<section aria-labelledby>` mit der Überschrift „Damit dich die Richtigen finden · freiwillig“, `border-t`, ohne `bg-muted` (`profil-formular.tsx:267-272`). Darin Wohnort, Interessen und Kurzvorstellung, LinkedIn nicht (Test `:144`).
+- [x] Die Nutzen-Sätze hängen per `aria-describedby` an den Feldern (Test `:144`, Gegenprobe P7). Es gibt keine Prozentanzeige: `grep -c "Prozent\|[0-9] *%\|Progress"` ergibt 0.
+- [x] Optik: vom Team im Browser bestätigt (2026-12-07).
+
+#### AC-28: „Wohnort“ statt „Stadt“
+- [x] Formular: Label „Wohnort“, Beispiel „z. B. Mannheim“, Hinweis „Nur die Stadt, keine Adresse …“ (`profil-formular.tsx:39`), Schalter „Wohnort zeigen“ (`:293`).
+- [x] Karte: `profil-karte.tsx:68`. Verzeichnisfilter: `mitglieder-verzeichnis.tsx:83`. Kartentexte: `mitglieder.rules.ts:84,92`.
+- [x] `/datenschutz` per curl enthält „Wohnort (nur die Stadt)“.
+
+#### AC-29: Interessen mit „Hinzufügen“
+- [x] Ein Knopf „Hinzufügen“ (`interessen-feld.tsx:71`). Eine leere Eingabe wird ignoriert (`:28-29`). Gegenprobe P5: Leerzeichen erzeugen keinen Chip, beim 10. Schlagwort sind Knopf und Feld gesperrt. Test `:155`.
+- Abweichung ohne Bug: Laut `design.md:186` soll der Knopf bei leerem Feld gesperrt sein. Er wird nur bei 10 Schlagworten gesperrt. Die AC ist trotzdem erfüllt.
+
+#### AC-30, AC-31, AC-32: Statuszeile, Jahrgang, „Beruf und Unternehmen“
+- [x] AC-30: Statuszeile mit `aria-live`, zugleich `aria-describedby` des Schalters (`profil-formular.tsx:189-201`). Tests `:115`, `:167`.
+- [x] AC-31: `profil-formular.tsx:262`, Test `:44`.
+- [x] AC-32: Label und Schalter „Beruf und Unternehmen“ (`:333-334`, `profil-karte.tsx:59`), `/datenschutz` per curl. `grep -rn "Firma" src` ergibt außerhalb der Tests 0 Treffer.
+
+#### AC-33 / AC-34 / AC-36: Hinweise zu kleinen Orten
+- [x] Der Hinweis `KLEINE_ORTE_RAT` (`staedte.rules.ts:181`) erscheint ohne Fehler, Speichern bleibt möglich (`profil-formular.tsx:121-123,287-291`). Tests `:125-140`.
+- [x] Statuszeile „… und auf der Karte“ bzw. „…, nicht auf der Karte“ (`:293-296`). Der alte Satz zur Landkarte fehlt (Test `:115`). „freiwillig“ steht genau einmal da (Gegenprobe P7).
+- [x] AC-36: Im eigenen Profil wird der Hinweis nur bei unbekanntem und freigegebenem Ort gezeigt (`profil-karte.tsx:86-88`, Gegenprobe P4). Andere sehen ihn nicht (Test `profil-ansicht.test.tsx:61`).
+- [ ] BUG-12 (Low): Der Hinweis erscheint auch während des Tippens, sobald das Feld einmal verlassen wurde.
+
+#### AC-35: Wohnort als Link ins gefilterte Verzeichnis
+- [x] Link auf `/dashboard/mitglieder?stadt=${encodeURIComponent(…)}` (`profil-karte.tsx:72-81`). Er erscheint im eigenen Profil (`profil-ansicht.tsx:32,35`) und im Fenster anderer Mitglieder (`mitglied-dialog.tsx:48`, das Fenster schließt sich). In der Formular-Vorschau gibt es keinen Link (`profil-formular.tsx:360`).
+- [x] Kodierung (Gegenprobe P3): „Halle (Saale)“ wird zu `Halle%20(Saale)`, `A&B#c?d=e` zu `A%26B%23c%3Fd%3De`, `<script>` wird kodiert. Kein Ausbruch aus dem Parameter.
+- [x] Das Verzeichnis validiert `stadt` serverseitig mit Zod (trim, max. 60).
+- [ ] PROJ-6 BUG-13 (Low): Nach einer Namenssuche im Verzeichnis bleibt der alte Suchbegriff beim Wohnort-Link aktiv. Erfasst in PROJ-6, dort liegt die Ursache.
+- [ ] PROJ-6 BUG-12 (Medium): Ein nur für einen selbst sichtbarer Wohnort ist im eigenen Profil verlinkt. Wohnt dort sonst niemand sichtbar, filtert das Verzeichnis unsichtbar auf 0 Treffer. Erfasst in PROJ-6. Ob der Link bei verborgenem Wohnort überhaupt erscheinen soll, ist eine Frage für `/refine PROJ-4`.
+
+#### EC-10: Profil nicht fertig ausgefüllt
+- [x] Auf dem Dashboard steht „Profil vervollständigen“ (`dashboard-seite.tsx:33-46`). Beim nächsten Login mit leerem Profil geht es zu `PROFIL_ANLEGEN` (`konto.actions.ts:125-133,168`, unverändert).
+
+#### Servervalidierung und `src/lib/bild.ts`
+- [x] `git diff dded431..HEAD -- src/features/profil/profil.schema.ts` ändert nur den Meldungstext. Die Prüfregeln in `:33-62` sind unverändert.
+- [x] `profilbildAufbereiten` (`bild.ts:15-21`) ist unverändert, ohne `withMetadata` (AC-14). Nur `beitragsbildAufbereiten` wurde geändert. `formatPruefen` bleibt erhalten.
+
+Alle übrigen AC/EC sind unverändert seit 2026-11-17 und wurden in diesem Lauf nicht erneut ausgeführt.
+
+### Sicherheit (Diff)
+- [x] **Auth-Bypass:** Ohne Sitzung leiten `/profil/bearbeiten`, `/profil`, `/dashboard?hinweis=profil-angelegt` und `/dashboard/mitglieder?stadt=Mannheim` mit 307 weiter. Die Server Action `profilSpeichern` per POST an `/profil/bearbeiten` leitet ebenfalls mit 307 auf `/anmelden`.
+- [x] **Server Action über öffentliche Pfade:** Die Antwort ist 200 `{}`, ohne Redirect. Ob die Action dabei ausgeführt wurde, lässt sich ohne Server-Log nicht sehen. Im Code ist sie abgesichert: `eingeloggt()` (`profil.actions.ts:37-39,59`) und Update nur auf `.eq('id', nutzer.id)` (`:94`).
+- [x] **Injection:** Der Ort wird mit `encodeURIComponent` kodiert, React escaped die Ausgabe. `?hinweis=` zeigt nur bekannte Schlüssel.
+- [x] **PII in der URL (AC-35):** `?stadt=` enthält nur einen Ortsnamen, keine Person und keine ID. Der LinkedIn-Link hat `rel="noopener noreferrer"`. Bei verborgenem Wohnort steht der eigene Ort in Verlauf und Server-Log, nicht bei Dritten. Gehört zur Klasse von PROJ-6 BUG-6.
+- [x] **Secrets im Bundle:** nur die Schutzprüfung und `sb_publishable_`.
+- [x] **Sensible Daten:** Das Fenster anderer Mitglieder liest nur aus `profile_fuer_mitglieder`. Der Hinweis aus AC-36 erscheint nur im eigenen Profil.
+- [ ] **BUG-4 (Medium) bleibt offen:** Das Profilformular hat kein `method="post"` und trägt jetzt auch Wohnort und alle freiwilligen Felder.
+- [!] NICHT VERIFIZIERT: Autorisierung zwischen zwei Nutzern. Dafür braucht es zwei Sitzungen. Die Datenebene ist unverändert.
+- [!] NICHT VERIFIZIERT: Payloads gegen die Action mit gültiger Sitzung. Es gibt kein Testkonto.
+- [!] NICHT VERIFIZIERT: Rate Limiting beim Speichern. Nicht implementiert, optional.
+- [!] NICHT VERIFIZIERT: Security-Header. Kommen mit `/deploy`.
+
+### Regression
+- [x] Suite und Build sind grün. Kein Feature steht auf „Deployed“.
+- [x] `/`, `/anmelden`, `/registrieren`, `/passwort-vergessen`, `/datenschutz` und `/impressum` antworten mit 200. Die Auth-Formulare haben weiterhin `method="post"`. Die Änderung an `formular-teile.tsx` betrifft nur eine Klasse (Test `formular-teile.test.tsx:6-10`).
+- [x] `/insights` → 308, `/wissen/x` → 308.
+
+### Unit-Tests in diesem Lauf
+Keine neuen im Repo. AC-24 bis AC-36 sind in `profil-formular.test.tsx`, `profil-ansicht.test.tsx`, `profil.actions.test.ts` und `rueckmeldung.test.tsx` abgedeckt. Die Gegenproben P1 bis P7 liegen nur im Scratchpad. Für BUG-12 gehört ein Test zum Fix in `/build`.
+
+### Alte Bugs neu bewertet
+- **BUG-2 (Jahrgang-Hinweis): Closed.** Sweep `grep -rn "voraussichtlich" src` ergibt 0 Treffer, vorher 1. Der neue Hinweis steht in `profil-formular.tsx:262`.
+- **BUG-4: weiter Deferred** (Vorschlag der QA: Open). Sweep: 2 Treffer, unverändert (`profil-formular.tsx:210`, `chats/nachricht-eingabe.tsx:27`).
+- **BUG-6: weiter Deferred.** Sweep: 1 Treffer (`profil-formular.tsx:38`). Der Kommentar in `:37` verweist auf einen Hinweis in der Einleitung, den es dort nicht gibt.
+- **BUG-7: weiter Deferred.** `stadtVorschlaege` ist weiter nicht angeschlossen (`staedte.rules.ts:190`).
+- **BUG-11: weiter Deferred.** Hinweis aus dem Lauf: Bei `fotoAktion=behalten` kommt der Pfad jetzt aus dem Lesen vor dem Update (`profil.actions.ts:95`). Das Zeitfenster bei zwei offenen Tabs wird dadurch etwas größer.
+
+### Weitere Hinweise (kein Bug)
+- Stadtteile wie „Mannheim-Neckarau“ erkennt die Liste nicht. Sie bekommen den Hinweis zu kleinen Orten. Das entspricht der AC, wirkt bei Großstädten aber irreführend. Verwandt mit PROJ-6 BUG-14.
+- Der Seitentitel heißt beim ersten Anlegen „Profil bearbeiten – …“ (`bearbeiten/page.tsx:11`), die Überschrift aber „Profil anlegen“.
+
+### Nicht verifiziert in diesem Lauf
+- Autorisierung zwischen zwei Nutzern und Payloads mit Sitzung: kein Testkonto.
+- Ob die Server Action über öffentliche Pfade ausgeführt wird: kein Server-Log. Die Absicherung im Code ist belegt.
+- PROJ-6 BUG-13 und BUG-12 der PROJ-4 hier: aus Code und Gegenprobe abgeleitet, im Browser nicht durchgeklickt.
+- Cross-Browser.
+- Rate Limiting ist nicht implementiert. Security-Header kommen mit `/deploy`.
+
+### Zusammenfassung (2026-12-07)
+- **Acceptance Criteria im Diff:** AC-24 bis AC-36 und EC-10 bestanden, im Code, per Test und Gegenprobe sowie vom Team im Browser bestätigt. Einschränkungen:
+  - AC-33 (BUG-12, Low)
+  - AC-35 über PROJ-6 BUG-12 und BUG-13
+- **Bugs:** 12 insgesamt.
+  - Closed: 1 (BUG-2).
+  - Neu: 1 (BUG-12, Low).
+  - Offen: 0 Critical, 0 High, 3 Medium, 8 Low.
+  - Open: 0, Deferred: 11.
+- **Sicherheit:** 6 Prüfungen im Diff verifiziert. BUG-4 bleibt offen. 4 Prüfungen NICHT VERIFIZIERT.
+- **Production Ready:** **JA.** Es gibt keine Critical- oder High-Bugs.
+- **Empfehlung:** Deploy möglich. Vorher klären, ob ein verborgener Wohnort im eigenen Profil verlinkt sein soll (`/refine PROJ-4`). BUG-4 (`method="post"`) am besten jetzt auf Open setzen, weil das Formular mehr personenbezogene Felder trägt.
+
+---
+
+> **Ab hier: Ergebnisse des Laufs vom 2026-11-17.** Unverändert seit 2026-11-17, in diesem Lauf nicht erneut ausgeführt, außer wo der Abschnitt oben einen Punkt neu bewertet. Ein `[x]` unten ist ein Beleg aus jenem Lauf.
 
 ## Acceptance Criteria
 
@@ -196,7 +328,7 @@
 
 #### BUG-2: Feldhinweis zum Jahrgang stammt noch vom Abschlussjahr
 - **Severity:** Medium (führt zu falsch gespeicherten Jahrgängen)
-- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet)
+- **Status:** Closed (2026-12-07, re-verifiziert: Sweep `voraussichtlich` → 0, neuer Hinweis `profil-formular.tsx:262`)
 - **Class:** Texte aus der alten Feldbedeutung nach der Umdeutung nicht nachgezogen
 - **Sweep:** `grep -rn "voraussichtlich" src` → 1 Treffer (`src/features/profil/profil-formular.tsx:243`)
 - **Schritte:**
@@ -284,10 +416,21 @@
   2. Tab B speichert, `ordnerAufraeumen` löscht den Entwurf.
   3. Tab A speichert. `foto_pfad` zeigt jetzt auf eine gelöschte Datei, das Foto ist stillschweigend weg und es erscheinen Initialen.
 
+#### BUG-12: Hinweis zu kleinen Orten erscheint auch beim Tippen (gefunden 2026-12-07)
+- **Severity:** Low (AC-33; `design.md:212` sagt „während des Tippens nicht“)
+- **Status:** Deferred
+- **Class:** Die Anzeige-Bedingung hängt an `touchedFields`, und das bleibt nach dem ersten Verlassen des Felds dauerhaft wahr
+- **Sweep:** `grep -rn "touchedFields" src | grep -v .test.` → 1 Treffer (`profil-formular.tsx:122`, `ortFertig = touched || !dirty`)
+- **Schritte (Gegenprobe P1):**
+  1. „Hintertupfingen“ eingeben und das Feld verlassen.
+  2. Das Feld wieder fokussieren und tippen, z. B. „Hintertu“.
+  3. Erwartet: kein Hinweis, solange getippt wird.
+  4. Tatsächlich: Der Hinweis steht beim Tippen da und flackert, bis ein bekannter Ort erkannt wird.
+
 ## Weitere Hinweise (kein Bug)
 - Nach dem erfolgreichen Update ruft `profilSpeichern` noch `eigenesProfil` auf (`profil.actions.ts:91`). Wirft das, meldet die App „schiefgelaufen", obwohl gespeichert wurde.
 
-## Zusammenfassung
+## Zusammenfassung (Lauf 2026-11-17)
 - **Acceptance Criteria:** 23 AC und 9 EC.
   - Mit Medium-Bug: AC-7/AC-12/EC-9 (Foto-Policy), AC-22 (Hinweistext), EC-2/EC-8 (Transportfehler).
   - Mit Low-Bug: AC-6, AC-14, AC-15, AC-16, AC-20, AC-23, EC-4.
