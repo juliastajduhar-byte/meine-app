@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { einzelchatOeffnen } from "@/features/chats/chats.actions"
 import { ProfilKarte } from "@/features/profil/profil-karte"
 import type { Mitglied } from "./mitglieder.rules"
+import { sicherAufrufen } from "@/lib/server-aktion"
 
 // AC-6, AC-7, EC-3: a member's profile (only released fields) with "Nachricht schreiben".
 export function MitgliedDialog({ mitglied, ichId, onSchliessen }: { mitglied: Mitglied | null; ichId: string; onSchliessen: () => void }) {
@@ -19,7 +20,7 @@ export function MitgliedDialog({ mitglied, ichId, onSchliessen }: { mitglied: Mi
     if (!mitglied) return
     setFehler(null)
     starten(async () => {
-      const antwort = await einzelchatOeffnen(mitglied.id)
+      const antwort = await sicherAufrufen(() => einzelchatOeffnen(mitglied.id))
       if (antwort?.status === "fehler") setFehler(antwort.meldung ?? null)
     })
   }

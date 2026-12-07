@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import { gruppeLoeschen } from "./chats.actions"
+import { sicherAufrufen } from "@/lib/server-aktion"
 
 // AC-26: admins delete a group only after saying so clearly – every message goes for everybody.
 export function GruppeLoeschenDialog({ chatId, gruppenName }: { chatId: string; gruppenName: string }) {
@@ -25,7 +26,7 @@ export function GruppeLoeschenDialog({ chatId, gruppenName }: { chatId: string; 
     setFehler(null)
     starten(async () => {
       // On success the action leads to the overview.
-      const antwort = await gruppeLoeschen(chatId)
+      const antwort = await sicherAufrufen(() => gruppeLoeschen(chatId))
       if (antwort?.status === "fehler") setFehler(antwort.meldung ?? null)
     })
   }

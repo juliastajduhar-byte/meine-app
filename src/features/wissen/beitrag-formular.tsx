@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { abgesichert } from "@/lib/server-aktion"
 import { cn } from "@/lib/utils"
 import { BeitragEditor } from "./beitrag-editor"
 import { beitragsbilderVerwerfen, beitragSpeichern, type WissenZustand } from "./wissen.actions"
@@ -35,7 +36,7 @@ export function BeitragFormular({
   beitrag?: { id: string; titel: string; thema: Thema; text: string; inhalt: Dokument | null }
 }) {
   const router = useRouter()
-  const [zustand, speichern, speichert] = React.useActionState(beitragSpeichern.bind(null, beitrag?.id ?? null), { status: "leer" } as WissenZustand)
+  const [zustand, speichern, speichert] = React.useActionState(abgesichert(beitragSpeichern.bind(null, beitrag?.id ?? null)), { status: "leer" } as WissenZustand)
   const start = React.useMemo<JSONContent>(
     () => (beitrag?.inhalt as JSONContent | undefined) ?? (beitrag ? (markdownAlsDokument(beitrag.text) as JSONContent) : { type: "doc", content: [] }),
     [beitrag]

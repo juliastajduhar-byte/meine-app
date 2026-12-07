@@ -8,6 +8,7 @@ import { PfeilPunkt } from "@/components/pfeil-punkt"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { anmelden, type FormularZustand } from "./konto.actions"
+import { abgesichert } from "@/lib/server-aktion"
 import { anmeldungFelder, type AnmeldungFelder } from "./konto.schema"
 import { BestaetigungErneutSenden } from "./bestaetigung-erneut-senden"
 import { beschreibung, Feld, feldKlassen, Meldung } from "@/components/formular-teile"
@@ -15,7 +16,7 @@ import { PasswortFeld } from "./passwort-feld"
 import { TurnstileFeld } from "./turnstile-feld"
 
 export function AnmeldeFormular({ weiter }: { weiter?: string }) {
-  const [zustand, aktion, sendet] = React.useActionState(anmelden, { status: "leer" } as FormularZustand)
+  const [zustand, aktion, sendet] = React.useActionState(abgesichert(anmelden), { status: "leer" } as FormularZustand)
   const [botBereit, setBotBereit] = React.useState(false)
   const form = useForm<AnmeldungFelder>({
     resolver: zodResolver(anmeldungFelder),

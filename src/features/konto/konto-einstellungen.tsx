@@ -15,12 +15,13 @@ import { PfeilPunkt } from "@/components/pfeil-punkt"
 import { Button } from "@/components/ui/button"
 import { abmelden } from "@/lib/supabase/abmelden"
 import { kontoLoeschenAktion, type FormularZustand } from "./konto.actions"
+import { abgesichert } from "@/lib/server-aktion"
 import { Meldung } from "@/components/formular-teile"
 
 const kachel = "flex min-h-[190px] flex-col justify-between gap-5 rounded-lg p-6"
 
 export function KontoEinstellungen() {
-  const [loeschZustand, loeschen, loescht] = React.useActionState(kontoLoeschenAktion, { status: "leer" } as FormularZustand)
+  const [loeschZustand, loeschen, loescht] = React.useActionState(abgesichert(kontoLoeschenAktion), { status: "leer" } as FormularZustand)
 
   return (
     <div className="grid gap-4">

@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils"
 import { ERLAUBTE_BILDTYPEN, MAX_FOTO_BYTES, MELDUNGEN_PROFIL } from "@/features/profil/profil.schema"
 import { beitragsbildHochladen } from "./wissen.actions"
 import { MAX_BILDBESCHREIBUNG, MAX_BILDER, sichererLink } from "./wissen.dokument.rules"
+import { sicherAufrufen } from "@/lib/server-aktion"
 
 // The image node keeps the file path next to the (signed, short-lived) display address.
 // AC-19: `groesse` ("klein" | "mittel", none = "Groß") is shown through the shared .beitrag-bild rule.
@@ -353,7 +354,7 @@ export function BildDialog({
       daten.set("hoehe", String(Math.round(bereich.height)))
     }
     starten(async () => {
-      const antwort = await beitragsbildHochladen(daten)
+      const antwort = await sicherAufrufen(() => beitragsbildHochladen(daten))
       if (antwort.status === "fehler") return setFehler(antwort.meldung)
       onEingefuegt({ adresse: antwort.adresse, pfad: antwort.pfad, alt: alt.trim() })
       zuruecksetzen()
