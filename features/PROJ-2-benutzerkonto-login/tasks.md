@@ -62,3 +62,4 @@
 
 ## Änderung 2026-12-07
 - [x] T-U1  „Konto löschen" als dezenter Textlink unter „Abmelden" + Test  · files: src/features/konto/konto-einstellungen.tsx, src/features/konto/konto-einstellungen.test.tsx  · → AC-20, AC-13
+- [ ] T25 [user]  Anmeldegrenze je IP senken · where: Supabase (Dev-Projekt) → Authentication → Rate Limits → „Rate limit for sign ups and sign ins“ = 10 je 5 Minuten (beim Livegang dasselbe im Live-Projekt) · → AC-21
