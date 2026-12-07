@@ -91,7 +91,7 @@ export function GruppenUebersicht({ gruppen, filter }: { gruppen: GruppeKurz[]; 
       </div>
 
       {hinweis && (
-        <p role="status" className="rounded-lg bg-foreground p-4 text-sm text-background">
+        <p role="status" className="rounded-lg bg-muted p-4 text-sm text-foreground">
           {hinweis}
         </p>
       )}
