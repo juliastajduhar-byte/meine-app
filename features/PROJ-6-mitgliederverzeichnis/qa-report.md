@@ -1,6 +1,6 @@
 # QA-Testergebnisse – PROJ-6 Mitgliederverzeichnis mit Karte
 
-**Getestet:** 2026-12-07 (Re-Verifikation; voriger Lauf 2026-11-17)
+**Getestet:** 2026-12-07 (Re-Verifikation; voriger Lauf 2026-12-07 (frühere Läufe desselben Tages))
 **App-URL:** http://localhost:3000 (`probe.kind: http`, laufender Dev-Server); Backend: Supabase-Testprojekt `xqaspevwojyqahjkuxty`
 **Tester:** QA Engineer (KI). Zwei unabhängige `qa-engineer`-Läufe (Akzeptanz; Sicherheit + Regression), zusammengeführt von der /qa-Session.
 **Scope:** `re-verification` – `git diff --stat dded431..HEAD` (Usertesting-Runde 2026-12-07), Details im ersten Abschnitt
@@ -8,6 +8,90 @@
 > Legende: `[x]` in diesem Lauf geprüft (mit Beleg) · `[ ] BUG` als fehlerhaft belegt · `[!] NICHT VERIFIZIERT` in diesem Lauf nicht prüfbar (mit Grund)
 >
 > **Rahmen:** Das Verzeichnis liegt hinter dem Login. Es gibt keine Testkonten, und Turnstile blockt den Agenten. Belegt ist deshalb über Code, Migrationen und Unit-Tests sowie Proben als Besucher. Das eingeloggte Laufzeitverhalten ist **NICHT VERIFIZIERT** (Aufgabe fürs Team). AC-11 ist laut Spec gestrichen (2026-11-16). Die Karte lädt nichts von Dritten.
+
+## Re-Verifikation 2026-12-07, Bug-Batch vor dem Start (Stand `ba548b2`)
+
+**Umfang:** `git diff --stat 1babffa..HEAD -- src/features/mitglieder`. Geändert sind:
+- `mitglieder-verzeichnis.tsx` (+11) und der zugehörige Test (+16)
+- `mitglied-link.tsx` (+14)
+- `mitglied-dialog.tsx` (+3, Helfer `sicherAufrufen` aus PROJ-2 BUG-9)
+
+Unverändert sind Schema, Rules, `page.tsx`, `profil-karte.tsx` und `staedte.rules.ts`. Keine Migrationen.
+
+**Verifikation:** ein unabhängiger `qa-engineer`-Lauf (Akzeptanz, Sicherheit, Regression), zusammengeführt von der /qa-Session. Die Gegenproben liefen in Wegwerf-Kopien im Scratchpad: HEAD und `1babffa` per `git archive`, 17/17 und 2/2 Proben grün.
+
+**Testsuite:** einmal vorab mit `npm test`, 86 Dateien und 525/525 grün. `npm run build`: EXIT 0.
+
+**Browser:** vom Team im Browser bestätigt (2026-12-07, nach den Fixes).
+
+### Behobene Bugs
+- **BUG-12: Closed.**
+  - Ein Ort oder Jahrgang aus der Adresse, den kein Mitglied hat, bekommt eine eigene Option im Select (`mitglieder-verzeichnis.tsx:53-59`, gebunden an `:93`). Der Filter nutzt dieselbe Normalisierung (`mitglieder.rules.ts:40`).
+  - Der Test fängt den Bug: `mitglieder-verzeichnis.test.tsx` ist gegen den Stand `1babffa` rot (2 failed, `expected '' to be 'Kleinkleckersdorf'` bzw. `'1999'`) und auf HEAD grün.
+  - Proben:
+    - `?stadt=Kleinkleckersdorf`: Das Select zeigt den Ort, Ergebnis „0 Mitglieder“. Der Filter ist damit sichtbar.
+    - `?stadt=frankfurt` wird zu „Frankfurt am Main“.
+    - `?stadt=mannheim` erzeugt keine doppelte Option.
+    - `?jahrgang=1999` wird richtig einsortiert.
+    - Ein unbekannter Ort zusammen mit einem Studiengang bleibt erhalten. „Alle“ entfernt ihn wieder.
+  - Sweep aus dem Bericht: 3 Treffer, unverändert. Er sucht nach dem Fallback und nicht nach der fehlenden Anzeige.
+    - `:47` und `:40` sind durch die neue Option abgedeckt.
+    - `:41` (Region) ist BUG-8.
+  - Neuer Sweep für die Klasse: `grep -rnE "<select[^>]*value=\{(filter\.|gewaehlte)" src/features` findet 3 Treffer, alle in `mitglieder-verzeichnis.tsx`.
+    - `:85` ist ein Enum, sicher.
+    - `:93` ist behoben.
+    - `:104` siehe BUG-15.
+  - Gruppenchats und Beiträge haben nur Enums mit `.catch`, dort tritt die Klasse nicht auf.
+
+### Weiter offene Bugs derselben Klasse
+- **BUG-8 (Low, Deferred):** `?region=Foo` ergibt „0 Mitglieder“ ohne Chip.
+- **BUG-13 (Low, Deferred):** Sweep weiter 3 Treffer. Wer über den Wohnort-Link kommt, sieht jetzt den Ort im Select, aber der alte Suchbegriff filtert weiter mit.
+- **BUG-11 (Low, Deferred):** Seit dem Fix sieht man den Fehler, vorher blieb er unsichtbar. `?stadt=kleindorf` zeigt jetzt zwei Optionen, „kleindorf“ und „Kleindorf“, und 0 Treffer.
+
+### Acceptance Criteria
+- [x] **AC-3:** Studiengang, Wohnort und Jahrgang aus der Adresse erscheinen jetzt auch ohne passendes Mitglied im Formular (Proben). „Filter zurücksetzen“ ist aktiv (`:60`).
+  - [ ] BUG-8 bleibt offen.
+  - [ ] BUG-15 (Low, neu): Ein Jahrgang mit führender Null filtert weiter unsichtbar.
+- [x] **AC-4:** Ein unbekannter Ort führt zu „Niemand passt zu deiner Suche.“ und dem Knopf zum Zurücksetzen (Repo-Test zu BUG-12).
+- [x] **AC-7 und EC-4 (Fehlerpfade im Diff):**
+  - Schlägt „Nachricht schreiben“ fehl, erscheint eine Meldung, und der Dialog bleibt offen.
+  - Schlägt `mitgliedProfilLaden` fehl, bleibt die Seite stehen und `toast.error` erscheint (`mitglied-link.tsx:64-72`). Das ist nur per Wegwerf-Probe belegt, im Repo gibt es dafür keinen Test.
+  - Der Text der Meldung gehört zu PROJ-2 BUG-17.
+- [x] **PROJ-4 AC-35 (Einstieg über den Wohnort-Link):**
+  - `encodeURIComponent` ist belegt: „Bad Dürkheim & Co?x=1“ wird zu `stadt=Bad%20D%C3%BCrkheim%20%26%20Co%3Fx%3D1`.
+  - Das Profilschema begrenzt den Wohnort auf 60 Zeichen, passend zum Filter.
+  - Ein nur für einen selbst sichtbarer Wohnort ist jetzt sichtbar gefiltert.
+- Randfälle aus den Proben:
+  - `?stadt=` mit 61 Zeichen oder als Array, `?jahrgang=12345` und `abcd` werden verworfen, die Liste bleibt ungefiltert.
+  - `?stadt=Alle` erzeugt eine zweite Option „Alle“ mit 0 Treffern. Das ist kosmetisch, nur per Hand gebaut, kein Bug-Eintrag.
+
+### Sicherheit
+- [x] **XSS über Option-Text und -Wert:** Die Probe `stadt='"><img src=x onerror=alert(1)>'` erzeugt 0 `img`-Elemente. Das Markup ist maskiert. Zur Laufzeit landet die Payload doppelt kodiert in `weiter` und taucht 0-mal im HTML auf.
+- [x] **Auth-Bypass:** Alle Payload-URLs leiten ohne Sitzung mit 307 zum Login, auch mit `RSC: 1`. Geprüft mit `stadt=Kleinkleckersdorf`, `jahrgang=0123`, `region=Foo`, der XSS-Payload, `stadt=a&stadt=b`, `stadt[]=x` und 5000 Zeichen.
+- [x] **Sehr lange Werte:** 5000 Zeichen liefern 200 ohne Fehler. Serverseitig wird auf 60 Zeichen gekappt.
+- [!] NICHT VERIFIZIERT: Autorisierung zwischen zwei Nutzern und der RSC-Payload. Es gibt kein Testkonto, und Data-Layer und Migrationen sind nicht im Diff.
+- [!] NICHT VERIFIZIERT: Rate Limiting. Nicht implementiert, optional.
+
+### Regression
+- [x] Suite 525/525 grün. Kein Feature hat den Status „Deployed“.
+- [x] `/`, `/anmelden` und `/registrieren` liefern 200. Die geschützten Routen liefern 307.
+- [x] `sicherAufrufen` wirft `NEXT_*`-Digests weiter (`server-aktion.ts:17-20`). `redirect()` bleibt damit intakt.
+
+### Nicht verifiziert
+- Eingeloggte Laufzeit (Verzeichnis, Select, Wohnort-Link, Dialog): Es gibt kein Testkonto. Das Team hat im Browser bestätigt, dass alles normal aussieht.
+- Darstellung der zusätzlichen Option bei bestimmten Breiten und in anderen Browsern.
+
+### Zusammenfassung (2026-12-07, Bug-Batch)
+- **Bugs:**
+  - Closed: BUG-12.
+  - Neu: BUG-15 (Low, Deferred).
+  - Offen: 0 Critical, 0 High, 4 Medium (BUG-1 bis BUG-4), 9 Low.
+  - Open: 0, Deferred: 13.
+- **Production Ready:** **JA.** Es gibt keine Critical- oder High-Bugs. Der Fix ist mit einem Test belegt, der auf dem alten Code rot war.
+
+---
+
+> **Ab hier: Ergebnisse des Laufs vom 2026-12-07 (frühere Läufe desselben Tages).** Unverändert seit 2026-12-07 (frühere Läufe desselben Tages), in diesem Lauf nicht erneut ausgeführt, außer wo der Abschnitt oben einen Punkt neu bewertet. Ein `[x]` unten ist ein Beleg aus jenem Lauf.
 
 ## Re-Verifikation 2026-12-07 (Usertesting-Runde)
 
@@ -334,7 +418,7 @@ Keine neuen im Repo. Die neue Logik ist in `mitglieder.rules.test.ts:62-76` voll
 
 #### BUG-12: Unbekannter `stadt`-Wert filtert unsichtbar (gefunden 2026-12-07)
 - **Severity:** Medium (Heuristik 1; seit dem Wohnort-Link aus PROJ-4 AC-35 per normalem Klick erreichbar)
-- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet. Neuer, nicht blockierender Befund einer Re-Verifikation)
+- **Status:** Closed (2026-12-07, re-verifiziert: Ort/Jahrgang aus der Adresse als eigene Option sichtbar; Test rot→grün; Rest der Klasse BUG-8, BUG-15)
 - **Class:** Filterwert aus der URL ohne Anzeige im Formular (dieselbe Klasse wie BUG-8)
 - **Sweep:** `grep -nE "\?\? filter\.(stadt|region)" src/features/mitglieder/*.ts*` → 3 Treffer (`mitglieder-verzeichnis.tsx:47`, `mitglieder.rules.ts:40`, `:41`)
 - **Schritte:**
@@ -364,6 +448,16 @@ Keine neuen im Repo. Die neue Logik ist in `mitglieder.rules.test.ts:62-76` voll
   1. Ein Mitglied gibt sichtbar „Wien“ als Wohnort an. Die Liste kennt 135 Städte, Wien, Zürich, London und Sindelfingen fehlen.
   2. Unter der Karte steht „1 mit kleinerem Ort“.
   3. Im eigenen Profil steht zusätzlich „gib die nächste größere Stadt an“.
+
+#### BUG-15: Jahrgang mit führender Null filtert unsichtbar (gefunden 2026-12-07, Bug-Batch)
+- **Severity:** Low (nur über eine von Hand gebaute URL erreichbar, der Profil-Link setzt nie `jahrgang`)
+- **Status:** Deferred
+- **Class:** Filterwert aus der URL ohne Anzeige im Formular (Klasse von BUG-12 und BUG-8). Hier werden Wert und Option unterschiedlich normalisiert.
+- **Sweep:** `grep -rnE "<select[^>]*value=\{(filter\.|gewaehlte)" src/features` → 3 Treffer, betroffen ist `mitglieder-verzeichnis.tsx:104`
+- **Schritte:**
+  1. `/dashboard/mitglieder?jahrgang=0123` (oder `0000`) aufrufen. Das Schema lässt den Wert durch (`mitglieder.schema.ts:10-13`, `/^\d{4}$/`).
+  2. Die neue Option bekommt den Wert `"123"` (`mitglieder-verzeichnis.tsx:56-57`). Das Select bindet aber `"0123"` (`:104`) und zeigt deshalb „Alle“.
+  3. Der Filter vergleicht `String(m.anfangsjahr) === "0123"` (`mitglieder.rules.ts:46`) und findet „0 Mitglieder“.
 
 ## Zusammenfassung (Lauf 2026-11-17)
 - **Acceptance Criteria:** 13 aktive AC (AC-11 gestrichen) und 4 EC.
