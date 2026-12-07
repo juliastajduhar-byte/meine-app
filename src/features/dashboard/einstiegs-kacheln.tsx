@@ -6,8 +6,8 @@ import { PfeilPunkt } from "@/components/pfeil-punkt"
 import { cn } from "@/lib/utils"
 import type { Bereich } from "./dashboard.rules"
 
-// AC-17: the three main areas as large tiles, each one link as a whole. Grey · red · grey as the
-// design guide's tile rhythm asks – no black surfaces.
+// AC-17: the three main areas as large tiles, each one link as a whole. Grey · red · white, as the
+// design guide's tile rhythm asks (no colour twice in a row, no black surfaces).
 const KACHELN: { bereich: Bereich; titel: string; satz: string; href: string; icon: LucideIcon; ton: string }[] = [
   {
     bereich: "mitglieder",
@@ -31,7 +31,7 @@ const KACHELN: { bereich: Bereich; titel: string; satz: string; href: string; ic
     satz: "Lies Alumni-Stories und teil dein Wissen.",
     href: "/dashboard/beitraege",
     icon: Newspaper,
-    ton: cn(kachelVariants({ ton: "grau" }), "hover:bg-muted-hover"),
+    ton: cn(kachelVariants({ ton: "weiss" }), "hover:bg-muted"),
   },
 ]
 

@@ -29,7 +29,7 @@ Nur ein helles Theme. Weißer Seitenhintergrund. **DHBW-Rot ist die einzige Bunt
 | `--input` | `210 6% 93%` | #EDEEEF | Hintergrund der Eingabefelder |
 | `--ring` | `354 100% 44%` | #E2001A | Fokusring |
 
-**Kachel-Rhythmus:** Hellgrau trägt, Rot setzt Gewicht. In einer Reihe von Kacheln meist höchstens eine rote, der Rest hellgrau oder weiß mit Rahmen (Beispiel: grau · rot · grau · weiß). **Schwarze Kacheln gibt es nicht** – auch nicht für Hervorhebungen oder Meldungen.
+**Kachel-Rhythmus:** Hellgrau trägt, Rot setzt Gewicht. In einer Reihe von Kacheln meist höchstens eine rote; nebeneinander liegende Kacheln wechseln die Fläche (hellgrau, rot, weiß mit Rahmen), damit sich keine Farbe doppelt (Beispiel: grau · rot · weiß). **Schwarze Kacheln gibt es nicht** – auch nicht für Hervorhebungen oder Meldungen.
 
 - Text hat gegenüber seinem Hintergrund mindestens 4,5:1 Kontrast. Auf Rot und auf schwarzen Buttons steht immer weißer Text.
 - Fotos sind immer schwarz-weiß, damit Rot die einzige Buntfarbe bleibt.
