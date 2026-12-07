@@ -23,6 +23,53 @@
 > - Insights liegt hinter dem Login. Es gibt keine Testkonten, und Turnstile blockt den Agenten. Eingeloggtes Laufzeitverhalten ist **NICHT VERIFIZIERT**.
 > - Belegt ist über Code, die Test-Suite, Messungen mit den echten Modulen (Skripte im Scratchpad der Session: `own/`, `lane/`; alt = `git show 0a2740e:…`, neu = HEAD; `wissen.data.ts` und SSR über eine eigene Vitest-Config mit gemocktem Supabase) und Proben als Besucher. Ein Teil der Lane-Skripte wurde vom System aus dem tmp-Ordner gelöscht, die Zahlen stammen aus diesem Lauf. `git status --short` zeigte danach keine Änderung durch die Prüfung.
 
+## Siebte Re-Verifikation 2026-12-07: BUG-29 (Stand `18cefcf`)
+
+**Umfang:** `git diff --stat 6aee7c7..HEAD`. Die einzige geänderte Produktionsdatei ist `src/features/wissen/wissen.actions.ts` (`bilderAufraeumen`). Dazu kommt ein neuer Test in `wissen.actions.test.ts`. Migrationen sind keine dabei.
+
+**Verifikation:** ein unabhängiger `qa-engineer`-Lauf mit Akzeptanz, Sicherheit und Regression, zusammengeführt von der /qa-Session. Die Gegenproben liefen in Kopien im Scratchpad.
+
+**Testsuite:** einmal vorab mit `npm test`: 86 Dateien, 526/526 grün. `npm run build` endet mit EXIT 0.
+
+### BUG-29: Closed
+- **Sweep:** `grep -rnE "new Set\(\([a-z]+ \?\? \[\]\)" src | grep -v '\.test\.'` findet 0 Treffer, vorher 1.
+- **Fix:** Bei `error` oder `beitraege == null` protokolliert `bilderAufraeumen` den Fehler und bricht ab, bevor `remove` erreicht wird (`wissen.actions.ts:49-58`).
+- **Test fängt den Bug:** Der neue Test ist auf dem alten Code (`6aee7c7`) rot: 1 failed, `remove` wird mit zwei genutzten Bildern aufgerufen. Auf HEAD ist er grün (16/16).
+- **Alle drei Aufrufer:** Die Proben laufen auf HEAD 7/7 grün, auf dem alten Code sind 4 rot.
+  - Speichern bei Lesefehler: Die Weiterleitung kommt, nichts wird gelöscht.
+  - Löschen bei Lesefehler (Code 57014): Die Weiterleitung `?hinweis=beitrag-geloescht` kommt, nichts wird gelöscht.
+  - Verwerfen bei Fehler oder `data:null`: Nichts wird gelöscht.
+- **Wenn die Storage-Liste scheitert:**
+  - Liste fällt ganz aus: Nichts wird gelöscht.
+  - Seite 2 fällt aus: Nur 99 ungenutzte Dateien werden entfernt, das genutzte Bild bleibt.
+  - Ein Listenfehler führt also nur zu weniger Löschungen, nie zum Verlust genutzter Bilder.
+- **Protokoll:** Es geht nur auf die Server-Konsole und enthält weder Nutzer-ID, Inhalt noch Pfade. `grep -rn "aufraeumen\|protokolliere" .next/static` findet 0 Treffer.
+- **App-weiter Sweep der Klasse:** `grep -rnE "\.remove\(|deleteUser\(|\.delete\(\)" src | grep -v '\.test\.'` findet 7 Stellen, keine davon ist betroffen:
+  - `profil.actions.ts:51-62,156`
+  - `konto.data.ts:26-37`
+  - `chats.actions.ts:135`
+  - Die Fehler werden dort jeweils geprüft, oder der Fehlerfall führt zu keiner Löschung.
+
+### Acceptance Criteria / Edge Cases
+- [x] **EC-7 (Unit-Ebene):** Ungenutzte Bilder werden gelöscht, genutzte bleiben (`wissen.actions.test.ts:92-97` und Probe). Bei einem Lesefehler wird nichts gelöscht. Übrig gebliebene Bilder räumt der nächste Lauf auf.
+- [x] **AC-6 (Unit-Ebene):** Löschen und Bearbeiten melden auch bei einem Aufräumfehler Erfolg. Ohne Sitzung leitet `/dashboard/beitraege` mit 307 weiter.
+- [ ] BUG-32 (Low): Die Beiträge werden ohne Paging gelesen. Bei mehr als 1000 Beiträgen eines Mitglieds kappt PostgREST still.
+
+### Nicht verifiziert
+- Laufzeit eingeloggt (EC-7, AC-6): Es gibt kein Testkonto.
+
+### Zusammenfassung (2026-12-07, siebter Lauf)
+- **Bugs:**
+  - Closed: BUG-29.
+  - Neu: BUG-32 (Low, Deferred).
+  - Offen: 0 Critical, 0 High, 4 Medium, 19 Low.
+  - Open: 0, Deferred: 23.
+- **Production Ready:** **JA.** Es gibt keine Critical- oder High-Bugs. Der Fix ist mit einem Test belegt, der auf dem alten Code rot war.
+
+---
+
+> **Ab hier: Ergebnisse des Laufs vom 2026-12-07 (frühere Läufe desselben Tages).** Unverändert seit 2026-12-07 (frühere Läufe desselben Tages), in diesem Lauf nicht erneut ausgeführt, außer wo der Abschnitt oben einen Punkt neu bewertet. Ein `[x]` unten ist ein Beleg aus jenem Lauf.
+
 ## Sechste Re-Verifikation 2026-12-07, Bug-Batch vor dem Start (Stand `ba548b2`)
 
 **Umfang:** `git diff 1babffa..HEAD`. Im Diff liegen diese Dateien aus PROJ-9 und aus dem geteilten Code:
@@ -573,7 +620,7 @@ Keine neuen. Pfade und Namen sind in `wissen.actions.test.ts`, `wissen-ansichten
 
 #### BUG-29: Ein fehlgeschlagener Lesezugriff beim Aufräumen löscht alle Bilder des Mitglieds (gefunden 2026-12-07, Bug-Batch)
 - **Severity:** High (Datenverlust: Bilder längst gespeicherter Beiträge verschwinden, die Speicher-Action meldet trotzdem Erfolg)
-- **Status:** Open
+- **Status:** Closed (2026-12-07, re-verifiziert: Abbruch ohne Löschen bei Lesefehler, Sweep 0, Test rot→grün, alle drei Aufrufer geprüft)
 - **Class:** Aufräumen leitet „noch genutzt“ aus einer Abfrage ab, deren Fehler nicht geprüft wird
 - **Sweep:** `grep -rnE "new Set\(\([a-z]+ \?\? \[\]\)" src | grep -v '\.test\.'` → 1 Treffer (`src/features/wissen/wissen.actions.ts:54`). `profil.actions.ts:51` ist nicht betroffen, weil dort `behalten` übergeben wird.
 - **Schritte:**
@@ -601,6 +648,16 @@ Keine neuen. Pfade und Namen sind in `wissen.actions.test.ts`, `wissen-ansichten
 - **Class:** Wiederholung einer schon ausgeführten Aktion bekommt einen falschen Fehlertext
 - **Sweep:** none
 - **Schritte:** Beim Löschen geht nur die Antwort verloren, der Beitrag ist aber gelöscht. Wer es noch einmal versucht, bekommt „Diesen Beitrag kannst nur du löschen …“ (`wissen.actions.ts:141`).
+
+#### BUG-32: Aufräumen liest die Beiträge ohne Paging (gefunden 2026-12-07, siebter Lauf)
+- **Severity:** Low (unrealistisch: erst ab mehr als 1000 Beiträgen eines Mitglieds)
+- **Status:** Deferred
+- **Class:** Aufräumen auf Basis eines still gekappten Lesens (Klasse von BUG-29)
+- **Sweep:** `grep -rn "select('inhalt')" src | grep -v test` → 1 Treffer (`wissen.actions.ts:51`)
+- **Schritte:**
+  1. Ein Mitglied hat mehr als 1000 Beiträge.
+  2. PostgREST liefert ohne `.range` höchstens `max_rows` Zeilen (`supabase/config.toml:22` = 1000, gehostet ebenfalls 1000), und das ohne Fehler.
+  3. Bilder in den nicht gelesenen Beiträgen gelten als ungenutzt und werden gelöscht.
 
 ## Zusammenfassung (Lauf 2026-12-07, vierte Re-Verifikation in `dded431`; davor 2026-11-17, 2026-11-19, 2026-11-22)
 - **Acceptance Criteria:** 20 AC und 8 EC.
