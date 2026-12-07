@@ -1,13 +1,116 @@
 # QA-Testergebnisse – PROJ-6 Mitgliederverzeichnis mit Karte
 
-**Getestet:** 2026-11-17
+**Getestet:** 2026-12-07 (Re-Verifikation; voriger Lauf 2026-11-17)
 **App-URL:** http://localhost:3000 (`probe.kind: http`, laufender Dev-Server); Backend: Supabase-Testprojekt `xqaspevwojyqahjkuxty`
 **Tester:** QA Engineer (KI). Zwei unabhängige `qa-engineer`-Läufe (Akzeptanz; Sicherheit + Regression), zusammengeführt von der /qa-Session.
-**Scope:** `full` (erster QA-Lauf)
+**Scope:** `re-verification` – `git diff --stat dded431..HEAD` (Usertesting-Runde 2026-12-07), Details im ersten Abschnitt
 
 > Legende: `[x]` in diesem Lauf geprüft (mit Beleg) · `[ ] BUG` als fehlerhaft belegt · `[!] NICHT VERIFIZIERT` in diesem Lauf nicht prüfbar (mit Grund)
 >
 > **Rahmen:** Das Verzeichnis liegt hinter dem Login. Es gibt keine Testkonten, und Turnstile blockt den Agenten. Belegt ist deshalb über Code, Migrationen und Unit-Tests sowie Proben als Besucher. Das eingeloggte Laufzeitverhalten ist **NICHT VERIFIZIERT** (Aufgabe fürs Team). AC-11 ist laut Spec gestrichen (2026-11-16). Die Karte lädt nichts von Dritten.
+
+## Re-Verifikation 2026-12-07 (Usertesting-Runde)
+
+**Umfang:** `git diff --stat dded431..HEAD`.
+
+Produktionsdateien im Diff:
+- `src/features/mitglieder/deutschland-karte.tsx`
+- `mitglied-link.tsx`
+- `mitglied-dialog.tsx`
+- `mitglieder-verzeichnis.tsx`
+- `mitglieder.rules.ts`
+- `src/lib/staedte.rules.ts`
+- `src/components/profil-link.tsx`
+
+Neu gefasst sind AC-15 (Gründe getrennt gezählt, Texte ohne „freigeben“) und EC-1 (leere Karte mit einer Meldung). Neu als Einstieg kommt der Wohnort-Link aus PROJ-4 AC-35 dazu. Keine Migrationen.
+
+**Verifikation:** ein unabhängiger `qa-engineer`-Lauf mit Akzeptanz, Sicherheit und Regression, zusammengeführt von der /qa-Session. Die Gegenproben liefen als Wegwerf-Test im Scratchpad (6/6 grün), nichts davon im Repo.
+
+**Testsuite:** einmal vorab per `npm test`, 479/479 grün. `npm run build`: EXIT 0.
+
+**Eingeloggt und mobil:** Das Team hat die eingeloggten Seiten im Browser geprüft, am Desktop und bei 360 px. **Vom Team im Browser bestätigt (2026-12-07).**
+
+### Acceptance Criteria (neu bzw. vom Diff berührt)
+
+#### AC-15: Wer nicht auf der Karte ist, getrennt nach Grund
+- [x] Ein nicht leerer, unbekannter Ort zählt als `unbekannt`, kein sichtbarer Ort als `ohneOrt`. Beleg: `mitglieder.rules.ts:62-67`.
+- [x] `ohneKarteText` baut die Zeile in Einzahl und Mehrzahl (`:81-87`). Sie erscheint nur, wenn die Karte Punkte hat (`deutschland-karte.tsx:81`).
+- [x] Gegenprobe mit 1× Mannheim, 1× Kleindorf und 2× ohne Ort ergibt „Nicht auf der Karte: 1 mit kleinerem Ort, 2 ohne Wohnort.“
+- [x] „freigeb“ kommt in keinem Kartentext vor. Einziger Treffer ist ein sr-only-Satz im Dialog (`mitglied-dialog.tsx:31`). „ohne freigegebene Stadt“ kommt 0-mal vor.
+- [x] Tests: `mitglieder.rules.test.ts:62-76`, `deutschland-karte.test.tsx`, `mitglieder-verzeichnis.test.tsx`, alle in der Suite grün.
+- [x] Darstellung: vom Team im Browser bestätigt (2026-12-07).
+- [ ] BUG-14 (Low): Für Großstädte im Ausland passt „kleinerer Ort“ nicht. Siehe unten.
+
+#### EC-1: Leere Karte
+- [x] `leereKarteText` (`mitglieder.rules.ts:90-94`) liefert die drei Texte der Spec wörtlich. `KLEINE_ORTE` steht in `staedte.rules.ts:179`.
+- [x] Die leere Karte wird durch genau diese eine Meldung ersetzt (`deutschland-karte.tsx:31-34`). Die Zeile aus AC-15 entfällt dann.
+- [x] Gegenprobe `?stadt=Kleindorf` mit nur unbekanntem Ort: Es erscheint nur „Kleine Orte kennt die Karte noch nicht.“
+- [x] Zusätzlicher Fall: Ein Ort, der nur aus Leerzeichen besteht, zählt als `ohneOrt` (Gegenprobe).
+
+#### AC-3, AC-5, AC-6, AC-12: Filter, Zählung, Dialog
+- [x] AC-3: Das Feld heißt „Wohnort“ (`mitglieder-verzeichnis.tsx:83`), die Filterlogik ist unverändert.
+- [x] AC-5 und AC-12: Zählung pro Ballungsraum. Unbekannte und verborgene Orte zählen nicht. Beleg: `mitglieder.rules.test.ts` „nachStadtZaehlen“ und die Gegenprobe.
+- [x] AC-6: Der Dialog gibt nur Felder aus der Sicht weiter (`mitglied-dialog.tsx:34-49`). Ein Klick auf den Wohnort schließt den Dialog (`:48` → `profil-karte.tsx:74`).
+
+#### Filter per URL (Einstieg über den Wohnort-Link aus PROJ-4 AC-35)
+- [x] Kodierung: Die Adresse wird mit `encodeURIComponent` gebaut (`profil-karte.tsx:73`). Ein `&` im Wohnort schleust keinen weiteren Parameter ein.
+- [x] Schema: `mitglieder.schema.ts:7` trimmt und kürzt auf 60 Zeichen. Ein Array oder 61 Zeichen ergeben „“ (Gegenprobe). Aliase greifen, z. B. „frankfurt“ → Frankfurt am Main.
+- [ ] BUG-12 (Medium): Ein unbekannter `stadt`-Wert filtert unsichtbar.
+- [ ] BUG-13 (Low): Ein alter Suchbegriff bleibt nach dem Wohnort-Link stehen.
+
+#### AC-10: Zugang nur eingeloggt
+- [x] `curl -i /dashboard/mitglieder`, auch mit `?stadt=…` und `?q=…`, liefert 307 auf `/anmelden?weiter=…`. Die zweite Prüfung steht in `src/app/dashboard/layout.tsx:11`.
+
+Alle übrigen AC/EC sind unverändert seit 2026-11-17 und wurden in diesem Lauf nicht erneut ausgeführt.
+
+### Sicherheit (Diff)
+- [x] **Auth-Bypass:** 307 auch mit `RSC: 1`, `Next-Router-Prefetch: 1` und drei Varianten von `x-middleware-subrequest`. `/Dashboard/Mitglieder` liefert 404.
+- [x] **XSS über URL-Parameter:** Die Payloads `<script>alert(1)</script>` und `"><svg onload=alert(1)>` in `?stadt=` landen maskiert im Feld `weiter` der Login-Seite. `grep` im HTML findet 0 Treffer.
+- [x] **XSS im Code:** `dangerouslySetInnerHTML` kommt in `mitglieder`, `profil` und `staedte` 0-mal vor. Alle Werte werden als React-Text gerendert.
+- [x] **Secrets im Bundle:** Es stehen nur Schutzprüfungen und `sb_publishable_` darin.
+- [ ] **PII in der URL (BUG-6):** Die Klasse hat eine neue Stelle: `profil-karte.tsx:73` schreibt den Wohnort in die Adresse. Im eigenen Profil gilt das auch für einen nur für einen selbst sichtbaren Wohnort. Er landet im Verlauf, in Server-Logs und bei abgelaufener Sitzung in `weiter=`. Es bleibt bei Low/Deferred, ein Ortsname allein bezeichnet keine Person. Siehe BUG-6.
+- [!] NICHT VERIFIZIERT: Autorisierung zwischen zwei Nutzern und die Sicht zur Laufzeit. Grund: kein Testkonto, lokale Supabase nicht erreichbar. Der Diff enthält keine Migration.
+- [!] NICHT VERIFIZIERT: Sensible Felder im RSC-Payload. Braucht Login. `mitglieder.data.ts` ist nicht im Diff.
+- [!] NICHT VERIFIZIERT: Rate Limiting. Nicht implementiert, optional.
+- [!] NICHT VERIFIZIERT: Security-Header. Kommen mit `/deploy`.
+
+### Regression
+- [x] Suite grün, Build grün. Kein Feature hat den Status „Deployed“.
+- [x] `/`, `/anmelden` und `/registrieren` liefern 200. `/profil`, `/dashboard` und `/dashboard/beitraege` liefern 307. `/insights` liefert 308.
+- [x] Gemeinsamer Code mit PROJ-4 und PROJ-3 (`ProfilKarte`, `staedte.rules.ts`, `profil-link.tsx`): Die Tests sind grün.
+
+### Unit-Tests in diesem Lauf
+Keine neuen im Repo. Die neue Logik ist in `mitglieder.rules.test.ts:62-76` vollständig abgedeckt. Die Wegwerf-Gegenproben liegen nur im Scratchpad.
+
+### Alte Bugs neu bewertet
+- **BUG-7: Closed.** Sweep `grep -n "ohne freigegebene Stadt" src/features/mitglieder/deutschland-karte.tsx` ergibt 0. Ein unbekannter Ort wird jetzt eigens gezählt und benannt. Die verbleibende Stelle derselben Klasse ist BUG-14.
+- **BUG-6: weiter Deferred.** Sweep `.set("q"` ergibt 3 Treffer, unverändert. Neue Stelle: `profil-karte.tsx:73`.
+- **BUG-8: weiter Deferred.** Gegenprobe `region=Foo` ergibt „0 Mitglieder“ ohne Chip. Die `stadt`-Variante steht als BUG-12.
+- **BUG-11: weiter Deferred.**
+  - Gegenprobe: Der Filter „Kleindorf“ findet „kleindorf“ nicht.
+  - Das alte Beispiel „weinheim“ greift nicht mehr, weil Weinheim jetzt bekannt ist.
+  - Über den Wohnort-Link (PROJ-4 AC-35) ist der Fehler jetzt per Klick erreichbar.
+
+### Nicht verifiziert in diesem Lauf
+- Autorisierung zwischen zwei Nutzern, Sicht und RSC-Payload zur Laufzeit: kein Testkonto, lokale Supabase nicht erreichbar.
+- Berechnete Styles für Hover und Ring: Das Team hat die Optik am Desktop und bei 360 px bestätigt.
+- Cross-Browser.
+- Rate Limiting (nicht implementiert) und Security-Header (`/deploy`).
+
+### Zusammenfassung (2026-12-07)
+- **Acceptance Criteria im Diff:** AC-15, EC-1, AC-3, AC-5, AC-6, AC-10 und AC-12 bestanden. Teilweise fehlerhaft ist der Einstieg per URL-Filter (BUG-12, BUG-13).
+- **Bugs:** 14 insgesamt.
+  - 1 Closed (BUG-7).
+  - 3 neu: BUG-12 (Medium), BUG-13 und BUG-14 (Low).
+  - Offen sind damit 0 Critical, 0 High, 5 Medium und 8 Low.
+  - Open: 0, Deferred: 13.
+- **Sicherheit:** 4 Prüfungen im Diff verifiziert. 1 Low-Befund in einer bekannten Klasse (BUG-6). 4 NICHT VERIFIZIERT.
+- **Production Ready:** **JA.** Es gibt keine Critical- oder High-Bugs.
+- **Empfehlung:** Deploy möglich. BUG-12 trifft genau den neuen Wohnort-Link, also am besten mit der PROJ-4-Frage klären, ob ein verborgener Wohnort im eigenen Profil verlinkt sein soll. Dann gesammelt mit `/build PROJ-6 deferred` beheben.
+
+---
+
+> **Ab hier: Ergebnisse des Laufs vom 2026-11-17.** Unverändert seit 2026-11-17, in diesem Lauf nicht erneut ausgeführt, außer wo der Abschnitt oben einen Punkt neu bewertet. Ein `[x]` unten ist ein Beleg aus jenem Lauf.
 
 ## Acceptance Criteria
 
@@ -193,7 +296,7 @@
 
 #### BUG-7: Kartenhinweis falsch bei freigegebener, aber unbekannter Stadt
 - **Severity:** Low
-- **Status:** Deferred
+- **Status:** Closed (2026-12-07, re-verifiziert: Sweep „ohne freigegebene Stadt“ → 0, unbekannte Orte werden eigens gezählt; Rest der Klasse als BUG-14)
 - **Class:** Hinweistext deckt nicht alle Fälle ab
 - **Sweep:** `grep -n "ohne freigegebene Stadt" src/features/mitglieder/deutschland-karte.tsx` → 1 Treffer (Zeile 83)
 - **Schritte:** Ein Mitglied gibt die Stadt „Kleinkleckersdorf“ frei. Der Hinweis lautet „… ohne freigegebene Stadt nicht auf der Karte“, obwohl die Stadt freigegeben ist.
@@ -229,7 +332,40 @@
 - **Sweep:** none
 - **Schritte:** „weinheim“ und „Weinheim“ erscheinen getrennt, und der Filter vergleicht exakt (`mitglieder.rules.ts:47,87`).
 
-## Zusammenfassung
+#### BUG-12: Unbekannter `stadt`-Wert filtert unsichtbar (gefunden 2026-12-07)
+- **Severity:** Medium (Heuristik 1; seit dem Wohnort-Link aus PROJ-4 AC-35 per normalem Klick erreichbar)
+- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet. Neuer, nicht blockierender Befund einer Re-Verifikation)
+- **Class:** Filterwert aus der URL ohne Anzeige im Formular (dieselbe Klasse wie BUG-8)
+- **Sweep:** `grep -nE "\?\? filter\.(stadt|region)" src/features/mitglieder/*.ts*` → 3 Treffer (`mitglieder-verzeichnis.tsx:47`, `mitglieder.rules.ts:40`, `:41`)
+- **Schritte:**
+  1. Im eigenen Profil einen Wohnort setzen, den sonst niemand sichtbar hat, und „Wohnort zeigen“ ausschalten.
+  2. Auf `/profil` auf den Wohnort klicken. Der Link ist immer aktiv: `profil-ansicht.tsx:32`, `profil-karte.tsx:70`.
+  3. Erwartet: Der Filter ist zu sehen, oder es gibt einen klaren Hinweis.
+  4. Tatsächlich: Das Wohnort-Feld zeigt „Alle“, die Liste „0 Mitglieder“ und „Niemand passt zu deiner Suche.“, ohne Chip. Gegenprobe: `?stadt=Kleinkleckersdorf`.
+  5. Ausweg: „Filter zurücksetzen“.
+
+#### BUG-13: Alter Suchbegriff bleibt nach dem Wohnort-Link stehen (gefunden 2026-12-07)
+- **Severity:** Low
+- **Status:** Deferred
+- **Class:** URL-State nicht mit dem Komponenten-State synchronisiert (dieselbe Klasse wie BUG-9)
+- **Sweep:** `grep -rn "useState(filter\." src/features` → 3 Treffer (`mitglieder-verzeichnis.tsx:23`, `gruppen-uebersicht.tsx:23`, `beitrags-liste.tsx:30`)
+- **Schritte:**
+  1. Im Verzeichnis „Müller“ suchen.
+  2. Ein Profil öffnen und auf den Wohnort klicken.
+  3. Erwartet (PROJ-4 AC-35): Die Liste ist nur auf den Ort gefiltert.
+  4. Tatsächlich: Die URL hat kein `q` mehr, die Liste filtert aber weiter auch nach „Müller“. Gegenprobe: Rerender von `q=V1` auf `stadt=Berlin` ergibt `input=V1`, „0 Mitglieder“.
+
+#### BUG-14: „Kleinerer Ort“ stimmt nicht für Großstädte im Ausland oder fehlende Städte (gefunden 2026-12-07)
+- **Severity:** Low (der Code folgt der Spec wörtlich, die Lücke liegt im Vertrag; `/refine` klären)
+- **Status:** Deferred
+- **Class:** Ein Hinweistext deckt nicht alle Fälle ab (dieselbe Klasse wie BUG-7)
+- **Sweep:** `grep -rn "kleinerem Ort\|KLEINE_ORTE" src --include='*.ts' --include='*.tsx' | grep -v "\.test\."` → 10 Zeilen
+- **Schritte:**
+  1. Ein Mitglied gibt sichtbar „Wien“ als Wohnort an. Die Liste kennt 135 Städte, Wien, Zürich, London und Sindelfingen fehlen.
+  2. Unter der Karte steht „1 mit kleinerem Ort“.
+  3. Im eigenen Profil steht zusätzlich „gib die nächste größere Stadt an“.
+
+## Zusammenfassung (Lauf 2026-11-17)
 - **Acceptance Criteria:** 13 aktive AC (AC-11 gestrichen) und 4 EC.
   - Mit Medium-Bug: AC-2, AC-3, AC-5, AC-7.
   - Mit Low-Bug: AC-8, AC-9, AC-12.
