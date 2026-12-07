@@ -52,6 +52,7 @@
 - [ ] **AC-33** — Angenommen ein Mitglied gibt einen Wohnort ein, den die Karte nicht kennt (z. B. ein Dorf oder eine kleine Stadt), wenn es das Feld verlässt, dann steht am Feld „Diesen Ort kennt die Karte noch nicht. Wenn du auf der Karte erscheinen willst, gib die nächste größere Stadt an."; speichern lässt sich der Ort trotzdem
 - [ ] **AC-34** — Angenommen der Abschnitt aus AC-26 wird angezeigt, wenn das Mitglied ihn liest, dann ist er knapp: der Wohnort hat einen einzigen Hinweis („Nur die Stadt, keine Adresse – so finden dich Mitglieder in deiner Nähe."), und der Schalter „Wohnort zeigen" sagt in seiner Statuszeile zugleich, ob man auf der Karte erscheint („Sichtbar für alle eingeloggten Mitglieder und auf der Karte" bzw. „Nur für dich sichtbar, nicht auf der Karte"); der eigene Satz zur Landkarte unter dem Schalter (AC-21) entfällt, die Einleitung hat einen Satz ohne Wiederholung von „freiwillig"
 - [ ] **AC-35** — Angenommen ein Profil mit Wohnort wird angezeigt (eigenes Profil, Profil-Fenster anderer Mitglieder), wenn ein Mitglied auf den Wohnort klickt, dann öffnet sich das Mitgliederverzeichnis, gefiltert auf diesen Ort, mit Liste und Karte; in der Vorschau auf der Bearbeitungsseite ist der Wohnort kein Link, damit keine Eingaben verloren gehen
+- [ ] **AC-36** — Angenommen ein Mitglied sieht sein eigenes Profil und hat einen freigegebenen Wohnort, den die Karte nicht kennt, wenn das Profil angezeigt wird, dann steht direkt hinter dem Wohnort knapp „nicht auf der Karte“; ein Tooltip nennt den Grund (kleiner Ort, nächste größere Stadt angeben). Andere Mitglieder sehen den Hinweis nicht
 
 ## Edge Cases
 - **EC-1** — Angenommen das Mitglied speichert zweimal schnell, wenn beide Anfragen ankommen, dann entsteht kein doppeltes Profil
@@ -99,3 +100,4 @@
 | „Beruf / Firma" heißt „Beruf und Unternehmen", ein Feld (AC-32) | Usertesting; zwei Felder wären eine Datenänderung ohne erkennbaren Mehrwert | 2026-12-07 |
 | Hinweis bei Orten, die die Karte nicht kennt (AC-33); weniger Text im Abschnitt, Karten-Hinweis in die Statuszeile (AC-34) | Feedback: Dörfer fehlten ohne Erklärung auf der Karte; der Abschnitt wirkte überladen | 2026-12-07 |
 | Wohnort im Profil führt ins Verzeichnis, gefiltert auf den Ort (AC-35) | Feedback: man will sehen, wer noch in der Nähe wohnt | 2026-12-07 |
+| Kurzer Hinweis „nicht auf der Karte“ im eigenen Profil bei unbekanntem Ort (AC-36) | Feedback: der Hinweis soll auch im Profil stehen, mit so wenig Text wie möglich | 2026-12-07 |

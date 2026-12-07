@@ -29,7 +29,7 @@ export function ProfilAnsicht({ profil, fotoAdresse }: { profil: Profil | null; 
         <TabsTrigger value="vorschau">Vorschau: so sehen dich andere</TabsTrigger>
       </TabsList>
       <TabsContent value="meins">
-        <ProfilKarte profil={profil} fotoAdresse={fotoAdresse} nurFuerDich={nurFuerDich} />
+        <ProfilKarte profil={profil} fotoAdresse={fotoAdresse} nurFuerDich={nurFuerDich} eigenes />
       </TabsContent>
       <TabsContent value="vorschau">
         <ProfilKarte profil={sichtbareFelder(profil)} fotoAdresse={fotoAdresse} />

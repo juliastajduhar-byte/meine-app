@@ -204,3 +204,6 @@ Keine neuen Daten, keine Migration, keine neuen Zugriffsregeln. Die Spalte `stad
 
 ## Anpassung 2026-12-07: Wohnort als Link (AC-35)
 `ProfilKarte` zeigt den Wohnort als Link (Ortsmarke-Icon, unterstrichen) auf `/dashboard/mitglieder?stadt=<Ort>`; das Verzeichnis filtert damit schon (PROJ-6). Unsichtbare Ergänzung für Screenreader: „– Mitglieder dort anzeigen". Neue Props: `wohnortVerlinken` (Standard an; aus in der Vorschau des Formulars) und `beimVerlassen` (das Profil-Fenster schließt sich beim Klick, sonst bliebe es über dem gefilterten Verzeichnis offen).
+
+## Anpassung 2026-12-07: Hinweis im eigenen Profil (AC-36)
+`ProfilKarte` bekommt die Prop `eigenes` (nur im Reiter „Mein Profil“ von `ProfilAnsicht`). Ist der Wohnort freigegeben und `erkenneStadt` kennt ihn nicht, folgt dahinter klein und gedämpft „· nicht auf der Karte“ mit Tooltip „Kleine Orte kennt die Karte noch nicht – gib die nächste größere Stadt an.“ Ist der Wohnort nicht freigegeben, steht dort schon „nur für dich sichtbar“ – kein zweiter Hinweis.

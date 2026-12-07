@@ -3,6 +3,7 @@ import { Lock, MapPin } from "lucide-react"
 import { Kachel } from "@/components/kachel"
 import { ProfilFotoGross } from "@/components/profil-foto-gross"
 import { Badge } from "@/components/ui/badge"
+import { erkenneStadt } from "@/lib/staedte.rules"
 import { initialen, type SichtbaresProfil } from "./profil.rules"
 
 export type PrivatesFeld = "stadt" | "beruf" | "linkedin"
@@ -15,6 +16,7 @@ export function ProfilKarte({
   nurFuerDich = [],
   wohnortVerlinken = true,
   beimVerlassen,
+  eigenes = false,
 }: {
   profil: SichtbaresProfil
   fotoAdresse: string | null
@@ -23,6 +25,8 @@ export function ProfilKarte({
   wohnortVerlinken?: boolean
   /** Lets a surrounding dialog close when the link leads away. */
   beimVerlassen?: () => void
+  /** AC-36: the own profile says when the map does not know the place. */
+  eigenes?: boolean
 }) {
   const name = [profil.vorname, profil.nachname].filter(Boolean).join(" ")
   const privat = (feld: PrivatesFeld) =>
@@ -79,6 +83,14 @@ export function ProfilKarte({
                   profil.stadt
                 )}
                 {privat("stadt")}
+                {eigenes && !nurFuerDich.includes("stadt") && !erkenneStadt(profil.stadt) && (
+                  <span
+                    title="Kleine Orte kennt die Karte noch nicht – gib die nächste größere Stadt an."
+                    className="ml-1.5 text-xs text-muted-foreground"
+                  >
+                    · nicht auf der Karte
+                  </span>
+                )}
               </dd>
             </div>
           )}

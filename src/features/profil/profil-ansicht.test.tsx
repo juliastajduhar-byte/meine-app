@@ -51,6 +51,18 @@ describe("ProfilAnsicht", () => {
     expect(screen.queryByRole("link", { name: /Mitglieder dort anzeigen/ })).toBeNull()
   })
 
+  it("sagt im eigenen Profil knapp, wenn die Karte den Ort nicht kennt (AC-36)", () => {
+    const { rerender } = render(<ProfilAnsicht profil={{ ...profil, stadt: "Hintertupfingen", stadtSichtbar: true }} fotoAdresse={null} />)
+    expect(screen.getByText("· nicht auf der Karte")).toHaveAttribute("title", expect.stringContaining("nächste größere Stadt"))
+    rerender(<ProfilAnsicht profil={{ ...profil, stadt: "Mannheim", stadtSichtbar: true }} fotoAdresse={null} />)
+    expect(screen.queryByText("· nicht auf der Karte")).toBeNull()
+  })
+
+  it("zeigt den Karten-Hinweis anderen Mitgliedern nicht (AC-36)", () => {
+    render(<ProfilKarte profil={sichtbareFelder({ ...profil, stadt: "Hintertupfingen", stadtSichtbar: true })} fotoAdresse={null} />)
+    expect(screen.queryByText("· nicht auf der Karte")).toBeNull()
+  })
+
   it("stellt eingegebenes HTML als Text dar (AC-10)", () => {
     const { container } = render(<ProfilAnsicht profil={profil} fotoAdresse={null} />)
     expect(screen.getByText(/<script>alert\(1\)<\/script> Hallo!/)).toBeInTheDocument()

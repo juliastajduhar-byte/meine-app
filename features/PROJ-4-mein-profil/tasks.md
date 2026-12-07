@@ -53,3 +53,4 @@
 - [x] T20  Abschnitt ohne graue Fläche, Jahrgang-Hinweis, „Beruf und Unternehmen" in Formular, Karte, Datenschutz + Tests  · files: src/features/profil/profil-formular.tsx, src/features/profil/profil-formular.test.tsx, src/features/profil/profil-karte.tsx, src/features/rechtliches/datenschutz.tsx  · → AC-26, AC-31, AC-32
 - [x] T21  Hinweis bei unbekanntem Ort, Abschnitt gekürzt + Tests  · files: src/features/profil/profil-formular.tsx, src/features/profil/profil-formular.test.tsx  · → AC-33, AC-34
 - [x] T22  Wohnort als Link ins gefilterte Verzeichnis + Tests  · files: src/features/profil/profil-karte.tsx, src/features/profil/profil-ansicht.test.tsx, src/features/profil/profil-formular.tsx, src/features/mitglieder/mitglied-dialog.tsx  · → AC-35
+- [x] T23  Hinweis „nicht auf der Karte“ im eigenen Profil + Tests  · files: src/features/profil/profil-karte.tsx, src/features/profil/profil-ansicht.tsx, src/features/profil/profil-ansicht.test.tsx  · → AC-36
