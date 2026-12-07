@@ -201,3 +201,51 @@ Nach dem Test des Teams per `/refine` (AC-2 und AC-7 neu gefasst):
 | Eigene schlanke Seitenleiste statt shadcn `Sidebar` | Die shadcn-Sidebar ist eine volle App-Seitenleiste über die ganze Höhe mit eigener Mobil-Schublade und Einklapp-Zustand. Unsere sitzt unter dem bestehenden Header und wird mobil zu Reitern (AC-15); eine zweite Schublade neben „Menü" wollen wir nicht | shadcn `Sidebar` | Eine kleine eigene Navigationsliste (wie `HauptNavigation`), keine Kopie der shadcn-Komponente | 2026-11-13 |
 | Icons aus `lucide-react`, immer mit Beschriftung | Heuristik 6; Paket ist schon installiert | Nur Text | — | 2026-11-13 |
 | Kein eigenes Logo in der Seitenleiste (abweichend vom Wireframe) | Der bestehende Header mit Logo bleibt darüber | Logo doppelt | — | 2026-11-13 |
+
+## Änderung nach User-Testing (2026-12-07): eine Navigation statt zwei (AC-2, AC-5 ersetzt, AC-11, AC-13, AC-14, AC-16 bis AC-18, EC-4, EC-5)
+
+### Komponentenstruktur
+
+```
+Header, eingeloggt (alle Breiten gleich)                                   → AC-2, AC-18
++-- Logo „digital.connect" → /dashboard                                     → AC-4, AC-14
++-- ProfilLink (Profilkreis) → /profil, auf /profil markiert (Ring + aria-current) → AC-17
+    (keine Hauptnavigation, kein „Menü"-Button, keine Schublade)
+
+/dashboard/*  (Dashboard-Bereich, Layout unverändert)
++-- DashboardSeitenleiste  nav „Dashboard-Bereich"                           → AC-11, AC-13, AC-15
+|     Übersicht   /dashboard               Icon LayoutDashboard  (nur exakt markiert)
+|     Mitglieder  /dashboard/mitglieder    Icon Users
+|     Chats       /dashboard/chats         Icon MessageCircle   + Zähler ungelesen (wie bisher)
+|     Gruppenchats /dashboard/gruppenchats Icon UsersRound
+|     Beiträge    /dashboard/beitraege     Icon Newspaper
+|     (außer „Übersicht" bleibt jeder Eintrag auch auf seinen Unterseiten markiert, z. B. ein Beitrag)
++-- main#inhalt                                                             → AC-12, AC-16
+```
+
+- **Header:** `KopfzeileEingeloggt` zeigt nur noch Logo und Profilkreis, auf jeder Breite. Die E-Mail-Adresse, die bisher in der Schublade stand, bleibt als Tooltip am Profilkreis (`title`).
+- **Seitenleiste:** Nur die Einträge ändern sich (Reihenfolge, Beschriftung „Übersicht“ und „Mitglieder“, neuer Eintrag „Beiträge“). Verhalten, Breite, Sticky und mobile Reiterleiste bleiben. Mit fünf Einträgen wird die mobile Reiterleiste etwas länger; sie war schon wischbar (AC-15).
+- **Außerhalb des Bereichs (EC-4):** Mein Profil, Kontakt und die Rechtsseiten bleiben ohne Seitenleiste; der Weg zurück ist das Logo.
+- **Alte Adressen (EC-5):** `/insights/…` und `/wissen/…` → `/dashboard/beitraege/…`, siehe PROJ-9.
+
+### Code Structure (Ergänzung)
+
+| Modul / Pfad | Änderung |
+| --- | --- |
+| `src/components/kopfzeile.tsx` | `KopfzeileEingeloggt`: HauptNavigation und MobilMenue raus, ProfilLink auf allen Breiten |
+| `src/components/profil-link.tsx` | Die kleine Regel „aktiv, wenn Pfad gleich oder darunter" zieht hierher (bisher aus `haupt-navigation` importiert); Verhalten unverändert |
+| `src/components/dashboard-seitenleiste.tsx` | `BEREICH_PUNKTE`: fünf Einträge in der neuen Reihenfolge und Beschriftung |
+| `src/components/haupt-navigation.tsx`, `mobil-menue.tsx` + ihre Tests | **entfallen** |
+| `docs/app-shell.md` | Hinweis „Bis `/build` …" bei den Shell-Komponenten entfernen |
+
+### Footprint (Änderung)
+
+Code: 3 Dateien geändert, 2 Komponenten + 2 Testdateien gelöscht. Migrationen, Tabellen, Policies: keine. Umgebungsvariablen: keine. Pakete: keine (Icon aus dem vorhandenen `lucide-react`). Attach points: Header aller eingeloggten Seiten, Dashboard-Layout.
+
+### Technical Decisions (Ergänzung)
+
+| Decision | Rationale | Alternative considered | Trade-off | Date |
+| --- | --- | --- | --- | --- |
+| HauptNavigation und MobilMenue löschen statt ausblenden | Nichts mehr nutzt sie; toter Code würde beim nächsten Umbau wieder auftauchen | Komponenten behalten, nur nicht rendern | Ein späterer Wunsch nach Hauptnavigation muss sie neu bauen | 2026-12-07 |
+| Profilkreis auch mobil statt „Menü"-Button | Ein Ziel, ein Klick (wie ab `md`); die Schublade hätte nur noch „Mein Profil" enthalten | Schublade mit nur „Mein Profil" und „Abmelden" | Die E-Mail-Adresse ist mobil nicht mehr sichtbar (Tooltip gibt es auf Touch nicht); sie steht auf „Mein Profil" | 2026-12-07 |
+| Icon `Newspaper` für Beiträge | Liest sich als „Artikel/Beiträge"; mit Beschriftung (Heuristik 6) | `FileText`, `BookOpen` | — | 2026-12-07 |

@@ -218,3 +218,67 @@ none
 | Markdown-Auswahl (ältere Beiträge) wird in einem Durchlauf von links nach rechts gelesen statt mit regulären Ausdrücken, die ab jeder Stelle den Rest erneut durchsuchen; die Kurzvorschau nutzt denselben Leser | Ein präparierter Text von 10 000 Zeichen blockierte den Server rund 9 s pro Aufruf (QA BUG-19). Ergebnis für normale Texte unverändert, per Test gegen die alte Ausgabe festgehalten | Speichern ohne Editor-Dokument verbieten | Der Markdown-Weg bleibt für ältere Beiträge und für Direktschreiben offen, ist jetzt aber in linearer Zeit | 2026-11-19 |
 | Zeilenarten (Überschrift, Punkt, Nummer), Satzzeichen nach Adressen und die Kurzvorschau werden Zeichen für Zeichen geprüft statt mit Mustern, die über lange Leerraum- oder Satzzeichenläufe zurückspringen; die Kurzvorschau liest nur so viele Zeilen, wie sie braucht; Markdown-Beiträge werden beim Lesen auf 10 000 Zeichen gekürzt | Ein mit Leerraum aufgefüllter Text (die DB zählt die Länge ohne umgebende Leerzeichen) blockierte die Liste rund 3,4 s pro Aufruf (QA BUG-24) | Längenprüfung in der DB verschärfen | Die DB-Regel bleibt, wie sie ist; die App schützt sich beim Lesen selbst. Dieselbe Längenregel steht auch bei Chat-Nachrichten (PROJ-7), dort ungeprüft | 2026-12-02 |
 
+
+## Änderung nach User-Testing (2026-12-07): „Beiträge" im Dashboard-Bereich (AC-1 neu gefasst, AC-21, AC-22)
+
+### Komponentenstruktur
+
+```
+/dashboard/beitraege/*   (im Dashboard-Bereich: Header, Seitenleiste mit „Beiträge" markiert, Footer kommen vom Layout)
++-- /dashboard/beitraege                 Liste, Suche, Themenfilter       → AC-1, AC-2, EC-3
+|     Seitenkopf „Beiträge" · „Alumni-Stories, Tipps und Erfahrungen aus Studium und Beruf." · [Beitrag schreiben]
++-- /dashboard/beitraege/neu             Schreiben                        → AC-4, AC-11
++-- /dashboard/beitraege/[id]            Beitrag lesen, „Zurück zu den Beiträgen"  → AC-3, AC-13
++-- /dashboard/beitraege/[id]/bearbeiten Bearbeiten (nur Autor:in)        → AC-6, AC-7
+```
+
+- **Umzug, kein Umbau:** Die vier Seiten ziehen mit unverändertem Inhalt von `src/app/insights/` nach `src/app/dashboard/beitraege/`. Header, Footer und der äußere `main`-Rahmen entfallen in den Seiten, weil das Dashboard-Layout sie liefert. Die bisherigen Breiten bleiben als innerer Rahmen (Lesen voll, Schreiben/Bearbeiten höchstens 880 px).
+- **Anmeldung (AC-8):** Das Dashboard-Layout prüft die Anmeldung für alle Seiten. Die Seiten behalten ihre eigene Prüfung mit genauer Rücksprungadresse (`weiter=/dashboard/beitraege/…`), damit man nach dem Login wieder beim selben Beitrag landet.
+- **Weiterleitungen (AC-22, PROJ-3 EC-5):** dauerhaft, direkt ohne Zwischenstation, Suchparameter (`?q=`, `?thema=`, `?hinweis=`) bleiben erhalten:
+  - `/insights` und `/wissen` → `/dashboard/beitraege`
+  - `/insights/…` und `/wissen/…` → `/dashboard/beitraege/…`
+- **Nach dem Speichern und Löschen:** Weiterleitung auf die neuen Adressen (mit den bekannten `hinweis`-Werten). Neu geladen werden Liste und Übersicht (wegen Vorschau und Zahl).
+
+### Wording (AC-21)
+
+Jede sichtbare Stelle mit „Insights" heißt „Beiträge" bzw. passt den Satz an:
+
+| Stelle | Neu |
+| --- | --- |
+| Seitenkopf der Liste | „Beiträge" |
+| Browser-Tab | „Beiträge – Alumni-Netzwerk DHBW Mannheim", „Beitrag – Alumni-Netzwerk DHBW Mannheim", „Beitrag bearbeiten – Alumni-Netzwerk DHBW Mannheim" |
+| Zurück-Link im Beitrag | „Zurück zu den Beiträgen" |
+| Dashboard-Vorschau (PROJ-5) | Leer-Hinweis „Noch keine Beiträge. Teil als Erste:r dein Wissen." |
+| Startseite „Was dich erwartet" (PROJ-1) | Kachel 03 „Beiträge" |
+| Datenschutzerklärung (Beispieltext) | Abschnitt „6. Beiträge", Satz „Beiträge sehen alle eingeloggten Mitglieder …" |
+
+Code-Bezeichner, der Ordner `src/features/wissen/` und die Tabelle `wissensbeitraege` bleiben (Code bleibt englisch-neutral; ein Umbenennen der Tabelle wäre eine Migration ohne Nutzen). Kommentare, die den Bereich beim Namen nennen, werden mitgezogen, damit eine spätere Suche nach „Insights" nur noch Weiterleitungen und Historie findet.
+
+### Data Model / Behaviors & Access
+
+Keine Änderung an Tabelle, Spalten oder Zeilenregeln. Neu ist eine reine Lesefunktion für die Dashboard-Kachel (PROJ-5 AC-17): **Anzahl aller Beiträge**, mit der Sitzung des Mitglieds gelesen (nur eingeloggte Mitglieder dürfen lesen, wie bei der Liste), ohne Inhalte zu laden.
+
+### Code Structure (Ergänzung)
+
+| Modul / Pfad | Änderung |
+| --- | --- |
+| `src/app/dashboard/beitraege/{page, neu/page, [id]/page, [id]/bearbeiten/page}.tsx` | **neu** (umgezogen aus `src/app/insights/…`, ohne Header/Footer/äußeres `main`) |
+| `src/app/insights/` | **entfällt** |
+| `next.config.ts` | Weiterleitungen `/insights…` und `/wissen…` → `/dashboard/beitraege…` |
+| `src/features/wissen/wissen.data.ts` | neu: Anzahl der Beiträge |
+| `src/features/wissen/wissen.actions.ts` | Ziele nach Speichern/Löschen und neu zu ladende Pfade |
+| `src/features/wissen/{beitrags-liste, beitrag-ansicht, beitrag-formular}.tsx` | Links und Texte |
+| `src/features/startseite/startseite.content.ts`, `src/features/rechtliches/datenschutz.tsx` | nur Wording |
+| `src/features/konto/konto.rules.ts` | `/insights` aus den geschützten Pfaden nehmen (wird schon vorher weitergeleitet; `/dashboard` deckt die neuen ab) |
+
+### Footprint (Änderung)
+
+Code: 4 Seiten umgezogen, rund 9 Dateien geändert, Tests der betroffenen Dateien angepasst. Migrationen, Tabellen, Policies: keine. Umgebungsvariablen: keine. Pakete: keine. Attach points: Dashboard-Layout (PROJ-3), Seitenleisten-Eintrag „Beiträge" (PROJ-3), Kachel und Vorschau auf der Übersicht (PROJ-5), Weiterleitungen in `next.config.ts`.
+
+### Technical Decisions (Ergänzung)
+
+| Decision | Rationale | Alternative considered | Trade-off | Date |
+| --- | --- | --- | --- | --- |
+| Seiten unter `/dashboard/beitraege` ins gemeinsame Layout | Seitenleiste bleibt stehen, nur der Inhalt wechselt (PROJ-3 AC-12, AC-16); keine zweite Navigation nötig | `/beitraege` als eigener Bereich mit eingebauter Seitenleiste | Längere Adresse; alte Links brauchen Weiterleitungen | 2026-12-07 |
+| Weiterleitungen in `next.config.ts`, direkt aufs Ziel | Greifen vor jeder Seite und vor dem Login-Proxy; `/wissen` springt nicht erst über `/insights` | Weiterleitungsseiten wie `/chats` | — | 2026-12-07 |
+| Code-Bezeichner und Tabelle behalten den Namen „wissen" | Der Name ist nur für Menschen sichtbar falsch; ein Umbenennen im Code bringt Risiko ohne Nutzen | Alles umbenennen inkl. Migration | Im Code heißt der Bereich weiter `wissen` | 2026-12-07 |

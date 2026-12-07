@@ -1,8 +1,11 @@
-# PROJ-9: Insights
+# PROJ-9: Beiträge
+
+> Bis 2026-12-07 hieß der Bereich „Insights" (Ordnername und Code-Bezeichner bleiben).
 
 ## Dependencies
 - Requires: PROJ-2 (Benutzerkonto & Login), PROJ-4 (Profil für den Autor: Name, Foto, vollständiges Profil)
-- Liefert die Vorschau „Neueste Beiträge" fürs Dashboard (PROJ-5 AC-16)
+- Liefert die Vorschau „Neueste Beiträge" und die Zahl der Kachel „Beiträge" fürs Dashboard (PROJ-5 AC-16, AC-17)
+- Liegt im Dashboard-Bereich mit Seitenleiste aus PROJ-3 (AC-16)
 
 ## User Stories
 - Als Mitglied möchte ich Beiträge und Alumni-Stories lesen, damit ich aus Erfahrungen anderer lerne.
@@ -19,7 +22,7 @@
 
 ## Acceptance Criteria
 
-- [ ] **AC-1** — Angenommen ein Mitglied öffnet „Insights", wenn Beiträge existieren, dann sieht es eine Liste mit Titel, Kurztext, Autor, Thema und Datum
+- [ ] **AC-1** — Angenommen ein Mitglied öffnet „Beiträge", wenn Beiträge existieren, dann sieht es eine Liste mit Titel, Kurztext, Autor, Thema und Datum
 - [ ] **AC-2** — Angenommen ein Mitglied wählt ein Thema oder sucht, wenn es filtert, dann zeigt die Liste nur Treffer, mit Leer-Hinweis bei keinem Treffer
 - [ ] **AC-3** — Angenommen ein Mitglied klickt einen Beitrag, wenn er sich öffnet, dann liest es den vollen Text mit Autor und Datum
 - [ ] **AC-4** — Angenommen ein Mitglied schreibt einen Beitrag, wenn es Titel, Thema und Text ausfüllt und speichert, dann erscheint der Beitrag mit Bestätigung in der Liste
@@ -39,6 +42,8 @@
 - [ ] **AC-18** — Angenommen ein Mitglied hat im Fenster „Bild einfügen“ ein Bild gewählt, wenn es das Bild vor dem Einfügen zuschneidet, dann wählt es einen Ausschnitt im Format Original, 16:9, 4:3 oder 1:1, und eingefügt und gespeichert wird nur dieser Ausschnitt; ändert es nichts, wird das ganze Bild eingefügt
 - [ ] **AC-19** — Angenommen ein Mitglied hat ein Bild im Text, wenn es das Bild anklickt und „Klein“, „Mittel“ oder „Groß“ wählt (ein Drittel, die Hälfte oder die volle Textbreite, zentriert), dann erscheint das Bild im Editor und im veröffentlichten Beitrag in dieser Größe; neue und ältere Bilder sind „Groß“; auf schmalen Bildschirmen (Handy) sind alle Bilder so breit wie der Text; die Größenwahl geht auch per Tastatur
 - [ ] **AC-20** — Angenommen ein Mitglied hat ein kleines oder mittleres Bild im Text, wenn es das Bild anklickt und „Links“, „Mitte“ oder „Rechts“ wählt, dann steht das Bild im Editor und im veröffentlichten Beitrag dort; bei „Links“ und „Rechts“ fließt der folgende Text daneben; voreingestellt ist „Mitte“; große Bilder sind immer textbreit; auf schmalen Bildschirmen (Handy) stehen alle Bilder textbreit ohne Umfließen; die Wahl geht auch per Tastatur
+- [ ] **AC-21** — Angenommen ein Mitglied ist eingeloggt, wenn es irgendwo in der App auf den Bereich trifft, dann heißt er durchgängig „Beiträge" – in der Seitenleiste, in Seitentiteln und Browser-Tab, in Buttons, Hinweisen und Leer-Zuständen, auf Dashboard und Startseite und in der Datenschutzerklärung; „Insights" kommt nirgends mehr vor
+- [ ] **AC-22** — Angenommen ein Mitglied öffnet die Beiträge, wenn die Seite lädt, dann liegen Liste, Beitrag, Schreiben und Bearbeiten unter `/dashboard/beitraege/…` im Dashboard-Bereich mit Seitenleiste; alte Adressen unter `/insights/…` und `/wissen/…` leiten dauerhaft auf dieselbe Seite weiter
 
 ## Edge Cases
 - **EC-1** — Angenommen ein Mitglied speichert doppelt, wenn beide Anfragen ankommen, dann entsteht nur ein Beitrag
@@ -72,4 +77,5 @@
 | Bilder beim Einfügen freiwillig zuschneiden, Format wählbar: Original, 16:9, 4:3, 1:1 (AC-18) | Vom Team gewünscht; passt für Fotos, Screenshots und Grafiken; nur der Ausschnitt wird gespeichert (Datensparsamkeit) | 2026-11-19 |
 | Bildgröße im Text: drei feste Größen statt frei ziehen; auf dem Handy immer volle Breite (AC-19) | Vom Team gewählt; einheitliches Bild, per Tastatur und auf dem Handy bedienbar; kleine Bilder wären auf dem Handy kaum erkennbar | 2026-11-19 |
 | Bildposition Links/Mitte/Rechts mit Umfließen für kleine und mittlere Bilder (AC-20) | Vom Team gewählt; wirkt wie im Magazin, kein leerer Weißraum neben kleinen Bildern | 2026-11-19 |
-| Bereich heißt nur noch „Insights“ (Adresse `/insights`, alte Adressen leiten weiter); fünf Themen: Hochschule, Praxis, Karriere, Tipps, Sonstiges (AC-10 neu gefasst; vorhandene Beiträge umsortiert) | Vom Team gewünscht | 2026-11-16 |
+| ~~Bereich heißt nur noch „Insights“ (Adresse `/insights`, alte Adressen leiten weiter)~~ – Name und Adresse ersetzt am 2026-12-07; fünf Themen: Hochschule, Praxis, Karriere, Tipps, Sonstiges (AC-10 neu gefasst; vorhandene Beiträge umsortiert) | Vom Team gewünscht | 2026-11-16 |
+| Bereich heißt durchgängig „Beiträge" und liegt unter `/dashboard/beitraege` im Dashboard-Bereich; `/insights` und `/wissen` leiten weiter (AC-21, AC-22) | User-Testing: „Insights" war unklar (Heuristik 2), ein eigener Reiter oben doppelte die Navigation | 2026-12-07 |

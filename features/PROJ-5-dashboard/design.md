@@ -94,3 +94,60 @@ none
 
 - `MELDUNGEN.passwortGeaendert` ist entfallen; der Text steht nur noch in der Rückmeldung (`?hinweis=passwort`).
 - Die Anmeldeprüfung nutzt `angemeldeterNutzer()` aus `src/lib/supabase/nutzer.ts`.
+
+## Änderung nach User-Testing (2026-12-07): drei Einstiegs-Kacheln (AC-1 neu gefasst, AC-10 ersetzt, AC-16 neu gefasst, AC-17, AC-18)
+
+### Komponentenstruktur
+
+```
+/dashboard (Übersicht)
++-- Seitenkopf: „Willkommen zurück, Lea!" / „Schön, dass du da bist. Hier findest du Mitglieder, Chats und Beiträge."  → AC-1
++-- EinstiegsKacheln  section „Deine Bereiche" (Überschrift nur für Screenreader)       → AC-17, AC-18
+|   +-- Kachel „Mitglieder"  grau     → /dashboard/mitglieder
+|   |     Icon Users · „Finde Studis und Alumni aus MMK und MPG." · „128 Mitglieder im Netzwerk"
+|   +-- Kachel „Chats"       rot      → /dashboard/chats
+|   |     Icon MessageCircle · „Schreib Mitgliedern direkt oder in Gruppen." · „3 aktive Chats"
+|   +-- Kachel „Beiträge"    schwarz  → /dashboard/beitraege
+|         Icon Newspaper · „Lies Alumni-Stories und teil dein Wissen." · „12 Beiträge im Netzwerk"
+|   ab sm nebeneinander, darunter gestapelt; jede Kachel ganz ein Link mit Pfeil-Punkt
++-- Profil-Hinweis (nur bei unvollständigem Profil, unverändert)                        → AC-6
++-- „Deine ungelesenen Chats" (unverändert)                                              → AC-15
++-- „Neueste Beiträge" (Texte und Links auf „Beiträge" umgestellt)                       → AC-16
+```
+
+- **Aussehen:** Die Kacheln tragen dieselben drei Flächen wie „Was dich erwartet" auf der Startseite (grau, rot, schwarz aus `kachelVariants`). Wer die Startseite kennt, erkennt die drei Bereiche wieder (Heuristik 4). Titel in der Display-Schrift, darunter der Satz, unten die Zahl und der Pfeil-Punkt.
+- **Zustände:** nach `docs/design-system.md`: beim Hover wird die Fläche eine Stufe dunkler (grau → `--muted-hover`, rot → `--primary-hover`, schwarz eine Stufe heller), beim Fokus der rote Fokusring (2 px, 3 px Abstand). Auf der roten und der schwarzen Fläche ist der Pfeil-Punkt hell mit dunklem Pfeil, damit er sichtbar bleibt. Die ganze Fläche ist ein einziger Link (keine Links in Links); der zugängliche Name ist der Titel, Satz und Zahl sind Beschreibung.
+- **Zahlen (AC-17, AC-18):** Titel, Satz und Link stehen sofort da. Nur die Zahlzeile lädt nachträglich (Suspense, Platzhalter: schmaler grauer Balken). Schlägt eine Zahl fehl, fehlt nur die Zahlzeile dieser Kachel, ohne Fehlermeldung; die Kachel bleibt klickbar.
+- **Zahlenformat:** über 999 → „999+" (EC-3, bestehende Regel). Einzahl/Mehrzahl: „1 Mitglied im Netzwerk" / „N Mitglieder im Netzwerk", „1 aktiver Chat" / „N aktive Chats", „1 Beitrag im Netzwerk" / „N Beiträge im Netzwerk"; bei 0 die Mehrzahl („0 aktive Chats").
+- **Demo-Kennzeichnung (AC-12):** Alle drei Zahlen sind echt, das „Demo"-Abzeichen entfällt mit den alten Kennzahlen.
+
+### Data Model / Behaviors & Access
+
+Keine neuen Daten. Die drei Zahlen werden mit der Sitzung des Mitglieds gelesen, die bestehenden Zeilenregeln gelten:
+- **Mitglieder im Netzwerk:** Anzahl der Einträge in der Mitglieder-Sicht (wie bisher).
+- **Aktive Chats:** eigene Einzel- und Gruppenchats mit einer Nachricht in den letzten 30 Tagen (wie bisher).
+- **Beiträge im Netzwerk:** Anzahl aller Beiträge; nur zählen, keine Inhalte laden (neu, in PROJ-9s Datenmodul).
+
+Die Gruppenchat-Zahl wird auf dem Dashboard nicht mehr gebraucht.
+
+### Code Structure (Ergänzung)
+
+| Modul / Pfad | Verantwortung und Schnittstelle | Erlaubte Abhängigkeiten |
+| --- | --- | --- |
+| `src/features/dashboard/einstiegs-kacheln.tsx` | Darstellung der drei Kacheln; nimmt für jede Kachel einen Platz für die Zahlzeile entgegen. **Ersetzt** `kennzahlen.tsx` (+ Test) | `components/kachel`, `pfeil-punkt`, `lucide-react`, `dashboard.rules` |
+| `src/features/dashboard/dashboard.rules.ts` | ergänzt: Zahlzeile mit Einzahl/Mehrzahl je Bereich; `kennzahlText` (999+) bleibt | — (rein) |
+| `src/features/dashboard/dashboard.data.ts` | `kennzahlen()` liefert Mitglieder, aktive Chats, Beiträge; jede Zahl einzeln abgesichert (Fehler → keine Zahl) | `chats.data`, `wissen.data` |
+| `src/features/dashboard/dashboard-seite.tsx` | Reihenfolge: Seitenkopf, Kacheln, Profil-Hinweis, Vorschauen; neuer Untertitel | wie bisher |
+| `src/features/dashboard/beitrags-vorschau.tsx` | Links auf `/dashboard/beitraege…`, Texte ohne „Insights" | wie bisher |
+
+### Footprint (Änderung)
+
+Code: 4 Dateien geändert, 1 Komponente ersetzt (+ Test). Migrationen, Tabellen, Policies: keine. Umgebungsvariablen: keine. Pakete: keine. Attach points: Übersicht `/dashboard`; liest eine neue Zählfunktion aus PROJ-9.
+
+### Technical Decisions (Ergänzung)
+
+| Decision | Rationale | Alternative considered | Trade-off | Date |
+| --- | --- | --- | --- | --- |
+| Kachel und Link sofort, nur die Zahl nachladen | AC-18: der Einstieg darf nie auf eine langsame Zählung warten | Ganze Kachelreihe in einem Suspense mit Skeleton | Zahlen erscheinen einen Moment später als der Rest | 2026-12-07 |
+| Fehler einer Zahl still abfangen statt Fehlergrenze mit „Erneut versuchen" | Die Zahl ist Zusatzinfo; eine Fehlermeldung in einer Einstiegs-Kachel würde vom Klick ablenken | `BereichFehlergrenze` wie bei den Vorschauen | Ein Zählfehler fällt nur durch die fehlende Zeile auf | 2026-12-07 |
+| Flächen der Startseiten-Kacheln wiederverwenden | Konsistenz zwischen Startseite und Übersicht (Heuristik 4), kein neues Muster | Neue, neutrale Kachel | Die rote Chat-Kachel ist auffällig; das passt, weil Chats der häufigste Weg sind | 2026-12-07 |

@@ -47,3 +47,16 @@
 ### Ebene 7 — Bildposition (2026-11-19)
 - [x] T22  Positivliste übernimmt `position`; Anzeige im Textfluss; Editor mit Positions-Knöpfen; CSS fürs Umfließen + Tests  · files: src/features/wissen/wissen.dokument.rules.ts (+test), src/features/wissen/dokument-anzeige.tsx (+test), src/features/wissen/beitrag-editor.tsx, src/app/globals.css  · → AC-20
 - [x] T23  Browser-Prüfung: links und rechts mit Text daneben, Mitte, Handy  · files: —  · → AC-20
+
+## Änderung nach User-Testing (2026-12-07): „Beiträge" im Dashboard-Bereich
+
+> Gemeinsame Reihenfolge mit PROJ-3 T17–T19 und PROJ-5 T18–T21: **A** → **B** → **C** → **D** (siehe PROJ-3 `tasks.md`).
+
+### Stufe A
+- [ ] T24 [P]  Anzahl aller Beiträge lesen (nur zählen, Sitzung des Mitglieds) + Test  · files: src/features/wissen/wissen.data.ts, src/features/wissen/wissen.data.test.ts  · → PROJ-5 AC-17
+- [ ] T25 [P]  Vier Seiten nach `/dashboard/beitraege/…` ziehen, ohne eigenen Header/Footer, Rücksprungadressen neu; `src/app/insights/` löschen; Weiterleitungen `/insights…` und `/wissen…`; `/insights` aus den geschützten Pfaden  · files: src/app/dashboard/beitraege/page.tsx, src/app/dashboard/beitraege/neu/page.tsx, src/app/dashboard/beitraege/[id]/page.tsx, src/app/dashboard/beitraege/[id]/bearbeiten/page.tsx, src/app/insights/** (löschen), next.config.ts, src/features/konto/konto.rules.ts (+test)  · → AC-8, AC-22
+- [ ] T26 [P]  Links, Ziele nach Speichern/Löschen, neu zu ladende Pfade und Texte im Feature auf „Beiträge" + Tests  · files: src/features/wissen/wissen.actions.ts (+test), src/features/wissen/beitrags-liste.tsx, src/features/wissen/beitrag-ansicht.tsx, src/features/wissen/beitrag-formular.tsx (+test), src/features/wissen/wissen-ansichten.test.tsx  · → AC-21, AC-22
+- [ ] T27 [P]  Wording außerhalb: Startseiten-Kachel 03 und Datenschutz-Abschnitt 6 + Tests  · files: src/features/startseite/startseite.content.ts, src/features/startseite/was-dich-erwartet.test.tsx, src/features/rechtliches/datenschutz.tsx, src/features/rechtliches/rechtliches.test.tsx  · → AC-21
+
+### Stufe D
+- [ ] T28  Sweep: Suche nach „Insights" und `/insights` in `src/` findet nur noch die Weiterleitungen; `npm run check`; Browser-Prüfung (mit PROJ-3 T19): Liste, Lesen, Schreiben, Bearbeiten, Löschen, alte Links mit Filter  · files: —  · → AC-1, AC-21, AC-22
