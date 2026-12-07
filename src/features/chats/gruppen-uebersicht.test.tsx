@@ -54,6 +54,15 @@ describe("GruppenUebersicht", () => {
     expect(await screen.findByRole("status")).toHaveTextContent("Deine Anfrage ist verschickt.")
   })
 
+  it("zeigt die Rückmeldung auf einer hellen Fläche, nicht auf Schwarz (BUG-26)", async () => {
+    m.beitreten.mockResolvedValue({ status: "erfolg", meldung: "Deine Anfrage ist verschickt." })
+    zeige()
+    await act(async () => fireEvent.click(within(screen.getByRole("article", { name: /Freelance Talk/ })).getByRole("button", { name: "Anfragen" })))
+    const status = await screen.findByRole("status")
+    expect(status.className).not.toMatch(/\bbg-(foreground|black)\b/)
+    expect(status).toHaveClass("bg-muted")
+  })
+
   it("öffnet den Dialog „Neue Gruppe erstellen“ mit Pflichtfeldern und Abbrechen (AC-16)", async () => {
     zeige()
     fireEvent.click(screen.getByRole("button", { name: "Neue Gruppe erstellen" }))

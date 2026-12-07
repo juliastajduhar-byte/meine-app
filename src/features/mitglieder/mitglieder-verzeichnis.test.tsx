@@ -69,4 +69,20 @@ describe("MitgliederVerzeichnis", () => {
     fireEvent.click(screen.getAllByRole("button", { name: "Filter zurücksetzen" })[1]!)
     expect(m.replace).toHaveBeenCalledWith("/dashboard/mitglieder", { scroll: false })
   })
+
+  it("zeigt einen Wohnort aus der Adresse, den niemand sichtbar hat, in der Auswahl an (BUG-12)", () => {
+    zeige({ stadt: "Kleinkleckersdorf" })
+    const wohnort = screen.getByRole("combobox", { name: "Wohnort" }) as HTMLSelectElement
+    expect(wohnort.value).toBe("Kleinkleckersdorf")
+    expect(within(wohnort).getByRole("option", { selected: true })).toHaveTextContent("Kleinkleckersdorf")
+    expect(screen.getByText("Niemand passt zu deiner Suche.")).toBeInTheDocument()
+    // Choosing "Alle" removes it.
+    fireEvent.change(wohnort, { target: { value: "" } })
+    expect(m.replace).toHaveBeenCalledWith("/dashboard/mitglieder", { scroll: false })
+  })
+
+  it("zeigt auch einen Jahrgang aus der Adresse, den niemand hat, in der Auswahl an (BUG-12)", () => {
+    zeige({ jahrgang: "1999" })
+    expect((screen.getByRole("combobox", { name: "Jahrgang" }) as HTMLSelectElement).value).toBe("1999")
+  })
 })

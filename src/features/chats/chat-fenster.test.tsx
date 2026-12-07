@@ -208,4 +208,27 @@ describe("ChatFenster", () => {
     expect(screen.getByText("Nicht Ende-zu-Ende verschlüsselt – teil hier keine sensiblen Daten.")).toBeInTheDocument()
     expect(screen.getByRole("textbox")).toHaveAccessibleDescription(/Nicht Ende-zu-Ende verschlüsselt/)
   })
+
+  it("lässt in Gruppen eine Person über die Mitgliederliste melden (AC-11, AC-23, BUG-3)", async () => {
+    zeige({
+      ...einzel,
+      art: "gruppe",
+      name: "MMK 2023",
+      partner: null,
+      teilnehmer: [
+        { id: "u-3", name: "Tom Kurz", fotoAdresse: null, verwalter: true },
+        { id: "u-1", name: "Lea Weber", fotoAdresse: null, verwalter: false },
+        { id: "u-2", name: "Lisa Müller", fotoAdresse: null, verwalter: false },
+      ],
+    })
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Chat-Optionen" }), { button: 0, ctrlKey: false })
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Person melden" }))
+    const liste = await screen.findByRole("dialog", { name: "Mitglieder (3)" })
+    expect(within(liste).queryByRole("button", { name: "Lea Weber melden" })).toBeNull()
+    fireEvent.click(within(liste).getByRole("button", { name: "Lisa Müller melden" }))
+    const dialog = await screen.findByRole("dialog", { name: "Lisa Müller melden" })
+    expect(dialog).toHaveTextContent("erfährt nicht")
+    expect(dialog.querySelector<HTMLInputElement>('input[name="gemeldetId"]')!.value).toBe("u-2")
+    expect(dialog.querySelector<HTMLInputElement>('input[name="chatId"]')!.value).toBe("c1")
+  })
 })

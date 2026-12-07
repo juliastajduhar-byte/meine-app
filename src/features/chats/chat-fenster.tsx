@@ -14,7 +14,7 @@ import {
 import { cn } from "@/lib/utils"
 import { MitgliedLink } from "@/features/mitglieder/mitglied-link"
 import { aeltereLaden, alsGelesenMarkieren, gruppeVerlassen, nachrichtSenden, stummschalten } from "./chats.actions"
-import type { ChatDetail, Nachricht } from "./chats.data"
+import type { ChatDetail, Nachricht, Person } from "./chats.data"
 import { KURZHINWEIS } from "./chat-hinweis"
 import { ChatLoeschenDialog } from "./chat-loeschen-dialog"
 import { anzeigeName, datumTrenner, sortiereNachrichten, uhrzeit } from "./chats.rules"
@@ -51,6 +51,8 @@ export function ChatFenster({
   const [weitere, setWeitere] = React.useState(chat.weitereAeltere)
   const [vorlaeufig, setVorlaeufig] = React.useState<Vorlaeufig[]>([])
   const [meldenOffen, setMeldenOffen] = React.useState(false)
+  // Who is being reported: the partner in a direct chat, a member picked from the list in a group (BUG-3).
+  const [gemeldet, setGemeldet] = React.useState<Person | null>(chat.art === "einzel" ? chat.partner : null)
   const [mitgliederOffen, setMitgliederOffen] = React.useState(false)
   const [loeschenOffen, setLoeschenOffen] = React.useState(false)
   // EC-12: the group was deleted while this chat was open.
@@ -170,7 +172,17 @@ export function ChatFenster({
             <DropdownMenuItem onSelect={() => void stummschalten(chat.id, !chat.stumm).then(() => router.refresh())}>
               {chat.stumm ? "Ton wieder an" : "Stummschalten"}
             </DropdownMenuItem>
-            {chat.art === "einzel" && chat.partner && <DropdownMenuItem onSelect={() => setMeldenOffen(true)}>{chat.partner.name} melden</DropdownMenuItem>}
+            {chat.art === "einzel" && chat.partner && (
+              <DropdownMenuItem
+                onSelect={() => {
+                  setGemeldet(chat.partner)
+                  setMeldenOffen(true)
+                }}
+              >
+                {chat.partner.name} melden
+              </DropdownMenuItem>
+            )}
+            {chat.art === "gruppe" && <DropdownMenuItem onSelect={() => setMitgliederOffen(true)}>Person melden</DropdownMenuItem>}
             {chat.art === "einzel" && <DropdownMenuItem onSelect={() => setLoeschenOffen(true)}>Chat löschen</DropdownMenuItem>}
             {chat.art === "gruppe" && <DropdownMenuItem onSelect={() => setMitgliederOffen(true)}>Mitglieder</DropdownMenuItem>}
             {chat.art === "gruppe" && <DropdownMenuItem onSelect={() => void gruppeVerlassen(chat.id)}>Gruppe verlassen</DropdownMenuItem>}
@@ -263,14 +275,18 @@ export function ChatFenster({
           ichBinVerwalter={chat.ichBinVerwalter}
           offen={mitgliederOffen}
           onOffen={setMitgliederOffen}
+          onMelden={(person) => {
+            setMitgliederOffen(false)
+            setGemeldet({ id: person.id, name: person.name, fotoAdresse: person.fotoAdresse })
+            setMeldenOffen(true)
+          }}
         />
       )}
 
       {chat.art === "einzel" && <ChatLoeschenDialog offen={loeschenOffen} onOffen={setLoeschenOffen} chatId={chat.id} partnerName={chat.name} />}
 
-      {chat.art === "einzel" && chat.partner && (
-        <MeldenDialog offen={meldenOffen} onOffen={setMeldenOffen} chatId={chat.id} gemeldet={chat.partner} />
-      )}
+      {/* Keyed by person, so a second report in the same group starts with an empty form. */}
+      {gemeldet && <MeldenDialog key={gemeldet.id} offen={meldenOffen} onOffen={setMeldenOffen} chatId={chat.id} gemeldet={gemeldet} />}
     </section>
   )
 }

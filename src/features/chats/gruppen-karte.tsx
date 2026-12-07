@@ -9,11 +9,12 @@ import { gruppeBeitreten } from "./chats.actions"
 import { KATEGORIE_NAMEN, knopfFuerGruppe, mitgliederText, type GruppeKurz } from "./chats.rules"
 import type { Kategorie } from "./chats.schema"
 
-// Without a group image the card shows a category area with an icon (AC-27).
+// Without a group image the card shows a category area with an icon (AC-27). No black surfaces
+// (design guide, BUG-26): grey, soft red, white with a rule, image grey – each category its own.
 const KATEGORIE_BILD: Record<Kategorie, { icon: typeof Star; flaeche: string; farbe: string }> = {
   studium: { icon: GraduationCap, flaeche: "bg-muted", farbe: "text-foreground" },
   karriere: { icon: Briefcase, flaeche: "bg-accent", farbe: "text-primary" },
-  regionen: { icon: MapPin, flaeche: "bg-foreground", farbe: "text-background" },
+  regionen: { icon: MapPin, flaeche: "border-b border-border bg-background", farbe: "text-primary" },
   interessen: { icon: Star, flaeche: "bg-grau", farbe: "text-white" },
 }
 
