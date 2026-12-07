@@ -1,13 +1,63 @@
 # QA-Testergebnisse – PROJ-1 Öffentliche Startseite
 
-**Getestet:** 2026-11-17
+**Getestet:** 2026-12-07 (Re-Verifikation; voriger Lauf 2026-11-17)
 **App-URL:** http://localhost:3000 (`probe.kind: http`, laufender Dev-Server); Backend: Supabase-Testprojekt `xqaspevwojyqahjkuxty`
 **Tester:** QA Engineer (KI): zwei unabhängige `qa-engineer`-Läufe (Akzeptanz; Sicherheit + Regression), zusammengeführt von der /qa-Session
-**Scope:** `full` (erster QA-Lauf)
+**Scope:** `re-verification` – `git diff --stat dded431..HEAD` (Usertesting-Runde 2026-12-07), Details im ersten Abschnitt
 
 > Legende: `[x]` in diesem Lauf geprüft (mit Beleg) · `[ ] BUG` als fehlerhaft belegt · `[!] NICHT VERIFIZIERT` in diesem Lauf nicht prüfbar (mit Grund)
 >
 > **Rahmen:** Die Seiten sind öffentlich und wurden ausgeloggt per curl vollständig geprüft (Server-HTML und RSC-Payload). Darstellung, Viewport, Fokus und Video im Browser sind ohne Browser **NICHT VERIFIZIERT**. AC-3, AC-10, AC-13, AC-15 und AC-16 sind laut Spec entfallen.
+
+## Nachprüfung 2026-12-07 (Usertesting-Runde: optische Änderung)
+
+**Umfang:** Für PROJ-1 sind im Diff `git diff --stat dded431..HEAD` nur diese Dateien geändert:
+- `src/features/startseite/startseite.content.ts`
+- `src/components/kachel.tsx` (Variante `schwarz` entfernt)
+- `src/features/rechtliches/datenschutz.tsx`
+- `docs/design-system.md` (keine schwarzen Flächen)
+- `next.config.ts` (Weiterleitungen)
+- zwei Tests
+
+Geprüft ist nur diese Änderung. Gefragt war: keine großen schwarzen Flächen, Kachel 03 „Beiträge“ in Weiß, kein „Insights“ mehr auf den öffentlichen Seiten.
+
+**Verifikation:**
+- Ein unabhängiger `qa-engineer`-Lauf hat Akzeptanz geprüft, für den Diff auch Sicherheit, dazu eine kurze Regression.
+- Testsuite einmal vorab: 479/479 grün.
+- Einzeln: `npx vitest run src/features/startseite/was-dich-erwartet.test.tsx src/features/rechtliches/rechtliches.test.tsx src/app/page.test.tsx src/features/startseite/hero.test.tsx` → 4 Dateien, 21 Tests grün.
+
+**Darstellung:** Das Team hat die Seiten im Browser geprüft, am Desktop und bei 360 px: **vom Team im Browser bestätigt (2026-12-07)**.
+
+### Geprüft
+- [x] **Kachel 03 „Beiträge“ weiß (AC-2):**
+  - Das SSR-HTML von `curl http://localhost:3000/` zeigt `01 Mitglieder` mit `bg-muted`, `02 Chats` mit `bg-primary` und `03 Beiträge` mit `border border-border bg-background text-foreground`. Grau, rot, weiß – keine Fläche doppelt.
+  - Code: `startseite.content.ts:17`, `kachel.tsx:6-16`.
+  - Test: `was-dich-erwartet.test.tsx` („03Beiträge“, keine `.bg-foreground`).
+- [x] **Keine schwarze Kachel:** `bg-black` und `bg-neutral-9xx` kommen in `/` 0-mal vor. `bg-foreground` steht nur am Registrieren-Button (`button.tsx:16`) und an den kleinen Pfeil-Punkten (`pfeil-punkt.tsx:11`). Laut Guide sind das erlaubte Akzente. Auf `/impressum`, `/datenschutz` und `/kontakt` stehen nur Pfeil-Punkte. Ausnahme: der Video-Rahmen, siehe BUG-6.
+- [x] **Kein „Insights“ öffentlich:** `grep -o Insights` im SSR-HTML von `/`, `/impressum`, `/datenschutz` und `/kontakt` ergibt 0 Treffer. `grep -rn Insights src` ergibt ebenfalls 0. Es gibt kein `href="/insights|/wissen"` mehr.
+- [x] **Datenschutz (AC-22):** `/datenschutz` enthält „6. Beiträge“, „Beiträge sehen alle eingeloggten Mitglieder …“, „Beruf und Unternehmen“ und „Wohnort (nur die Stadt)“. Beleg: `datenschutz.tsx:42-43,67-69`, Test `rechtliches.test.tsx`.
+- [x] **Kontrast der weißen Kachel (AC-19):** `text-foreground` (#141516) auf #FFFFFF.
+- [x] **Sicherheit (nur die geänderten Weiterleitungen):** Die Ziele sind feste interne Pfade. `/insights`, `/insights/abc`, `/wissen` und `/wissen/abc` liefern 308. `/insights//evil.com` ist kein Open Redirect. `/dashboard/beitraege` liefert ausgeloggt 307 zum Login.
+- [x] **Regression:** `/`, `/impressum`, `/datenschutz` und `/kontakt` liefern 200. Der entfernte `KachelTon` `"schwarz"` wird nirgends mehr verwendet. Kein Feature steht auf „Deployed“.
+
+### Bugs aus dieser Nachprüfung
+- **BUG-1 (Low, Deferred): erweitert.** Die Spec spricht in AC-2 (`spec.md:30`, „03 Insights“) und AC-22 (`spec.md:51`) weiter von „Insights“. Gebaut ist „Beiträge“, nach der protokollierten Umbenennung in PROJ-9. Es ist dieselbe Klasse wie die bisherigen Abweichungen bei AC-1 und AC-6. Sweep: `grep -n "Insights" features/PROJ-1-oeffentliche-startseite/spec.md` → 2 Treffer. Lösung: `/refine PROJ-1`.
+- **BUG-6 (Low, Deferred): unverändert, wiegt nach dem neuen Guide etwas schwerer.** Hinter dem Hero-Video liegt eine schwarze Fläche (`hero-video.tsx:29`, `bg-foreground`). Das widerspricht `docs/design-system.md:13` („Schwarz … nie für Flächen“). Normalerweise verdeckt das Poster die Fläche (`/videos/digital-connect-poster.jpg` liefert 200). Sichtbar wird sie nur, wenn Video und Poster beide nicht laden. Weitere Medienrahmen mit `bg-foreground`: `foto-feld.tsx:113`, `gruppenbild-feld.tsx:114`, `beitrag-editor.tsx:412`.
+- **Keine neuen Bugs.** Die echten schwarzen Flächen in den Gruppenchats stehen in PROJ-7 als BUG-26. Ein Hinweis ohne Bug: Der Kommentar in `next.config.ts:4` ist veraltet.
+
+### Nicht verifiziert in dieser Nachprüfung
+- Darstellung, wenn Video und Poster ausfallen (BUG-6): Dafür braucht es einen Browser mit blockiertem Video.
+- Cross-Browser.
+- Alle übrigen AC und EC sind unverändert seit 2026-11-17 und wurden nicht erneut geprüft.
+
+### Zusammenfassung (2026-12-07)
+- **Änderung:** bestanden. Keine schwarze Kachel, Kachel 03 „Beiträge“ ist weiß, kein „Insights“ mehr. Belegt per SSR, Test und Bestätigung des Teams.
+- **Bugs:** keine neuen. BUG-1 hat zwei neue Stellen bekommen. Weiterhin 9 Bugs: 0 Critical, 0 High, 2 Medium, 7 Low. Open: 0, Deferred: 9.
+- **Production Ready:** **JA.** Der Status bleibt **Approved**.
+
+---
+
+> **Ab hier: Ergebnisse des Laufs vom 2026-11-17.** Unverändert seit 2026-11-17, in diesem Lauf nicht erneut ausgeführt, außer wo der Abschnitt oben einen Punkt neu bewertet. Ein `[x]` unten ist ein Beleg aus jenem Lauf.
 
 ## Acceptance Criteria
 
@@ -230,7 +280,7 @@
 - `interessen_gueltig(text[])` lässt sich als anon ausführen. Das ist ein reiner Validator ohne Datenzugriff, also kein Leck.
 - `/` ist dynamisch (ƒ), weil die Kopfzeile Cookies liest. Die Spec nennt „statisch erzeugbar".
 
-## Zusammenfassung
+## Zusammenfassung (Lauf 2026-11-17)
 - **Acceptance Criteria:** 18 aktive AC (5 entfallen) und 5 EC.
   - Mit Medium-Bug: AC-18, EC-1 (bzw. AC-4).
   - Mit Low-Bug: AC-1, AC-6, AC-9, AC-21, AC-22, EC-3, EC-4.
