@@ -1,6 +1,6 @@
 # QA-Testergebnisse – PROJ-3 App-Shell & Navigation
 
-**Getestet:** 2026-12-07 (Re-Verifikation; voriger Lauf 2026-11-17)
+**Getestet:** 2026-12-07 (Re-Verifikation; voriger Lauf 2026-12-07 (frühere Läufe desselben Tages))
 **App-URL:** http://localhost:3000 (`probe.kind: http`, laufender Dev-Server); Backend: Supabase-Testprojekt `xqaspevwojyqahjkuxty`
 **Tester:** QA Engineer (KI): zwei unabhängige `qa-engineer`-Läufe (Akzeptanz; Sicherheit + Regression), zusammengeführt von der /qa-Session
 **Scope:** `re-verification` – `git diff --stat dded431..HEAD` (Usertesting-Runde 2026-12-07), Details im ersten Abschnitt
@@ -8,6 +8,83 @@
 > Legende: `[x]` in diesem Lauf geprüft (mit Beleg) · `[ ] BUG` als fehlerhaft belegt · `[!] NICHT VERIFIZIERT` in diesem Lauf nicht prüfbar (mit Grund)
 >
 > **Rahmen:** Es gibt keine Testkonten, und eingeloggte Browser-Tests scheitern an Turnstile (der Agent wird als Bot erkannt). Alles Eingeloggte ist deshalb über Code und Unit-Tests belegt. Das Laufzeitverhalten eingeloggt ist **NICHT VERIFIZIERT** und eine Aufgabe fürs Team, ebenso der offene Browser-Check T10 (Tastatur, mobil).
+
+## Re-Verifikation 2026-12-07, Bug-Batch vor dem Start (Stand `ba548b2`)
+
+**Umfang:** `git diff --stat 1babffa..HEAD -- src/components src/app next.config.ts src/proxy.ts`. Neu sind `src/app/not-found.tsx`, `error.tsx` und `global-error.tsx`. Geändert ist `src/components/dashboard-seitenleiste.tsx`, dazu kommen drei Testdateien. `next.config.ts` und `src/proxy.ts` sind unverändert. Geprüft wurden die behobenen BUG-1 und BUG-8 mit ihren Klassen, außerdem BUG-3 und BUG-9.
+
+**Verifikation:** ein unabhängiger `qa-engineer`-Lauf in drei Schritten: Akzeptanz, Sicherheit, Regression. Die /qa-Session hat die Ergebnisse zusammengeführt und BUG-11 im Framework-Code nachgeprüft. Die Gegenproben liefen nur im Scratchpad.
+
+**Testsuite:** einmal vorab mit `npm test`: 86 Dateien, 525/525 grün. `npm run build`: EXIT 0.
+
+**Browser:** vom Team im Browser bestätigt (2026-12-07, nach den Fixes). Zu bestimmten Breiten hat das Team nichts gesagt.
+
+### Behobene Bugs
+- **BUG-1: Closed.**
+  - `find src/app -name not-found.tsx -o -name error.tsx` findet jetzt 2 Dateien, vorher 0. Dazu kommt `global-error.tsx`.
+  - Per curl liefern `/gibtsnicht`, `/gibts/nicht/tief`, `/dashboardx`, `/impressum/x` und `/%E4%BA%BA` alle 404. Die Seite hat:
+    - `lang="de"` und den Titel „Seite nicht gefunden – …“
+    - eine Kopfzeile mit Logo `href="/"`, „Anmelden“ und „Registrieren“
+    - `main#inhalt` mit „Zur Startseite“
+    - den Footer
+    - `robots noindex`
+  - Die drei `notFound()`-Aufrufe (Beitrag, Beitrag bearbeiten, Chat) landen auf dieser Root-Seite. Es gibt keine doppelte Kopfzeile, aber auch keine Seitenleiste.
+  - `global-error.tsx` bringt ein eigenes `<html lang="de"><body>` mit.
+- **BUG-8: Closed** (aus Code und Test).
+  - `dashboard-seitenleiste.tsx:42-53` zentriert den aktiven Reiter bei jedem Pfadwechsel. Dafür wird nur `scrollLeft` der Liste gesetzt. Die `ul` ist `relative`, also stimmt `offsetLeft`.
+  - Der Wisch-Verlauf (`:93-104`) ist `aria-hidden` und `pointer-events-none` und ändert nur die Deckkraft. Ohne Smooth-Scroll gibt es auch kein Problem mit Reduced Motion.
+  - Der Test fängt den Bug: Gegen `git show 1babffa:src/components/dashboard-seitenleiste.tsx` schlagen 2 von 7 Tests fehl, auf HEAD sind alle 7 grün.
+  - Die Ansicht bei 360 px ist NICHT VERIFIZIERT, weil das Team keine Breite genannt hat.
+
+### Weiter offen bzw. teilweise erledigt
+- **BUG-3 (Medium): teilweise erledigt, weiter Deferred.**
+  - Erledigt: Fehler landen jetzt auf der deutschen `error.tsx` mit `FehlerZustand`.
+  - Noch offen:
+    - (a) Es gibt kein `loading.tsx`: `find src/app -name loading.tsx` ergibt 0.
+    - (b) Es gibt nur die oberste Fehlergrenze. Ein Fehler im Dashboard zeigt weder Kopfzeile noch Seitenleiste, weil `src/app/dashboard/error.tsx` fehlt.
+    - (c) „Erneut versuchen“ lädt nicht neu, siehe BUG-11.
+  - Die 10 werfenden Loader sind unverändert.
+- **BUG-9 (Low): weiter Deferred.** `dashboard-seitenleiste.tsx:66` hat `overflow-x-auto` ohne Innenabstand oben, der `ring-2 ring-offset-2` wird oben abgeschnitten. Sweep `overflow-x-auto`: 3 Treffer, die Filterzeilen in PROJ-7 und PROJ-9 haben dasselbe Muster.
+- **BUG-5, BUG-7: weiter Deferred.** Bei BUG-7 landet ein Absturz jetzt immerhin auf der deutschen `global-error.tsx`.
+
+### Acceptance Criteria
+- [x] **AC-1:** Die 404-Seite hat eine Kopfzeile (curl). Die 8 öffentlichen Seiten sind intakt.
+  - [ ] BUG-12 (Low): Die Fehlerseite `error.tsx` hat keine Kopfzeile.
+- [x] **AC-8:** Der Footer steht auf der 404-Seite (curl) und auf der Fehlerseite (`error.tsx:25`, Test `src/app/error.test.tsx:12`).
+- [ ] **AC-9:** weiter fehlerhaft, Medium. Gründe: BUG-3 (kein Ladezustand, keine Grenze im Bereich) und BUG-11 („Erneut versuchen“ ohne Wirkung).
+- [x] **AC-10:** `main#inhalt` gibt es auf der 404-Seite, auf der Fehlerseite und auf der globalen Fehlerseite. Der Skip-Link hat jetzt ein Ziel.
+  - [ ] BUG-9 und BUG-13 (Low): Der Fokus im mobilen Reiter ist teilweise abgeschnitten oder überdeckt.
+- [x] **AC-15:** Reiterleiste mit `nav aria-label`, Scroll ins Bild und Wisch-Verlauf. Test: 7/7.
+- [x] **AC-16:** „Beiträge“ ist auf allen vier Unterseiten aktiv und scrollt mobil ins Bild (Test `:28-35`, `:91-101`). Ein nicht gefundener Beitrag landet jetzt auf der deutschen 404-Seite. Eine ungültige ID landet dagegen auf der Fehlerseite, das gehört zu PROJ-9 BUG-6.
+
+### Sicherheit
+- [x] **Auth-Bypass:** Ohne Sitzung leiten alle geschützten Routen per 307 zum Login. Die 404-Seite zeigt keine Nutzerdaten.
+- [x] **Injection auf der 404-Seite:** `/%3Cscript%3Ealert(1)%3C%2Fscript%3E` liefert 404, `<script>alert(1)` kommt 0-mal im HTML vor. POST auf `/gibtsnicht` liefert 404.
+- [x] **Fehlerdetails:** `error.tsx` und `global-error.tsx` zeigen den Fehler nicht an. Test `error.test.tsx:16` prüft, dass „kaputt“ nicht erscheint.
+- [!] NICHT VERIFIZIERT: Rate Limiting. Die neuen Seiten haben keinen Endpunkt.
+
+### Regression
+- [x] Die Suite ist mit 525/525 grün.
+- [x] Die 8 öffentlichen Seiten liefern 200 mit Header, Footer, `#inhalt`, Skip-Link und Logo (curl). Die neue `not-found.tsx` ändert keine Statuscodes bestehender Routen.
+
+### Nicht verifiziert
+- Eingeloggte Laufzeit: `notFound()` mit Sitzung, die Fehlerseite im Dashboard sowie BUG-11 und PROJ-9 BUG-6 zur Laufzeit. Grund: Es gibt kein Testkonto.
+- Ansicht bei 360 px: ob der Reiter zentriert ist und wie Fokusring und Verlauf wirken.
+- `global-error.tsx` zur Laufzeit: Die Datei lässt sich mit curl nicht auslösen.
+- Cross-Browser.
+
+### Zusammenfassung (2026-12-07, Bug-Batch)
+- **Bugs:**
+  - Closed: BUG-1 und BUG-8.
+  - Neu: BUG-11 (Medium), BUG-12 und BUG-13 (Low).
+  - Offen: 0 Critical, 0 High, 2 Medium (BUG-3, BUG-11), 7 Low.
+  - Open: 0, Deferred: 9.
+- **Production Ready:** **JA.** Es gibt keine Critical- oder High-Bugs.
+- **Empfehlung:** BUG-11 ist eine Zeile (`retry` statt `reset`) und lohnt sich vor dem Start, weil die neue Fehlerseite sonst einen wirkungslosen Knopf hat.
+
+---
+
+> **Ab hier: Ergebnisse des Laufs vom 2026-12-07 (frühere Läufe desselben Tages).** Unverändert seit 2026-12-07 (frühere Läufe desselben Tages), in diesem Lauf nicht erneut ausgeführt, außer wo der Abschnitt oben einen Punkt neu bewertet. Ein `[x]` unten ist ein Beleg aus jenem Lauf.
 
 ## Re-Verifikation 2026-12-07 (Usertesting-Runde)
 
@@ -287,7 +364,7 @@ Keine neuen geschrieben. Die neue Logik ist schon abgedeckt:
 
 #### BUG-1: 404-Seite ist englisch und ohne Shell
 - **Severity:** Medium
-- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet)
+- **Status:** Closed (2026-12-07, re-verifiziert: deutsche `not-found.tsx` mit Shell, `error.tsx`, `global-error.tsx`; curl auf 5 Pfade)
 - **Class:** Fehlende App-Router-Sonderseiten (`not-found.tsx` / `error.tsx`), deshalb Seiten außerhalb der Shell
 - **Sweep:** `find src/app -name not-found.tsx -o -name error.tsx` → 0 Treffer; `grep -rn "notFound()" src/app src/features | grep -v test` → 3 Aufrufe (`dashboard/chats/[id]`, `insights/[id]`, `insights/[id]/bearbeiten`)
 - **Schritte:**
@@ -362,7 +439,7 @@ Keine neuen geschrieben. Die neue Logik ist schon abgedeckt:
 
 #### BUG-8: Mobil ist der aktive Reiter unter Umständen nicht zu sehen (gefunden 2026-12-07)
 - **Severity:** Medium (Verdacht aus dem Code; AC-3, AC-15, AC-16, Heuristik 1)
-- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet. Neuer, nicht blockierender Befund einer Re-Verifikation)
+- **Status:** Closed (2026-12-07, re-verifiziert: aktiver Reiter wird zentriert, Wisch-Verlauf; Test 2/7 rot auf altem Code; 360 px nicht gesehen)
 - **Class:** Waagerecht scrollende Navigation, die den aktiven Eintrag nicht ins Bild scrollt
 - **Sweep:** `grep -rn "scrollIntoView\|scrollLeft" src/components` → 0 Treffer
 - **Schritte:**
@@ -384,6 +461,35 @@ Keine neuen geschrieben. Die neue Logik ist schon abgedeckt:
 - **Class:** Aktiver Zustand optisch gleich dem Hover-Zustand
 - **Sweep:** none
 - **Schritte:** `profil-link.tsx:38` (`group-hover:ring-2 ring-foreground`) und `:39` (aktiv `ring-2 ring-foreground`) sind gleich. Am Desktop erkennt man den aktiven Zustand nur ohne Maus darüber. `aria-current` ist korrekt gesetzt.
+
+#### BUG-11: „Erneut versuchen“ auf der Fehlerseite lädt nicht neu (gefunden 2026-12-07, Bug-Batch)
+- **Severity:** Medium (AC-9, Heuristik 9: der Knopf wirkt bei Serverfehlern tot)
+- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet. Neuer, nicht blockierender Befund einer Re-Verifikation)
+- **Class:** Fehlergrenze nutzt `reset()` statt `retry()`
+- **Sweep:** `grep -rnE "\breset\b" src/app --include='*error.tsx'` → 4 Treffer in 2 Dateien (`error.tsx:10,18`, `global-error.tsx:8,18`)
+- **Schritte:**
+  1. Ein Server-Loader wirft, z. B. weil die Datenbank nicht erreichbar ist (die 10 Loader aus BUG-3).
+  2. Auf der Fehlerseite „Erneut versuchen“ klicken.
+  3. Erwartet: Die Daten werden neu geladen.
+  4. Tatsächlich: In Next 16.4.6 setzt `reset` nur den Fehlerzustand zurück. Neu geladen wird nur mit `retry` (`node_modules/next/dist/client/components/error-boundary.js:39-47`). Die Doku sagt dazu: „In most cases, you should use retry()“. Es erscheint also dieselbe Antwort, der Fehler bleibt. Der Test `src/app/error.test.tsx:13-14` prüft den falschen Prop.
+- **Hinweis:** Aus Framework-Code und Doku belegt, zur Laufzeit nicht provoziert.
+
+#### BUG-12: Fehlerseite ohne Kopfzeile (gefunden 2026-12-07, Bug-Batch)
+- **Severity:** Low (AC-1, Heuristik 4; ein Weg zur Startseite ist da)
+- **Status:** Deferred
+- **Class:** Sonderseite außerhalb der Shell
+- **Sweep:** `grep -L "SiteHeader\|Kopfzeile" src/app/error.tsx src/app/global-error.tsx src/app/not-found.tsx` → 2 Treffer (`global-error.tsx` ist gewollt)
+- **Schritte:** Ein Fehler irgendwo, auch im Dashboard, führt zu einer Seite ohne Logo oben links. `error.tsx:9` begründet das damit, dass der Header die Sitzung serverseitig liest. Eine Grenze in `src/app/dashboard/error.tsx` könnte das Layout samt Header behalten.
+
+#### BUG-13: Fokussierter Reiter am Rand unter dem Wisch-Verlauf (gefunden 2026-12-07, Bug-Batch)
+- **Severity:** Low (nur aus dem Code; WCAG 2.4.11 nicht verletzt, der Fokus ist nicht ganz verdeckt)
+- **Status:** Deferred
+- **Class:** Fokussierbares Element unter einem dekorativen Overlay
+- **Sweep:** `grep -rn "pointer-events-none absolute" src --include='*.tsx' | grep -v test`, bekannter Fall: `dashboard-seitenleiste.tsx:99`
+- **Schritte:**
+  1. Mobil mit Tab durch die Reiter gehen.
+  2. Zentriert wird nur bei einem Pfadwechsel (`:53`). Beim Tabben scrollt der Browser den Reiter nur bündig an den Rand.
+  3. Dort überdeckt der 40 px breite Verlauf (`absolute inset-y-0 w-10`) Ring und Text teilweise.
 
 ## Zusammenfassung (Lauf 2026-11-17)
 - **Acceptance Criteria:** 15 AC und 5 EC.
