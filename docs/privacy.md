@@ -39,7 +39,7 @@
 | Supabase | alle App-Daten: Konten, Profile, Fotos, später Chats | eu-central-1 (Frankfurt), Testprojekt am 2026-11-16 geprüft; Live-Projekt noch nicht angelegt | ☐ | US-Unternehmen, Hosting in der EU |
 | Cloudflare (Turnstile) | IP und Browser-Merkmale beim Anmelden und Registrieren | weltweit | ☐ | US-Unternehmen (EU-US Data Privacy Framework prüfen) |
 | Brevo | Mails: Meldungen an die Moderation (PROJ-7), später auch Bestätigungs- und Passwort-Mails | EU (Frankreich) | ☐ | nein |
-| Hosting | Anfragen, Server-Logs | noch nicht gewählt (`/deploy`) | ☐ | offen |
+| Hostinger | Anfragen, Server-Logs | EU, Rechenzentrum beim Buchen wählen (gewählt 2026-12-07) | ☐ | nein, wenn EU-Rechenzentrum |
 
 ## Betroffenenrechte – wie die Plattform sie erfüllt
 
@@ -58,7 +58,7 @@ Frist: **ein Monat** (Art. 12 Abs. 3 DSGVO), bei komplexen Fällen um zwei Monat
 - [x] Verantwortlicher geklärt → der Studiengangsleiter als Privatperson (2026-11-16)
 - [ ] Name, Anschrift und Kontakt des Verantwortlichen für Impressum und Datenschutzerklärung
 - [ ] Mit der DHBW klären, ob Name und Logo der Hochschule für eine privat betriebene Plattform genutzt werden dürfen
-- [ ] AVV mit Supabase und Cloudflare abschließen; Hosting-Anbieter bei `/deploy` wählen und AVV abschließen
+- [ ] AVV mit Supabase, Cloudflare, Hostinger und Brevo abschließen – durch den Studiengangsleiter in seinen eigenen Konten (`docs/go-live-uebergabe.md`)
 - [ ] Live-Supabase-Projekt ebenfalls in eu-central-1 anlegen
 - [ ] Studentische Hilfskraft für die Moderation: schriftlich zur Vertraulichkeit verpflichten (sie sieht Meldungen mit personenbezogenen Daten) und festlegen, wie lange Meldungen aufbewahrt werden
 - [ ] Ablauf für Auskunftsanfragen festlegen: wer beantwortet E-Mails, wie werden die Daten zusammengestellt (es gibt keinen Download in der App)
