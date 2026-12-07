@@ -11,7 +11,7 @@ import { zumVerwalterMachen } from "./chats.actions"
 import type { Teilnehmer } from "./chats.data"
 
 // AC-25, AC-22, AC-31: everyone in the group, admins first; names open the profile. Admins can make
-// others admins right here.
+// others admins right here. AC-11 (BUG-3): every other person can be reported from here.
 export function GruppenMitglieder({
   chatId,
   teilnehmer,
@@ -19,6 +19,7 @@ export function GruppenMitglieder({
   ichBinVerwalter,
   offen,
   onOffen,
+  onMelden,
 }: {
   chatId: string
   teilnehmer: Teilnehmer[]
@@ -26,6 +27,7 @@ export function GruppenMitglieder({
   ichBinVerwalter: boolean
   offen: boolean
   onOffen: (offen: boolean) => void
+  onMelden?: (person: Teilnehmer) => void
 }) {
   const router = useRouter()
   const [fehler, setFehler] = React.useState<string | null>(null)
@@ -45,18 +47,26 @@ export function GruppenMitglieder({
       <SheetContent className="grid w-full content-start gap-4 overflow-y-auto sm:max-w-md">
         <SheetHeader>
           <SheetTitle>Mitglieder ({teilnehmer.length})</SheetTitle>
-          <SheetDescription>Wer in dieser Gruppe ist. Klick auf einen Namen, um das Profil zu sehen.</SheetDescription>
+          <SheetDescription>
+            Wer in dieser Gruppe ist. Klick auf einen Namen, um das Profil zu sehen.
+            {onMelden && " Stört dich jemand, kannst du die Person hier vertraulich melden."}
+          </SheetDescription>
         </SheetHeader>
         {fehler && <Meldung art="fehler">{fehler}</Meldung>}
         <ul className="grid gap-1">
           {teilnehmer.map((p) => (
-            <li key={p.id} className="flex items-center gap-3 rounded-lg p-2">
+            <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg p-2">
               <MitgliedLink person={p} ichId={ichId} className="flex-1 text-sm font-semibold" />
               {p.id === ichId && <span className="text-xs text-muted-foreground">(du)</span>}
               {p.verwalter && <Badge variant="secondary">Verwalter</Badge>}
               {ichBinVerwalter && !p.verwalter && (
                 <Button type="button" size="sm" variant="outline" disabled={laeuft} aria-label={`Zum Verwalter machen (${p.name})`} onClick={() => befoerdern(p.id)}>
                   Zum Verwalter machen
+                </Button>
+              )}
+              {onMelden && p.id !== ichId && (
+                <Button type="button" size="sm" variant="ghost" aria-label={`${p.name} melden`} onClick={() => onMelden(p)}>
+                  Melden
                 </Button>
               )}
             </li>

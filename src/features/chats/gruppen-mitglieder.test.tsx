@@ -42,4 +42,14 @@ describe("GruppenMitglieder (AC-25, AC-22, AC-31)", () => {
     await act(async () => fireEvent.click(liste.getByRole("button", { name: "Zum Verwalter machen (Lisa Müller)" })))
     expect(await liste.findByRole("alert")).toHaveTextContent("Das geht hier leider nicht.")
   })
+
+  it("bietet bei jeder anderen Person „Melden“ an, bei sich selbst nicht (AC-11, BUG-3)", () => {
+    const onMelden = vi.fn()
+    render(<GruppenMitglieder chatId="g1" teilnehmer={teilnehmer} ichId="u-1" ichBinVerwalter={false} offen onOffen={vi.fn()} onMelden={onMelden} />)
+    const liste = within(screen.getByRole("dialog", { name: "Mitglieder (3)" }))
+    expect(liste.getByRole("button", { name: "Tom Kurz melden" })).toBeInTheDocument()
+    expect(liste.queryByRole("button", { name: "Lea Weber melden" })).toBeNull()
+    fireEvent.click(liste.getByRole("button", { name: "Lisa Müller melden" }))
+    expect(onMelden).toHaveBeenCalledWith({ id: "u-2", name: "Lisa Müller", fotoAdresse: null, verwalter: false })
+  })
 })
