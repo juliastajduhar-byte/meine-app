@@ -1,6 +1,6 @@
 # QA-Testergebnisse – PROJ-7 Chats & Gruppenchats
 
-**Getestet:** 2026-12-07 (Re-Verifikation; voriger Lauf 2026-11-17)
+**Getestet:** 2026-12-07 (Re-Verifikation; voriger Lauf 2026-12-07 (frühere Läufe desselben Tages))
 **App-URL:** http://localhost:3000 (`probe.kind: http`, laufender Dev-Server); Backend: Supabase-Testprojekt `xqaspevwojyqahjkuxty`
 **Tester:** QA Engineer (KI): drei unabhängige `qa-engineer`-Läufe (Akzeptanz AC-1–24/EC-1–10; Akzeptanz AC-25–38/EC-11–20; Sicherheit + Regression), zusammengeführt von der /qa-Session
 **Scope:** `re-verification` – `git diff --stat dded431..HEAD` (Usertesting-Runde 2026-12-07), Details im ersten Abschnitt
@@ -12,6 +12,85 @@
 > - **Jede Prüfung mit zwei eingeloggten Konten und alle eingeloggten Laufzeit-Abläufe sind NICHT VERIFIZIERT. Das ist Aufgabe fürs Team.**
 > - Der Brevo-Mailversand (T15, `[user go-live]`) ist im Test NICHT VERIFIZIERT. Die Meldungs-Mail wird nur mit Betreff im Server-Log protokolliert. Das ist kein Bug.
 > - AC-6 ist laut Spec gestrichen und durch AC-16 ersetzt.
+
+## Re-Verifikation 2026-12-07, Bug-Batch vor dem Start (Stand `ba548b2`)
+
+**Umfang:** `git diff 1babffa..HEAD -- src/features/chats`. Darin liegen die Fixes für BUG-3, BUG-4, BUG-5, BUG-7 und BUG-26 sowie Commit `ba548b2`, der die Klasse von PROJ-2 BUG-9 in den Chats schließt. Keine Migrationen. BUG-2 bleibt wie verabredet Deferred und wurde nicht geprüft.
+
+**Verifikation:** ein unabhängiger `qa-engineer`-Lauf mit Akzeptanz, Sicherheit und Regression, zusammengeführt von der /qa-Session.
+- Gegenprobe: Die neuen Chat-Tests liefen auf einer Kopie des Stands `1babffa`. Dort sind **18 von 121 rot**, genau die neuen Bug-Tests. Ursache sind echte Assertions, keine Importfehler. Auf HEAD sind alle grün.
+- Wegwerf-Proben gab es nur im Scratchpad.
+
+**Testsuite:** einmal vorab mit `npm test`: 86 Dateien, 525/525 grün. `npm run build`: EXIT 0.
+
+**Browser:** vom Team im Browser bestätigt (2026-12-07, nach den Fixes).
+
+### Behobene Bugs
+- **BUG-3: Closed.** In Gruppen führt „Person melden“ zur Teilnehmerliste (`chat-fenster.tsx:193`). Dort steht „Melden“ bei jeder Person außer einem selbst (`gruppen-mitglieder.tsx:68`, `chat-fenster.tsx:286-297`). Belegt durch die Tests `chat-fenster.test.tsx` und `gruppen-mitglieder.test.tsx`.
+  - Serverseitig (`chats.sql:389-391`): Die eigene Person zu melden wird abgelehnt (42501). Wer meldet, muss „dabei“ sein, und der Hinweis muss bestätigt sein. Für anon ist die Funktion gesperrt.
+  - BUG-17 bleibt Deferred: Die gemeldete Person braucht nur irgendeine Teilnahme, also auch „angefragt“. Über die Oberfläche ist das nicht erreichbar. Sweep: 1 Treffer (`chats.sql:390`).
+- **BUG-4: Closed** für Mitglieder ohne bestehenden Chat.
+  - Jedes Wort muss im Vor- oder Nachnamen vorkommen (`chats.data.ts:209-223`). 3 neue Tests.
+  - Injection: 21 Payloads liefen durch dieselbe Bereinigung, u. a. `a,id.eq.x`, `x)or(id.not.is.null`, `%`, `\%a`, `*a*`, `a:b`, Vollbreiten-Klammern, NUL und Zero-Width-Space. Kein Steuerzeichen landete im Filterwert.
+  - Ein Apostroph wird zu `_`, also einem Zeichen in ILIKE. Mehrere `.or()` verknüpft PostgREST mit UND.
+  - Was noch fehlt, steht als BUG-28.
+- **BUG-5: Closed.** Gruppe erstellen, Verwaltung und Melden nutzen jetzt `onSubmit` mit `preventDefault` und `method="post"`. Nach einem Fehler bleiben alle Eingaben stehen. Belegt durch die Tests `gruppe-erstellen-dialog.test.tsx`, `gruppen-verwaltung.test.tsx` und `melden-dialog.test.tsx`.
+  - Sweep: 0 Treffer in den Chats. 1 Treffer liegt in PROJ-9 (`beitrag-formular.tsx:62`).
+- **BUG-7: Closed.** Ein Sweep über alle `<form>` in `src` findet 0 Formulare mit `onSubmit`, aber ohne `method`. `nachricht-eingabe.tsx:32` hat `method="post"`, und Senden ist bis zur Hydration gesperrt (`:64`). Der Test prüft das am SSR-HTML.
+- **BUG-26: Closed.** Sweep `bg-foreground|bg-black`: 19 statt 23 Treffer. In den Chats bleiben 2:
+  - die aktive Reiter-Pille, die laut Guide erlaubt ist
+  - der Medien-Hintergrund `gruppenbild-feld.tsx:114`
+
+  Die Statusmeldung (`gruppen-uebersicht.tsx:94`, jetzt `bg-muted`) und „regionen“ (`gruppen-karte.tsx:18`) sind behoben.
+- **PROJ-2-BUG-9-Klasse in den Chats (Commit `ba548b2`): geschlossen, soweit es um Abstürze geht.**
+  - Jedes `await <action>` in einer Transition läuft über `sicherAufrufen`, `abgesichert` oder ein try/catch mit `weiterwerfen`.
+  - Die Probe zeigt: Ein Netzwerkfehler in `ChatHinweis` und in den Löschdialogen ergibt eine Meldung statt der Fehlerseite. `NEXT_REDIRECT` wird weitergereicht.
+  - Ohne `await` bleiben `chat-fenster.tsx:71,82,180,196` und `chat-liste.tsx:49`. Sie führen nicht zu einem Absturz, aber zu einer stillen Rejection. Das gehört zu den bestehenden BUG-9 und BUG-25 (Deferred).
+
+### Acceptance Criteria
+- [x] **AC-11:** Melden ist jetzt auch in Gruppen möglich. Stummschalten ist unverändert.
+- [x] **AC-23:** `chatId` und `gemeldetId` werden weitergegeben, der Server prüft. Der Mailversand ist [!] NICHT VERIFIZIERT (T15, `/deploy`).
+- [x] **AC-15 und AC-41:** ILIKE und `toLocaleLowerCase` laut Code und Tests.
+  - [ ] BUG-28 (Low): Bestehende Chats werden mit vollem Namen nicht gefunden.
+- [x] **AC-16, EC-9 und AC-22:** Nach einem Fehler bleiben alle Eingaben stehen (Tests).
+- [x] **AC-3 und AC-9:** Gesendet wird erst nach der Hydration. Die Validierung ist unverändert.
+- [x] **EC-1:** Die Hälfte „keine Daten in der URL“ ist erfüllt.
+- [x] **AC-17:** vier unterscheidbare Kategorie-Flächen, keine davon schwarz.
+- [x] **AC-26 und AC-32:** Bei Erfolg kommt die Weiterleitung, ein Fehler erscheint im Dialog. Die einzeln gelaufenen Dateien sind grün (8 Tests).
+- [x] **EC-20:** Die Weiterleitung wird weitergereicht.
+- [ ] **EC-19 (teilweise):** Ein Netzwerkfehler zeigt „Keine Verbindung – deine Eingaben sind noch da …“, obwohl es dort keine Eingaben gibt. Das gehört zur Klasse PROJ-2 BUG-17.
+
+### Sicherheit
+- [x] **Auth-Bypass:** Ohne Sitzung leiten die Chat- und Gruppenrouten mit 307 weiter. `mitgliederFinden` mit Injection-Payloads und `personMelden` antworten ohne Sitzung mit 200 `{}`, also ohne Daten. Eine unbekannte Action-ID ergibt 409.
+- [x] **Injection in den PostgREST-Filter:** Code und Probe, siehe BUG-4.
+- [x] **Secrets im Bundle:** nur Bibliothekscode, Guard-Text und `sb_publishable_`.
+- [x] **Sensible Daten:** `mitgliederSuchen` gibt nur `id`, Name und Foto zurück.
+- [x] **PII in der URL:** Alle 4 Formulare in PROJ-7 senden per POST.
+- [!] NICHT VERIFIZIERT: Autorisierung mit zwei Konten. Es gibt kein Testkonto.
+- [!] NICHT VERIFIZIERT: Rate Limiting auf `personMelden`. Es ist nicht implementiert, und jede Meldung löst eine Mail an die Moderation aus. Seit BUG-3 kann das jedes Gruppenmitglied über die Oberfläche auslösen. Laut Rahmen nicht geflutet.
+
+### Regression
+- [x] Suite 525/525 grün. Kein Feature steht auf „Deployed“.
+- [x] PROJ-5: `chatKennzahlen` wirft, `kachelZahl` fängt das ab. PROJ-6: Dialog und Link sind abgesichert.
+- [x] Ohne Sitzung: `/` 200, die geschützten Routen 307, `/gibtsnicht` 404.
+
+### Nicht verifiziert
+- Eingeloggte Laufzeit: Melden in Gruppen, Suche gegen echtes PostgREST, Formulare im Browser. Grund: kein Testkonto. Das Team hat im Browser bestätigt, dass alles normal aussieht.
+- Ob BUG-17 mit zwei Konten ausnutzbar ist.
+- Moderations-Mail (T15, `/deploy`).
+- NFD-Eingabe (kombinierendes Trema), nur in der Probe gesehen.
+
+### Zusammenfassung (2026-12-07, Bug-Batch)
+- **Bugs:**
+  - Closed: BUG-3, BUG-4, BUG-5, BUG-7 und BUG-26.
+  - Neu: BUG-27, BUG-28 und BUG-29, alle Low.
+  - Offen: 0 Critical, 0 High, 3 Medium (BUG-1, BUG-2, BUG-6), 21 Low.
+  - Open: 0, Deferred: 24.
+- **Production Ready:** **JA.** Es gibt keine Critical- oder High-Bugs. Die Fixes sind mit Tests belegt, die auf dem alten Code rot waren.
+
+---
+
+> **Ab hier: Ergebnisse des Laufs vom 2026-12-07 (frühere Läufe desselben Tages).** Unverändert seit 2026-12-07 (frühere Läufe desselben Tages), in diesem Lauf nicht erneut ausgeführt, außer wo der Abschnitt oben einen Punkt neu bewertet. Ein `[x]` unten ist ein Beleg aus jenem Lauf.
 
 ## Re-Verifikation 2026-12-07 (Usertesting-Runde)
 
@@ -406,7 +485,7 @@ Keine neuen. AC-39 bis AC-41 sind in `chat-liste.test.tsx` und `mitglied-link.te
 
 #### BUG-3: „Person melden“ nur im Einzelchat
 - **Severity:** Medium
-- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet)
+- **Status:** Closed (2026-12-07, re-verifiziert: Melden in Gruppen über die Teilnehmerliste; Test rot→grün)
 - **Class:** Schutzfunktion aus der Spec im Design enger gefasst als im Vertrag
 - **Sweep:** none (eine Stelle, `chat-fenster.tsx:173`: `chat.art === "einzel" && …`)
 - **Schritte:**
@@ -416,7 +495,7 @@ Keine neuen. AC-39 bis AC-41 sind in `chat-liste.test.tsx` und `mitglied-link.te
 
 #### BUG-4: Mitgliedersuche mit vollem Namen findet niemanden
 - **Severity:** Medium
-- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet)
+- **Status:** Closed (2026-12-07, re-verifiziert: wortweise Suche, Injection-Proben sauber; Test rot→grün; Rest BUG-28)
 - **Class:** Namenssuche je Spalte statt über den ganzen Namen. Gleiche Klasse wie PROJ-6 BUG-1.
 - **Sweep:** `grep -rn 'vorname.ilike' src --include='*.ts' --include='*.tsx' | grep -v test` → 1 Treffer (`chats.data.ts:216`)
 - **Schritte:**
@@ -427,7 +506,7 @@ Keine neuen. AC-39 bis AC-41 sind in `chat-liste.test.tsx` und `mitglied-link.te
 
 #### BUG-5: Formulare werden nach einem Fehler vom Server geleert
 - **Severity:** Medium
-- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet)
+- **Status:** Closed (2026-12-07, re-verifiziert: Eingaben bleiben nach Fehler; Tests rot→grün)
 - **Class:** Unkontrolliertes Formular mit `action={}` (React 19 setzt nach jeder Action zurück), das nach einem Fehler nicht wiederhergestellt wird
 - **Sweep:** `grep -rn "<form" src/features --include='*.tsx' | grep -v '\.test\.' | grep "action={" | grep -v 'method="POST"'` → 4 Treffer, davon 3 betroffen:
   - `gruppe-erstellen-dialog.tsx`
@@ -451,7 +530,7 @@ Keine neuen. AC-39 bis AC-41 sind in `chat-liste.test.tsx` und `mitglied-link.te
 
 #### BUG-7: Nachrichteneingabe ohne `method="post"`
 - **Severity:** Medium (vor der Hydration landet der Nachrichtentext in der URL)
-- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet)
+- **Status:** Closed (2026-12-07, re-verifiziert: `method="post"`, Senden bis zur Hydration gesperrt; Test rot→grün)
 - **Class:** Formular mit `onSubmit` ohne `method="post"` als Rückfallebene. Gleiche Klasse wie PROJ-4 BUG-4.
 - **Sweep:** Formulare mit `onSubmit` ohne `method`/`action` → 2 Treffer (`profil-formular.tsx:191`, `nachricht-eingabe.tsx:27`)
 - **Schritte:** Absenden, bevor JavaScript geladen ist. Ergebnis: natives GET mit dem Nachrichtentext in der Adresse.
@@ -625,7 +704,7 @@ Keine neuen. AC-39 bis AC-41 sind in `chat-liste.test.tsx` und `mitglied-link.te
 
 #### BUG-26: Schwarze Flächen in den Gruppenchats (gefunden 2026-12-07 in den Läufen zu PROJ-1 und PROJ-5)
 - **Severity:** Low (Design-Guide `docs/design-system.md:11,32`: Schwarz nie für Flächen, „auch nicht für Hervorhebungen oder Meldungen“)
-- **Status:** Deferred
+- **Status:** Closed (2026-12-07, re-verifiziert: Statusmeldung grau, Regionen weiß mit Linie; Test rot→grün)
 - **Class:** `bg-foreground` als Fläche statt als kleiner Akzent
 - **Sweep:** `grep -rnE "bg-foreground|bg-black" src --include='*.tsx' --include='*.ts' | grep -v '\.test\.'` → 23 Treffer. Davon sind 2 echte Flächen in PROJ-7:
   - `src/features/chats/gruppen-uebersicht.tsx:94`: Statusmeldung `rounded-lg bg-foreground p-4`
@@ -633,6 +712,33 @@ Keine neuen. AC-39 bis AC-41 sind in `chat-liste.test.tsx` und `mitglied-link.te
 
   Medien-Hintergründe wie `gruppenbild-feld.tsx:114` sind vermutlich unkritisch.
 - **Schritte:** Eingeloggt `/dashboard/gruppenchats` öffnen. Eine Gruppe der Kategorie „Regionen“ zeigt eine schwarze Fläche, ebenso die Statusmeldung. Im Browser nicht gesehen.
+
+#### BUG-27: „Wird gesendet …“ unter dem Kontrast AA (gefunden 2026-12-07, Bug-Batch, im Lauf zu PROJ-5)
+- **Severity:** Low (der Text steht nur kurz da; der Nachrichtentext selbst hat 5,97:1)
+- **Status:** Deferred
+- **Class:** Text mit reduzierter Deckkraft auf farbiger Fläche ohne Kontrastprüfung (dieselbe Klasse wie PROJ-5 BUG-8)
+- **Sweep:** `grep -rnE "opacity-(50|60|70|75|80|90)|text-primary-foreground/[0-9]+|text-white/[0-9]+" src --include='*.tsx' | grep -v '\.test\.'` → 29 Treffer. Davon ist genau 1 Text außerhalb der erlaubten Ausnahmen: `chat-fenster.tsx:247`.
+- **Schritte:**
+  1. Eine Nachricht senden.
+  2. Solange sie gesendet wird, liegt die Blase mit `bg-accent opacity-70` auf dem Hintergrund. Der 11-px-Text `text-muted-foreground` (`:250`) kommt so nur auf etwa 2,7:1 (gerechnet). Ohne `opacity` wären es 4,93:1.
+- **Hinweis:** Die Stelle gab es schon im Stand `1babffa`. Der vorige Lauf hatte sie fälschlich zu den Ausnahmen gezählt.
+
+#### BUG-28: Bestehende Chats werden mit vollem Namen oder Apostroph nicht gefunden (gefunden 2026-12-07, Bug-Batch)
+- **Severity:** Low (Workaround: nur einen Namensteil tippen)
+- **Status:** Deferred
+- **Class:** Zwei Suchwege mit verschiedenen Regeln. Der Client vergleicht den ganzen String mit `includes`, der Server sucht wortweise.
+- **Sweep:** `grep -rn "includes(begriff)" src/features --include='*.ts' --include='*.tsx' | grep -v '\.test\.'` → 4 Treffer, in PROJ-7 betroffen: `chat-liste.tsx:59`
+- **Schritte:**
+  1. Es gibt einen Chat mit „Lisa Müller“.
+  2. Suche nach „Müller Lisa“, „Lisa  Müller“ (doppeltes Leerzeichen) oder „D'Angelo“, obwohl „D’Angelo“ gespeichert ist.
+  3. Die Client-Liste findet nichts. Der Server findet Lisa, sortiert sie aber als „schon bekannt“ aus (`chat-liste.tsx:136-137`).
+  4. Ergebnis: „Niemand gefunden. Prüf die Schreibweise.“
+
+#### BUG-29: `design.md` beschreibt Melden weiter als nur im Einzelchat möglich (gefunden 2026-12-07, Bug-Batch)
+- **Severity:** Low (Doku)
+- **Status:** Deferred
+- **Class:** Ein Fix weitet den Umfang aus, die Design-Doku wird nicht nachgezogen
+- **Sweep:** `grep -n "nur Einzelchat),\|Teilnehmer eines Einzelchats" features/PROJ-7-chats-gruppenchats/design.md` → 2 Treffer (`:20`, `:158`)
 
 ## Zusammenfassung (Lauf 2026-11-17)
 - **Acceptance Criteria:** 37 aktive AC (AC-6 gestrichen) und 20 EC.
