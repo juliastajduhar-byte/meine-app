@@ -1,9 +1,9 @@
 # QA-Testergebnisse – PROJ-2 Benutzerkonto & Login
 
-**Getestet:** 2026-12-07 (Re-Verifikation; voriger Lauf 2026-11-17)
+**Getestet:** 2026-12-07, zweiter Lauf (BUG-1/BUG-2 nach `/refine`, Stand `58a228a`); erster Lauf des Tages `d529436`, davor 2026-11-17
 **App-URL:** http://localhost:3000 (`probe.kind: http`, laufender Dev-Server); Backend: Supabase-Testprojekt `xqaspevwojyqahjkuxty`
 **Tester:** QA Engineer (KI). Zwei unabhängige `qa-engineer`-Läufe (Akzeptanz; Sicherheit + Regression), zusammengeführt von der /qa-Session.
-**Scope:** `re-verification` – `git diff --stat dded431..HEAD` (Usertesting-Runde 2026-12-07), Details im ersten Abschnitt
+**Scope:** `re-verification` – zweiter Lauf `git diff --stat d529436..HEAD` (nur Doku), erster Lauf `git diff --stat dded431..HEAD`; Details in den ersten beiden Abschnitten
 
 > Legende: `[x]` in diesem Lauf geprüft (mit Beleg) · `[ ] BUG` als fehlerhaft belegt · `[!] NICHT VERIFIZIERT` in diesem Lauf nicht prüfbar (mit Grund)
 >
@@ -11,6 +11,74 @@
 > - Geprüft wurde ausgeloggt per HTTP gegen die App, direkt gegen die Supabase-Auth-API mit dem öffentlichen Schlüssel, im Code und mit den Unit-Tests.
 > - Der Browser-Durchlauf T22 (Registrieren → Mail → Bestätigen → Login → Passwort vergessen) bleibt **Aufgabe fürs Team**.
 > - Die Proben haben Zähler in `anmelde_zaehler` für `*@example.invalid` und Test-IPs aus 198.51.100.x / 203.0.113.x angelegt. Sie verfallen nach 15 bzw. 60 Minuten.
+
+## Re-Verifikation 2026-12-07, zweiter Lauf (BUG-1 und BUG-2 nach `/refine`)
+
+**Umfang:** `git diff --stat d529436..HEAD` (Stand `58a228a`). Geändert sind nur Dokumente:
+- `spec.md`: AC-8 gilt nur noch für den Weg über die App, AC-21 ist neu.
+- `design.md`: Abschnitt „direkter Supabase-Login als angenommenes Restrisiko“.
+- `tasks.md`: T6 abgehakt mit dem Ergebnis „2 Mails pro Stunde, nicht einstellbar“, T25 `[user]` neu und abgehakt.
+- `docs/go-live-uebergabe.md`.
+
+Am Code hat sich nichts geändert: `git diff --stat d529436..HEAD -- src supabase` ist leer. Die Suiten sind deshalb nicht erneut gelaufen, der letzte Lauf war 479/479 grün. Der Vertrag ist nur bei AC-8 und AC-21 geändert. Deshalb sind diese beiden, BUG-1, BUG-2, BUG-6 und die `[user]`-Aufgaben geprüft und nicht die volle Breite.
+
+**Verifikation:** ein unabhängiger `qa-engineer`-Lauf (Akzeptanz und Sicherheit), zusammengeführt von der /qa-Session. Die /qa-Session hat BUG-14 selbst im Code nachgeprüft (`src/lib/supabase/server.ts`). Es gab kein Testkonto, kein Passwort, kein gelöstes Captcha und keine Lastprobe.
+
+### Acceptance Criteria
+#### AC-21: Direkter Supabase-Weg
+- [x] Jeder Versuch auf dem direkten Weg verlangt ein Turnstile-Token. Geprüft wurde gegen das Testprojekt mit dem öffentlichen Schlüssel aus `.next/static`, ohne `captcha_token`, jeweils mit `400 captcha_failed` („no captcha_token found“) als Antwort:
+  - `POST /auth/v1/recover`
+  - `POST /auth/v1/otp`
+  - `POST /auth/v1/token?grant_type=password`, ohne Passwortfeld
+- [x] `GET /auth/v1/settings` liefert `mailer_autoconfirm:false`, `disable_signup:false` und nur E-Mail als Anbieter.
+- [!] NICHT VERIFIZIERT: die IP-Grenze von 10 Versuchen je 5 Minuten (T25). Das ist eine Einstellung im Dashboard, laut Team gesetzt. Nachzusehen unter Supabase (Dev) → Authentication → Rate Limits → „Rate limit for sign ups and sign ins“. Die Antworten enthalten keine `x-ratelimit`-Header.
+- [!] NICHT VERIFIZIERT: ob ein gelöstes Token nur einmal gilt. Dafür müsste ein Captcha gelöst werden.
+- [!] NICHT VERIFIZIERT: ob es den Password Verification Hook nur im Team-Tarif gibt. Das ist eine Tarifangabe des Anbieters.
+- [ ] BUG-14 (High): Die Grenze je IP gilt vermutlich nicht nur für den direkten Weg, sondern für alle Anmeldungen über die App zusammen. Siehe unten.
+
+#### AC-8: Sperre je Konto auf dem App-Weg
+- [x] Der Code ist unverändert:
+  - Grenzen in `konto.rules.ts:18-20`: 5 Fehlversuche je 15 Minuten, 5 Links je 15 Minuten, 20 je IP und Stunde.
+  - Sperrprüfung `konto.actions.ts:152`, Zählen nach falschem Passwort `:165`, Link-Zähler `:76`.
+  - `src/lib/rate-limit.ts` ist unverändert.
+- [x] `/anmelden`, `/registrieren` und `/passwort-vergessen` haben `method="post"` und das Turnstile-Widget (curl).
+- [x] Im Testprojekt gilt eine Mail-Grenze von 2 Mails je Stunde für das ganze Projekt (T6). Ab der dritten Link-Anfrage in der Stunde antwortet Supabase mit `over_email_send_rate_limit`, die App zeigt „in einer Stunde“ (`konto.rules.ts:93`). Die eigene Sperre der App greift trotzdem, weil sie vor dem Senden zählt (`konto.actions.ts:76`).
+- [!] NICHT VERIFIZIERT: AC-8 zur Laufzeit, weil es kein Testkonto gibt.
+- [!] NICHT VERIFIZIERT: AC-1, AC-18 und AC-21 in Produktion. Das ist go-live und wird in `/deploy` mit T23, T24 und dem Live-Teil von T25 gemacht und geprüft.
+
+### `[user]`-Aufgaben
+- [x] `grep -n "^- \[ \] T[0-9]* \[user\]" features/PROJ-2-benutzerkonto-login/tasks.md` ergibt 0 Treffer. Offen sind nur T23 und T24, beide `[user go-live]` und damit kein Bug.
+- [x] Zur Laufzeit belegt sind T7 und T8 (Captcha, siehe AC-21) und teilweise T9 (`mailer_autoconfirm:false`).
+- [!] NICHT VERIFIZIERT: T6, T9 (Passwortlänge) und T25 lassen sich nur im Dashboard ablesen. Die Werte stammen vom Team.
+
+### Bugs neu bewertet
+- **BUG-1: Closed.** Das Team nimmt das Restrisiko an und hat den Vertrag per `/refine` geändert (AC-8 eingegrenzt, AC-21, Decision vom 2026-12-07). Belegt sind das Captcha bei jedem direkten Versuch und die unveränderte Sperre auf dem App-Weg.
+  - Das ist eine **bewusste Abweichung** von `.claude/rules/security.md`, die eine Sperre je Konto und je IP verlangt. Auf dem direkten Weg schützen nur das Captcha und die Plattformgrenze je IP. Gegen verteiltes Raten mit gelösten Captchas hilft das nicht.
+  - Sweep: 4 Treffer, unverändert (`konto.actions.ts:100,155,204,211`). Das ist der angenommene Rest.
+- **BUG-2: Closed.** T6 ist abgehakt und das Ergebnis vermerkt. Mit dem eingebauten Mailversand lässt sich der Wert nicht einstellen. Sweep: 0 offene `[user]`-Aufgaben. Mit dem eigenen Mailversand (go-live) muss die Grenze auf mindestens 5 Mails je 15 Minuten gesetzt werden. Das steht bisher nur in der Notiz bei T6 und in `docs/go-live-uebergabe.md`, siehe BUG-15.
+- **BUG-6: weiter Deferred, Medium.** Im Testprojekt ist BUG-6 durch T6 leichter auszunutzen. Ist das Kontingent von 2 Mails je Stunde verbraucht, verrät eine einzige Anfrage je Adresse (mit Captcha) für den Rest der Stunde, ob ein Konto existiert:
+  - Bei „Passwort vergessen“ und „erneut senden“ bekommt eine bekannte Adresse die Mail-Grenze, eine unbekannte die Erfolgsmeldung.
+  - Beim Registrieren ist es umgekehrt (`konto.actions.ts:108-113`).
+  - Sweep `grep -n over_email_send_rate_limit src/features/konto/konto.rules.ts` ergibt 2 Treffer, unverändert. Das ist aus dem Code abgeleitet, nicht provoziert.
+- **BUG-14 (neu, High, Open)** und **BUG-15 (neu, Low, Deferred):** siehe unten.
+
+### Zusammenfassung (2026-12-07, zweiter Lauf)
+- **Acceptance Criteria:**
+  - AC-21: Captcha bestanden. Die IP-Grenze ist NICHT VERIFIZIERT und betrifft laut BUG-14 auch den App-Weg.
+  - AC-8 (App-Weg): im Code bestanden.
+- **Bugs:** 15 insgesamt.
+  - Closed: BUG-1, BUG-2.
+  - Neu: BUG-14 (High), BUG-15 (Low).
+  - Offen: 0 Critical, 1 High, 7 Medium, 5 Low.
+  - Open: 1 (BUG-14), Deferred: 12.
+- **Sicherheit:** Captcha auf dem direkten Weg belegt. BUG-1 ist als angenommenes Restrisiko geschlossen.
+- **Production Ready:** **NEIN.** BUG-14 (High) ist offen. Er ist aus dem Code abgeleitet, eine Bestätigung über die Auth-Logs steht im Bug. Bestätigen die Logs etwas anderes, also die IPs der einzelnen Nutzer, wird BUG-14 geschlossen und PROJ-2 ist bereit.
+- **Empfehlung:**
+  1. In den Supabase-Auth-Logs nachsehen, welche IP eine Anmeldung über die App hat.
+  2. Ist es die Server-IP: die Grenze aus T25 wieder anheben, oder die Nutzer-IP an Supabase weitergeben (`/refine PROJ-2` bzw. `/build PROJ-2`).
+  3. Danach `/qa PROJ-2`.
+
+---
 
 ## Re-Verifikation 2026-12-07 (Usertesting-Runde)
 
@@ -281,7 +349,7 @@ Keine neuen. Die neue Logik ist schon abgedeckt: Die Weiterleitungsregeln für `
 
 #### BUG-1: Sperre je Konto gilt nicht auf dem direkten Supabase-Login
 - **Severity:** High
-- **Status:** Open
+- **Status:** Closed (2026-12-07, re-verifiziert: vom Team angenommenes Restrisiko, Vertrag per `/refine` geändert (AC-8 eingegrenzt, AC-21); Captcha auf dem direkten Weg belegt)
 - **Class:** Eigener Missbrauchsschutz nur im App-Pfad, während der Auth-Endpunkt des Anbieters mit dem öffentlichen Schlüssel erreichbar bleibt.
 - **Sweep:** `grep -rnE "auth\.(signInWithPassword|signUp|resetPasswordForEmail|resend)\(" src | grep -v test` → 4 Treffer (`konto.actions.ts:100,155,204,211`). Alle Abläufe sind auch direkt beim Anbieter aufrufbar. `anmelde_zaehler` wird nur in `konto.actions.ts:150-165` angefasst.
 - **Schritte:**
@@ -293,7 +361,7 @@ Keine neuen. Die neue Logik ist schon abgedeckt: Die Weiterleitungsregeln für `
 
 #### BUG-2: `[user]`-Aufgabe T6 (Mailgrenzen in Supabase) ist offen
 - **Severity:** High (Regel: offene `[user]`-Aufgabe auf einem Credential-Pfad)
-- **Status:** Open
+- **Status:** Closed (2026-12-07, re-verifiziert: T6 abgehakt, Ergebnis vermerkt (2 Mails je Stunde, mit eingebautem Versand nicht einstellbar); Rest go-live, siehe BUG-15)
 - **Class:** Offene Dashboard-Einstellung auf dem Anmelde- und Passwort-Pfad
 - **Sweep:** `grep -n "^- \[ \] T[0-9]* \[user\] " features/PROJ-2-benutzerkonto-login/tasks.md` → 1 Treffer (T6)
 - **Schritte:**
@@ -405,6 +473,32 @@ Keine neuen. Die neue Logik ist schon abgedeckt: Die Weiterleitungsregeln für `
 - **Class:** Spec und Design widersprechen sich im Zeitpunkt der Meldung
 - **Sweep:** none
 - **Schritte:** `/auth/passwort-neu?token_hash=abc` öffnen. Das Formular erscheint normal, „abgelaufen“ erst nach dem Absenden. Die Spec sagt „wenn er geöffnet wird“. Klären per `/refine PROJ-2`.
+
+#### BUG-14: IP-Grenze aus T25 trifft alle Anmeldungen über die App gemeinsam (gefunden 2026-12-07, zweiter Lauf)
+- **Severity:** High (abgeleitet, nicht provoziert): Korrekte Anmeldungen und Registrierungen werden abgelehnt (AC-1, AC-3). Wer 10 Versuche mit gelösten Captchas schickt, sperrt für 5 Minuten alle Nutzer aus.
+- **Status:** Open
+- **Class:** Plattform-Ratenlimit je IP auf serverseitig weitergeleitete Aufrufe gesetzt, die alle von einer gemeinsamen Server-IP kommen
+- **Sweep:** `grep -rnE "auth\.(signInWithPassword|signUp|resetPasswordForEmail|resend)\(" src | grep -v test` → 4 Treffer. Von „sign ups and sign ins“ betroffen sind `konto.actions.ts:100` und `:155`. `grep -rniE "forwarded|x-real-ip" src/lib/supabase/*.ts` → 0 Treffer: `src/lib/supabase/server.ts` gibt die IP der Nutzer nicht weiter.
+- **Schritte:**
+  1. Alle Konto-Aufrufe laufen als Server Action (`konto.actions.ts:1`). Supabase sieht dabei die IP des Next-Servers, nicht die der Nutzer.
+  2. Mit „Rate limit for sign ups and sign ins“ = 10 je 5 Minuten (T25) hat die ganze App zusammen höchstens 10 Anmeldungen und Registrierungen je 5 Minuten.
+  3. Erwartet: Nur Raten von einer IP wird gebremst. So steht es in `design.md`: „10 lässt genug Luft für viele Studis hinter einer Hochschul-IP“.
+  4. Tatsächlich laut Code: Der 11. Versuch bekommt `over_request_rate_limit`. Die App zeigt „Zu viele Versuche. Versuch es in 15 Minuten erneut“ (`konto.rules.ts:75-77`), auch bei richtigem Passwort.
+- **Bestätigen ohne Fluten:** Supabase → Logs → Auth → die Remote-IP einer Anmeldung über die App ablesen. Ist es die IP des Servers bzw. des Entwicklungsrechners, gilt der Befund.
+- **Lösungswege (Entscheidung des Teams):**
+  - die Grenze aus T25 wieder anheben,
+  - oder die Nutzer-IP an Supabase weitergeben, falls der Anbieter das für Server-Aufrufe unterstützt.
+
+#### BUG-15: Live-Schritte stecken in abgehakten `[user]`-Aufgaben (gefunden 2026-12-07, zweiter Lauf)
+- **Severity:** Low
+- **Status:** Deferred
+- **Class:** Produktionsschritt nicht als `[user go-live]`-Aufgabe geführt
+- **Sweep:** `grep -nE "^- \[x\] T[0-9]+ \[user\].*(Livegang|go-live|Live-Projekt)" features/PROJ-2-benutzerkonto-login/tasks.md` → 2 Treffer (T6 `:18`, T25 `:65`)
+- **Schritte:**
+  1. In T6 steckt: nach dem eigenen Mailversand mindestens 5 Mails je 15 Minuten einstellen.
+  2. In T25 steckt: dieselbe Grenze im Live-Projekt setzen.
+  3. Beide Schritte stehen nur als Notiz in einer abgehakten Aufgabe. T23 und T24 nennen sie nicht. `/deploy` liest `docs/go-live-uebergabe.md` nicht (grep 0 Treffer) und könnte sie übersehen.
+  4. Lösung: als eigene `[user go-live]`-Aufgaben führen.
 
 ## Weitere Hinweise (kein Bug)
 - `design.md` nennt noch `/konto`, `/konto/export` und den Datendownload (AC-14 gestrichen). Der Kommentar in `konto.actions.ts:103` zum Profil-Trigger ist veraltet.
