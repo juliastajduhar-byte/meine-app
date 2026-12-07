@@ -1,9 +1,9 @@
 # QA-Testergebnisse – PROJ-2 Benutzerkonto & Login
 
-**Getestet:** 2026-12-07, zweiter Lauf (BUG-1/BUG-2 nach `/refine`, Stand `58a228a`); erster Lauf des Tages `d529436`, davor 2026-11-17
+**Getestet:** 2026-12-07 (Re-Verifikation; voriger Lauf 2026-12-07 (frühere Läufe desselben Tages))
 **App-URL:** http://localhost:3000 (`probe.kind: http`, laufender Dev-Server); Backend: Supabase-Testprojekt `xqaspevwojyqahjkuxty`
 **Tester:** QA Engineer (KI). Zwei unabhängige `qa-engineer`-Läufe (Akzeptanz; Sicherheit + Regression), zusammengeführt von der /qa-Session.
-**Scope:** `re-verification` – zweiter Lauf `git diff --stat d529436..HEAD` (nur Doku), erster Lauf `git diff --stat dded431..HEAD`; Details in den ersten beiden Abschnitten
+**Scope:** `re-verification` – `git diff --stat dded431..HEAD` (Usertesting-Runde 2026-12-07), Details im ersten Abschnitt
 
 > Legende: `[x]` in diesem Lauf geprüft (mit Beleg) · `[ ] BUG` als fehlerhaft belegt · `[!] NICHT VERIFIZIERT` in diesem Lauf nicht prüfbar (mit Grund)
 >
@@ -11,6 +11,109 @@
 > - Geprüft wurde ausgeloggt per HTTP gegen die App, direkt gegen die Supabase-Auth-API mit dem öffentlichen Schlüssel, im Code und mit den Unit-Tests.
 > - Der Browser-Durchlauf T22 (Registrieren → Mail → Bestätigen → Login → Passwort vergessen) bleibt **Aufgabe fürs Team**.
 > - Die Proben haben Zähler in `anmelde_zaehler` für `*@example.invalid` und Test-IPs aus 198.51.100.x / 203.0.113.x angelegt. Sie verfallen nach 15 bzw. 60 Minuten.
+
+## Re-Verifikation 2026-12-07, dritter Lauf: Bug-Batch vor dem Start (Stand `ba548b2`)
+
+**Umfang:** `git diff 1babffa..HEAD`. Für PROJ-2 geändert:
+- `src/features/konto/{konto.actions,konto.rules,konto.data}.ts`
+- 8 Formular- und Seitenkomponenten, jetzt mit dem Wrapper `abgesichert`
+- neu: `src/lib/server-aktion.ts` und `src/hooks/use-hydriert.ts`
+- `spec.md` (AC-21 auf 150), `design.md`, `tasks.md` (T25, neu T26 und T27) und `docs/go-live-uebergabe.md`
+
+Keine Migrationen. Geprüft habe ich die behobenen BUG-3, BUG-6, BUG-8, BUG-9, BUG-14 und BUG-15 samt ihrer Klassen, außerdem die zugehörigen AC und EC.
+
+**Verifikation:** ein unabhängiger `qa-engineer`-Lauf (Akzeptanz, Sicherheit, Regression). Die /qa-Session hat die Ergebnisse zusammengeführt und BUG-16 im Code nachgeprüft.
+- Gegenproben im Scratchpad: Die aktuellen Konto-Tests gegen den Code von `1babffa` ergeben 5 rote Tests: BUG-3, zweimal BUG-6, zweimal BUG-8. Dazu ist der BUG-9-Test in `anmelde-formular.test.tsx` rot.
+- Auf HEAD sind 47/47 grün.
+- Spuren der Proben: Zähler in `anmelde_zaehler` für 198.51.100.150–153 und .160 sowie für `qa-*@example.invalid`. Sie verfallen nach 15 bzw. 60 Minuten.
+
+**Testsuite:** einmal vorab mit `npm test`, 86 Dateien, 525/525 grün. `npm run build`: EXIT 0.
+
+**Browser:** vom Team im Browser bestätigt (2026-12-07, nach den Fixes).
+
+### Behobene Bugs
+- **BUG-3: im Code behoben, Abschluss erst bei go-live. Bleibt Deferred.**
+  - `clientIp()` zählt jetzt den letzten `X-Forwarded-For`-Eintrag (`konto.actions.ts:71`).
+  - Laufzeitprobe mit `passwortVergessen`:
+    - `XFF: 198.51.100.151` 20-mal, dann ist die 21. Anfrage gesperrt.
+    - `XFF: …151, …152` geht durch, `XFF: …152, …151` ist gesperrt. Gezählt wird also nachweislich der letzte Eintrag.
+  - **Ohne vorgeschalteten Proxy bleibt die Umgehung:** Next ergänzt XFF nur, wenn der Header fehlt (`node_modules/next/dist/server/base-server.js:604`). Ein selbst gesetzter Wert ist dann der letzte. Aus demselben Grund greift der Fallback auf `x-real-ip` praktisch nie.
+  - Hinter Hostinger hängt alles am Proxy:
+    - Er hängt die echte IP an oder überschreibt den Header: Die Grenze passt.
+    - Er reicht den Header nur durch: Die Umgehung bleibt.
+    - Zwei Hops oder nur `X-Real-IP`: Alle Nutzer teilen sich 20 Anfragen je Stunde, das wäre eine Aussperrung für die ganze App.
+  - [!] NICHT VERIFIZIERT, go-live. Der Prüfschritt ist bisher keine `[user go-live]`-Aufgabe, siehe BUG-21.
+- **BUG-6: Closed.**
+  - Für `over_email_send_rate_limit` gibt `linkFehler` jetzt `null` zurück (`konto.rules.ts:86-101`). Registrieren, Passwort vergessen und „erneut senden“ antworten einheitlich.
+  - `grep -rn mailGrenze src` ergibt 0.
+  - Sweep: 2 Treffer, nämlich das Login-Mapping (`:75`, die genannte Ausnahme) und ein Kommentar.
+  - Folgeeffekt: BUG-18.
+- **BUG-8: Closed.** Sweep `.list(`: 3 Treffer, alle mit `limit`/`offset` in einer Schleife. Es wird erst vollständig gelistet, dann gelöscht (`konto.data.ts:25-37`). Der Test mit 250 Dateien je Bucket ist auf dem alten Code rot und auf HEAD grün.
+- **BUG-9: Closed für die Klasse aus dem Bug.**
+  - `error.tsx` und `global-error.tsx` sind vorhanden. Alle 12 `useActionState`-Aufrufe laufen über `abgesichert`, ebenso alle 8 Aufrufstellen im Konto.
+  - `NEXT_REDIRECT` wird weitergereicht, die Login-Weiterleitung (AC-6) bleibt erhalten. `server-aktion.test.ts` ist grün.
+  - 7 direkte Action-Aufrufe in PROJ-4, PROJ-7 und PROJ-9 laufen ohne Transition. Sie führen zu keinem Absturz, scheitern aber still. Erfasst ist das bei den Features (PROJ-7 BUG-9 und BUG-25).
+  - EC-6 ist weiter nicht erfüllt, siehe BUG-17.
+- **BUG-14: Closed.**
+  - 150 je 5 Minuten stehen einheitlich in `spec.md:48`, `design.md:229,307`, `tasks.md:65,67` und `docs/go-live-uebergabe.md:45`. Der alte Wert 10 kommt nirgends mehr vor.
+  - 150 je 5 Minuten heißt rund 30 Logins und Registrierungen pro Minute für die ganze App. Das reicht für den Normalbetrieb.
+  - [!] NICHT VERIFIZIERT:
+    - der Wert im Dashboard (T25)
+    - ob Supabase Anfragen mit abgelehntem Captcha auf diese Grenze anrechnet. Falls ja, ließe sich die Anmeldung für alle ohne ein gelöstes Captcha sperren, wenn die Anfragen von genug IPs kommen. Prüfweg: Supabase → Logs → Auth.
+  - Dieselbe Klasse trifft die Token-Verifikation, siehe BUG-16.
+- **BUG-15: Closed.**
+  - T26 und T27 sind eigene `[user go-live]`-Aufgaben. Offene `[user]`-Aufgaben: 0.
+  - Der verbleibende Treffer bei T6 ist nur noch eine historische Notiz.
+  - Eine neue Stelle derselben Klasse ist BUG-21.
+
+### Acceptance Criteria / Edge Cases
+- [x] **AC-8 (App-Weg):** Die Reihenfolge Grenze → `istGesperrt` → Supabase → `zaehle` ist unverändert (`konto.actions.ts:157-172`).
+- [x] **AC-9:** Zur Laufzeit wird die 21. Anfrage von einer festen IP gesperrt. Wie weit sich das umgehen lässt, steht bei BUG-3.
+- [x] **AC-10:** Registrieren, Passwort vergessen und „erneut senden“ antworten einheitlich, auch wenn die Mail-Grenze erreicht ist (Code und Tests).
+- [x] **AC-11:** Das Captcha-Widget steht im SSR, Absenden ist im SSR gesperrt. Ein falsches Token ergibt „Bot-Schutz hat nicht geklappt“.
+- [x] **AC-12:** Die Formulare auf `/anmelden`, `/registrieren`, `/passwort-vergessen` und `/auth/passwort-neu` haben `method="post"`. `/auth/bestaetigen` rendert `action="javascript:throw …"`. Das ist kein GET und kein Leck, siehe aber BUG-20. Ein fremder `Origin` wird mit 500 abgewiesen.
+- [x] **AC-13:** Löschen arbeitet seitenweise. Ohne Sitzung führt der Action-POST mit 307 zu `/anmelden`.
+- [x] **AC-21:** Die Doku ist einheitlich (150). Der Dashboard-Wert ist NICHT VERIFIZIERT.
+- [x] **EC-3 (teilweise):** Bei einem Netzfehler bleiben die Eingaben in den Formularen erhalten. Der Test ist auf dem alten Code rot.
+  - [ ] BUG-19: Auf `/auth/bestaetigen` geht die E-Mail verloren.
+  - [ ] BUG-18: Ist die Mail-Quote aufgebraucht, kommt eine stille Erfolgsmeldung.
+- [ ] **EC-6:** Bei abgelaufener Sitzung zeigt eine Server Action „Keine Verbindung“, statt zum Login zu leiten (BUG-17).
+
+### Sicherheit
+- [x] Konto-Enumeration über die Mail-Grenze ist geschlossen (BUG-6).
+- [x] Keine Zugangsdaten in der URL. CSRF mit fremdem Origin ergibt 500.
+- [x] Die neuen Logzeilen (`konto.actions.ts:114,199`) enthalten nur Code und Status, keine E-Mail-Adresse.
+- [x] Keine Secrets im Bundle: nur Prüfcode und `sb_publishable_`, keine JWTs.
+- [x] Auth-Bypass: Geschützte Routen und Action-POSTs liefern ohne Sitzung 307.
+- [ ] BUG-16 (High): Die Grenze für Token-Verifikationen gilt je Server-IP.
+- [!] NICHT VERIFIZIERT:
+  - BUG-3 hinter dem Host (go-live)
+  - ob abgelehnte Captchas das IP-Kontingent von Supabase verbrauchen
+  - Rate Limiting auf Löschen, Bestätigen und neues Passwort (nicht implementiert)
+
+### Regression
+- [x] Suite 525/525 grün. Die geänderten Testdefinitionen habe ich geprüft: Keine wurde ohne Grund abgeschwächt. Ein `beforeEach` wurde korrigiert, eine Erwartung an die neue Signatur und eine an das neue `null` angepasst.
+- [x] 10 öffentliche Seiten antworten mit 200, eine unbekannte Seite mit der deutschen 404. Kein Feature steht auf „Deployed“.
+
+### Nicht verifiziert
+- BUG-3 hinter Hostinger: go-live, siehe BUG-21.
+- Dashboard-Werte (T25, Token-Verifikationen) und ob abgelehnte Captchas mitzählen.
+- Eingeloggte Abläufe und der Eingang von Mails: kein Testkonto, kein Captcha.
+- Ob Supabase das Konto anlegt, wenn die Mail-Grenze erreicht ist (BUG-18).
+
+### Zusammenfassung (2026-12-07, dritter Lauf)
+- **Bugs:**
+  - Closed: BUG-6, BUG-8, BUG-9, BUG-14, BUG-15.
+  - BUG-3 ist im Code behoben, der Nachweis hinter dem Host fehlt (go-live).
+  - Neu: BUG-16 (High), BUG-17 und BUG-18 (Medium), BUG-19 bis BUG-22 (Low).
+  - Offen: 0 Critical, 1 High, 6 Medium, 8 Low.
+  - Open: 1 (BUG-16), Deferred: 14.
+- **Production Ready:** **NEIN.** BUG-16 ist High: Ab der 31. Bestätigung bzw. Passwort-Neusetzung in 5 Minuten würde die App für alle melden, der Link sei abgelaufen. Der Befund ist aus dem Code abgeleitet. Bestätigen lässt er sich im Dashboard über die Grenze „token verifications“ und die Remote-IP in den Auth-Logs.
+- **Empfehlung:** BUG-16 wie BUG-14 lösen, also die Grenze „Rate limit for token verifications“ für das Dev-Projekt anheben und für Live eine `[user go-live]`-Aufgabe anlegen. Danach `/qa PROJ-2`. BUG-17 betrifft alle Features und lohnt sich vor dem Start.
+
+---
+
+> **Ab hier: Ergebnisse des Laufs vom 2026-12-07 (frühere Läufe desselben Tages).** Unverändert seit 2026-12-07 (frühere Läufe desselben Tages), in diesem Lauf nicht erneut ausgeführt, außer wo der Abschnitt oben einen Punkt neu bewertet. Ein `[x]` unten ist ein Beleg aus jenem Lauf.
 
 ## Re-Verifikation 2026-12-07, zweiter Lauf (BUG-1 und BUG-2 nach `/refine`)
 
@@ -371,7 +474,7 @@ Keine neuen. Die neue Logik ist schon abgedeckt: Die Weiterleitungsregeln für `
 
 #### BUG-3: IP-Grenze per `X-Forwarded-For` umgehbar
 - **Severity:** Medium. Wird zu High, falls der gewählte Host den Header nicht überschreibt; Vercel überschreibt ihn, Hostinger ist ungeprüft.
-- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet)
+- **Status:** Deferred (2026-12-07, re-verifiziert: im Code behoben, letzter XFF-Eintrag wird gezählt; Abschluss hängt am Proxy des Hosts → go-live, siehe BUG-21)
 - **Class:** Client-IP aus einem Header gelesen, den der Client selbst setzen kann
 - **Sweep:** `grep -rn "x-forwarded-for" src | grep -v test` → 1 Treffer (`konto.actions.ts:65`)
 - **Schritte:**
@@ -403,7 +506,7 @@ Keine neuen. Die neue Logik ist schon abgedeckt: Die Weiterleitungsregeln für `
 
 #### BUG-6: Konto-Enumeration über Supabases Mail-Grenze
 - **Severity:** Medium (Regel: Meldung verrät, ob ein Konto existiert)
-- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet)
+- **Status:** Closed (2026-12-07, re-verifiziert: `linkFehler` gibt bei Mail-Grenze `null`, Test rot→grün)
 - **Class:** Konto-abhängiger Fehlercode des Auth-Anbieters wird an der Oberfläche unterschieden
 - **Sweep:** `grep -n over_email_send_rate_limit src/features/konto/konto.rules.ts` → 2 Treffer. Betroffen ist Zeile 93 (`linkFehler`); Zeile 76 ist der Login und unkritisch.
 - **Schritte (Team, mit Captcha):**
@@ -424,7 +527,7 @@ Keine neuen. Die neue Logik ist schon abgedeckt: Die Weiterleitungsregeln für `
 
 #### BUG-8: Kontolöschung lässt ab der 101. Datei Bilder liegen
 - **Severity:** Medium (personenbezogene Bilder bleiben nach der Löschung, DSGVO)
-- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet)
+- **Status:** Closed (2026-12-07, re-verifiziert: Storage seitenweise gelistet, Sweep 3/3 mit limit/offset, Test rot→grün)
 - **Class:** Storage-`list` ohne Paginierung
 - **Sweep:** `grep -rn "\.list(" src | grep -v test` → 3 Treffer (`konto.data.ts:22`, `profil.actions.ts:51`, `wissen.actions.ts:39`)
 - **Schritte:**
@@ -434,7 +537,7 @@ Keine neuen. Die neue Logik ist schon abgedeckt: Die Weiterleitungsregeln für `
 
 #### BUG-9: Keine Fehlergrenze. Server-Action-Fehler (offline, abgelaufene Sitzung) lassen die Seite abstürzen
 - **Severity:** Medium
-- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet)
+- **Status:** Closed (2026-12-07, re-verifiziert: `error.tsx`/`global-error.tsx`, alle 12 `useActionState` über `abgesichert`, Test rot→grün; Restklasse siehe BUG-17)
 - **Class:** Unbehandelte Ablehnung von Server Actions und fehlende Fehlergrenze. Gleiche Klasse wie PROJ-3 BUG-1/BUG-3.
 - **Sweep:** `find src/app -name error.tsx -o -name global-error.tsx` → 0; `grep -rl useActionState src | grep -v .test.` → 12 Dateien
 - **Schritte:**
@@ -476,7 +579,7 @@ Keine neuen. Die neue Logik ist schon abgedeckt: Die Weiterleitungsregeln für `
 
 #### BUG-14: IP-Grenze aus T25 trifft alle Anmeldungen über die App gemeinsam (gefunden 2026-12-07, zweiter Lauf)
 - **Severity:** High (abgeleitet, nicht provoziert): Korrekte Anmeldungen und Registrierungen werden abgelehnt (AC-1, AC-3). Wer 10 Versuche mit gelösten Captchas schickt, sperrt für 5 Minuten alle Nutzer aus.
-- **Status:** Open
+- **Status:** Closed (2026-12-07, re-verifiziert: Grenze auf 150 je 5 Min, Doku einheitlich; gleiche Klasse bei Token-Verifikationen als BUG-16)
 - **Class:** Plattform-Ratenlimit je IP auf serverseitig weitergeleitete Aufrufe gesetzt, die alle von einer gemeinsamen Server-IP kommen
 - **Sweep:** `grep -rnE "auth\.(signInWithPassword|signUp|resetPasswordForEmail|resend)\(" src | grep -v test` → 4 Treffer. Von „sign ups and sign ins“ betroffen sind `konto.actions.ts:100` und `:155`. `grep -rniE "forwarded|x-real-ip" src/lib/supabase/*.ts` → 0 Treffer: `src/lib/supabase/server.ts` gibt die IP der Nutzer nicht weiter.
 - **Schritte:**
@@ -491,7 +594,7 @@ Keine neuen. Die neue Logik ist schon abgedeckt: Die Weiterleitungsregeln für `
 
 #### BUG-15: Live-Schritte stecken in abgehakten `[user]`-Aufgaben (gefunden 2026-12-07, zweiter Lauf)
 - **Severity:** Low
-- **Status:** Deferred
+- **Status:** Closed (2026-12-07, re-verifiziert: T26/T27 als `[user go-live]`; neue Instanz BUG-21)
 - **Class:** Produktionsschritt nicht als `[user go-live]`-Aufgabe geführt
 - **Sweep:** `grep -nE "^- \[x\] T[0-9]+ \[user\].*(Livegang|go-live|Live-Projekt)" features/PROJ-2-benutzerkonto-login/tasks.md` → 2 Treffer (T6 `:18`, T25 `:65`)
 - **Schritte:**
@@ -499,6 +602,80 @@ Keine neuen. Die neue Logik ist schon abgedeckt: Die Weiterleitungsregeln für `
   2. In T25 steckt: dieselbe Grenze im Live-Projekt setzen.
   3. Beide Schritte stehen nur als Notiz in einer abgehakten Aufgabe. T23 und T24 nennen sie nicht. `/deploy` liest `docs/go-live-uebergabe.md` nicht (grep 0 Treffer) und könnte sie übersehen.
   4. Lösung: als eigene `[user go-live]`-Aufgaben führen.
+
+#### BUG-16: Supabase-Grenze für Token-Verifikationen trifft alle Bestätigungen und Passwort-Resets gemeinsam (gefunden 2026-12-07, dritter Lauf)
+- **Severity:** High (abgeleitet, nicht provoziert; gleiche Begründung wie BUG-14: korrekte Vorgänge werden abgelehnt)
+- **Status:** Open
+- **Class:** Plattform-Ratenlimit je IP auf serverseitig weitergeleitete Aufrufe, die alle von der Server-IP kommen (Klasse von BUG-14; der Fix von BUG-14 hat sie nicht gesweept)
+- **Sweep:** `grep -rnE "auth\.(verifyOtp|getClaims|refreshSession)\(" src | grep -v test` → 4 Treffer:
+  - `konto.actions.ts:235` und `:259`: `/verify`. Standard bei Supabase sind 30 je 5 Minuten und IP.
+  - `session.ts:24` und `nutzer.ts:10`: Token-Refresh. Standard 150 je 5 Minuten, geringeres Risiko.
+- **Schritte:**
+  1. `design.md:228` sagt „Standardwerte lassen“. `verifyOtp` läuft als Server Action (`konto.actions.ts:1`) und damit von der Server-IP. `src/lib/supabase/server.ts` gibt keine Nutzer-IP weiter.
+  2. Mehr als 30 Personen bestätigen innerhalb von 5 Minuten ihren Link oder setzen ihr Passwort neu, z. B. nach dem Start-Mailing.
+  3. Der 31. Aufruf bekommt eine 429. `konto.actions.ts:236` bzw. `:260` zeigt dann „Dieser Link ist abgelaufen oder wurde schon benutzt.“
+  4. Die Person fordert einen neuen Link an und verbraucht damit die Mail-Quote.
+- **Bestätigen:** Supabase → Authentication → Rate Limits → „Rate limit for token verifications“ ablesen und in den Auth-Logs die Remote-IP eines `/verify` prüfen.
+
+#### BUG-17: Der Action-Wrapper meldet „Keine Verbindung – deine Eingaben sind noch da“ auch bei abgelaufener Sitzung, ohne Eingaben und bei Serverfehlern (gefunden 2026-12-07, dritter Lauf, in den Läufen zu PROJ-2, 6, 7 und 9)
+- **Severity:** Medium (EC-6, Heuristik 9: Die Ursache ist falsch benannt. Bei abgelaufener Sitzung scheitert jeder weitere Versuch, bis man sich in einem anderen Tab neu anmeldet.)
+- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet)
+- **Class:** Ein Fehlertext für jeden Action-Aufruf, unabhängig von der Ursache. Dazu antwortet der Proxy auf Action-POSTs ohne Sitzung mit einer rohen 307, die der Action-Client nicht lesen kann.
+- **Sweep:**
+  - `grep -rnE "abgesichert\(|sicherAufrufen\(|weiterwerfen\(" src --include='*.ts' --include='*.tsx' | grep -v '\.test\.' | grep -v src/lib/server-aktion.ts` → 27 Aufrufstellen mit derselben Meldung (`server-aktion.ts:7`)
+  - `grep -n "NextResponse.redirect" src/proxy.ts` → 1 Treffer (`:11`, gilt für alle Methoden)
+- **Schritte:**
+  1. `curl -i -L -X POST http://localhost:3000/profil/bearbeiten -H "Next-Action: <ID>" -H "Origin: http://localhost:3000"` ohne Cookie ergibt 307 zu `/anmelden`, danach 200 `application/json` `{}`.
+  2. Der Client wirft „An unexpected response was received from the server.“ (`server-action-reducer.js:137-141`). Daraus macht `abgesichert` die Meldung „Keine Verbindung – deine Eingaben sind noch da …“.
+  3. Erwartet laut EC-6: Weiterleitung zum Login, oder eine Meldung, dass man sich neu anmelden muss.
+- **Weitere Fälle derselben Meldung:**
+  - Aktionen ohne Eingaben: `mitglied-dialog.tsx:23`, `chat-hinweis.tsx:26,30`, die Löschdialoge, `gruppen-karte.tsx:31`, `beitrag-ansicht.tsx:40` u. a.
+  - Echte Serverausnahmen werden ebenfalls als „Keine Verbindung“ gemeldet.
+
+#### BUG-18: Ist die Mail-Quote aufgebraucht, erscheint eine Erfolgsmeldung, obwohl keine Mail kommt (gefunden 2026-12-07, dritter Lauf)
+- **Severity:** Medium (Spec-Konflikt AC-10 gegen EC-3, per `/refine PROJ-2` zu klären)
+- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet)
+- **Class:** Der Sammelfall „alles andere ist Erfolg“ verschluckt echte Fehler (Klasse von BUG-12, durch den BUG-6-Fix erweitert)
+- **Sweep:** `sed -n 86,101p src/features/konto/konto.rules.ts` → 1 Funktion (`linkFehler`)
+- **Schritte:**
+  1. Im Testprojekt gelten 2 Mails je Stunde für das ganze Projekt (T6).
+  2. Ab der 3. Registrierung in der Stunde zeigt die App „Schau in dein Postfach …“, eine Mail kommt aber nicht.
+  3. EC-3 verlangt eine verständliche Fehlermeldung, wenn der Mailversand scheitert.
+- **Hinweis:** Die Supabase-Grenze „sending emails“ gilt je Stunde für das ganze Projekt. Der Wert aus T26 („mindestens 5 je 15 Minuten“, also 20 je Stunde) wäre für einen Start-Ansturm zu knapp.
+
+#### BUG-19: „Neuen Link senden“ verliert bei einem Netzfehler die getippte E-Mail (gefunden 2026-12-07, dritter Lauf)
+- **Severity:** Low
+- **Status:** Deferred
+- **Class:** Ein Formular mit `action={…}` wird von React nach der Action zurückgesetzt. Der Fehlerzustand des Wrappers kennt die neue Eingabe nicht (`server-aktion.ts:51-53` gibt nur `vorher` zurück).
+- **Sweep:** `grep -rln "<form action={" src | xargs grep -ln defaultValue` → 1 Treffer (`bestaetigung-erneut-senden.tsx:19,30`)
+- **Schritte:** Auf `/auth/bestaetigen` eine E-Mail tippen und bei Netzfehler absenden. Es erscheint „Keine Verbindung“, das Feld ist danach leer (Wegwerf-Probe). Bei einem Fehler vom Server bleibt die E-Mail stehen.
+
+#### BUG-20: Absenden vor der Hydration tut auf `/auth/bestaetigen` nichts (gefunden 2026-12-07, dritter Lauf)
+- **Severity:** Low
+- **Status:** Deferred
+- **Class:** Ein Client-Wrapper um die Server Action nimmt die Progressive Enhancement weg
+- **Sweep:** `grep -rnE "<form action=\{(aktion|loeschen)\}" src/features/konto` → 3 Treffer. Wirksam ist nur `bestaetigen-seite.tsx:29`, die anderen brauchen ohnehin JavaScript.
+- **Schritte:**
+  1. `curl -s "http://localhost:3000/auth/bestaetigen?token_hash=abc&type=email" | grep '<form'` liefert `action="javascript:throw …"` und keine `$ACTION`-Felder.
+  2. Der Knopf ist im SSR aktiv, ein Klick vor der Hydration bewirkt nichts.
+  3. `design.md:210` verspricht „auch ohne JavaScript“.
+- **Ähnlich, älter:** Auf `/auth/passwort-neu` ist der Knopf im SSR ebenfalls aktiv. Ein Klick vor der Hydration schickt das Passwort per nativem POST im Body an die Seite. Dort geht es verloren, in der URL landet es nicht.
+
+#### BUG-21: Die Go-live-Prüfung der echten Nutzer-IP (BUG-3) ist keine `[user go-live]`-Aufgabe (gefunden 2026-12-07, dritter Lauf)
+- **Severity:** Low
+- **Status:** Deferred
+- **Class:** Produktionsschritt nicht als `[user go-live]`-Aufgabe geführt (Klasse von BUG-15)
+- **Sweep:** `grep -n "PROJ-2" docs/go-live-uebergabe.md | grep -vE "T[0-9]+"` → 2 Treffer, relevant ist `:49`
+- **Schritte:**
+  1. `/deploy` sammelt nur die `[user go-live]`-Zeilen aus `tasks.md` und kennt `docs/go-live-uebergabe.md` nicht.
+  2. Der beschriebene Prüfweg „im Server-Log ansehen, welche IP ankommt“ setzt voraus, dass die App die IP protokolliert. `clientIp()` loggt nichts (`konto.actions.ts:69-73`).
+
+#### BUG-22: Nach einem Transportfehler bleiben veraltete Feldfehler stehen (gefunden 2026-12-07, dritter Lauf, im Lauf zu PROJ-9)
+- **Severity:** Low (nur per Code-Inspektion)
+- **Status:** Deferred
+- **Class:** Der Fehlerzustand nach einem Transportfehler übernimmt alte `feldFehler`
+- **Sweep:** `server-aktion.ts:24` (`{ ...vorher, status: "fehler", … }`), dazu 12 `abgesichert(`-Stellen. 11 Client-Dateien nutzen `feldFehler`.
+- **Schritte:** Ein Formular hat Feldfehler, der Nutzer behebt sie, dann bricht beim Absenden die Verbindung ab. Die behobenen Feldfehler werden wieder angezeigt, z. B. in `beitrag-formular.tsx:51`.
 
 ## Weitere Hinweise (kein Bug)
 - `design.md` nennt noch `/konto`, `/konto/export` und den Datendownload (AC-14 gestrichen). Der Kommentar in `konto.actions.ts:103` zum Profil-Trigger ist veraltet.
