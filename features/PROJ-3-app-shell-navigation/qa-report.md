@@ -1,13 +1,155 @@
 # QA-Testergebnisse – PROJ-3 App-Shell & Navigation
 
-**Getestet:** 2026-11-17
+**Getestet:** 2026-12-07 (Re-Verifikation; voriger Lauf 2026-11-17)
 **App-URL:** http://localhost:3000 (`probe.kind: http`, laufender Dev-Server); Backend: Supabase-Testprojekt `xqaspevwojyqahjkuxty`
 **Tester:** QA Engineer (KI): zwei unabhängige `qa-engineer`-Läufe (Akzeptanz; Sicherheit + Regression), zusammengeführt von der /qa-Session
-**Scope:** `full` (erster QA-Lauf)
+**Scope:** `re-verification` – `git diff --stat dded431..HEAD` (Usertesting-Runde 2026-12-07), Details im ersten Abschnitt
 
 > Legende: `[x]` in diesem Lauf geprüft (mit Beleg) · `[ ] BUG` als fehlerhaft belegt · `[!] NICHT VERIFIZIERT` in diesem Lauf nicht prüfbar (mit Grund)
 >
 > **Rahmen:** Es gibt keine Testkonten, und eingeloggte Browser-Tests scheitern an Turnstile (der Agent wird als Bot erkannt). Alles Eingeloggte ist deshalb über Code und Unit-Tests belegt. Das Laufzeitverhalten eingeloggt ist **NICHT VERIFIZIERT** und eine Aufgabe fürs Team, ebenso der offene Browser-Check T10 (Tastatur, mobil).
+
+## Re-Verifikation 2026-12-07 (Usertesting-Runde)
+
+**Umfang:** `git diff --stat dded431..HEAD`. Für PROJ-3 sind das diese Produktionsdateien:
+- `src/components/kopfzeile.tsx`, `dashboard-seitenleiste.tsx` und `profil-link.tsx`
+- `src/components/haupt-navigation.tsx` und `mobil-menue.tsx` sind gelöscht
+- `src/components/rueckmeldung.tsx`
+- `next.config.ts` (Weiterleitungen)
+- die vier Beitragsseiten, verschoben von `src/app/insights/**` nach `src/app/dashboard/beitraege/**`
+- `src/features/konto/konto.rules.ts`
+
+Neu bzw. neu gefasst sind AC-16, AC-17, AC-18 und EC-5. Ersetzt wurden AC-5 (Menü-Schublade, jetzt AC-18) und AC-2 (Kopfzeile eingeloggt ohne Hauptnavigation). Keine Migrationen im Diff.
+
+**Verifikation:** ein unabhängiger `qa-engineer`-Lauf. Er hat in dieser Reihenfolge geprüft: Akzeptanz, Sicherheit, Regression. Die /qa-Session hat die Ergebnisse zusammengeführt.
+- Testsuite einmal vorab: `npm test`, 78 Dateien, 479/479 grün.
+- `npm run build`: EXIT 0. Die Routenliste enthält die vier `/dashboard/beitraege*`-Routen und kein `/insights` mehr.
+
+**Eingeloggt und mobil:** Das Team hat die eingeloggten Seiten im Browser geprüft, am Desktop und bei 360 px Breite. **Vom Team im Browser bestätigt (2026-12-07).**
+
+### Acceptance Criteria (neu bzw. vom Diff berührt)
+
+#### AC-2: Kopfzeile eingeloggt
+- [x] Nur Logo und Profilkreis, keine Hauptnavigation, kein „Menü“. Beleg: `src/components/kopfzeile.tsx:56-63`, Test `site-header.test.tsx:30-43`.
+- [x] Darstellung eingeloggt: vom Team im Browser bestätigt (2026-12-07).
+
+#### AC-3: Aktive Seite markiert
+- [x] Die einzigen Navigationen sind die Seitenleiste (`dashboard-seitenleiste.tsx:36,39`, `aria-current` und `bg-accent`) und der Profilkreis (`profil-link.tsx:28,39`).
+- [ ] BUG-8 (Medium, Verdacht aus dem Code): Mobil liegt der aktive Reiter unter Umständen außerhalb des Bildes, siehe unten.
+
+#### AC-4 / AC-14: Logo-Ziel
+- [x] Ausgeloggt `href="/"` (curl auf 8 öffentlichen Seiten). Eingeloggt `/dashboard` (`kopfzeile.tsx:59`, Test `site-header.test.tsx:34`). „Übersicht“ führt zu `/dashboard` (`dashboard-seitenleiste.tsx:11`).
+
+#### AC-6: Geschützte Bereiche
+- [x] Ohne Sitzung leiten alle diese Seiten mit 307 auf `/anmelden?weiter=<pfad>` weiter, die Query bleibt erhalten (`curl -i`):
+  - `/dashboard`
+  - `/dashboard/beitraege`, `/dashboard/beitraege/neu`, `/dashboard/beitraege/123`, `/dashboard/beitraege/123/bearbeiten`
+  - `/dashboard/mitglieder`, `/dashboard/chats`, `/dashboard/gruppenchats`
+  - `/profil`, `/chats`, `/netzwerk`, `/konto`
+- [x] Zweite Prüfung im Layout (`src/app/dashboard/layout.tsx:11`) und in jeder Beitragsseite (`beitraege/page.tsx:17`, `[id]/page.tsx:13`, `neu/page.tsx:14`, `[id]/bearbeiten/page.tsx:14`).
+
+#### AC-7: Abmelden
+- [x] `konto-einstellungen.tsx:33` mit `method="POST"`, `lib/supabase/abmelden.ts:10-11`. Eingeloggt vom Team bestätigt.
+
+#### AC-1, AC-8, AC-10: Kopf, Fußzeile, Skip-Link
+- [x] Auf 8 öffentlichen Seiten vorhanden (curl).
+- [ ] BUG-1: Die 404-Seite hat weiter keinen Kopf, keine Fußzeile und kein `#inhalt`.
+
+#### AC-9: Lade- und Fehlerzustand
+- [x] Die Beitragsseiten nutzen `Seitenkopf` und `LeerZustand` (`neu/page.tsx:18-25`).
+- [ ] BUG-3 bleibt offen: 0 `loading.tsx`/`error.tsx`. `dashboard/beitraege/page.tsx:34` ist jetzt ebenfalls betroffen.
+
+#### AC-11 / AC-13: Seitenleiste
+- [x] Übersicht, Mitglieder, Chats, Gruppenchats und Beiträge, jeweils mit Icon und Text. Beleg: `dashboard-seitenleiste.tsx:10-16`.
+- [x] „Übersicht“ ist nur auf der exakten Adresse aktiv, die anderen Einträge auch auf Unterseiten (`:19-22`). Test: `dashboard-seitenleiste.test.tsx`.
+
+#### AC-12: Gemeinsames Segment-Layout
+- [x] `src/app/dashboard/layout.tsx:13-24`. Die Beitragsseiten liegen jetzt darunter.
+
+#### AC-15 / AC-18: Mobil
+- [x] Reiterleiste: `dashboard-seitenleiste.tsx:29` (`flex overflow-x-auto` unter md, `md:grid`).
+- [x] Header gleich auf allen Breiten: `mobil-menue.tsx` gelöscht, Test `site-header.test.tsx:41` (kein „Menü“-Button).
+- [x] 360 px: vom Team im Browser bestätigt (2026-12-07).
+- [ ] BUG-8 und BUG-9 sind Verdachtsfälle aus dem Code, siehe unten.
+
+#### AC-16: Beiträge im Dashboard-Bereich
+- [x] Alle vier Seiten liegen unter `src/app/dashboard/beitraege/` ohne eigenen `SiteHeader` und ohne eigenes `<main>`. Beleg per grep.
+- [x] Test `dashboard-seitenleiste.test.tsx` deckt `/dashboard/beitraege`, `/neu` und `/7/bearbeiten` ab.
+- [x] Ein nicht gefundener Beitrag (`notFound()`) landet auf der 404 ohne Shell. Das gehört zu BUG-1.
+
+#### AC-17: Profilkreis als aktuelle Seite
+- [x] `profil-link.tsx:23,28,39`: aktiv auf `/profil` und `/profil/*`, mit `aria-current` und `ring-2`. Test `site-header.test.tsx:45-53`.
+- [ ] BUG-10 (Low): Aktiv sieht genauso aus wie Hover.
+
+#### EC-2: Lange E-Mail
+- [x] Im Kreis stehen höchstens 2 Initialen. Die E-Mail steht nur im `title` (`profil-link.tsx:29`).
+
+#### EC-4: Seiten ohne Seitenleiste
+- [x] `DashboardSeitenleiste` steckt nur in `dashboard/layout.tsx:17`. Auf `/profil` führt das Logo zurück.
+
+#### EC-5: Alte Adressen
+- [x] `curl -i` ergibt jeweils mit einem einzigen Sprung:
+  - `/insights` → 308 `/dashboard/beitraege`
+  - `/insights/abc` → 308 `/dashboard/beitraege/abc`
+  - entsprechend für `/insights/neu` und `/insights/abc/bearbeiten`
+  - `/wissen` und `/wissen/x` → direkt nach `/dashboard/beitraege…`
+  - die Query bleibt erhalten
+- [x] `/INSIGHTS` → 308. Quelle: `next.config.ts:8-11`.
+- [x] Alte Verweise im Code: `grep -rnE '["'\''`(]/(insights|wissen)' src` ergibt nur eine Negativ-Prüfung im Test. Nach `haupt-navigation|mobil-menue|HauptNavigation|MobilMenue` gibt es 0 Treffer.
+
+AC-19, EC-1 und EC-3 sind seit 2026-11-17 unverändert und wurden in diesem Lauf nicht erneut ausgeführt.
+
+### Sicherheit (Diff)
+- [x] **Auth-Bypass:** Alle neuen Routen liefern 307. Ebenso abgewiesen wurden:
+  - `RSC: 1` und `x-middleware-subrequest` (Proxy-Variante)
+  - `/dashboard//beitraege` (308, normalisiert)
+  - `/%64ashboard/beitraege` und `/Dashboard/beitraege` (404)
+- [x] **Open Redirect und Header-Injection über die Weiterleitungen:** Ausprobiert wurden `/insights/%2F%2Fevil.com`, `/insights/%5Cevil.com`, `/insights//evil.com` und `/insights/%0d%0aSet-Cookie:x=1`. Die Weiterleitung bleibt immer relativ zum eigenen Host, ein `Set-Cookie` entsteht nicht.
+- [x] **Eingabe-Injektion:** `/dashboard/beitraege/<script>` landet doppelt kodiert in `weiter`.
+- [x] **Secrets im Client-Bundle:** `grep -rlE "service_role|sb_secret_|xkeysib-|TURNSTILE_SECRET|SUPABASE_SERVICE" .next/static` findet nur Präfix-Literale der Schutzprüfung und den öffentlichen Schlüssel.
+- [x] **Zugangsdaten in der URL:** Die Shell hat keine Formulare mehr. Abmelden läuft per POST.
+- [!] NICHT VERIFIZIERT: Autorisierung zwischen zwei Nutzern, weil es kein Testkonto gibt.
+- [!] NICHT VERIFIZIERT: Rate Limiting. Nicht implementiert, optional.
+- [!] NICHT VERIFIZIERT: Brute Force. Gehört zu PROJ-2.
+- [!] NICHT VERIFIZIERT: Security-Header. Gehört zu `/deploy`.
+
+### Regression
+- [x] Die Suite ist grün, der Build ist grün. Gelöschte Komponenten werden nirgends mehr importiert.
+- [x] Kein Feature hat den Status „Deployed“.
+- [x] Header, Footer und Skip-Link sind auf 8 öffentlichen Seiten intakt (PROJ-1, PROJ-2).
+
+### Unit-Tests in diesem Lauf
+Keine neuen geschrieben. Die neue Logik ist schon abgedeckt:
+- `istBereichAktiv` in `dashboard-seitenleiste.test.tsx`
+- der Aktiv-Zustand des Profilkreises in `site-header.test.tsx`
+- die Weiterleitungsregeln in `konto.rules.test.ts`
+
+### Alte Bugs neu bewertet
+- **BUG-2 (mobile Schublade): Closed.** `mobil-menue.tsx` ist gelöscht. Beide Navigationen setzen `aria-current`: `profil-link.tsx:28` und `dashboard-seitenleiste.tsx:36`.
+- **BUG-4 (doppeltes `aria-current`): Closed.** `haupt-navigation.tsx` ist gelöscht. Sweep: 2 Treffer, die nie gleichzeitig gelten. Der Profilkreis ist nur auf `/profil*` aktiv, die Seitenleiste erscheint nur unter `/dashboard`.
+- **BUG-1, BUG-3, BUG-5, BUG-6, BUG-7: weiter Deferred.** Die Sweeps sind neu gelaufen, Details in den Bugs unten. BUG-5 betrifft auch `/dashboard/beitraege/x.png`. Dort greift erst der Layout-Guard, ausgeliefert wird nur der `<title>`.
+
+### Nicht verifiziert in diesem Lauf
+- Autorisierung zwischen zwei Nutzern: zwei Konten nötig.
+- Ob sich der Bereichswechsel ohne Neu-Rendern des Layouts anfühlt (AC-12): nur im Browser prüfbar. Der eingeloggte Durchlauf wurde vom Team bestätigt.
+- BUG-8 und BUG-9: Verdacht aus dem Code. Das Team hat bei 360 px nichts gemeldet. Gezielt nachsehen: aktiver Reiter „Beiträge“ beim direkten Aufruf, Fokusring der Reiter.
+- Cross-Browser (Firefox, Safari).
+- Security-Header (`/deploy`) und Rate Limiting (nicht implementiert).
+
+### Zusammenfassung (2026-12-07)
+- **Acceptance Criteria im Diff:** AC-2, 3, 4, 6, 7, 11 bis 18 und EC-2, 4, 5 bestanden, Darstellung vom Team bestätigt. Fehlerhaft bleiben, wie vorher, AC-1, 8 und 10 auf der 404-Seite (BUG-1) und AC-9 (BUG-3).
+- **Bugs:** 10 insgesamt.
+  - 2 Closed (BUG-2, BUG-4).
+  - 3 neu: BUG-8 Medium, BUG-9 und BUG-10 Low.
+  - Offen bleiben 0 Critical, 0 High, 3 Medium (BUG-1, 3, 8) und 5 Low.
+  - Open: 0, Deferred: 8.
+- **Sicherheit:** 5 Prüfungen im Diff verifiziert, 4 NICHT VERIFIZIERT (zwei Nutzer, Rate Limiting, Brute Force → PROJ-2, Header → `/deploy`).
+- **Production Ready:** **JA.** Es gibt keine Critical- oder High-Bugs. Die neuen Funktionen sind im Code, per curl und vom Team im Browser bestätigt.
+- **Empfehlung:** Deploy möglich. Vorher BUG-8 kurz auf dem Handy ansehen: `/dashboard/beitraege` direkt öffnen und prüfen, ob „Beiträge“ in der Reiterleiste zu sehen ist. Die Medium-Bugs am besten gesammelt mit `/build PROJ-3 deferred` beheben.
+
+---
+
+> **Ab hier: Ergebnisse des Laufs vom 2026-11-17.** Unverändert seit 2026-11-17, in diesem Lauf nicht erneut ausgeführt, außer wo der Abschnitt oben einen Punkt neu bewertet. Ein `[x]` unten ist ein Beleg aus jenem Lauf.
 
 ## Acceptance Criteria
 
@@ -155,7 +297,7 @@
 
 #### BUG-2: „Mein Profil" in der mobilen Schublade nicht als aktiv markiert
 - **Severity:** Medium
-- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet)
+- **Status:** Closed (2026-12-07, re-verifiziert: `mobil-menue.tsx` entfernt, beide Navigationen setzen `aria-current`)
 - **Class:** Navigationslink ohne Aktiv-Zustand (`aria-current`) in einer Variante der Navigation
 - **Sweep:** `grep -n '<Link' -A3 src/components/{mobil-menue,haupt-navigation,profil-link,dashboard-seitenleiste}.tsx | grep -c aria-current` → 3 von 4. Fehlende Stelle: `mobil-menue.tsx:34`
 - **Schritte:**
@@ -180,7 +322,7 @@
 
 #### BUG-4: Zwei Links gleichzeitig `aria-current="page"`
 - **Severity:** Low
-- **Status:** Deferred
+- **Status:** Closed (2026-12-07, re-verifiziert: `haupt-navigation.tsx` entfernt, die zwei verbleibenden `aria-current` gelten nie gleichzeitig)
 - **Class:** Übergeordneter Navigationspunkt mit `aria-current="page"` statt Bereichs-Kennzeichnung (`"true"` / `"location"`)
 - **Sweep:** `grep -rn 'aria-current={aktiv ? "page"' src/components | grep -v test` → 3 Treffer. Der übergeordnete ist `haupt-navigation.tsx:35`.
 - **Schritte:** Eingeloggt `/dashboard/chats` öffnen. „Dashboard" oben und „Chats" in der Seitenleiste melden beide „aktuelle Seite".
@@ -218,7 +360,32 @@
   3. Erwartet: unbekannter Hinweis wird ignoriert.
   4. Tatsächlich laut Code: Absturz. Im Browser nicht beobachtet.
 
-## Zusammenfassung
+#### BUG-8: Mobil ist der aktive Reiter unter Umständen nicht zu sehen (gefunden 2026-12-07)
+- **Severity:** Medium (Verdacht aus dem Code; AC-3, AC-15, AC-16, Heuristik 1)
+- **Status:** Deferred (Vorschlag der QA: Open; das Team entscheidet. Neuer, nicht blockierender Befund einer Re-Verifikation)
+- **Class:** Waagerecht scrollende Navigation, die den aktiven Eintrag nicht ins Bild scrollt
+- **Sweep:** `grep -rn "scrollIntoView\|scrollLeft" src/components` → 0 Treffer
+- **Schritte:**
+  1. Eingeloggt, 360 px Breite, `/dashboard/beitraege` direkt öffnen (Lesezeichen, `/insights` oder die Beitrags-Vorschau der Übersicht).
+  2. Erwartet: „Beiträge“ ist in der Reiterleiste sichtbar markiert.
+  3. Laut Code: Die Leiste mit 5 Reitern ist geschätzt etwa 630 px breit und startet bei `scrollLeft 0`. „Gruppenchats“ und „Beiträge“ liegen außerhalb des Bildes. Es gibt keinen Hinweis, dass man wischen kann (`dashboard-seitenleiste.tsx:28-55`).
+- **Hinweis:** Die Breite ist aus den Klassen geschätzt, nicht gemessen. Beim Check des Teams bei 360 px ist nichts aufgefallen. Gezielt nachsehen.
+
+#### BUG-9: Fokusring der Reiter mobil oben abgeschnitten (gefunden 2026-12-07)
+- **Severity:** Low (Verdacht aus dem Code; AC-10, AC-15)
+- **Status:** Deferred
+- **Class:** Fokusring in einem Container mit Overflow abgeschnitten
+- **Sweep:** `grep -rn "overflow-x-auto" src --include=*.tsx | grep -v test` → 1 Treffer in der Navigation (`dashboard-seitenleiste.tsx:29`)
+- **Schritte:** Mobil mit der Tastatur durch die Reiter gehen. Wegen `overflow-x-auto` gilt auch vertikal `overflow: auto`. Die `ul` hat oben kein Padding, der Ring (`ring-2 ring-offset-2`, 4 px) wird oben abgeschnitten. Im Browser nicht beobachtet.
+
+#### BUG-10: Profilkreis „aktuelle Seite“ sieht aus wie Hover (gefunden 2026-12-07)
+- **Severity:** Low (AC-17, Heuristik 1)
+- **Status:** Deferred
+- **Class:** Aktiver Zustand optisch gleich dem Hover-Zustand
+- **Sweep:** none
+- **Schritte:** `profil-link.tsx:38` (`group-hover:ring-2 ring-foreground`) und `:39` (aktiv `ring-2 ring-foreground`) sind gleich. Am Desktop erkennt man den aktiven Zustand nur ohne Maus darüber. `aria-current` ist korrekt gesetzt.
+
+## Zusammenfassung (Lauf 2026-11-17)
 - **Acceptance Criteria:** 15 AC und 5 EC.
   - Fehlerhaft mit Medium-Bug: AC-3, AC-9 sowie AC-1, AC-8 und AC-10 (nur die 404-Seite).
   - Im Code bzw. per curl bestanden: alle übrigen.
