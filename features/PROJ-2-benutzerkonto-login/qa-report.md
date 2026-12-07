@@ -1,9 +1,9 @@
 # QA-Testergebnisse – PROJ-2 Benutzerkonto & Login
 
-**Getestet:** 2026-11-17
+**Getestet:** 2026-12-07 (Re-Verifikation; voriger Lauf 2026-11-17)
 **App-URL:** http://localhost:3000 (`probe.kind: http`, laufender Dev-Server); Backend: Supabase-Testprojekt `xqaspevwojyqahjkuxty`
 **Tester:** QA Engineer (KI). Zwei unabhängige `qa-engineer`-Läufe (Akzeptanz; Sicherheit + Regression), zusammengeführt von der /qa-Session.
-**Scope:** `full` (erster QA-Lauf)
+**Scope:** `re-verification` – `git diff --stat dded431..HEAD` (Usertesting-Runde 2026-12-07), Details im ersten Abschnitt
 
 > Legende: `[x]` in diesem Lauf geprüft (mit Beleg) · `[ ] BUG` als fehlerhaft belegt · `[!] NICHT VERIFIZIERT` in diesem Lauf nicht prüfbar (mit Grund)
 >
@@ -11,6 +11,107 @@
 > - Geprüft wurde ausgeloggt per HTTP gegen die App, direkt gegen die Supabase-Auth-API mit dem öffentlichen Schlüssel, im Code und mit den Unit-Tests.
 > - Der Browser-Durchlauf T22 (Registrieren → Mail → Bestätigen → Login → Passwort vergessen) bleibt **Aufgabe fürs Team**.
 > - Die Proben haben Zähler in `anmelde_zaehler` für `*@example.invalid` und Test-IPs aus 198.51.100.x / 203.0.113.x angelegt. Sie verfallen nach 15 bzw. 60 Minuten.
+
+## Re-Verifikation 2026-12-07 (Usertesting-Runde)
+
+**Umfang:** `git diff --stat dded431..HEAD`. Für PROJ-2 betrifft das zwei Produktionsdateien:
+- `src/features/konto/konto-einstellungen.tsx`: AC-20, „Konto löschen“ als Textlink
+- `src/features/konto/konto.rules.ts`: `/insights` ist nicht mehr in `GESCHUETZTE_PFADE`
+
+Dazu kommen geteilte Dateien: `src/components/kopfzeile.tsx` (Hauptnavigation und Mobilmenü entfernt) und `next.config.ts` (`/insights` und `/wissen` leiten mit 308 auf `/dashboard/beitraege` weiter).
+
+Seit dem Lauf vom 2026-11-17 hat sich an `supabase/config.toml`, an den Auth-Migrationen, an `konto.actions.ts`, an `src/lib/rate-limit.ts`, an `src/lib/supabase/*` und an `src/proxy.ts` nichts geändert. Beleg: `git diff --stat 0d59534..HEAD -- supabase src/features/konto src/lib/rate-limit.ts src/lib/supabase src/proxy.ts`.
+
+**Verifikation:** ein unabhängiger `qa-engineer`-Lauf mit den Scopes Akzeptanz, Sicherheit und Regression, zusammengeführt von der /qa-Session.
+
+**Testsuite:** einmal vor der Prüfung gelaufen: `npm test`, 78 Dateien, 479/479 grün. Dazu `npm run build` mit EXIT 0.
+
+**Eingeloggt und mobil:** Das Team hat die eingeloggten Seiten im Browser geprüft, am Desktop und bei 360 px Breite: **vom Team im Browser bestätigt (2026-12-07)**.
+
+### Acceptance Criteria (neu bzw. vom Diff berührt)
+
+#### AC-20: „Konto löschen“ als dezenter Textlink
+- [x] „Abmelden“ ist die einzige Kachel (`bg-muted`). Darunter steht „Konto löschen“ als `<Button variant="link">` mit `text-sm text-muted-foreground` und dem Satz „Löscht dein Konto und alle Daten sofort.“. Beleg: `src/features/konto/konto-einstellungen.tsx:28-69`, Test `konto-einstellungen.test.tsx:51` und `:20`. Einzeln gelaufen: `npx vitest run src/features/konto/konto-einstellungen.test.tsx`, 7/7 grün.
+- [x] Der Link öffnet denselben Dialog „Konto wirklich löschen?“ mit „Abbrechen“ und „Endgültig löschen“. Beleg: `konto-einstellungen.tsx:43-68`.
+- [x] Kontrast: `--muted-foreground` auf Weiß ergibt etwa 6:1, AA ist erfüllt. Beleg: `src/app/globals.css:86`.
+- [x] Darstellung eingeloggt, Desktop und 360 px: vom Team im Browser bestätigt (2026-12-07).
+
+#### AC-13: Löschen nur nach Rückfrage, serverseitig geschützt
+- [x] Ein Klick auf den Link löst die Aktion nicht aus. Erst „Endgültig löschen“ sendet per POST. Beleg: Test `konto-einstellungen.test.tsx:20-49`, `konto-einstellungen.tsx:59`.
+- [x] Die Aktion nimmt keine Eingabe an. Die ID kommt aus `getUser()`, ohne Nutzer folgt `redirect('/anmelden')`. Beleg: `konto.actions.ts:268-283`.
+- [x] Laufzeit ohne Sitzung: `POST /profil` mit der `Next-Action`-ID von `kontoLoeschenAktion` endet in 307 auf `/anmelden`. Mit einem gefälschten `sb-…-auth-token`-Cookie ebenso, das Cookie wird gelöscht.
+
+#### AC-5: Abmelden
+- [x] Abmelden gibt es nur auf `/profil` (`konto-einstellungen.tsx:33`, `method="POST"`). Kopfzeile und Mobilmenü hatten schon vorher kein Abmelden: `git show dded431:src/components/mobil-menue.tsx | grep -i abmeld` ergibt 0 Treffer. Durch den Diff ist also kein Zugang verloren gegangen.
+
+#### AC-6: Geschützte Seiten ohne Login
+- [x] `curl -i` ohne Sitzung liefert 307 auf `/anmelden?weiter=<pfad>` für diese Pfade: `/profil`, `/konto`, `/dashboard`, `/dashboard/beitraege`, `/dashboard/beitraege/neu`, `/dashboard/beitraege/42/bearbeiten`, `/dashboard/mitglieder`, `/dashboard/chats`, `/dashboard/gruppenchats`, `/netzwerk`, `/chats`.
+- [x] `/insights/42?x=1` → 308 → 307 mit dem Ziel `/anmelden?weiter=%2Fdashboard%2Fbeitraege%2F42%3Fx%3D1` (`curl -L`).
+- [x] Dass `/insights` aus `GESCHUETZTE_PFADE` entfernt wurde, ist unschädlich. Unter `src/app` gibt es keine `insights`-Route mehr, und die Weiterleitung aus `next.config.ts` greift vorher.
+- [x] Pfadtricks: `/DASHBOARD` und `/%64ashboard` liefern 404, `/dashboard/../profil` liefert 307.
+
+#### AC-12: Formulare senden per POST
+- [x] Alle Formulare auf `/anmelden`, `/registrieren`, `/passwort-vergessen`, `/auth/passwort-neu` und `/auth/bestaetigen` haben `method="post"` (SSR per curl). Ebenso `konto-einstellungen.tsx:33,59`.
+
+#### AC-11: Captcha
+- [x] Das `cf-turnstile`-Widget steht im SSR-HTML von `/anmelden`, `/registrieren` und `/passwort-vergessen`.
+- [!] NICHT VERIFIZIERT: Die Captcha-Pflicht beim Anbieter wurde nicht erneut gesendet, weil keine Passwörter eingegeben werden.
+
+#### AC-8, EC-3, EC-6: unverändert fehlerhaft
+- [ ] BUG-1 und BUG-2 sind weiter offen (AC-8), BUG-9 ebenso (EC-3, EC-6). Siehe unten.
+
+Alle übrigen AC und EC sind unverändert seit 2026-11-17 und wurden in diesem Lauf nicht erneut ausgeführt, weil der Diff ihre Dateien nicht berührt.
+
+### Sicherheit (Diff)
+- [x] Auth-Bypass beim Löschen und Abmelden: Ohne Sitzung kommt 307. Über öffentliche Seiten antwortet die Aktion mit `{}` und läuft nicht.
+- [x] CSRF: Ein `POST` mit der Lösch-Aktions-ID und `Origin: https://boese.example` liefert 500. Die Origin-Prüfung von Next greift, `allowedOrigins` ist nicht gesetzt (`next.config.ts`).
+- [x] Keine Secrets im Client: `grep -rlE "service_role|sb_secret_|SUPABASE_SERVICE_ROLE_KEY|BREVO|xkeysib-|sk_live|PRIVATE KEY" .next/static` findet nur Library- und Guard-Code ohne Werte. Im Client stehen nur die drei `NEXT_PUBLIC_*`-Werte.
+- [x] Keine Zugangsdaten in der URL, siehe AC-12.
+- [x] Open Redirect über die neuen Weiterleitungen: `/insights//evil.com` → 308 auf `/insights/evil.com` (lokal), kein Open Redirect.
+- [ ] Brute Force: BUG-1 und BUG-2 sind weiter offen.
+- [!] NICHT VERIFIZIERT: Autorisierung zwischen zwei eingeloggten Konten. Dafür sind zwei Konten nötig.
+- [!] NICHT VERIFIZIERT: Rate Limiting auf `kontoLoeschenAktion` und `abmelden`. Nicht implementiert, optional für das MVP.
+- [!] NICHT VERIFIZIERT: Security-Header und Clickjacking-Schutz des Löschdialogs. Das ist go-live und wird in `/deploy` gemacht.
+
+### Regression
+- [x] Die Testsuite ist grün (siehe oben). Kein Feature hat den Status „Deployed“: `grep -c "| Deployed |" features/INDEX.md` ergibt 0.
+- [x] `/`, `/datenschutz`, `/nutzungsbedingungen`, `/impressum` und `/kontakt` antworten 200. `/konto` antwortet 307.
+
+### Unit-Tests in diesem Lauf
+Keine neuen. Die neue Logik ist schon abgedeckt: Die Weiterleitungsregeln für `/dashboard/beitraege` stehen in `konto.rules.test.ts:6,20`, der Textlink in `konto-einstellungen.test.tsx`.
+
+### Bugs neu bewertet
+- **BUG-1 (High): weiter Open.**
+  - Sweep wie zuvor: 4 Treffer (`konto.actions.ts:100,155,204,211`).
+  - Alle `[auth.hook.*]` in `supabase/config.toml:290-297` sind auskommentiert.
+  - `grep -rliE "password_verification|hook" supabase/migrations` ergibt 0 Treffer.
+  - `GET /auth/v1/settings` des Testprojekts zeigt keine Hooks.
+  - Zu prüfen bzw. zu bauen ist ein Hook unter Supabase → Authentication → Hooks → „Password Verification Attempt“ oder eine gleichwertige Sperre.
+- **BUG-2 (High): weiter Open.** Sweep `grep -n "^- \[ \] T[0-9]* \[user\] " features/PROJ-2-benutzerkonto-login/tasks.md` ergibt 1 Treffer: T6 in Zeile 18 ist nicht abgehakt.
+- **BUG-9 (Medium): weiter Deferred.** `find src/app -name error.tsx -o -name global-error.tsx` ergibt 0 Treffer.
+- Alle anderen Bugs sind unverändert. Der Diff berührt sie nicht.
+- **Keine neuen Bugs.**
+- Doku-Hinweise ohne Bug:
+  - `src/lib/supabase/abmelden.ts:3` nennt noch „header, mobile menu“ als Aufrufer.
+  - `docs/app-shell.md:45` nennt noch „Profilmenü mit Abmelden“ (PROJ-3).
+
+### Nicht verifiziert in diesem Lauf
+- Autorisierung zwischen zwei Konten (AC-7, Löschen): zwei Konten nötig.
+- Dashboard-Einstellungen zu BUG-1 (Auth Hook) und BUG-2 (Mailgrenze): nur im Supabase-Dashboard ablesbar.
+- Captcha-Pflicht beim Anbieter: keine Passworteingabe erlaubt.
+- Security-Header, T23 und T24: go-live, werden in `/deploy` gemacht und geprüft.
+- Cross-Browser (Firefox, Safari): nicht geprüft.
+
+### Zusammenfassung (2026-12-07)
+- **Acceptance Criteria im Diff:** AC-20, AC-13, AC-5, AC-6, AC-12 und AC-11 (Widget) bestanden. AC-8 ist weiter fehlerhaft (BUG-1, BUG-2).
+- **Bugs:** 13 insgesamt (0 Critical, 2 High, 7 Medium, 4 Low), keine neuen. Open: 2 (BUG-1, BUG-2), Deferred: 11.
+- **Sicherheit:** 5 Prüfungen im Diff verifiziert, Brute Force weiter Bug, 3 NICHT VERIFIZIERT (zwei Konten, Rate Limiting optional, Header → `/deploy`).
+- **Production Ready:** **NEIN.** BUG-1 und BUG-2 (High) sind weiter offen. Die Usertesting-Änderung AC-20 selbst ist in Ordnung.
+- **Empfehlung:** T6 im Supabase-Dashboard ablesen und abhaken (BUG-2). Für BUG-1 die Sperre je Konto am direkten Supabase-Login entscheiden (`/refine PROJ-2` oder `/build PROJ-2`). Danach `/qa PROJ-2`.
+
+---
+
+> **Ab hier: Ergebnisse des Laufs vom 2026-11-17.** Unverändert seit 2026-11-17, in diesem Lauf nicht erneut ausgeführt, außer wo der Abschnitt oben einen Punkt neu bewertet. Ein `[x]` unten ist ein Beleg aus jenem Lauf.
 
 ## Acceptance Criteria
 
@@ -309,7 +410,7 @@
 - `design.md` nennt noch `/konto`, `/konto/export` und den Datendownload (AC-14 gestrichen). Der Kommentar in `konto.actions.ts:103` zum Profil-Trigger ist veraltet.
 - Der Proxy prüft das Token lokal (`getClaims`). Nach `signOut({scope:'others'})` gelten andere Geräte bis zum Ablauf des Access-Tokens als eingeloggt. Das ist ein bewusster Trade-off laut PROJ-3 design.md.
 
-## Zusammenfassung
+## Zusammenfassung (Lauf 2026-11-17)
 - **Acceptance Criteria:** 19 AC (AC-14 gestrichen) und 7 EC.
   - Fehlerhaft: AC-8 (High), AC-9, AC-10, AC-13, AC-18, EC-3, EC-6 (Medium) sowie Low-Abweichungen bei AC-3, AC-4 und AC-15.
   - Bestanden (Laufzeit bzw. Code): AC-1 bis AC-7, AC-11, AC-12, AC-16, AC-17, AC-19, EC-2, EC-4, EC-5 und EC-7. Davon sind die eingeloggten bzw. mailabhängigen Teile NICHT VERIFIZIERT (T22).
