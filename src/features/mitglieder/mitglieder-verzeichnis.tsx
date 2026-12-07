@@ -40,7 +40,7 @@ export function MitgliederVerzeichnis({ mitglieder, ichId, filter }: { mitgliede
     router.replace(pfad, { scroll: false })
   }
 
-  const optionen = React.useMemo(() => filterOptionen(mitglieder), [mitglieder])
+  const basisOptionen = React.useMemo(() => filterOptionen(mitglieder), [mitglieder])
   const treffer = mitgliederFiltern(mitglieder, aktiv)
   // The map counts with every filter except its own area, so other areas stay visible and clickable.
   const karte = nachStadtZaehlen(mitgliederFiltern(mitglieder, aktiv, true))
@@ -48,6 +48,15 @@ export function MitgliederVerzeichnis({ mitglieder, ichId, filter }: { mitgliede
   const gewaehlteRegion = filter.region ? (regionVon(filter.region)?.name ?? null) : null
   const regionPunkt = karte.punkte.find((p) => p.stadt === gewaehlteRegion)
   const regionName = gewaehlteRegion && regionPunkt && regionPunkt.staedte.length > 1 ? `${gewaehlteRegion} und Umgebung` : gewaehlteRegion
+  // BUG-12: a value from the address that no visible member has (e.g. via the own profile's city link)
+  // still filters, so it gets its own option – otherwise the select shows "Alle" over an empty list.
+  const optionen = {
+    staedte: gewaehlteStadt && !basisOptionen.staedte.includes(gewaehlteStadt) ? [gewaehlteStadt, ...basisOptionen.staedte] : basisOptionen.staedte,
+    jahrgaenge:
+      filter.jahrgang && !basisOptionen.jahrgaenge.includes(Number(filter.jahrgang))
+        ? [...basisOptionen.jahrgaenge, Number(filter.jahrgang)].sort((a, b) => b - a)
+        : basisOptionen.jahrgaenge,
+  }
   const gefiltert = Boolean(aktiv.q || filter.studiengang !== "alle" || filter.stadt || filter.region || filter.jahrgang)
 
   return (
