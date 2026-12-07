@@ -63,7 +63,7 @@ describe("nachStadtZaehlen", () => {
   })
 
   it("gibt einer leeren Karte genau eine Meldung mit dem Grund (EC-1)", () => {
-    expect(leereKarteText({ ohneOrt: 0, unbekannt: 1 })).toBe("Kleinere Orte kennt die Karte noch nicht.")
+    expect(leereKarteText({ ohneOrt: 0, unbekannt: 1 })).toBe("Kleine Orte kennt die Karte noch nicht.")
     expect(leereKarteText({ ohneOrt: 3, unbekannt: 0 })).toBe("Niemand aus deiner Auswahl zeigt seinen Wohnort.")
     expect(leereKarteText({ ohneOrt: 1, unbekannt: 1 })).toBe("Niemand aus deiner Auswahl ist auf der Karte.")
     expect(leereKarteText({ ohneOrt: 0, unbekannt: 0 })).toBe("Niemand aus deiner Auswahl ist auf der Karte.")

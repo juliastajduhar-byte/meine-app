@@ -36,7 +36,7 @@ describe("DeutschlandKarte", () => {
 
   it("zeigt einen Hinweis statt einer leeren Karte (EC-1)", () => {
     render(<DeutschlandKarte punkte={[]} ohneKarte={{ ohneOrt: 0, unbekannt: 1 }} ausgewaehlt={null} onAuswahl={vi.fn()} />)
-    expect(screen.getByText("Kleinere Orte kennt die Karte noch nicht.")).toBeInTheDocument()
+    expect(screen.getByText("Kleine Orte kennt die Karte noch nicht.")).toBeInTheDocument()
     // Only one message – no second line repeating the count.
     expect(screen.queryByText(/^Nicht auf der Karte/)).toBeNull()
     expect(within(document.body).queryByRole("list", { name: "Städte mit Mitgliedern" })).toBeNull()

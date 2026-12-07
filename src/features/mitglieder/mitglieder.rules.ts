@@ -1,6 +1,6 @@
 // Pure rules of the member directory: filtering, counting per city, map positions and circle sizes.
 // No framework, no IO (see .dependency-cruiser.cjs → pure-rules).
-import { erkenneStadt, regionVon } from "@/lib/staedte.rules"
+import { erkenneStadt, KLEINE_ORTE, regionVon } from "@/lib/staedte.rules"
 import { GRENZEN, KARTE } from "./deutschland-umriss.rules"
 import type { VerzeichnisFilter } from "./mitglieder.schema"
 
@@ -88,7 +88,7 @@ export function ohneKarteText({ ohneOrt, unbekannt }: OhneKarte): string | null 
 
 /** EC-1: an empty map gets one message with the reason instead of two sentences. */
 export function leereKarteText({ ohneOrt, unbekannt }: OhneKarte): string {
-  if (unbekannt > 0 && ohneOrt === 0) return "Kleinere Orte kennt die Karte noch nicht."
+  if (unbekannt > 0 && ohneOrt === 0) return KLEINE_ORTE
   if (ohneOrt > 0 && unbekannt === 0) return "Niemand aus deiner Auswahl zeigt seinen Wohnort."
   return "Niemand aus deiner Auswahl ist auf der Karte."
 }

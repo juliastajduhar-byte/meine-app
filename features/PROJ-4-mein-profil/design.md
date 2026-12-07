@@ -207,3 +207,6 @@ Keine neuen Daten, keine Migration, keine neuen Zugriffsregeln. Die Spalte `stad
 
 ## Anpassung 2026-12-07: Hinweis im eigenen Profil (AC-36)
 `ProfilKarte` bekommt die Prop `eigenes` (nur im Reiter „Mein Profil“ von `ProfilAnsicht`). Ist der Wohnort freigegeben und `erkenneStadt` kennt ihn nicht, folgt dahinter klein und gedämpft „· nicht auf der Karte“ mit Tooltip „Kleine Orte kennt die Karte noch nicht – gib die nächste größere Stadt an.“ Ist der Wohnort nicht freigegeben, steht dort schon „nur für dich sichtbar“ – kein zweiter Hinweis.
+
+## Anpassung 2026-12-07: ein Satz für kleine Orte (AC-33, AC-36 neu gefasst)
+Überall derselbe Satz „Kleine Orte kennt die Karte noch nicht.“ (gemeinsame Konstante in `src/lib/staedte.rules.ts`). Im Formular erscheint er auch, wenn der gespeicherte Ort beim Öffnen unbekannt ist (Feld unverändert oder verlassen); während des Tippens nicht. Im eigenen Profil steht er hinter dem Wohnort, ohne Tooltip.

@@ -24,7 +24,7 @@ import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
-import { erkenneStadt, STAEDTE } from "@/lib/staedte.rules"
+import { erkenneStadt, KLEINE_ORTE, STAEDTE } from "@/lib/staedte.rules"
 import { cn } from "@/lib/utils"
 import { FotoFeld, type FotoWert } from "./foto-feld"
 import { InteressenFeld } from "./interessen-feld"
@@ -37,8 +37,6 @@ const MAX_KURZ = 500
 // AC-27: every voluntary field says what it brings; the AC-15 note stays at the short intro.
 const HINWEIS_KURZ = "Ein paar Sätze über dich machen es leichter, dich anzuschreiben. Bitte keine sensiblen Angaben wie Gesundheit oder Religion."
 const HINWEIS_WOHNORT = "Nur die Stadt, keine Adresse – so finden dich Mitglieder in deiner Nähe."
-// AC-33: small places are not on the map list; saying so beats silently leaving the member off the map.
-const HINWEIS_UNBEKANNT = "Diesen Ort kennt die Karte noch nicht. Wenn du auf der Karte erscheinen willst, gib die nächste größere Stadt an."
 const HINWEIS_INTERESSEN = "Andere sehen sofort, worüber ihr euch austauschen könnt. Mit Enter oder „Hinzufügen“ übernehmen. Bis zu 10 Schlagworte."
 
 function startwerte(p: Profil | null): ProfilFormularWerte {
@@ -120,7 +118,9 @@ export function ProfilFormular({
   const fehler = (feld: keyof ProfilFormularWerte) => errors[feld]?.message ?? zustand.feldFehler?.[feld]
   const kurzLaenge = useWatch({ control: form.control, name: "kurzvorstellung" })?.length ?? 0
   const wohnort = useWatch({ control: form.control, name: "stadt" })?.trim() ?? ""
-  const ortUnbekannt = Boolean(form.formState.touchedFields.stadt) && wohnort.length >= 2 && !erkenneStadt(wohnort)
+  // AC-33: small places are not on the map list – said for the saved place and after leaving the field, not while typing.
+  const ortFertig = Boolean(form.formState.touchedFields.stadt) || !form.formState.dirtyFields.stadt
+  const ortUnbekannt = ortFertig && wohnort.length >= 2 && !erkenneStadt(wohnort)
 
   function entwurfWeg(pfad: string | null) {
     // A draft that will not be used is deleted right away; the saved photo is never touched (AC-12).
@@ -286,7 +286,7 @@ export function ProfilFormular({
           </datalist>
           {ortUnbekannt && (
             <p id="stadt-unbekannt" className="pl-5 text-sm text-muted-foreground">
-              {HINWEIS_UNBEKANNT}
+              {KLEINE_ORTE}
             </p>
           )}
           {/* AC-21, AC-34: the status line also says whether the member shows up on the directory map. */}
