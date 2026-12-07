@@ -57,7 +57,8 @@ Frist: **ein Monat** (Art. 12 Abs. 3 DSGVO), bei komplexen Fällen um zwei Monat
 
 - [x] Verantwortlicher geklärt → der Studiengangsleiter als Privatperson (2026-11-16)
 - [ ] Name, Anschrift und Kontakt des Verantwortlichen für Impressum und Datenschutzerklärung
-- [ ] Mit der DHBW klären, ob Name und Logo der Hochschule für eine privat betriebene Plattform genutzt werden dürfen
+- [x] Logo der DHBW → wird nicht verwendet; die Seite hat nur den eigenen Schriftzug „digital.connect“ (Team, 2026-12-07)
+- [ ] Mit der DHBW klären, ob der Name „DHBW Mannheim“ (z. B. im Seitentitel) für eine privat betriebene Plattform genannt werden darf
 - [ ] AVV mit Supabase, Cloudflare, Hostinger und Brevo abschließen – durch den Studiengangsleiter in seinen eigenen Konten (`docs/go-live-uebergabe.md`)
 - [ ] Live-Supabase-Projekt ebenfalls in eu-central-1 anlegen
 - [ ] Studentische Hilfskraft für die Moderation: schriftlich zur Vertraulichkeit verpflichten (sie sieht Meldungen mit personenbezogenen Daten) und festlegen, wie lange Meldungen aufbewahrt werden

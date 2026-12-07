@@ -21,7 +21,7 @@
 | **Cloudflare Turnstile** | Bot-Schutz bei Anmeldung und Registrierung | Widget in Julias Konto | Widgets lassen sich nicht zwischen Konten verschieben. In **seinem** Cloudflare-Konto ein neues Widget anlegen (Hostname = Live-Domain, Modus „Managed“). Den neuen Site Key bei Hostinger als `NEXT_PUBLIC_TURNSTILE_SITE_KEY` eintragen, den Secret Key im Live-Supabase unter *Authentication → Attack Protection*. | er |
 | **Hostinger** | Hosting der Website (Node.js) | noch nicht angelegt | Konto und Vertrag auf **seinen** Namen. Tarif mit Node.js-App-Hosting wählen (beim Buchen prüfen, ob „Node.js-Apps“ enthalten sind; eine reine statische Seite reicht nicht). Repo verbinden, Umgebungsvariablen eintragen, AVV abschließen. | er, Julia hilft |
 | **Brevo** | Mail mit Meldungen an die Moderation; später Bestätigungs- und Passwort-Mails | geplant (PROJ-7 T15) | Konto auf **seinen** Namen, Absender bestätigen, API-Key erzeugen. | er |
-| **Domain** | Adresse der Website | offen | Klären: eigene Domain (z. B. über Hostinger) oder Subdomain der DHBW? Bei der DHBW erst klären, ob Name und Logo für eine privat betriebene Plattform genutzt werden dürfen (`docs/privacy.md`). | er / DHBW |
+| **Domain** | Adresse der Website | offen | Klären: eigene Domain (z. B. über Hostinger) oder Subdomain der DHBW? Muss vor dem Starttag feststehen, denn sie wird an vier Stellen gebraucht: `NEXT_PUBLIC_SITE_URL`, Hostname des Turnstile-Widgets, Site-URL und Redirect-URLs im Live-Supabase (PROJ-2 T24). Das DHBW-Logo wird nicht verwendet (Team, 2026-12-07); ob der Name „DHBW Mannheim“ genannt werden darf, ist noch mit der DHBW zu klären. | er / DHBW |
 
 ## Umgebungsvariablen für Hostinger (Live-Werte)
 
