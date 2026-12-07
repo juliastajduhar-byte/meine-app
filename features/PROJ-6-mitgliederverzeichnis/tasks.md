@@ -25,3 +25,6 @@
 
 - Stufen sind Schranken; `[P]`-Aufgaben einer Stufe teilen keine Dateien.
 - Keine `[user]`-Aufgaben, keine Migration.
+
+## Änderung 2026-12-07
+- [x] T-K1  Satz unter der Karte nennt unbekannte kleine Orte + Tests  · files: src/features/mitglieder/deutschland-karte.tsx, src/features/mitglieder/deutschland-karte.test.tsx, src/features/mitglieder/mitglieder-verzeichnis.test.tsx  · → AC-15

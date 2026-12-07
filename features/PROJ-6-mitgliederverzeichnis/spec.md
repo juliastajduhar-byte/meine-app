@@ -32,6 +32,7 @@
 - [ ] **AC-12** — Angenommen ein Mitglied hat keine Stadt, sie nicht freigegeben oder eine Stadt, die das System nicht kennt, wenn das Verzeichnis angezeigt wird, dann steht es weiter in der Liste, aber auf der Karte zählt es nicht mit
 - [ ] **AC-13** — Angenommen ein Mitglied klickt auf einen Kreis der Karte, wenn er ausgewählt ist, dann zeigt die Liste nur die Mitglieder dieses Ballungsraums (mit sichtbarem, entfernbarem Filter „Karte: Mannheim und Umgebung"); ein zweiter Klick oder „×" hebt das wieder auf
 - [ ] **AC-14** — Angenommen ein Mitglied nutzt nur die Tastatur oder einen Screenreader, wenn es die Karte bedient, dann sind die Kreise als Knöpfe erreichbar und beschriftet („Mannheim, 12 Mitglieder")
+- [ ] **AC-15** — Angenommen Mitglieder fehlen auf der Karte (AC-12), wenn die Karte angezeigt wird, dann nennt der Satz darunter beide Gründe: „N Mitglieder sind nicht auf der Karte – ohne freigegebenen Wohnort oder mit einem kleineren Ort, den die Karte noch nicht kennt."
 
 ## Edge Cases
 - **EC-1** — Angenommen noch niemand hat einen Standort geteilt, wenn die Karte geöffnet wird, dann steht dort ein Hinweis statt einer leeren Karte
@@ -61,3 +62,4 @@
 | Kein komplettes Ausblenden aus dem Verzeichnis; der Standort-Schalter im Profil entscheidet über die Karte | Vom Team entschieden | 2026-11-16 |
 | Städte im Umkreis von 25 km zu einem Ballungsraum zusammengefasst (AC-5, AC-13) | Nahe Städte (Mannheim/Heidelberg) überdeckten sich sonst auf der Karte; das Team wollte Ballungsräume sehen | 2026-11-16 |
 | Der Filter „Jahrgang" meint das Jahr des Studienbeginns (PROJ-4 AC-22) | Umstellung im Profil, 2026-11-17 | 2026-11-17 |
+| Hinweis unter der Karte nennt auch unbekannte kleine Orte (AC-15) | Feedback: Dörfer fehlten ohne Erklärung | 2026-12-07 |

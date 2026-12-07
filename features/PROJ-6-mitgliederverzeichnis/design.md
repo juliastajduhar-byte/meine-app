@@ -100,3 +100,6 @@ none
 - **Ballungsräume statt einzelner Städte:** Beim Prüfen als Bild überdeckte Heidelberg die Zahl von Mannheim. Deshalb ordnet `regionVon` (in `src/lib/staedte.rules.ts`) jede Stadt der ersten größeren Stadt der Liste im Umkreis von 25 km zu; die Karte zählt je Ballungsraum, ein Klick setzt den Filter `region` (in der Adresse), der Stadt-Filter der Auswahlliste bleibt die einzelne Stadt. Kreise tragen die Zahl, daneben steht klein der Name der größten Stadt; der Tooltip nennt alle Städte darin.
 - `staedte.ts` und der Umriss heißen `*.rules.ts`, weil die Strukturregel reinen Regeln nur Imports aus `.rules`/`.schema` erlaubt; beide sind reine Daten ohne IO.
 - Keine Migration; Liste und Karte lesen nur `profile_fuer_mitglieder`.
+
+## Änderung 2026-12-07: Hinweis unter der Karte (AC-15)
+Der Satz unter der Karte nennt beide Gründe (kein freigegebener Wohnort oder unbekannter kleiner Ort); die Zählung `ohneKarte` bleibt eine Zahl.

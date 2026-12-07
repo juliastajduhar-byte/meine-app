@@ -24,7 +24,7 @@ import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
-import { STAEDTE } from "@/lib/staedte.rules"
+import { erkenneStadt, STAEDTE } from "@/lib/staedte.rules"
 import { cn } from "@/lib/utils"
 import { FotoFeld, type FotoWert } from "./foto-feld"
 import { InteressenFeld } from "./interessen-feld"
@@ -36,7 +36,9 @@ import { profilEingabe, type ProfilDaten, type ProfilFormularWerte } from "./pro
 const MAX_KURZ = 500
 // AC-27: every voluntary field says what it brings; the AC-15 note stays at the short intro.
 const HINWEIS_KURZ = "Ein paar Sätze über dich machen es leichter, dich anzuschreiben. Bitte keine sensiblen Angaben wie Gesundheit oder Religion."
-const HINWEIS_WOHNORT = "Nur die Stadt, keine Adresse. So finden dich Mitglieder in deiner Nähe."
+const HINWEIS_WOHNORT = "Nur die Stadt, keine Adresse – so finden dich Mitglieder in deiner Nähe."
+// AC-33: small places are not on the map list; saying so beats silently leaving the member off the map.
+const HINWEIS_UNBEKANNT = "Diesen Ort kennt die Karte noch nicht. Wenn du auf der Karte erscheinen willst, gib die nächste größere Stadt an."
 const HINWEIS_INTERESSEN = "Andere sehen sofort, worüber ihr euch austauschen könnt. Mit Enter oder „Hinzufügen“ übernehmen. Bis zu 10 Schlagworte."
 
 function startwerte(p: Profil | null): ProfilFormularWerte {
@@ -117,6 +119,8 @@ export function ProfilFormular({
   const { errors, isDirty } = form.formState
   const fehler = (feld: keyof ProfilFormularWerte) => errors[feld]?.message ?? zustand.feldFehler?.[feld]
   const kurzLaenge = useWatch({ control: form.control, name: "kurzvorstellung" })?.length ?? 0
+  const wohnort = useWatch({ control: form.control, name: "stadt" })?.trim() ?? ""
+  const ortUnbekannt = Boolean(form.formState.touchedFields.stadt) && wohnort.length >= 2 && !erkenneStadt(wohnort)
 
   function entwurfWeg(pfad: string | null) {
     // A draft that will not be used is deleted right away; the saved photo is never touched (AC-12).
@@ -149,7 +153,7 @@ export function ProfilFormular({
     name: "vorname" | "nachname" | "anfangsjahr" | "beruf" | "stadt" | "linkedin",
     label: string,
     beispiel: string,
-    extra: { pflicht?: boolean; hinweis?: string; autoComplete?: string; inputMode?: "numeric" | "url"; vorschlaege?: string } = {}
+    extra: { pflicht?: boolean; hinweis?: string; autoComplete?: string; inputMode?: "numeric" | "url"; vorschlaege?: string; zusatz?: string } = {}
   ) {
     return (
       <Feld id={name} label={label} pflicht={extra.pflicht} hinweis={extra.hinweis} fehler={fehler(name)}>
@@ -161,7 +165,7 @@ export function ProfilFormular({
           list={extra.vorschlaege}
           aria-required={extra.pflicht || undefined}
           aria-invalid={Boolean(fehler(name))}
-          aria-describedby={beschreibung(name, fehler(name), extra.hinweis)}
+          aria-describedby={cn(beschreibung(name, fehler(name), extra.hinweis), extra.zusatz) || undefined}
           className={feldKlassen}
           {...form.register(name)}
         />
@@ -169,7 +173,11 @@ export function ProfilFormular({
     )
   }
 
-  function sichtbar(name: "stadtSichtbar" | "berufSichtbar" | "linkedinSichtbar", label: string, hinweis?: string) {
+  function sichtbar(
+    name: "stadtSichtbar" | "berufSichtbar" | "linkedinSichtbar",
+    label: string,
+    status: { an: string; aus: string } = { an: "Sichtbar für alle eingeloggten Mitglieder", aus: "Nur für dich sichtbar" }
+  ) {
     return (
       <Controller
         control={form.control}
@@ -181,7 +189,7 @@ export function ProfilFormular({
                 id={name}
                 checked={field.value}
                 onCheckedChange={field.onChange}
-                aria-describedby={cn(`${name}-status`, hinweis && `${name}-hinweis`)}
+                aria-describedby={`${name}-status`}
               />
               <Label htmlFor={name} className="text-sm font-normal">
                 {label}
@@ -190,13 +198,8 @@ export function ProfilFormular({
             {/* AC-30: who sees it, in words, switching with the toggle. */}
             <p id={`${name}-status`} aria-live="polite" className="flex items-center gap-1.5 text-xs font-medium">
               {field.value ? <Eye aria-hidden="true" className="size-3.5" /> : <EyeOff aria-hidden="true" className="size-3.5" />}
-              {field.value ? "Sichtbar für alle eingeloggten Mitglieder" : "Nur für dich sichtbar"}
+              {field.value ? status.an : status.aus}
             </p>
-            {hinweis && (
-              <p id={`${name}-hinweis`} className="text-xs text-muted-foreground">
-                {hinweis}
-              </p>
-            )}
           </div>
         )}
       />
@@ -266,18 +269,31 @@ export function ProfilFormular({
           <h2 id="freiwillig-titel" className="text-lg font-semibold">
             Damit dich die Richtigen finden <span className="text-sm font-normal text-muted-foreground">· freiwillig</span>
           </h2>
-          <p className="text-sm text-muted-foreground">Freiwillig, aber es lohnt sich: Mit diesen Angaben finden dich die Leute, die zu dir passen.</p>
+          <p className="text-sm text-muted-foreground">Mit diesen Angaben finden dich die Leute, die zu dir passen.</p>
         </div>
         <div className="grid content-start gap-2">
-          {textfeld("stadt", "Wohnort", "z. B. Mannheim", { hinweis: HINWEIS_WOHNORT, autoComplete: "address-level2", vorschlaege: "stadt-vorschlaege" })}
+          {textfeld("stadt", "Wohnort", "z. B. Mannheim", {
+            hinweis: HINWEIS_WOHNORT,
+            autoComplete: "address-level2",
+            vorschlaege: "stadt-vorschlaege",
+            zusatz: ortUnbekannt ? "stadt-unbekannt" : undefined,
+          })}
           {/* AC-20: the browser suggests known German cities; other entries stay possible. */}
           <datalist id="stadt-vorschlaege">
             {STAEDTE.map((s) => (
               <option key={s.name} value={s.name} />
             ))}
           </datalist>
-          {/* AC-21, AC-28: showing the place of residence also puts the member on the directory map. */}
-          {sichtbar("stadtSichtbar", "Wohnort zeigen", "Dann erscheinst du auch auf der Landkarte im Mitgliederverzeichnis.")}
+          {ortUnbekannt && (
+            <p id="stadt-unbekannt" className="pl-5 text-sm text-muted-foreground">
+              {HINWEIS_UNBEKANNT}
+            </p>
+          )}
+          {/* AC-21, AC-34: the status line also says whether the member shows up on the directory map. */}
+          {sichtbar("stadtSichtbar", "Wohnort zeigen", {
+            an: "Sichtbar für alle eingeloggten Mitglieder und auf der Karte",
+            aus: "Nur für dich sichtbar, nicht auf der Karte",
+          })}
         </div>
         <Feld id="interessen" label="Interessen" hinweis={HINWEIS_INTERESSEN} fehler={fehler("interessen")}>
           <Controller

@@ -80,7 +80,7 @@ export function DeutschlandKarte({
       )}
       {ohneKarte > 0 && (
         <p className="text-xs text-muted-foreground">
-          {ohneKarte === 1 ? "1 Mitglied ist" : `${ohneKarte} Mitglieder sind`} ohne freigegebenen Wohnort nicht auf der Karte.
+          {ohneKarte === 1 ? "1 Mitglied ist" : `${ohneKarte} Mitglieder sind`} nicht auf der Karte – ohne freigegebenen Wohnort oder mit einem kleineren Ort, den die Karte noch nicht kennt.
         </p>
       )}
     </section>

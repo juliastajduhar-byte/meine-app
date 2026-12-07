@@ -197,3 +197,7 @@ Keine neuen Daten, keine Migration, keine neuen Zugriffsregeln. Die Spalte `stad
 - Der Abschnitt „Damit dich die Richtigen finden" verliert Fläche und weiße Felder: oben eine dünne Trennlinie (`border-t`), dann Überschrift, Einleitung und die drei Felder mit grauem Grund wie im Rest des Formulars. Nutzen-Sätze bleiben.
 - Jahrgang-Hinweis: „Das Jahr, in dem du dein Studium begonnen hast."
 - Feld-Beschriftung „Beruf und Unternehmen", Schalter „Beruf und Unternehmen zeigen"; Profilkarte und Datenschutzerklärung gleich. Spalte `beruf` bleibt.
+
+## Anpassung 2026-12-07: unbekannte Orte, weniger Text (AC-33, AC-34)
+- Nach dem Verlassen des Wohnort-Feldes (Feld berührt, mindestens zwei Zeichen) prüft das Formular den Ort mit `erkenneStadt` aus `src/lib/staedte.rules.ts`. Kennt die Liste ihn nicht, erscheint unter dem Feld der Hinweis aus AC-33 (Teil der Feldbeschreibung). Kein Fehler, Speichern bleibt möglich.
+- Wohnort-Hinweis auf einen Satz gekürzt; der Landkarten-Satz unter dem Schalter entfällt, dafür nennt die Statuszeile des Wohnort-Schalters die Karte. Einleitung: „Mit diesen Angaben finden dich die Leute, die zu dir passen."

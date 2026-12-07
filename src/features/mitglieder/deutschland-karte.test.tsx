@@ -30,7 +30,7 @@ describe("DeutschlandKarte", () => {
 
   it("nennt, wer nicht auf der Karte ist (AC-12)", () => {
     render(<DeutschlandKarte punkte={punkte} ohneKarte={3} ausgewaehlt={null} onAuswahl={vi.fn()} />)
-    expect(screen.getByText("3 Mitglieder sind ohne freigegebenen Wohnort nicht auf der Karte.")).toBeInTheDocument()
+    expect(screen.getByText("3 Mitglieder sind nicht auf der Karte – ohne freigegebenen Wohnort oder mit einem kleineren Ort, den die Karte noch nicht kennt.")).toBeInTheDocument()
   })
 
   it("zeigt einen Hinweis statt einer leeren Karte (EC-1)", () => {
