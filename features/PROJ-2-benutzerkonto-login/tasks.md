@@ -65,5 +65,5 @@
 - [x] T25 [user]  Anmeldegrenze je IP · where: Supabase (Dev-Projekt) → Authentication → Rate Limits → „Rate limit for sign ups and sign ins“ = 150 je 5 Minuten (vorher auf 10 gesetzt – zu niedrig, QA BUG-14) · → AC-21 · auf 150 gesetzt im Dev-Projekt 2026-12-07
 - [ ] T26 [user go-live]  Mailgrenze nach eigenem Mailversand · where: Supabase (Live-Projekt) → Authentication → Rate Limits → „Rate limit for sending emails“ mindestens 5 je 15 Minuten (erst nach T23 einstellbar) · → AC-8
 - [ ] T27 [user go-live]  Anmeldegrenze im Live-Projekt · where: Supabase (Live-Projekt) → Authentication → Rate Limits → „Rate limit for sign ups and sign ins“ = 150 je 5 Minuten · → AC-21
-- [ ] T28 [user]  Grenze für Token-Verifikationen · where: Supabase (Dev-Projekt) → Authentication → Rate Limits → „Rate limit for token verifications“ = 150 je 5 Minuten · → AC-1, AC-12 (QA BUG-16)
+- [x] T28 [user]  Grenze für Token-Verifikationen · where: Supabase (Dev-Projekt) → Authentication → Rate Limits → „Rate limit for token verifications“ = 150 je 5 Minuten · → AC-1, AC-12 (QA BUG-16) · auf 150 gesetzt im Dev-Projekt 2026-12-07
 - [ ] T29 [user go-live]  Dasselbe im Live-Projekt · where: Supabase (Live-Projekt) → Authentication → Rate Limits → „Rate limit for token verifications“ = 150 je 5 Minuten · → AC-1, AC-12
