@@ -206,17 +206,22 @@ export async function gruppenVerwaltung(chatId: string): Promise<Verwaltung> {
 /** AC-15: members by name, for a new chat. Only complete profiles (the view), never oneself. */
 export async function mitgliederSuchen(begriff: string): Promise<Person[]> {
   const nutzer = await angemeldeterNutzer()
-  // Only letters, digits, spaces and hyphens reach the filter – nothing that could change its meaning.
-  const sauber = begriff.replace(/[^\p{L}\p{N} -]/gu, '').trim()
-  if (!nutzer || sauber.length < 2) return []
+  // Each word must appear in the first or the last name, so "Lisa Müller" finds Lisa Müller (BUG-4).
+  // Only letters, digits, hyphens and apostrophes survive – nothing with a meaning in the PostgREST
+  // filter (`,` `.` `:` `(` `)` `"` `*`) or in ILIKE (`%` `_` `\`). An apostrophe becomes `_` (exactly one
+  // character), so "D'Angelo" also finds "D’Angelo".
+  const woerter = begriff
+    .split(/\s+/)
+    .map((wort) => wort.replace(/[^\p{L}\p{N}'’-]/gu, ''))
+    .filter((wort) => /[\p{L}\p{N}]/u.test(wort))
+    .slice(0, 5)
+    .map((wort) => wort.replace(/['’]/g, '_'))
+  if (!nutzer || woerter.join('').length < 2) return []
   const supabase = await createClient()
-  const { data } = await supabase
-    .from('profile_fuer_mitglieder')
-    .select('id, vorname, nachname, foto_pfad')
-    .or(`vorname.ilike.%${sauber}%,nachname.ilike.%${sauber}%`)
-    .neq('id', nutzer.id)
-    .order('vorname')
-    .limit(8)
+  let abfrage = supabase.from('profile_fuer_mitglieder').select('id, vorname, nachname, foto_pfad')
+  // Several or-filters are combined with AND.
+  for (const wort of woerter) abfrage = abfrage.or(`vorname.ilike.%${wort}%,nachname.ilike.%${wort}%`)
+  const { data } = await abfrage.neq('id', nutzer.id).order('vorname').limit(8)
   const zeilen = (data ?? []) as ProfilZeile[]
   const fotos = await fotosSignieren(zeilen.map((z) => z.foto_pfad))
   return zeilen.map((z) => ({
@@ -247,10 +252,12 @@ export async function chatKennzahlen(): Promise<{ aktiveChats: number; gruppench
   const chats = await meineChats()
   const grenze = Date.now() - 30 * 24 * 60 * 60 * 1000
   const supabase = await createClient()
-  const { count } = await supabase.from('profile_fuer_mitglieder').select('id', { count: 'exact', head: true })
+  const { count, error } = await supabase.from('profile_fuer_mitglieder').select('id', { count: 'exact', head: true })
+  // A failed count must not read as "0 members": throw, so the tile shows no number (PROJ-5 AC-18, BUG-7).
+  if (error || count === null) throw new Error(`Mitglieder nicht zählbar: ${error?.message ?? 'keine Zahl'}`)
   return {
     aktiveChats: chats.filter((c) => c.letzteNachrichtAm && Date.parse(c.letzteNachrichtAm) >= grenze).length,
     gruppenchats: chats.filter((c) => c.art === 'gruppe').length,
-    mitglieder: count ?? 0,
+    mitglieder: count,
   }
 }

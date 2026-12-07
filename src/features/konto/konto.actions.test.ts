@@ -25,10 +25,11 @@ const m = vi.hoisted(() => ({
   aktuellerNutzer: vi.fn(),
   kontoLoeschen: vi.fn(),
   profil: vi.fn(),
+  koepfe: {} as Record<string, string>,
 }))
 
 vi.mock("server-only", () => ({}))
-vi.mock("next/headers", () => ({ headers: async () => new Headers({ "x-forwarded-for": "203.0.113.7, 10.0.0.1" }) }))
+vi.mock("next/headers", () => ({ headers: async () => new Headers(m.koepfe) }))
 vi.mock("next/navigation", () => ({
   redirect: (ziel: string) => {
     throw new Error(`REDIRECT:${ziel}`)
@@ -61,6 +62,8 @@ beforeEach(() => {
   m.aktuellerNutzer.mockReset()
   m.kontoLoeschen.mockReset().mockResolvedValue(undefined)
   m.profil.mockReset().mockResolvedValue({ data: { vorname: "Lea" } })
+  // The hosting proxy appends the address it saw as the last entry.
+  m.koepfe = { "x-forwarded-for": "203.0.113.7" }
 })
 
 describe("registrieren", () => {
@@ -109,6 +112,22 @@ describe("registrieren", () => {
     expect(m.zaehle).toHaveBeenNthCalledWith(2, expect.objectContaining({ art: "links" }), "lea@web.de")
     expect(z.meldung).toBe(MELDUNGEN.zuViele)
     expect(m.auth.signUp).not.toHaveBeenCalled()
+  })
+
+  it("zählt die vom eigenen Proxy angehängte IP, nicht einen vom Client vorangestellten Wert (BUG-3)", async () => {
+    // The client sends "X-Forwarded-For: 198.51.100.42"; the proxy appends the real address.
+    m.koepfe = { "x-forwarded-for": "198.51.100.42, 203.0.113.7" }
+    await registrieren(leer, formular(registrierung))
+    m.koepfe = { "x-forwarded-for": "198.51.100.43,203.0.113.7" }
+    await registrieren(leer, formular(registrierung))
+    expect(m.zaehle).toHaveBeenNthCalledWith(1, expect.objectContaining({ art: "ip" }), "203.0.113.7")
+    expect(m.zaehle).toHaveBeenNthCalledWith(3, expect.objectContaining({ art: "ip" }), "203.0.113.7")
+  })
+
+  it("nimmt x-real-ip, wenn kein X-Forwarded-For da ist (BUG-3)", async () => {
+    m.koepfe = { "x-real-ip": "203.0.113.9" }
+    await registrieren(leer, formular(registrierung))
+    expect(m.zaehle).toHaveBeenNthCalledWith(1, expect.objectContaining({ art: "ip" }), "203.0.113.9")
   })
 
   it("verlangt das Bot-Token (AC-11)", async () => {
@@ -161,6 +180,16 @@ describe("Link anfordern", () => {
   it("schickt den Bestätigungslink erneut (AC-17)", async () => {
     await bestaetigungErneutSenden(leer, formular({ email: "lea@web.de", "cf-turnstile-response": "tok" }))
     expect(m.auth.resend).toHaveBeenCalledWith({ type: "signup", email: "lea@web.de", options: { captchaToken: "tok" } })
+  })
+
+  it("verrät über Supabases Mail-Grenze nicht, ob es das Konto gibt (AC-10, BUG-6)", async () => {
+    const grenze = { error: { code: "over_email_send_rate_limit", status: 429 } }
+    m.auth.resetPasswordForEmail.mockResolvedValue(grenze)
+    m.auth.resend.mockResolvedValue(grenze)
+    const eingabe = { email: "lea@web.de", "cf-turnstile-response": "tok" }
+    const erwartet = { status: "erfolg", meldung: MELDUNGEN.linkGesendet, email: "lea@web.de" }
+    expect(await passwortVergessen(leer, formular(eingabe))).toEqual(erwartet)
+    expect(await bestaetigungErneutSenden(leer, formular(eingabe))).toEqual(erwartet)
   })
 })
 

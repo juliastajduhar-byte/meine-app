@@ -146,6 +146,19 @@ describe("Foto beim Speichern (AC-12, EC-9)", () => {
     expect(m.remove).toHaveBeenCalledWith(["u-1/0b3c7a8e-1111-4222-8333-944455556666.webp", "u-1/liegengeblieben.webp"])
   })
 
+  it("räumt auch ab der 101. Datei auf (BUG-8)", async () => {
+    // Like storage-js: without a limit only the first 100 entries come back.
+    const alle = Array.from({ length: 250 }, (_, i) => ({ name: `f${i}.webp` }))
+    m.list.mockImplementation(async (_pfad: string, optionen?: { limit?: number; offset?: number }) => {
+      const ab = optionen?.offset ?? 0
+      return { data: alle.slice(ab, ab + (optionen?.limit ?? 100)), error: null }
+    })
+    await expect(profilSpeichern(leer, formular(gueltig))).rejects.toThrow("REDIRECT:")
+    const geloescht = m.remove.mock.calls.flatMap(([pfade]) => pfade as string[])
+    expect(geloescht).toHaveLength(250)
+    expect(geloescht).toContain("u-1/f249.webp")
+  })
+
   it("nimmt keine fremden Pfade an (AC-8)", async () => {
     const z = await profilSpeichern(leer, formular({ ...gueltig, fotoAktion: "neu", fotoPfad: "u-2/0b3c7a8e-1111-4222-8333-944455556666.webp" }))
     expect(z.status).toBe("fehler")

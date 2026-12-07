@@ -60,9 +60,16 @@ function fehler(meldung: string, email?: string, extra: Partial<FormularZustand>
   return { status: 'fehler', meldung, email, ...extra }
 }
 
+/**
+ * The client may send its own X-Forwarded-For; a proxy only appends to it. So the first entry is
+ * whatever the client wrote, and only the last one – appended by the hosting proxy in front of this
+ * Node server (Hostinger) – is an address the client cannot choose (BUG-3). x-real-ip is the
+ * fallback for proxies that set only that header.
+ */
 async function clientIp() {
   const kopf = await headers()
-  return kopf.get('x-forwarded-for')?.split(',')[0]?.trim() || kopf.get('x-real-ip') || 'unbekannt'
+  const letzter = kopf.get('x-forwarded-for')?.split(',').map((eintrag) => eintrag.trim()).filter(Boolean).at(-1)
+  return letzter || kopf.get('x-real-ip')?.trim() || 'unbekannt'
 }
 
 /**
@@ -188,6 +195,8 @@ async function linkAnfordern(
     const grenze = await grenzeUeberschritten(email)
     if (grenze) return fehler(grenze, email)
     const { error } = await senden(email, botToken)
+    // The member sees the same confirmation for most refusals (AC-10); the log keeps the code for us.
+    if (error) console.warn('[konto] link anfordern: Supabase lehnt ab:', error.code ?? error.status)
     const problem = error ? linkFehler(error.code, error.status) : null
     if (problem === 'technisch') protokolliere('supabase', error)
     if (problem) return fehler(MELDUNGEN[problem], email)

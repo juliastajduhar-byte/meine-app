@@ -30,18 +30,29 @@ function text(formData: FormData, name: string) {
 
 type SupabaseServer = Awaited<ReturnType<typeof createClient>>
 
+/** Every file in the member's image folder; list() returns at most `limit` entries (default 100, BUG-8). */
+async function alleBilder(supabase: SupabaseServer, nutzerId: string) {
+  const SEITE = 100
+  const pfade: string[] = []
+  for (let offset = 0; ; offset += SEITE) {
+    const { data } = await supabase.storage.from(BEITRAGSBILD_BUCKET).list(nutzerId, { limit: SEITE, offset })
+    pfade.push(...(data ?? []).map((d) => `${nutzerId}/${d.name}`))
+    if (!data || data.length < SEITE) return pfade
+  }
+}
+
 /**
  * EC-7: removes the member's post images that no saved post uses any more – images taken out of a
  * text, drafts of a cancelled post, images of a deleted post.
  */
 async function bilderAufraeumen(supabase: SupabaseServer, nutzerId: string) {
-  const [{ data: dateien }, { data: beitraege }] = await Promise.all([
-    supabase.storage.from(BEITRAGSBILD_BUCKET).list(nutzerId),
+  const [dateien, { data: beitraege }] = await Promise.all([
+    alleBilder(supabase, nutzerId),
     supabase.from('wissensbeitraege').select('inhalt').eq('autor_id', nutzerId),
   ])
   // Read like any stored document: checked, never trusted (BUG-1).
   const genutzt = new Set((beitraege ?? []).flatMap((b) => bilderIn(dokumentBereinigen(b.inhalt, nutzerId))))
-  const weg = (dateien ?? []).map((d) => `${nutzerId}/${d.name}`).filter((pfad) => !genutzt.has(pfad))
+  const weg = dateien.filter((pfad) => !genutzt.has(pfad))
   if (weg.length) await supabase.storage.from(BEITRAGSBILD_BUCKET).remove(weg)
 }
 

@@ -49,9 +49,24 @@ describe("konto.data", () => {
     mocks.list.mockResolvedValue({ data: [{ name: "a.webp" }, { name: "b.webp" }], error: null })
     mocks.deleteUser.mockResolvedValue({ error: null })
     await kontoLoeschen("u-1")
-    expect(mocks.list).toHaveBeenCalledWith("u-1")
+    expect(mocks.list).toHaveBeenCalledWith("u-1", expect.anything())
     expect(mocks.remove).toHaveBeenCalledWith(["u-1/a.webp", "u-1/b.webp"])
     expect(mocks.remove.mock.invocationCallOrder[0]).toBeLessThan(mocks.deleteUser.mock.invocationCallOrder[0]!)
+  })
+
+  it("löscht auch mehr als 100 Dateien je Ordner (BUG-8)", async () => {
+    // Like storage-js: without a limit only the first 100 entries come back.
+    const alle = Array.from({ length: 250 }, (_, i) => ({ name: `f${i}.webp` }))
+    mocks.list.mockImplementation(async (_pfad: string, optionen?: { limit?: number; offset?: number }) => {
+      const ab = optionen?.offset ?? 0
+      return { data: alle.slice(ab, ab + (optionen?.limit ?? 100)), error: null }
+    })
+    mocks.deleteUser.mockResolvedValue({ error: null })
+    await kontoLoeschen("u-1")
+    const geloescht = mocks.remove.mock.calls.flatMap(([pfade]) => pfade as string[])
+    // Two buckets, each with the same 250 files.
+    expect(geloescht).toHaveLength(500)
+    expect(new Set(geloescht).size).toBe(250)
   })
 
   it("löscht das Konto nicht, wenn die Fotos nicht gelöscht werden können", async () => {
