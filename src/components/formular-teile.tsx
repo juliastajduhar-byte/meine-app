@@ -67,7 +67,7 @@ export function Meldung({
       role={art === "erfolg" ? "status" : "alert"}
       className={cn(
         "flex items-start gap-3.5 rounded-lg border-0 p-4 text-sm [&>svg]:hidden",
-        art === "erfolg" && "bg-foreground text-background",
+        art === "erfolg" && "bg-muted text-foreground",
         art === "fehler" && "bg-accent text-accent-foreground",
         art === "info" && "bg-muted text-foreground"
       )}

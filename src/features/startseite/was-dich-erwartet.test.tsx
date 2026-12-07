@@ -14,4 +14,9 @@ describe("WasDichErwartet", () => {
     expect(kacheln.map((k) => k.textContent)).toEqual(["01Mitglieder", "02Chats", "03Beiträge"])
     expect(container.textContent).not.toMatch(/Ohne Hochglanz|Demo|Jobbörse/)
   })
+
+  it("hat keine schwarze Kachel (Design-Guide: keine schwarzen Flächen)", () => {
+    const { container } = render(<WasDichErwartet />)
+    expect(container.querySelector(".bg-foreground")).toBeNull()
+  })
 })

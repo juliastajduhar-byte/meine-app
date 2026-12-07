@@ -43,4 +43,11 @@ describe("EinstiegsKacheln", () => {
       expect(link.className).toMatch(/hover:/)
     }
   })
+
+  it("hat keine schwarze Kachel (Design-Guide: keine schwarzen Flächen)", () => {
+    render(<EinstiegsKacheln zahlen={zahlen} />)
+    for (const name of ["Mitglieder", "Chats", "Beiträge"]) {
+      expect(screen.getByRole("link", { name })).not.toHaveClass("bg-foreground")
+    }
+  })
 })

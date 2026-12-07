@@ -107,7 +107,7 @@ none
 |   |     Icon Users · „Finde Studis und Alumni aus MMK und MPG." · „128 Mitglieder im Netzwerk"
 |   +-- Kachel „Chats"       rot      → /dashboard/chats
 |   |     Icon MessageCircle · „Schreib Mitgliedern direkt oder in Gruppen." · „3 aktive Chats"
-|   +-- Kachel „Beiträge"    schwarz  → /dashboard/beitraege
+|   +-- Kachel „Beiträge"    grau     → /dashboard/beitraege
 |         Icon Newspaper · „Lies Alumni-Stories und teil dein Wissen." · „12 Beiträge im Netzwerk"
 |   ab sm nebeneinander, darunter gestapelt; jede Kachel ganz ein Link mit Pfeil-Punkt
 +-- Profil-Hinweis (nur bei unvollständigem Profil, unverändert)                        → AC-6
@@ -115,8 +115,8 @@ none
 +-- „Neueste Beiträge" (Texte und Links auf „Beiträge" umgestellt)                       → AC-16
 ```
 
-- **Aussehen:** Die Kacheln tragen dieselben drei Flächen wie „Was dich erwartet" auf der Startseite (grau, rot, schwarz aus `kachelVariants`). Wer die Startseite kennt, erkennt die drei Bereiche wieder (Heuristik 4). Titel in der Display-Schrift, darunter der Satz, unten die Zahl und der Pfeil-Punkt.
-- **Zustände:** nach `docs/design-system.md`: beim Hover wird die Fläche eine Stufe dunkler (grau → `--muted-hover`, rot → `--primary-hover`, schwarz eine Stufe heller), beim Fokus der rote Fokusring (2 px, 3 px Abstand). Auf der roten und der schwarzen Fläche ist der Pfeil-Punkt hell mit dunklem Pfeil, damit er sichtbar bleibt. Die ganze Fläche ist ein einziger Link (keine Links in Links); der zugängliche Name ist der Titel, Satz und Zahl sind Beschreibung.
+- **Aussehen:** grau · rot · grau nach dem Kachel-Rhythmus des Design-Guides, keine schwarze Fläche (Team-Entscheidung 2026-12-07). Titel als Kachel-Titel (Plus Jakarta Sans, Großbuchstaben, 24 px), darunter der Satz, unten die Zahl und der Pfeil-Punkt.
+- **Zustände:** nach `docs/design-system.md`: beim Hover wird die Fläche eine Stufe dunkler (grau → `--muted-hover`, rot → `--primary-hover`), beim Fokus der rote Fokusring (2 px, 3 px Abstand). Auf der roten Fläche ist der Pfeil-Punkt hell mit rotem Pfeil, damit er sichtbar bleibt. Die ganze Fläche ist ein einziger Link (keine Links in Links); der zugängliche Name ist der Titel, Satz und Zahl sind Beschreibung.
 - **Zahlen (AC-17, AC-18):** Titel, Satz und Link stehen sofort da. Nur die Zahlzeile lädt nachträglich (Suspense, Platzhalter: schmaler grauer Balken). Schlägt eine Zahl fehl, fehlt nur die Zahlzeile dieser Kachel, ohne Fehlermeldung; die Kachel bleibt klickbar.
 - **Zahlenformat:** über 999 → „999+" (EC-3, bestehende Regel). Einzahl/Mehrzahl: „1 Mitglied im Netzwerk" / „N Mitglieder im Netzwerk", „1 aktiver Chat" / „N aktive Chats", „1 Beitrag im Netzwerk" / „N Beiträge im Netzwerk"; bei 0 die Mehrzahl („0 aktive Chats").
 - **Demo-Kennzeichnung (AC-12):** Alle drei Zahlen sind echt, das „Demo"-Abzeichen entfällt mit den alten Kennzahlen.
@@ -151,3 +151,4 @@ Code: 4 Dateien geändert, 1 Komponente ersetzt (+ Test). Migrationen, Tabellen,
 | Kachel und Link sofort, nur die Zahl nachladen | AC-18: der Einstieg darf nie auf eine langsame Zählung warten | Ganze Kachelreihe in einem Suspense mit Skeleton | Zahlen erscheinen einen Moment später als der Rest | 2026-12-07 |
 | Fehler einer Zahl still abfangen statt Fehlergrenze mit „Erneut versuchen" | Die Zahl ist Zusatzinfo; eine Fehlermeldung in einer Einstiegs-Kachel würde vom Klick ablenken | `BereichFehlergrenze` wie bei den Vorschauen | Ein Zählfehler fällt nur durch die fehlende Zeile auf | 2026-12-07 |
 | Flächen der Startseiten-Kacheln wiederverwenden | Konsistenz zwischen Startseite und Übersicht (Heuristik 4), kein neues Muster | Neue, neutrale Kachel | Die rote Chat-Kachel ist auffällig; das passt, weil Chats der häufigste Weg sind | 2026-12-07 |
+| Kacheln grau · rot · grau statt grau · rot · schwarz; Kachel-Titel in Plus Jakarta Sans | Team-Entscheidung im Design-Guide: keine schwarzen Flächen; Titel-Schrift laut Guide | Schwarz wie auf der Startseite | Die Beiträge-Kachel hebt sich weniger ab | 2026-12-07 |

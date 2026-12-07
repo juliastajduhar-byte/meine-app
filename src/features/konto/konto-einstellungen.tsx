@@ -26,13 +26,13 @@ export function KontoEinstellungen() {
     <div className="grid gap-4">
       {loeschZustand.status === "fehler" && loeschZustand.meldung && <Meldung art="fehler">{loeschZustand.meldung}</Meldung>}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-2.5 md:grid-cols-2">
-        <section aria-labelledby="abmelden-titel" className={`${kachel} bg-foreground text-background`}>
+        <section aria-labelledby="abmelden-titel" className={`${kachel} bg-muted text-foreground`}>
           <div>
             <h2 id="abmelden-titel" className="text-sm font-semibold uppercase">Abmelden</h2>
-            <p className="mt-1.5 text-sm opacity-85">Beendet deine Sitzung auf diesem Gerät.</p>
+            <p className="mt-1.5 text-sm text-muted-foreground">Beendet deine Sitzung auf diesem Gerät.</p>
           </div>
           <form action={abmelden} method="POST">
-            <Button type="submit">
+            <Button type="submit" variant="contrast">
               Abmelden
               <PfeilPunkt />
             </Button>

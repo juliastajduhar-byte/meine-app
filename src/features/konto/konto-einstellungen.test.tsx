@@ -47,4 +47,10 @@ describe("KontoEinstellungen", () => {
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull())
     expect(m.kontoLoeschenAktion).not.toHaveBeenCalled()
   })
+
+  it("zeigt „Abmelden“ nicht auf einer schwarzen Fläche (Design-Guide)", () => {
+    render(<KontoEinstellungen />)
+    const bereich = screen.getByRole("heading", { name: "Abmelden" }).closest("section")
+    expect(bereich).not.toHaveClass("bg-foreground")
+  })
 })

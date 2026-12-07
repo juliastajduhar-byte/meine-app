@@ -6,8 +6,8 @@ import { PfeilPunkt } from "@/components/pfeil-punkt"
 import { cn } from "@/lib/utils"
 import type { Bereich } from "./dashboard.rules"
 
-// AC-17: the three main areas as large tiles, each one link as a whole. Same surfaces as
-// "Was dich erwartet" on the homepage (grey, red, black), so members recognise them.
+// AC-17: the three main areas as large tiles, each one link as a whole. Grey · red · grey as the
+// design guide's tile rhythm asks – no black surfaces.
 const KACHELN: { bereich: Bereich; titel: string; satz: string; href: string; icon: LucideIcon; ton: string }[] = [
   {
     bereich: "mitglieder",
@@ -31,7 +31,7 @@ const KACHELN: { bereich: Bereich; titel: string; satz: string; href: string; ic
     satz: "Lies Alumni-Stories und teil dein Wissen.",
     href: "/dashboard/beitraege",
     icon: Newspaper,
-    ton: cn(kachelVariants({ ton: "schwarz" }), "hover:bg-foreground/85 [&_.pfeil-punkt]:bg-background [&_.pfeil-punkt]:text-foreground"),
+    ton: cn(kachelVariants({ ton: "grau" }), "hover:bg-muted-hover"),
   },
 ]
 
@@ -58,7 +58,7 @@ export function EinstiegsKacheln({ zahlen }: { zahlen: Record<Bereich, React.Rea
                 <Icon aria-hidden="true" className="size-5" />
               </span>
               <span className="grid gap-1.5">
-                <span id={`kachel-${bereich}-titel`} className="display text-[32px] leading-none">
+                <span id={`kachel-${bereich}-titel`} className="text-2xl font-normal uppercase leading-[1.05]">
                   {titel}
                 </span>
                 <span id={`kachel-${bereich}-satz`} className="text-sm opacity-90">

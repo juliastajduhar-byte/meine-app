@@ -2,22 +2,22 @@
 
 > Gilt für jede Seite. `/build` wendet diese Werte an, ohne neu zu fragen. Die Tokens stehen als HSL-Werte in `src/app/globals.css`.
 >
-> **Vorschlag D „Editorial × Fokus"**, gewählt am 2026-11-11. Lebende Referenz mit allen Komponenten und einer Beispielseite: `docs/design-proposals/vorschlag-d-editorial.html`.
+> **Vorschlag D „Editorial × Fokus"**, gewählt am 2026-11-11. Lebende Referenz mit allen Komponenten und einer Beispielseite: `docs/design-proposals/vorschlag-d-editorial.html`. Die schwarzen Kacheln darin gelten seit 2026-12-07 nicht mehr.
 
-**Stimmung:** modern, klar, nicht altbacken – Magazin trifft App. Riesige, schmale Headlines in Kleinbuchstaben, Schwarz-Weiß-Fotos, Kacheln in Hellgrau, DHBW-Rot und Schwarz. Viel Weißraum, kurze Texte, keine typischen KI-Layouts (kein mittiges Verlaufs-Hero mit drei gleichen Feature-Karten).
+**Stimmung:** modern, klar, nicht altbacken – Magazin trifft App. Riesige, schmale Headlines in Kleinbuchstaben, Schwarz-Weiß-Fotos, Kacheln in Hellgrau und DHBW-Rot. Viel Weißraum, kurze Texte, keine typischen KI-Layouts (kein mittiges Verlaufs-Hero mit drei gleichen Feature-Karten).
 
 ## Farben
 
-Nur ein helles Theme. Weißer Seitenhintergrund. **DHBW-Rot ist die einzige Buntfarbe** – kein Blau, kein Grün, kein Violett. Schwarz übernimmt die Rolle des Akzents.
+Nur ein helles Theme. Weißer Seitenhintergrund. **DHBW-Rot ist die einzige Buntfarbe** – kein Blau, kein Grün, kein Violett. Schwarz ist die Farbe für Text und kleine Akzente (Buttons, aktive Chips, Tags), nie für Flächen. **Keine schwarzen Kacheln** (vom Team entschieden am 2026-12-07).
 
 | Token | Wert (HSL) | Hex | Verwendung |
 |-------|-----------|-----|------------|
 | `--background` | `0 0% 100%` | #FFFFFF | Seitenhintergrund |
-| `--foreground` | `210 5% 8%` | #141516 | Text, schwarze Kacheln, Kontrast-Buttons |
+| `--foreground` | `210 5% 8%` | #141516 | Text, Kontrast-Buttons, aktive Chips und Tabs, MMK-Tag – keine Kachelflächen |
 | `--card` / `--popover` | `0 0% 100%` | #FFFFFF | Karten auf Weiß (mit Rahmen) |
 | `--primary` | `354 100% 44%` | #E2001A | DHBW-Rot: Hauptaktion, rote Kacheln, „Neu"-Badge, Fokusring |
 | `--primary-hover` | `353 100% 36%` | #B80016 | Hover von Rot, Fehlertext |
-| `--primary-foreground` | `0 0% 100%` | #FFFFFF | Text auf Rot und auf Schwarz |
+| `--primary-foreground` | `0 0% 100%` | #FFFFFF | Text auf Rot und auf schwarzen Buttons |
 | `--secondary` / `--muted` | `210 6% 93%` | #EDEEEF | Hellgrau: Standard-Kachel, Eingabefelder, Chat-Nachricht vom Gegenüber |
 | `--muted-hover` | `210 7% 89%` | #E2E4E6 | Hover auf hellgrauen Flächen |
 | `--muted-foreground` | `205 8% 39%` | #5C666D | Nebentext (≥ 4,5:1 auf Weiß und Hellgrau) |
@@ -29,9 +29,9 @@ Nur ein helles Theme. Weißer Seitenhintergrund. **DHBW-Rot ist die einzige Bunt
 | `--input` | `210 6% 93%` | #EDEEEF | Hintergrund der Eingabefelder |
 | `--ring` | `354 100% 44%` | #E2001A | Fokusring |
 
-**Kachel-Rhythmus:** Hellgrau trägt, Rot und Schwarz setzen Gewicht. In einer Reihe von Kacheln meist höchstens eine rote und eine schwarze, der Rest hellgrau (Beispiel: grau · rot · grau · schwarz).
+**Kachel-Rhythmus:** Hellgrau trägt, Rot setzt Gewicht. In einer Reihe von Kacheln meist höchstens eine rote, der Rest hellgrau oder weiß mit Rahmen (Beispiel: grau · rot · grau · weiß). **Schwarze Kacheln gibt es nicht** – auch nicht für Hervorhebungen oder Meldungen.
 
-- Text hat gegenüber seinem Hintergrund mindestens 4,5:1 Kontrast. Auf Rot und Schwarz steht immer weißer Text.
+- Text hat gegenüber seinem Hintergrund mindestens 4,5:1 Kontrast. Auf Rot und auf schwarzen Buttons steht immer weißer Text.
 - Fotos sind immer schwarz-weiß, damit Rot die einzige Buntfarbe bleibt.
 - Der Hintergrund ist Weiß, auch wenn das System auf Dunkelmodus steht. Es gibt keine `.dark`-Tokens.
 
@@ -63,12 +63,12 @@ Nur ein helles Theme. Weißer Seitenhintergrund. **DHBW-Rot ist die einzige Bunt
   - *Hellgrau* für Kontakt-Aktionen wie „Schreiben" oder „Nachricht"
   - *Umriss* für neutrale Aktionen
   - *Textlink* (unterstrichen) für Abbrechen und Nebenwege
-- **Kacheln:** Varianten hellgrau, rot, schwarz und weiß mit Rahmen. Zahlen-Kacheln haben eine große Zahl (Plus Jakarta Sans 300, 34–52 px) mit kurzer Beschreibung. Die schwarze Kachel mit dem roten Stern ist das wiederkehrende Zeichen.
+- **Kacheln:** Varianten hellgrau, rot und weiß mit Rahmen – **keine schwarze Variante**. Zahlen-Kacheln haben eine große Zahl (Plus Jakarta Sans 300, 34–52 px) mit kurzer Beschreibung. Der rote Stern ist das wiederkehrende Zeichen.
 - **Tags und Badges:** Pillen mit Rahmen, 11 px, Großbuchstaben. MMK schwarz gefüllt, MPG mit Umriss, „Neu" und „Demo" rot gefüllt.
 - **Filter-Chips:** weiße Pillen mit Rahmen; der aktive Chip ist schwarz gefüllt.
 - **Formularfelder:** Pillen, Höhe 48 px, hellgrauer Hintergrund. Das Label steht darüber (12 px, Großbuchstaben), Pflichtfelder haben ein rotes Sternchen, dazu immer ein Beispieltext. Im Fokus wird das Feld weiß mit schwarzem Ring, bei Fehler mit rotem Ring und Fehlertext darunter.
 - **Chat:** Nachrichten vom Gegenüber stehen auf Hellgrau (Ecke unten links spitz), eigene auf Rot zart (Ecke unten rechts spitz). Der Text ist immer dunkel.
-- **Erfolgsmeldung:** schwarze Kachel mit rotem runden Häkchen, z. B. „Profil angelegt. Andere können dich jetzt finden."
+- **Erfolgsmeldung:** hellgraue Kachel mit rotem runden Häkchen, z. B. „Profil angelegt. Andere können dich jetzt finden."
 - **Navigation (eingeloggt):** Pillen-Tabs, die aktive Seite ist schwarz gefüllt.
 - **Hover und Fokus:** Jedes interaktive Element hat einen sichtbaren Hover und einen deutlichen roten Fokusring (2 px, 3 px Abstand).
 - **Icons:** immer mit Beschriftung oder `aria-label`. Dekorative Grafiken (Stern, schwebende Karten) bekommen `aria-hidden`.
