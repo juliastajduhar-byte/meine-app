@@ -9,7 +9,7 @@ const punkte: StadtPunkt[] = [
 
 describe("DeutschlandKarte", () => {
   it("zeigt je Stadt einen beschrifteten Kreis mit der Zahl, ohne Namen von Personen (AC-5, AC-14)", () => {
-    render(<DeutschlandKarte punkte={punkte} ohneKarte={0} ausgewaehlt={null} onAuswahl={vi.fn()} />)
+    render(<DeutschlandKarte punkte={punkte} ohneKarte={{ ohneOrt: 0, unbekannt: 0 }} ausgewaehlt={null} onAuswahl={vi.fn()} />)
     const mannheim = screen.getByRole("button", { name: "Mannheim und Umgebung, 12 Mitglieder" })
     expect(mannheim).toHaveAttribute("title", "Mannheim, Heidelberg")
     expect(mannheim).toHaveTextContent("12")
@@ -19,23 +19,24 @@ describe("DeutschlandKarte", () => {
 
   it("wählt eine Stadt per Klick und hebt sie mit einem zweiten Klick wieder auf (AC-13)", () => {
     const onAuswahl = vi.fn()
-    const { rerender } = render(<DeutschlandKarte punkte={punkte} ohneKarte={0} ausgewaehlt={null} onAuswahl={onAuswahl} />)
+    const { rerender } = render(<DeutschlandKarte punkte={punkte} ohneKarte={{ ohneOrt: 0, unbekannt: 0 }} ausgewaehlt={null} onAuswahl={onAuswahl} />)
     fireEvent.click(screen.getByRole("button", { name: /Mannheim/ }))
     expect(onAuswahl).toHaveBeenLastCalledWith("Mannheim")
-    rerender(<DeutschlandKarte punkte={punkte} ohneKarte={0} ausgewaehlt="Mannheim" onAuswahl={onAuswahl} />)
+    rerender(<DeutschlandKarte punkte={punkte} ohneKarte={{ ohneOrt: 0, unbekannt: 0 }} ausgewaehlt="Mannheim" onAuswahl={onAuswahl} />)
     expect(screen.getByRole("button", { name: /Mannheim/ })).toHaveAttribute("aria-pressed", "true")
     fireEvent.click(screen.getByRole("button", { name: /Mannheim/ }))
     expect(onAuswahl).toHaveBeenLastCalledWith(null)
   })
 
-  it("nennt, wer nicht auf der Karte ist (AC-12)", () => {
-    render(<DeutschlandKarte punkte={punkte} ohneKarte={3} ausgewaehlt={null} onAuswahl={vi.fn()} />)
-    expect(screen.getByText("3 Mitglieder sind nicht auf der Karte – ohne freigegebenen Wohnort oder mit einem kleineren Ort, den die Karte noch nicht kennt.")).toBeInTheDocument()
+  it("nennt knapp, wer warum nicht auf der Karte ist, ohne „freigeben“ (AC-12, AC-15)", () => {
+    render(<DeutschlandKarte punkte={punkte} ohneKarte={{ ohneOrt: 2, unbekannt: 1 }} ausgewaehlt={null} onAuswahl={vi.fn()} />)
+    expect(screen.getByText("Nicht auf der Karte: 1 mit kleinerem Ort, 2 ohne Wohnort.")).toBeInTheDocument()
+    expect(document.body).not.toHaveTextContent(/freigeg/)
   })
 
   it("zeigt einen Hinweis statt einer leeren Karte (EC-1)", () => {
-    render(<DeutschlandKarte punkte={[]} ohneKarte={5} ausgewaehlt={null} onAuswahl={vi.fn()} />)
-    expect(screen.getByText(/Noch hat niemand aus deiner Auswahl den Wohnort freigegeben/)).toBeInTheDocument()
+    render(<DeutschlandKarte punkte={[]} ohneKarte={{ ohneOrt: 5, unbekannt: 0 }} ausgewaehlt={null} onAuswahl={vi.fn()} />)
+    expect(screen.getByText("Noch ist niemand aus deiner Auswahl auf der Karte.")).toBeInTheDocument()
     expect(within(document.body).queryByRole("list", { name: "Städte mit Mitgliedern" })).toBeNull()
   })
 })

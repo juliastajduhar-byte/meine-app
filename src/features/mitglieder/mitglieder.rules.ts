@@ -53,14 +53,18 @@ export function mitgliederFiltern(alle: Mitglied[], filter: VerzeichnisFilter, o
 export type StadtPunkt = { stadt: string; staedte: string[]; anzahl: number; x: number; y: number }
 
 /** AC-5, AC-12, EC-2: one point per metropolitan area (cities within 25 km); unknown or hidden cities do not count. */
-export function nachStadtZaehlen(mitglieder: Mitglied[]): { punkte: StadtPunkt[]; ohneKarte: number } {
+export type OhneKarte = { ohneOrt: number; unbekannt: number }
+
+export function nachStadtZaehlen(mitglieder: Mitglied[]): { punkte: StadtPunkt[]; ohneKarte: OhneKarte } {
   const zaehler = new Map<string, StadtPunkt>()
-  let ohneKarte = 0
+  const ohneKarte: OhneKarte = { ohneOrt: 0, unbekannt: 0 }
   for (const m of mitglieder) {
     const zentrum = regionVon(m.stadt)
     const stadt = erkenneStadt(m.stadt)
     if (!zentrum || !stadt) {
-      ohneKarte++
+      // AC-15: no visible place and a place the list does not know are told apart.
+      if (m.stadt?.trim()) ohneKarte.unbekannt++
+      else ohneKarte.ohneOrt++
       continue
     }
     const punkt = zaehler.get(zentrum.name) ?? { stadt: zentrum.name, staedte: [], anzahl: 0, ...projiziere(zentrum.lat, zentrum.lon) }
@@ -71,6 +75,15 @@ export function nachStadtZaehlen(mitglieder: Mitglied[]): { punkte: StadtPunkt[]
   for (const punkt of zaehler.values()) punkt.staedte.sort((a, b) => (a === punkt.stadt ? -1 : b === punkt.stadt ? 1 : a.localeCompare(b, "de")))
   // Big circles first, so small ones are drawn on top and stay clickable (EC-2).
   return { punkte: [...zaehler.values()].sort((a, b) => b.anzahl - a.anzahl || a.stadt.localeCompare(b.stadt)), ohneKarte }
+}
+
+/** AC-15: "Nicht auf der Karte: 1 mit kleinerem Ort, 2 ohne Wohnort." – or null when everyone is on it. */
+export function ohneKarteText({ ohneOrt, unbekannt }: OhneKarte): string | null {
+  const gruende = [
+    unbekannt > 0 && `${unbekannt} mit ${unbekannt === 1 ? "kleinerem Ort" : "kleineren Orten"}`,
+    ohneOrt > 0 && `${ohneOrt} ohne Wohnort`,
+  ].filter(Boolean)
+  return gruende.length ? `Nicht auf der Karte: ${gruende.join(", ")}.` : null
 }
 
 /** EC-2: the area grows with the count, the diameter between 18 and 44 px. */

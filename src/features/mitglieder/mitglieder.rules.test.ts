@@ -1,4 +1,4 @@
-import { filterOptionen, kreisGroesse, mitgliederFiltern, nachStadtZaehlen, projiziere, type Mitglied } from "./mitglieder.rules"
+import { filterOptionen, kreisGroesse, mitgliederFiltern, nachStadtZaehlen, ohneKarteText, projiziere, type Mitglied } from "./mitglieder.rules"
 import { verzeichnisFilter } from "./mitglieder.schema"
 
 function mitglied(id: string, werte: Partial<Mitglied>): Mitglied {
@@ -59,7 +59,14 @@ describe("nachStadtZaehlen", () => {
       ["Mannheim", 3, ["Mannheim", "Heidelberg"]],
       ["München", 1, ["München"]],
     ])
-    expect(ohneKarte).toBe(2)
+    expect(ohneKarte).toEqual({ ohneOrt: 1, unbekannt: 1 })
+  })
+
+  it("nennt knapp und getrennt, wer warum nicht auf der Karte ist – ohne „freigeben“ (AC-15)", () => {
+    expect(ohneKarteText({ ohneOrt: 0, unbekannt: 0 })).toBeNull()
+    expect(ohneKarteText({ ohneOrt: 0, unbekannt: 1 })).toBe("Nicht auf der Karte: 1 mit kleinerem Ort.")
+    expect(ohneKarteText({ ohneOrt: 2, unbekannt: 0 })).toBe("Nicht auf der Karte: 2 ohne Wohnort.")
+    expect(ohneKarteText({ ohneOrt: 2, unbekannt: 3 })).toBe("Nicht auf der Karte: 3 mit kleineren Orten, 2 ohne Wohnort.")
   })
 
   it("setzt Städte an die richtige Stelle: München südöstlich von Mannheim, Hamburg im Norden", () => {

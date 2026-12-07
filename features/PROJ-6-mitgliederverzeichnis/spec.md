@@ -32,10 +32,10 @@
 - [ ] **AC-12** — Angenommen ein Mitglied hat keine Stadt, sie nicht freigegeben oder eine Stadt, die das System nicht kennt, wenn das Verzeichnis angezeigt wird, dann steht es weiter in der Liste, aber auf der Karte zählt es nicht mit
 - [ ] **AC-13** — Angenommen ein Mitglied klickt auf einen Kreis der Karte, wenn er ausgewählt ist, dann zeigt die Liste nur die Mitglieder dieses Ballungsraums (mit sichtbarem, entfernbarem Filter „Karte: Mannheim und Umgebung"); ein zweiter Klick oder „×" hebt das wieder auf
 - [ ] **AC-14** — Angenommen ein Mitglied nutzt nur die Tastatur oder einen Screenreader, wenn es die Karte bedient, dann sind die Kreise als Knöpfe erreichbar und beschriftet („Mannheim, 12 Mitglieder")
-- [ ] **AC-15** — Angenommen Mitglieder fehlen auf der Karte (AC-12), wenn die Karte angezeigt wird, dann nennt der Satz darunter beide Gründe: „N Mitglieder sind nicht auf der Karte – ohne freigegebenen Wohnort oder mit einem kleineren Ort, den die Karte noch nicht kennt."
+- [ ] **AC-15** — Angenommen Mitglieder fehlen auf der Karte (AC-12), wenn die Karte angezeigt wird, dann steht darunter eine knappe Zeile mit den Gründen getrennt gezählt, z. B. „Nicht auf der Karte: 1 mit kleinerem Ort, 2 ohne Wohnort.“; das Wort „freigeben“ kommt nicht vor _(neu gefasst 2026-12-07)_
 
 ## Edge Cases
-- **EC-1** — Angenommen noch niemand hat einen Standort geteilt, wenn die Karte geöffnet wird, dann steht dort ein Hinweis statt einer leeren Karte
+- **EC-1** — Angenommen noch niemand aus der Auswahl ist auf der Karte, wenn die Karte geöffnet wird, dann steht dort statt einer leeren Karte „Noch ist niemand aus deiner Auswahl auf der Karte.“ _(Text seit 2026-12-07)_
 - **EC-2** — Angenommen viele Mitglieder wohnen in derselben Stadt, wenn die Karte zeigt, dann steht dort ein Kreis mit der Zahl; der Kreis wächst mit der Zahl, ohne andere Städte ganz zu verdecken _(neu gefasst 2026-11-16)_
 - **EC-3** — Angenommen ein Mitglied schreibt sich selbst, wenn es sein eigenes Profil sieht, dann gibt es keinen „Nachricht schreiben"-Button
 - **EC-4** — Angenommen die Karte oder Suche lädt nicht, wenn ein Fehler auftritt, dann bleibt die Liste nutzbar und es erscheint eine Meldung
@@ -63,3 +63,4 @@
 | Städte im Umkreis von 25 km zu einem Ballungsraum zusammengefasst (AC-5, AC-13) | Nahe Städte (Mannheim/Heidelberg) überdeckten sich sonst auf der Karte; das Team wollte Ballungsräume sehen | 2026-11-16 |
 | Der Filter „Jahrgang" meint das Jahr des Studienbeginns (PROJ-4 AC-22) | Umstellung im Profil, 2026-11-17 | 2026-11-17 |
 | Hinweis unter der Karte nennt auch unbekannte kleine Orte (AC-15) | Feedback: Dörfer fehlten ohne Erklärung | 2026-12-07 |
+| Kartentexte ohne „freigeben“, Gründe getrennt gezählt (AC-15 neu gefasst, EC-1) | Feedback: Orte werden nicht „freigegeben“; bei einem kleinen Ort war der Text schlicht falsch | 2026-12-07 |

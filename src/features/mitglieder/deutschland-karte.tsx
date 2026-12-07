@@ -2,7 +2,7 @@
 
 import { cn } from "@/lib/utils"
 import { DEUTSCHLAND_PFAD, KARTE } from "./deutschland-umriss.rules"
-import { kreisGroesse, type StadtPunkt } from "./mitglieder.rules"
+import { kreisGroesse, ohneKarteText, type OhneKarte, type StadtPunkt } from "./mitglieder.rules"
 
 // AC-5, AC-13, AC-14, EC-1, EC-2: a fixed map of Germany (no zoom, no outside service) with one
 // circle per metropolitan area. Circles are real buttons, so keyboard and screen reader can use them.
@@ -17,7 +17,7 @@ export function DeutschlandKarte({
   onAuswahl,
 }: {
   punkte: StadtPunkt[]
-  ohneKarte: number
+  ohneKarte: OhneKarte
   ausgewaehlt: string | null
   onAuswahl: (stadt: string | null) => void
 }) {
@@ -30,7 +30,7 @@ export function DeutschlandKarte({
       </h2>
       {punkte.length === 0 ? (
         <p className="rounded-lg bg-background p-4 text-sm">
-          Noch hat niemand aus deiner Auswahl den Wohnort freigegeben. Sobald jemand das tut, erscheint der Ort hier.
+          Noch ist niemand aus deiner Auswahl auf der Karte.
         </p>
       ) : (
         <div className="relative mx-auto w-full max-w-[460px]" style={{ aspectRatio: `${KARTE.breite} / ${KARTE.hoehe}` }}>
@@ -78,11 +78,7 @@ export function DeutschlandKarte({
           </ul>
         </div>
       )}
-      {ohneKarte > 0 && (
-        <p className="text-xs text-muted-foreground">
-          {ohneKarte === 1 ? "1 Mitglied ist" : `${ohneKarte} Mitglieder sind`} nicht auf der Karte – ohne freigegebenen Wohnort oder mit einem kleineren Ort, den die Karte noch nicht kennt.
-        </p>
-      )}
+      {ohneKarteText(ohneKarte) && <p className="text-xs text-muted-foreground">{ohneKarteText(ohneKarte)}</p>}
     </section>
   )
 }

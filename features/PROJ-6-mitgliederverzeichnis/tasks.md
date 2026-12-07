@@ -27,4 +27,5 @@
 - Keine `[user]`-Aufgaben, keine Migration.
 
 ## Änderung 2026-12-07
-- [x] T-K1  Satz unter der Karte nennt unbekannte kleine Orte + Tests  · files: src/features/mitglieder/deutschland-karte.tsx, src/features/mitglieder/deutschland-karte.test.tsx, src/features/mitglieder/mitglieder-verzeichnis.test.tsx  · → AC-15
+- [x] T-K1  Satz unter der Karte nennt unbekannte kleine Orte + Tests
+- [x] T-K2  Gründe getrennt zählen, Texte ohne „freigeben“ + Tests  · files: src/features/mitglieder/mitglieder.rules.ts, src/features/mitglieder/mitglieder.rules.test.ts, src/features/mitglieder/deutschland-karte.tsx, src/features/mitglieder/deutschland-karte.test.tsx, src/features/mitglieder/mitglieder-verzeichnis.tsx  · → AC-15, EC-1  · files: src/features/mitglieder/deutschland-karte.tsx, src/features/mitglieder/deutschland-karte.test.tsx, src/features/mitglieder/mitglieder-verzeichnis.test.tsx  · → AC-15
